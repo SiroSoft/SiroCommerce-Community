@@ -405,12 +405,14 @@ function parseFacets(value: unknown): CatalogFacet[] {
 function parseAttributes(value: unknown): Product["attributes"] | undefined {
   if (value === undefined) return undefined;
   if (!Array.isArray(value)) return undefined;
-  const parsed = value.map((item) => {
-    if (!item || typeof item !== "object") return null;
+  const parsed = value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
     const record = item as Record<string, unknown>;
-    return typeof record.name === "string" && typeof record.value === "string" ? { name: record.name, value: record.value } : null;
+    const name = typeof record.name === "string" ? record.name.trim() : "";
+    const valueText = typeof record.value === "string" ? record.value.trim() : "";
+    return name !== "" && valueText !== "" ? [{ name, value: valueText }] : [];
   });
-  return parsed.every(Boolean) ? parsed as Product["attributes"] : undefined;
+  return parsed;
 }
 
 /**
@@ -553,12 +555,12 @@ function dedupeProducts(values: Product[]): Product[] {
 
 function apiScope(): CommerceScope | undefined {
   const value = {
-    store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID,
-    channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID,
+    store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID ?? "default",
+    channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID ?? "default",
     locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en",
-    currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "USD",
+    currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "VND",
   };
-  return value.store_id && value.channel_id ? value as CommerceScope : undefined;
+  return value as CommerceScope;
 }
 
 export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetch; scope?: CommerceScope; cacheTtlMs?: number } ): CatalogAdapter {

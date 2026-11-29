@@ -8,6 +8,7 @@ import { idempotencyKey } from "@/services/merchant.service";
 import { isRetryableQueryError, reconcileMutationError, retryDelay } from "@/services/api-errors";
 import { scopedQueryKey } from "@/services/query-keys";
 import { dedupeIds } from "@/modules/merchant/contracts";
+import type { OrderId } from "@/types/api-compat";
 
 export function useOrders(params?: Record<string, unknown>) {
   const query = useQuery({
@@ -27,7 +28,7 @@ export function useOrders(params?: Record<string, unknown>) {
   };
 }
 
-export function useOrder(id: number) {
+export function useOrder(id: OrderId) {
   return useQuery({
     queryKey: scopedQueryKey("orders", id),
     queryFn: () => ordersService.get(id),
@@ -52,7 +53,7 @@ export function useCreateOrder() {
   });
 }
 
-export function useUpdateOrder(id: number) {
+export function useUpdateOrder(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: components["schemas"]["UpdateOrderRequest"]) => ordersService.update(id, data),
@@ -67,7 +68,7 @@ export function useUpdateOrder(id: number) {
   });
 }
 
-export function useOrderTransition(id: number) {
+export function useOrderTransition(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (to: components["schemas"]["Order"]["status"]) => {
@@ -86,7 +87,7 @@ export function useOrderTransition(id: number) {
   });
 }
 
-export function useCancelOrder(id: number) {
+export function useCancelOrder(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (reason?: string) => ordersService.cancel(id, reason ? { reason } : {}, idempotencyKey()),
@@ -95,7 +96,7 @@ export function useCancelOrder(id: number) {
   });
 }
 
-export function useRefundOrder(id: number) {
+export function useRefundOrder(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ amount_minor, reason }: { amount_minor: number; reason?: string }) => ordersService.refund(id, { amount_minor, reason }, idempotencyKey()),
@@ -104,7 +105,7 @@ export function useRefundOrder(id: number) {
   });
 }
 
-export function useRefundRemaining(id: number) {
+export function useRefundRemaining(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (reason?: string) => ordersService.refundRemaining(id, reason, idempotencyKey()),
@@ -113,7 +114,7 @@ export function useRefundRemaining(id: number) {
   });
 }
 
-export function useRefundToCredit(id: number) {
+export function useRefundToCredit(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (reason?: string) => ordersService.refundToCredit(id, reason, idempotencyKey()),
@@ -128,7 +129,7 @@ export function useRefundToCredit(id: number) {
 export function useBulkOrderTransition() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ ids, to, useBulkEndpoint = false }: { ids: number[]; to: components["schemas"]["Order"]["status"]; useBulkEndpoint?: boolean }) => {
+    mutationFn: async ({ ids, to, useBulkEndpoint = false }: { ids: OrderId[]; to: components["schemas"]["Order"]["status"]; useBulkEndpoint?: boolean }) => {
       const uniqueIds = dedupeIds(ids);
       if (!uniqueIds.length || !to) throw new Error("Select at least one order and a target status");
       if (useBulkEndpoint) {
@@ -159,7 +160,7 @@ export function useBulkOrderTransition() {
 export function useDeleteOrder() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => ordersService.delete(id),
+    mutationFn: (id: OrderId) => ordersService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       toast({ title: "Order deleted", description: "Order has been deleted successfully." });

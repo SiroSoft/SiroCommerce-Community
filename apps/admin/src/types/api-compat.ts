@@ -2,6 +2,7 @@ import type { components as GeneratedComponents } from "./api";
 
 type Id = number;
 type Loose = {};
+export type OrderId = Id | string;
 
 export interface User extends Loose {
   id?: Id;
@@ -90,7 +91,7 @@ export interface Post extends Loose {
 }
 
 export interface Order extends Loose {
-  id: Id;
+  id: OrderId;
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded" | string;
   order_number?: string;
   customer?: User | null;

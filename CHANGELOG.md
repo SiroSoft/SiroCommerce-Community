@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-29] v0.3.8 order/catalog hotfixes
+
+### Fixed
+- Admin order detail accepts string/UUID order IDs without NaN.
+- Product detail ignores incomplete attribute rows instead of failing.
+- Storefront no-env scope defaults to the seeded `default/default/VND` demo scope.
+- Admin development CSP/refresh allow `127.0.0.1`.
+- `ADMIN_LOGIN_CODE` is documented in env example and runbook.
+
+### Verification
+- Backend 2,127, admin 644, storefront 748 tests; admin/storefront builds pass.
+- Guest cart add → reload → `/cart` smoke passes.
+
 ## [2026-11-29] v0.3.7 plugin batch 2 + catalog UX
 
 ### Added

@@ -91,8 +91,8 @@ export const fixtureCustomer: CustomerAdapter = {
 };
 
 function apiScope(): CommerceScope | undefined {
-  const scope = { store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID, channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID, locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en", currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "USD" };
-  return scope.store_id && scope.channel_id ? scope as CommerceScope : undefined;
+  const scope = { store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID ?? "default", channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID ?? "default", locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en", currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "VND" };
+  return scope as CommerceScope;
 }
 
 function idempotencyKey() { return `storefront-${Date.now()}-${Math.random().toString(36).slice(2)}`; }

@@ -21,6 +21,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { useOrders, useDeleteOrder } from "@/hooks/use-orders";
 import type { components } from "@/types/api";
+import type { OrderId } from "@/types/api-compat";
 
 type Order = components["schemas"]["Order"];
 type PaginationMeta = components["schemas"]["PaginationMeta"];
@@ -38,7 +39,7 @@ const columnHelper = createColumnHelper<Order>();
 export function OrderTable({ onEdit, onCreate, onView, params, onParamsChange }: OrderTableProps) {
   const { t } = useI18n();
   const { sorting, handleSortingChange } = useServerSorting(onParamsChange);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<OrderId | null>(null);
 
   const { orders, meta, isLoading, isError, error, refetch } = useOrders(params);
   const deleteMutation = useDeleteOrder();

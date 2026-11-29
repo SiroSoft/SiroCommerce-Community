@@ -12,19 +12,20 @@ import { useAuth } from "@/hooks/use-auth";
 import { canOperateMerchant, canUseRoute } from "@/modules/merchant/permissions";
 import api from "@/services/api";
 import { idempotencyKey } from "@/services/merchant.service";
+import type { OrderId } from "@/types/api-compat";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "The request was not accepted. Refresh before retrying.";
 }
 
-export function OrderPaymentProofPanel({ orderId }: { orderId: number }) {
+export function OrderPaymentProofPanel({ orderId }: { orderId: OrderId }) {
   const [payment, setPayment] = useState<Record<string, unknown> | null>(null);
   const [proof, setProof] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const load = () => {
     setLoading(true); setError(null);
-    api.get<{ data?: Record<string, unknown> }>(`/api/admin/orders/${orderId}`).then((res) => {
+    api.get<{ data?: Record<string, unknown> }>(`/api/admin/orders/${encodeURIComponent(String(orderId))}`).then((res) => {
       const order = (res.data as { data?: Record<string, unknown> }).data;
       const paymentObj = (order as Record<string, unknown>)?.payment as Record<string, unknown> | undefined;
       const pid = (order as Record<string, unknown>)?.payment_id ?? paymentObj?.id;
@@ -35,7 +36,7 @@ export function OrderPaymentProofPanel({ orderId }: { orderId: number }) {
         if (p && (p as Record<string, unknown>).proof_reference) setProof({ reference: (p as Record<string, unknown>).proof_reference, url: (p as Record<string, unknown>).proof_url });
         else {
           // try payment_proofs via order
-          api.get<{ data?: Record<string, unknown>[] }>(`/api/admin/orders/${orderId}/timeline`).then((t) => {
+          api.get<{ data?: Record<string, unknown>[] }>(`/api/admin/orders/${encodeURIComponent(String(orderId))}/timeline`).then((t) => {
             const ev = (t.data as { data?: unknown }).data;
             const arr = Array.isArray(ev) ? ev : [];
             const pr = arr.find((e) => typeof (e as Record<string, unknown>).event_type === 'string' && String((e as Record<string, unknown>).event_type).includes('proof'));
@@ -64,7 +65,7 @@ export function OrderPaymentProofPanel({ orderId }: { orderId: number }) {
   );
 }
 
-export function OrderTimelinePanel({ orderId }: { orderId: number }) {
+export function OrderTimelinePanel({ orderId }: { orderId: OrderId }) {
   const [events, setEvents] = useState<Record<string, unknown>[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
@@ -73,7 +74,7 @@ export function OrderTimelinePanel({ orderId }: { orderId: number }) {
     setLoading(true);
     setError(null);
     api
-      .get<{ data: unknown }>(`/api/admin/orders/${orderId}/timeline`)
+      .get<{ data: unknown }>(`/api/admin/orders/${encodeURIComponent(String(orderId))}/timeline`)
       .then((res) => {
         const raw = res.data.data;
         setEvents(Array.isArray(raw) ? raw : Array.isArray((raw as { events?: unknown })?.events) ? ((raw as { events: Record<string, unknown>[] }).events) : []);
@@ -120,7 +121,7 @@ export function OrderTimelinePanel({ orderId }: { orderId: number }) {
   );
 }
 
-export function OrderRefundLinesPanel({ orderId }: { orderId: number }) {
+export function OrderRefundLinesPanel({ orderId }: { orderId: OrderId }) {
   const { user } = useAuth();
   const canRefund = canUseRoute(user, ["owner", "admin", "finance"]);
   const [linesRaw, setLinesRaw] = useState('[{"line_id":"","qty":1}]');
@@ -153,7 +154,7 @@ export function OrderRefundLinesPanel({ orderId }: { orderId: number }) {
     setError(null);
     try {
       await api.post(
-        `/api/admin/orders/${orderId}/refund-lines`,
+        `/api/admin/orders/${encodeURIComponent(String(orderId))}/refund-lines`,
         { lines, ...(reason.trim() ? { reason: reason.trim() } : {}) },
         { idempotencyKey: idempotencyKey() },
       );
@@ -204,7 +205,7 @@ export function OrderRefundLinesPanel({ orderId }: { orderId: number }) {
   );
 }
 
-export function OrderReturnPanel({ orderId }: { orderId: number }) {
+export function OrderReturnPanel({ orderId }: { orderId: OrderId }) {
   const { user } = useAuth();
   const canReturn = canOperateMerchant(user, "orders");
   const [fulfillmentId, setFulfillmentId] = useState("");
@@ -293,7 +294,7 @@ export function OrderReturnPanel({ orderId }: { orderId: number }) {
   );
 }
 
-export function OrderDownloadPanel({ orderId }: { orderId: number }) {
+export function OrderDownloadPanel({ orderId }: { orderId: OrderId }) {
   const { user } = useAuth();
   const canDownload = canOperateMerchant(user, "orders");
   const [assetId, setAssetId] = useState("");
@@ -316,7 +317,7 @@ export function OrderDownloadPanel({ orderId }: { orderId: number }) {
     setStatus("Working...");
     try {
       await api.post(
-        `/api/admin/orders/${orderId}/downloads`,
+        `/api/admin/orders/${encodeURIComponent(String(orderId))}/downloads`,
         { asset_id: assetId.trim(), order_id: String(orderId) },
         { idempotencyKey: idempotencyKey() },
       );

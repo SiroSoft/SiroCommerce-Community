@@ -19,8 +19,8 @@ export function canTransitionOrder(from: OrderStatus | string | null | undefined
   return !!from && !!to && (orderTransitions[from] ?? []).includes(to);
 }
 
-export function dedupeIds(ids: readonly (number | null | undefined)[]) {
-  return [...new Set(ids.filter((id): id is number => Number.isInteger(id)))];
+export function dedupeIds(ids: readonly (string | number | null | undefined)[]) {
+  return [...new Set(ids.filter((id): id is string | number => (typeof id === "string" && id !== "") || Number.isInteger(id)))];
 }
 
 export function inventoryAvailable(onHand: number, reserved: number, available?: number | null) {

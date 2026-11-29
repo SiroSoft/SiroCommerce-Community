@@ -47,6 +47,9 @@ beforeEach(() => {
     if (path === "/api/admin/orders/11") return body(order);
     if (path === "/api/v2/payments/pay-1/status") return body({ id: "pay-1", provider: "stripe", state: "captured", proof_reference: "BANK-REF", proof_url: "https://cdn.test/proof.png" });
     if (path === "/api/admin/orders/11/timeline") return body([{ id: "ev-1", event_type: "order.created", created_at: "2026-06-01T10:00:00Z", actor: "system" }]);
+    if (path === "/api/orders/order-uuid-01") return body({ ...order, id: "order-uuid-01" });
+    if (path === "/api/admin/orders/order-uuid-01") return body({ ...order, id: "order-uuid-01" });
+    if (path === "/api/admin/orders/order-uuid-01/timeline") return body([]);
     return body({});
   });
   apiMock.post.mockImplementation((path: string) => {
@@ -70,6 +73,13 @@ describe("order detail route", () => {
     expect(screen.getByText(/Store pickup at/)).toBeVisible();
     expect(await screen.findByText(/BANK-REF/)).toBeVisible();
     expect(await screen.findByText("order.created")).toBeVisible();
+  });
+
+  it("loads a string order id without converting it to NaN", async () => {
+    renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "order-uuid-01" }) }));
+    expect(await screen.findByText("Order #order-uuid-01")).toBeVisible();
+    expect(apiMock.get).toHaveBeenCalledWith("/api/orders/order-uuid-01");
+    expect(apiMock.get).not.toHaveBeenCalledWith("/api/orders/NaN");
   });
 
   it("transitions and cancels the order through backend-authoritative routes", async () => {

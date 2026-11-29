@@ -122,6 +122,8 @@ APP_URL=https://ecommerce.sirophp.com
 APP_LOCALE=vi
 APP_FALLBACK_LOCALE=en
 JWT_SECRET=<at-least-32-random-characters>
+# Owner/admin console access code; POST /api/admin/auth/login returns 503 when empty.
+ADMIN_LOGIN_CODE=<numeric-access-code>
 FE_SHARED_SECRET=<random-frontend-trust-secret>
 
 DB_CONNECTION=mysql
@@ -315,14 +317,16 @@ state before declaring the release ready.
 
 ## 14. Admin Access
 
-Admin is intentionally bound to `127.0.0.1:3005` until a separate approved
-admin hostname and certificate are configured. For temporary operator access:
+Admin is served at `/admin` on the ecommerce host and requires the owner/admin
+account plus `ADMIN_LOGIN_CODE` (`POST /api/admin/auth/login`). For local/operator
+debugging, the container still binds `127.0.0.1:3005`; use the SSH tunnel only
+when needed:
 
 ```bash
 ssh -L 3005:127.0.0.1:3005 <deploy-user>@<server>
 ```
 
-Then open `http://127.0.0.1:3005` locally. Do not expose port `3005` directly.
+Do not expose port `3005` directly.
 
 ## 15. Release Switch and Rollback
 

@@ -253,6 +253,18 @@ describe("generated catalog adapter", () => {
     await expect(catalog.listProducts()).rejects.toMatchObject({ status: 503, message: "The catalog service is unavailable." });
   });
 
+  it("falls back to the seeded default store/channel in VND when scope env is absent", async () => {
+    const transport = vi.fn(async (_input: URL | RequestInfo, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      expect(headers.get("X-Store-Id")).toBe("default");
+      expect(headers.get("X-Channel-Id")).toBe("default");
+      expect(headers.get("X-Currency")).toBe("VND");
+      return response({ success: true, message: "ok", data: [], meta: {} });
+    });
+    await createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport }).listProducts();
+    expect(transport).toHaveBeenCalledOnce();
+  });
+
   it("uses the supported bounded first-page result limit", async () => {
     const transport = vi.fn(async (input: URL | RequestInfo) => {
       expect(String(input)).toContain("page=1&per_page=100");
@@ -277,9 +289,40 @@ describe("generated catalog adapter", () => {
       expect(init?.signal).toBe(signal);
       return response({ success: true, message: "ok", data: { slug: "limited/edition", name: "Limited edition" }, meta: {} });
     });
-    const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport });
+    const catalog = createApiCatalog({
+      baseUrl: "https://api.example.test",
+      fetch: transport,
+      scope: { store_id: "store", channel_id: "web", locale: "en", currency: "USD" },
+    });
 
     await expect(catalog.getProduct("limited/edition", signal)).resolves.toMatchObject({ slug: "limited/edition", name: "Limited edition" });
+  });
+
+  it("drops incomplete attributes instead of failing the product detail", async () => {
+    const transport = vi.fn(async () => response({
+      success: true,
+      message: "ok",
+      data: {
+        id: "p-attrs",
+        name: "Attribute product",
+        slug: "attribute-product",
+        status: "active",
+        price: 1000,
+        currency: "VND",
+        attributes: [
+          { name: "Material", value: "Steel" },
+          { value: "Missing name" },
+          { name: "", value: "Empty name" },
+          { name: "Size", value: 5 },
+        ],
+      },
+      meta: {},
+    }));
+    const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport });
+    await expect(catalog.getProduct("attribute-product")).resolves.toMatchObject({
+      slug: "attribute-product",
+      attributes: [{ name: "Material", value: "Steel" }],
+    });
   });
 
   it("maps the default variant id for a simple product (T-verify-3 fix)", async () => {

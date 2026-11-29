@@ -6,6 +6,8 @@ import { RequestCoordinator, ApiClientError } from "@sirocommerce/api-client";
 const ALLOWED_ORIGINS = [
   "http://localhost:3005",
   "http://localhost:8090",
+  "http://127.0.0.1:3005",
+  "http://127.0.0.1:8090",
   ...(process.env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? []),
 ].map((origin) => {
   try { return new URL(origin).origin; } catch { return undefined; }

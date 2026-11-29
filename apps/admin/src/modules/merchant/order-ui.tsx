@@ -22,6 +22,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { ApiState, PermissionState } from "./api-state";
 import { canOperateMerchant, canUseRoute } from "./permissions";
 import type { components } from "@/types/api";
+import type { OrderId } from "@/types/api-compat";
 import { canTransitionOrder, dedupeIds, orderTransitions } from "./contracts";
 
 type Order = components["schemas"]["Order"];
@@ -32,7 +33,7 @@ export function OrderList() {
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const create = useCreateOrder();
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<OrderId[]>([]);
   const [target, setTarget] = useState<Order["status"]>("confirmed");
   const [bulkConfirmation, setBulkConfirmation] = useState<{ description: string; run: () => void } | null>(null);
   const [bulkSummary, setBulkSummary] = useState<{ succeeded: number; failed: number } | null>(null);
@@ -58,8 +59,8 @@ export function OrderList() {
   const canOperate = canOperateMerchant(user, "orders");
   const visibleIds = dedupeIds(query.orders.map((order) => order.id));
   const selectedVisible = selected.filter((id) => visibleIds.includes(id));
-  const eligible = query.orders.filter((order) => selectedVisible.includes(order.id ?? -1)).every((order) => canTransitionOrder(order.status, target));
-  const toggle = (id: number) => setSelected((ids) => ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]);
+  const eligible = query.orders.filter((order) => selectedVisible.includes(order.id ?? "")).every((order) => canTransitionOrder(order.status, target));
+  const toggle = (id: OrderId) => setSelected((ids) => ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]);
   const toggleAll = () => setSelected(selectedVisible.length === visibleIds.length ? [] : visibleIds);
   const useBulkEndpoint = canOperateMerchant(user, "admin_workbench");
   const runBulk = () => {
@@ -116,7 +117,7 @@ function Timeline({ order }: { order: Order }) {
   return <div className="space-y-4" aria-label="Order status timeline">{stages.map((stage, index) => <div key={stage} className="flex items-start gap-3"><div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${index <= current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{index < current ? <Check className="h-4 w-4" /> : index === 0 ? <Clock3 className="h-4 w-4" /> : index === 3 ? <Truck className="h-4 w-4" /> : <PackageCheck className="h-4 w-4" />}</div><div><p className="font-medium capitalize">{stage}</p><p className="text-xs text-muted-foreground">{index <= current ? "Current order status" : "Not reached"}</p></div></div>)}<p className="border-t pt-3 text-xs text-muted-foreground">Full audit event history lives in the timeline panel below.</p></div>;
 }
 
-export function OrderDetail({ id }: { id: number }) {
+export function OrderDetail({ id }: { id: OrderId }) {
   const query = useOrder(id);
   const { user } = useAuth();
   const [message, setMessage] = useState("");

@@ -7,7 +7,7 @@ export const dynamicParams = true;
 
 export default async function OrderDetailRoute({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const orderId = Number(id);
+  const orderId = id;
   return (
     <div className="space-y-5">
       <OrderDetail id={orderId} />

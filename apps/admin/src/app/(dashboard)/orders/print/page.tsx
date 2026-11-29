@@ -120,7 +120,7 @@ function PrintView() {
       return;
     }
     setState("loading");
-    void Promise.all(ids.map((id) => ordersService.get(Number(id)).catch(() => null))).then((results) => {
+    void Promise.all(ids.map((id) => ordersService.get(id).catch(() => null))).then((results) => {
       if (cancelled) return;
       setOrders(results.filter((order): order is Exclude<typeof order, null> => order !== null).map((order) => order as unknown as PrintOrder));
       setState("ready");

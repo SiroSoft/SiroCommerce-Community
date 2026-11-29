@@ -16,14 +16,14 @@ const scriptSrc = [
 const connectSrc = [
   "'self'",
   "https:",
-  ...(isDevelopment ? ["http://localhost:*", "ws://localhost:*"] : []),
+  ...(isDevelopment ? ["http://localhost:*", "http://127.0.0.1:*", "ws://localhost:*", "ws://127.0.0.1:*"] : []),
 ];
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src ${scriptSrc.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${isDevelopment ? " http://localhost:* http://127.0.0.1:*" : ""}`,
   "font-src 'self' data:",
   "frame-src 'self' https://challenges.cloudflare.com",
   `connect-src ${connectSrc.join(" ")}`,

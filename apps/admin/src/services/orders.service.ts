@@ -1,5 +1,6 @@
 import api from "./api";
 import type { components } from "@/types/api";
+import type { OrderId } from "@/types/api-compat";
 import type { OrderTransitionRequest } from "@sirocommerce/api-client/generated";
 
 export interface OrderCancelRequest { reason?: string; }
@@ -21,8 +22,8 @@ export const ordersService = {
     return res.data;
   },
 
-  async get(id: number) {
-    const res = await api.get<components["schemas"]["SuccessResponse_Order"]>(`/api/orders/${id}`);
+  async get(id: OrderId) {
+    const res = await api.get<components["schemas"]["SuccessResponse_Order"]>(`/api/orders/${encodeURIComponent(String(id))}`);
     return res.data.data;
   },
 
@@ -31,13 +32,13 @@ export const ordersService = {
     return res.data.data;
   },
 
-  async update(id: number, data: components["schemas"]["UpdateOrderRequest"]) {
-    const res = await api.put<components["schemas"]["SuccessResponse_Order"]>(`/api/orders/${id}`, data);
+  async update(id: OrderId, data: components["schemas"]["UpdateOrderRequest"]) {
+    const res = await api.put<components["schemas"]["SuccessResponse_Order"]>(`/api/orders/${encodeURIComponent(String(id))}`, data);
     return res.data.data;
   },
 
-  async delete(id: number) {
-    await api.delete(`/api/orders/${id}`);
+  async delete(id: OrderId) {
+    await api.delete(`/api/orders/${encodeURIComponent(String(id))}`);
   },
 
   async bulkTransition(input: { ids: string[]; to: string; reason?: string }, idempotencyKey: string) {
@@ -45,29 +46,29 @@ export const ordersService = {
     return res.data.data;
   },
 
-  async transition(id: number, data: OrderTransitionRequest, idempotencyKey: string) {
-    const res = await api.post<components["schemas"]["SuccessResponse_Order"]>(`/api/admin/orders/${id}/transition`, data, { idempotencyKey });
+  async transition(id: OrderId, data: OrderTransitionRequest, idempotencyKey: string) {
+    const res = await api.post<components["schemas"]["SuccessResponse_Order"]>(`/api/admin/orders/${encodeURIComponent(String(id))}/transition`, data, { idempotencyKey });
     return res.data.data;
   },
 
-  async cancel(id: number, data: OrderCancelRequest = {}, idempotencyKey: string) {
-    const res = await api.post<{ data: { id?: string; state?: string; status?: string; message?: string } }>(`/api/admin/orders/${id}/cancel`, data, { idempotencyKey });
+  async cancel(id: OrderId, data: OrderCancelRequest = {}, idempotencyKey: string) {
+    const res = await api.post<{ data: { id?: string; state?: string; status?: string; message?: string } }>(`/api/admin/orders/${encodeURIComponent(String(id))}/cancel`, data, { idempotencyKey });
     return res.data.data;
   },
 
-  async refund(id: number, data: OrderRefundRequest, idempotencyKey: string) {
+  async refund(id: OrderId, data: OrderRefundRequest, idempotencyKey: string) {
     if (!Number.isInteger(data.amount_minor) || data.amount_minor <= 0) throw new Error("Refund amount must be a positive integer in minor units.");
-    const res = await api.post<{ data: { id?: string; state?: string; status?: string; message?: string } }>(`/api/admin/orders/${id}/refund`, data, { idempotencyKey });
+    const res = await api.post<{ data: { id?: string; state?: string; status?: string; message?: string } }>(`/api/admin/orders/${encodeURIComponent(String(id))}/refund`, data, { idempotencyKey });
     return res.data.data;
   },
 
-  async refundRemaining(id: number, reason: string | undefined, idempotencyKey: string) {
-    const res = await api.post<{ data: { id?: string; state?: string; status?: string; message?: string } }>(`/api/admin/orders/${id}/refund-remaining`, reason ? { reason } : {}, { idempotencyKey });
+  async refundRemaining(id: OrderId, reason: string | undefined, idempotencyKey: string) {
+    const res = await api.post<{ data: { id?: string; state?: string; status?: string; message?: string } }>(`/api/admin/orders/${encodeURIComponent(String(id))}/refund-remaining`, reason ? { reason } : {}, { idempotencyKey });
     return res.data.data;
   },
 
-  async refundToCredit(id: number, reason: string | undefined, idempotencyKey: string) {
-    const res = await api.post<{ data: { order?: { id?: string; state?: string }; credit?: { id?: string; code?: string; balance_minor?: number } } }>(`/api/admin/orders/${id}/refund-to-credit`, reason ? { reason } : {}, { idempotencyKey });
+  async refundToCredit(id: OrderId, reason: string | undefined, idempotencyKey: string) {
+    const res = await api.post<{ data: { order?: { id?: string; state?: string }; credit?: { id?: string; code?: string; balance_minor?: number } } }>(`/api/admin/orders/${encodeURIComponent(String(id))}/refund-to-credit`, reason ? { reason } : {}, { idempotencyKey });
     return res.data.data;
   },
 

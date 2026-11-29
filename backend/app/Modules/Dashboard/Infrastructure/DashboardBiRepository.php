@@ -136,14 +136,15 @@ final class DashboardBiRepository implements DashboardBiReader
     {
         $rows = $this->rows(
             'SELECT ii.variant_id AS variant_id, COALESCE(MAX(p.name), MAX(pv.sku), ii.variant_id) AS name,'
-            . " COALESCE(MAX(pv.sku), '') AS sku, COALESCE(SUM(ii.on_hand - ii.reserved), 0) AS available"
+            . " COALESCE(MAX(pv.sku), '') AS sku, COALESCE(SUM(ii.on_hand - ii.reserved), 0) AS available,"
+            . ' CASE WHEN MAX(ii.low_threshold) > 0 THEN MAX(ii.low_threshold) ELSE 5 END AS threshold'
             . ' FROM inventory_items ii INNER JOIN product_variants pv ON pv.id = ii.variant_id'
             . ' INNER JOIN products p ON p.id = pv.product_id'
             . ' WHERE p.store_id = ? AND p.channel_id = ?'
             . ' GROUP BY ii.variant_id'
-            . ' HAVING SUM(ii.on_hand - ii.reserved) <= ?'
+            . ' HAVING SUM(ii.on_hand - ii.reserved) <= CASE WHEN MAX(ii.low_threshold) > 0 THEN MAX(ii.low_threshold) ELSE 5 END'
             . ' ORDER BY SUM(ii.on_hand - ii.reserved) ASC, ii.variant_id ASC LIMIT 10',
-            [$scope->storeId, $scope->channelId, self::LOW_STOCK_THRESHOLD],
+            [$scope->storeId, $scope->channelId],
         );
         $items = [];
         foreach ($rows as $row) {
@@ -152,9 +153,53 @@ final class DashboardBiRepository implements DashboardBiReader
                 'name' => Arr::str($row, 'name'),
                 'sku' => Arr::str($row, 'sku'),
                 'available' => Arr::int($row, 'available'),
+                'threshold' => Arr::int($row, 'threshold', 5),
             ];
         }
         return $items;
+    }
+
+    public function todayOrders(CommerceScope $scope, int $limit = 5): array
+    {
+        $rows = $this->rows(
+            'SELECT id, number, state, currency, grand_total_minor AS total_minor, created_at'
+            . ' FROM orders WHERE created_at >= ? AND created_at <= ? AND store_id = ? AND channel_id = ?'
+            . ' ORDER BY created_at DESC, id DESC LIMIT ' . max(1, min(20, $limit)),
+            [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59'), $scope->storeId, $scope->channelId],
+        );
+        return array_map(static fn (array $row): array => [
+            'id' => Arr::str($row, 'id'),
+            'number' => Arr::str($row, 'number'),
+            'state' => Arr::str($row, 'state'),
+            'currency' => strtoupper(Arr::str($row, 'currency', 'VND')),
+            'total_minor' => Arr::int($row, 'total_minor'),
+            'created_at' => Arr::str($row, 'created_at'),
+        ], $rows);
+    }
+
+    public function topCustomers(string $from, string $to, CommerceScope $scope, int $limit = 5): array
+    {
+        $rows = $this->rows(
+            'SELECT COALESCE(NULLIF(customer_id, \'\'), NULLIF(guest_email, \'\'), \'\') AS customer_key,'
+            . ' COALESCE(MAX(customer_id), \'\') AS customer_id, COUNT(*) AS orders, COALESCE(SUM(grand_total_minor), 0) AS revenue_minor'
+            . ' FROM orders WHERE created_at >= ? AND created_at <= ? AND state NOT IN (?, ?) AND store_id = ? AND channel_id = ?'
+            . ' GROUP BY customer_key ORDER BY revenue_minor DESC, orders DESC LIMIT ' . max(1, min(20, $limit)),
+            [$from, $to, ...self::EXCLUDED_ORDER_STATES, $scope->storeId, $scope->channelId],
+        );
+        $customers = [];
+        foreach ($rows as $row) {
+            $key = Arr::str($row, 'customer_key');
+            if ($key === '') continue;
+            $customerId = Arr::str($row, 'customer_id');
+            $customers[] = [
+                'customer_id' => $customerId,
+                'customer_ref' => substr(hash('sha256', $key), 0, 12),
+                'name' => $customerId !== '' ? 'Customer ' . substr($customerId, 0, 8) : 'Guest customer',
+                'orders' => Arr::int($row, 'orders'),
+                'revenue_minor' => Arr::int($row, 'revenue_minor'),
+            ];
+        }
+        return $customers;
     }
 
     public function ops(CommerceScope $scope): array

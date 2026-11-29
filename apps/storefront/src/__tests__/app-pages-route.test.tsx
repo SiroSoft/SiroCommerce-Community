@@ -230,6 +230,13 @@ describe("cart add route", () => {
     expect(cartServer.addVariantToCart).toHaveBeenCalledWith("sku-1", 2, "slot-1");
   });
 
+  it("redirects Buy Now to one-page checkout after adding the item", async () => {
+    const { POST } = await import("@/app/cart/add/route");
+    const response = await POST(post("product_id=sku-1&quantity=1&redirect=checkout"));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://shop.example.test/checkout?added=1");
+  });
+
   it("clamps quantity and ignores placeholder variants", async () => {
     const { POST } = await import("@/app/cart/add/route");
     let response = await POST(post("product_id=sku-1&quantity=500"));

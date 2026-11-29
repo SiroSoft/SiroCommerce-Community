@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ProductDecisionPanel } from "@/components/ProductDecisionPanel";
 import { products } from "@/services/catalog";
@@ -17,6 +17,10 @@ describe("product decision panel", () => {
     expect(new FormData(form).get("product_id")).toBe("p-1");
     expect(new FormData(form).get("quantity")).toBe("2");
     expect(form.getAttribute("action")).toBe("/cart/add");
+    expect(new FormData(form).get("redirect")).toBeNull();
+    const buyNow = within(form).getByRole("button", { name: "Buy now" });
+    expect(buyNow.closest("form")).toBe(form);
+    expect(buyNow.getAttribute("formaction")).toBe("/cart/add?redirect=checkout");
   });
 
   it("keeps unsupported options and fulfillment provider-neutral", () => {

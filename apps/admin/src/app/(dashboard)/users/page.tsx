@@ -21,6 +21,9 @@ type User = components["schemas"]["User"];
 export default function UsersPage() {
   const { t } = useI18n();
   const [search, setSearch] = useState("");
+  const [role, setRole] = useState("");
+  const [status, setStatus] = useState("");
+  const [exporting, setExporting] = useState(false);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<string | undefined>(undefined);
   const [order, setOrder] = useState<string | undefined>(undefined);
@@ -37,6 +40,8 @@ export default function UsersPage() {
   const params = {
     page,
     search: search.trim() || undefined,
+    role: role || undefined,
+    status: status || undefined,
     per_page: 10,
     sort,
     order,
@@ -97,24 +102,34 @@ export default function UsersPage() {
     }
   }, [bulkDeletePending, selectedIds, refetch, t]);
 
-  const handleExport = useCallback(() => {
-    toast({ title: t("users.exportStarted"), description: `${users.length} ${t("users.exportStartedDescription")}` });
-    const blob = new Blob([usersToCsv(users)], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `users-export-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [users]);
+  const handleExport = useCallback(async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const { usersService } = await import("@/services/users.service");
+      const rows = await usersService.listAll({ search: search.trim() || undefined, role: role || undefined, status: status || undefined });
+      const blob = new Blob([usersToCsv(rows)], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `users-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast({ title: t("users.exportStarted"), description: `${rows.length} filtered users exported.` });
+    } catch {
+      toast({ title: "Export failed", description: "Could not export the filtered users.", variant: "destructive" });
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, role, search, status, t]);
 
   return (
     <CapabilityGate capability="users">
     <div className="space-y-4">
       <PageHeader title={t("users.title")} description={t("users.title")}>
-        <Button variant="outline" onClick={handleExport}>
+        <Button variant="outline" onClick={() => void handleExport()} disabled={exporting}>
           <Download className="mr-2 h-4 w-4" />
-          {t("common.export")}
+          {exporting ? "Exporting..." : t("common.export")}
         </Button>
         <Button onClick={() => setShowCreate(true)}>
           <Plus className="mr-2 h-4 w-4" />
@@ -122,7 +137,7 @@ export default function UsersPage() {
         </Button>
       </PageHeader>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-end gap-2" aria-label="User filters">
         <SearchInput
           value={search}
           onChange={(v) => {
@@ -131,13 +146,20 @@ export default function UsersPage() {
           }}
           placeholder={t("common.search") + " " + t("users.title") + "..."}
         />
-        {selectedIds.length > 0 && (
-          <Button variant="destructive" size="sm" onClick={handleBulkDelete}>
-            <Trash2 className="mr-2 h-4 w-4" />
-            {t("common.delete")} ({selectedIds.length})
-          </Button>
-        )}
+        <label className="grid gap-1 text-sm">Role<select className="h-10 rounded-md border bg-background px-3" value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }} aria-label="Filter users by role"><option value="">All roles</option>{["owner", "admin", "finance", "support", "marketer", "viewer", "customer"].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">Status<select className="h-10 rounded-md border bg-background px-3" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Filter users by status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select></label>
+        <Button size="sm" variant="ghost" onClick={() => { setRole("admin"); setStatus(""); setPage(1); }}>Admins</Button>
+        <Button size="sm" variant="ghost" onClick={() => { setStatus("active"); setRole(""); setPage(1); }}>Active</Button>
+        <Button size="sm" variant="ghost" onClick={() => { setSearch(""); setRole(""); setStatus(""); setPage(1); }}>Reset</Button>
       </div>
+
+      {selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border p-3" role="region" aria-label="User bulk actions">
+          <span className="text-sm font-medium">{selectedIds.length} selected</span>
+          <Button variant="destructive" size="sm" onClick={handleBulkDelete}><Trash2 className="mr-2 h-4 w-4" />{t("common.delete")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => setSelectedIds([])}>Clear</Button>
+        </div>
+      )}
 
       <UserTable
         onEdit={handleEdit}

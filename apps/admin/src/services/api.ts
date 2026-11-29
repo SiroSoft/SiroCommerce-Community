@@ -40,8 +40,8 @@ function defaultHeaders(): Record<string, string> {
     store_id: localStorage.getItem("siro_store_id") || "default",
     channel_id: localStorage.getItem("siro_channel_id") || "default",
     locale: localStorage.getItem("siro_locale") || "en",
-    currency: localStorage.getItem("siro_currency") || "VND",
-  } : { store_id: "default", channel_id: "default", locale: "en", currency: "VND" };
+    currency: localStorage.getItem("siro_currency") || "USD",
+  } : { store_id: "default", channel_id: "default", locale: "en", currency: "USD" };
   headers["X-Store-Id"] = scope.store_id;
   headers["X-Channel-Id"] = scope.channel_id;
   headers["X-Locale"] = scope.locale;

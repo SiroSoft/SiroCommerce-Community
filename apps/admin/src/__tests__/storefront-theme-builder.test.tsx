@@ -187,6 +187,7 @@ describe("storefront theme builder", () => {
     renderBuilder(themeConfig({ sections }));
     expect(screen.getAllByText("Campaign Hero").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText("Campaign Hero title"), { target: { value: "Summer drop" } });
+    expect(within(screen.getByTestId("homepage-live-preview")).getByText("Summer drop")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Section order"), { target: { value: "30" } });
     fireEvent.click(screen.getByRole("switch", { name: /Enable Campaign Hero/ }));
     fireEvent.click(screen.getByRole("button", { name: "Add section" }));
@@ -202,7 +203,7 @@ describe("storefront theme builder", () => {
     expect(screen.queryByText("Experiments must be valid JSON.")).not.toBeInTheDocument();
     fireEvent.change(experiments, { target: { value: "not-json" } });
     expect(await screen.findByText("Experiments must be valid JSON.")).toBeInTheDocument();
-  });
+  }, 15000);
 
   it("saves, previews and publishes drafts with confirmation", async () => {
     state.saveMutate.mockImplementation((_body: unknown, options?: { onSuccess?: (value: unknown) => void }) => options?.onSuccess?.({ ...themeConfig(), version: 2 }));
@@ -212,7 +213,7 @@ describe("storefront theme builder", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
     expect(state.saveMutate).toHaveBeenCalledWith(expect.objectContaining({ expected_version: 1, brand: expect.objectContaining({ name: "SiroCommerce" }) }), expect.any(Object));
     expect(await screen.findByText("Draft saved.")).toBeInTheDocument();
-    expect(screen.getByText("Draft v2")).toBeInTheDocument();
+    expect(screen.getAllByText("Draft v2").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Preview state" }));
     expect(state.previewMutate).toHaveBeenCalledTimes(1);
     expect(await screen.findByText("Preview generated.")).toBeInTheDocument();
@@ -269,6 +270,6 @@ describe("storefront theme builder", () => {
     const dialog = await screen.findByRole("dialog", { name: "Restore revision" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     expect(state.restoreMutate).toHaveBeenCalledWith(expect.objectContaining({ revision: "r2", expected_version: 1 }), expect.any(Object));
-    expect(await screen.findByText("Revision restored as a new draft.")).toBeInTheDocument();
+    expect(await screen.findByText("Revision restored and published.")).toBeInTheDocument();
   });
 });

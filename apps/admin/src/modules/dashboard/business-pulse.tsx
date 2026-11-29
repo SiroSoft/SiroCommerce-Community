@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, ArrowRight, PackageSearch, RefreshCw, RotateCcw, ShoppingCart } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, PackageSearch, RefreshCw, RotateCcw, ShoppingCart, TrendingDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardBi } from "@/hooks/use-dashboard-bi";
 import { DASHBOARD_BI_RANGES, normalizeSalesBlocks } from "@/services/dashboard-bi.service";
-import { cn, formatMinor, formatNumber } from "@/lib/utils";
+import { cn, formatMinor, formatNumber, formatRelativeTime } from "@/lib/utils";
 import type { DashboardBi, DashboardBiRange, DashboardBiSalesBlock } from "@/types/dashboard";
 
 const FUNNEL_STAGES = [
@@ -20,11 +20,19 @@ const FUNNEL_STAGES = [
   { key: "orders", label: "Orders" },
 ] as const;
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Change({ value }: { value: number | null | undefined }) {
+  if (value === undefined || value === null || !Number.isFinite(value)) return <span className="text-xs text-muted-foreground">vs previous —</span>;
+  const positive = value >= 0;
+  const Icon = positive ? TrendingUp : TrendingDown;
+  return <span className={cn("inline-flex items-center gap-1 text-xs font-medium", positive ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")}><Icon className="h-3 w-3" aria-hidden="true" />{positive ? "+" : ""}{value.toFixed(1)}% vs previous</span>;
+}
+
+function Metric({ label, value, change }: { label: string; value: string; change?: number | null }) {
   return (
     <div className="rounded-lg border bg-muted/30 p-3">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 text-lg font-semibold tracking-tight">{value}</p>
+      {change !== undefined && <p className="mt-1"><Change value={change} /></p>}
     </div>
   );
 }
@@ -64,9 +72,9 @@ function SalesBlocks({ blocks }: { blocks: DashboardBiSalesBlock[] }) {
             <span className="text-xs text-muted-foreground">{formatNumber(block.orders)} orders</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Metric label="Gross sales" value={formatMinor(block.gross_minor, block.currency)} />
-            <Metric label="Orders" value={formatNumber(block.orders)} />
-            <Metric label="Average order value" value={formatMinor(block.aov_minor, block.currency)} />
+            <Metric label="Gross sales" value={formatMinor(block.gross_minor, block.currency)} change={block.gross_change_pct} />
+            <Metric label="Orders" value={formatNumber(block.orders)} change={block.orders_change_pct} />
+            <Metric label="Average order value" value={formatMinor(block.aov_minor, block.currency)} change={block.aov_change_pct} />
             <Metric label="Refunds" value={formatMinor(block.refunds_minor, block.currency)} />
           </div>
           <SalesTrend block={block} />
@@ -143,7 +151,7 @@ function TopProducts({ products, currency }: { products: DashboardBi["top_produc
 }
 
 function LowStock({ items }: { items: DashboardBi["low_stock"] }) {
-  if (items.length === 0) return <p className="text-sm text-muted-foreground">No variants at or below 5 units.</p>;
+  if (items.length === 0) return <p className="text-sm text-muted-foreground">No variants at or below their threshold.</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -151,7 +159,8 @@ function LowStock({ items }: { items: DashboardBi["low_stock"] }) {
           <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
             <th className="py-2 pr-2 font-medium">Variant</th>
             <th className="py-2 pr-2 font-medium">SKU</th>
-            <th className="py-2 text-right font-medium">Available</th>
+            <th className="py-2 pr-2 text-right font-medium">Available</th>
+            <th className="py-2 text-right font-medium">Threshold</th>
           </tr>
         </thead>
         <tbody>
@@ -163,11 +172,43 @@ function LowStock({ items }: { items: DashboardBi["low_stock"] }) {
                 </Link>
               </td>
               <td className="py-2 pr-2 text-muted-foreground">{item.sku || "—"}</td>
-              <td className="py-2 text-right font-medium">{formatNumber(item.available)}</td>
+              <td className="py-2 pr-2 text-right font-medium">{formatNumber(item.available)}</td>
+              <td className="py-2 text-right text-muted-foreground">{formatNumber(item.threshold ?? 5)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function TodayOrders({ orders }: { orders: NonNullable<DashboardBi["today_orders"]> }) {
+  if (orders.length === 0) return <p className="text-sm text-muted-foreground">No orders placed today.</p>;
+  return (
+    <div className="space-y-2">
+      {orders.map((order) => (
+        <Link key={order.id} href={`/orders/${encodeURIComponent(order.id)}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary/60 hover:bg-primary/5">
+          <div><p className="font-medium">#{order.number || order.id}</p><p className="text-xs text-muted-foreground">{order.state} · {formatRelativeTime(order.created_at)}</p></div>
+          <strong>{formatMinor(order.total_minor, order.currency)}</strong>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function TopCustomers({ customers, currency }: { customers: NonNullable<DashboardBi["top_customers"]>; currency: string }) {
+  if (customers.length === 0) return <p className="text-sm text-muted-foreground">No customer orders in this range.</p>;
+  return (
+    <div className="space-y-2">
+      {customers.map((customer) => (
+        <div key={customer.customer_ref} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+          <div>
+            <p className="font-medium">{customer.customer_id ? <Link className="hover:underline" href={`/users/${encodeURIComponent(customer.customer_id)}`}>{customer.name}</Link> : customer.name}</p>
+            <p className="text-xs text-muted-foreground">Ref {customer.customer_ref} · {formatNumber(customer.orders)} orders</p>
+          </div>
+          <strong>{formatMinor(customer.revenue_minor, currency)}</strong>
+        </div>
+      ))}
     </div>
   );
 }
@@ -273,6 +314,17 @@ export function BusinessPulse() {
               <section aria-label="Low stock" className="rounded-lg border p-4">
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Low stock</h3>
                 <LowStock items={data.low_stock} />
+              </section>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <section aria-label="Today orders" className="rounded-lg border p-4">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Today&apos;s orders</h3>
+                <TodayOrders orders={data.today_orders ?? []} />
+              </section>
+              <section aria-label="Top customers" className="rounded-lg border p-4">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Top customers</h3>
+                <TopCustomers customers={data.top_customers ?? []} currency={currency} />
               </section>
             </div>
           </div>

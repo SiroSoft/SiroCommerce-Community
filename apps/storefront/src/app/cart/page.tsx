@@ -63,7 +63,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
   const lines = snapshot?.lines ?? [];
   return <>
     <section className="page-intro"><p className="eyebrow">{copy.cartPageEyebrow}</p><h1>{copy.cartPageTitle}</h1><p>{copy.cartPageCopy}</p></section>
-    <PurchaseFlow initialStep="cart" initialCart={snapshot ? toDisplayCart(snapshot) : undefined} flash={notice} quoteMode={config.purchase.quoteMode} />
+    <PurchaseFlow initialStep="cart" initialCart={snapshot ? toDisplayCart(snapshot) : undefined} flash={notice} quoteMode={config.purchase.quoteMode} onePage />
     <Slot name="cart" data={{ lineVariantIds: rawLineVariantIds(snapshot), lineProductIds: lines.map((line) => line.productId) }} />
     {lines.length === 0 && <section className="sf-cart-empty-cta" aria-label={copy.continueShopping}><Link className="button" href="/search">{copy.continueShopping}</Link></section>}
     <Suspense fallback={null}><CartCrossSell exclude={lines.map((line) => line.productId)} /></Suspense>

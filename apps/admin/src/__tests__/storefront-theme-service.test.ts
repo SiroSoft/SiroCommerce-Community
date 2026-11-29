@@ -43,6 +43,14 @@ describe("storefrontThemeService", () => {
     expect(api.get).toHaveBeenCalledWith("/api/admin/storefront/config/export-theme");
   });
 
+  it("normalizes wrapper config responses to the flat ThemeConfig shape", async () => {
+    const config = { version: 1, theme: { key: "editorial", tokens: {} }, brand: { name: "Store" }, homepage: { sections: [] } };
+    api.get.mockResolvedValueOnce({ data: { data: { id: "cfg-1", status: "draft", version: 7, config } } });
+    await expect(storefrontThemeService.getConfig()).resolves.toMatchObject({ version: 7, theme: config.theme, brand: config.brand });
+    api.put.mockResolvedValueOnce({ data: { data: { id: "cfg-1", status: "draft", version: 8, config } } });
+    await expect(storefrontThemeService.saveDraft({ expected_version: 7 } as never, "draft-2")).resolves.toMatchObject({ version: 8 });
+  });
+
   it("validates the optional theme license block", () => {
     const theme = { schema: "siro.theme/1", id: "acme/editorial", name: "Editorial", version: "1.0.0", homepage: { sections: [{ id: "hero", type: "campaign_hero", order: 10 }] } };
     expect(validateThemePackage({ ...theme, license: { required: false, sku: null } }).ok).toBe(true);

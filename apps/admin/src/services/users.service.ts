@@ -1,5 +1,6 @@
 import api from "./api";
 import type { components } from "@/types/api";
+import { collectAllPages } from "./paginated";
 
 type User = components["schemas"]["User"];
 type PaginationMeta = components["schemas"]["PaginationMeta"];
@@ -13,6 +14,10 @@ export const usersService = {
   async list(params?: Record<string, unknown>) {
     const res = await api.get<UsersResponse>("/api/users", { params });
     return res.data;
+  },
+
+  async listAll(params: Record<string, unknown> = {}) {
+    return collectAllPages((page) => this.list({ ...params, page, per_page: 100 }));
   },
 
   async get(id: number) {

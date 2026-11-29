@@ -19,6 +19,15 @@ describe("purchase recovery UX", () => {
     await waitFor(() => expect(email).toHaveFocus());
   });
 
+  it("renders B2C one-page checkout without the quote step", () => {
+    window.history.replaceState({}, "", "/checkout");
+    render(<PurchaseFlow initialStep="checkout" onePage />);
+    expect(screen.queryByRole("navigation", { name: /purchase progress/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Cart items")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByText("Payment")).toBeInTheDocument();
+  });
+
   it("does not retry an unknown payment with the same attempt", async () => {
     window.history.replaceState({}, "", "/checkout?payment-unknown=1");
     render(<PurchaseFlow />);

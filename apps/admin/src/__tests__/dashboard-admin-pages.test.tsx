@@ -394,9 +394,9 @@ describe("users directory page", () => {
     renderWithProviders(<UsersPage />);
     await screen.findByText("Ada Admin");
     fireEvent.click(screen.getByRole("button", { name: /Export/ }));
-    expect(URL.createObjectURL).toHaveBeenCalled();
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
     fireEvent.click(screen.getByRole("checkbox", { name: "Select row" }));
-    fireEvent.click(await screen.findByRole("button", { name: /Delete \(1\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Delete$/ }));
     const dialog = await screen.findByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(apiMock.delete).toHaveBeenCalledWith("/api/users/1", expect.objectContaining({ idempotencyKey: expect.any(String) })));

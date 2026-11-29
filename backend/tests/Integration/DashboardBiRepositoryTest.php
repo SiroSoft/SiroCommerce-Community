@@ -125,6 +125,45 @@ final class DashboardBiRepositoryTest extends TestCase
         }
     }
 
+    public function testTopCustomersAndTodayOrdersAreScoped(): void
+    {
+        $this->order("cust-1-order", "VND", 500, "paid", "2026-09-20 10:00:00");
+        Order::query()->where("id", "cust-1-order")->update(["customer_id" => "customer-1"]);
+        $this->order("cust-1-order-2", "VND", 300, "paid", "2026-09-20 11:00:00");
+        Order::query()->where("id", "cust-1-order-2")->update(["customer_id" => "customer-1"]);
+        $this->order("guest-1", "VND", 100, "paid", "2026-09-20 12:00:00");
+        Order::query()->where("id", "guest-1")->update(["guest_email" => "guest@example.test"]);
+        $this->order("cancelled-customer", "VND", 999, "cancelled", "2026-09-20 12:00:00");
+        Order::query()->where("id", "cancelled-customer")->update(["customer_id" => "customer-1"]);
+
+        $customers = (new DashboardBiRepository())->topCustomers("2026-09-20 00:00:00", "2026-09-20 23:59:59", $this->scope);
+
+        self::assertSame("customer-1", $customers[0]["customer_id"]);
+        self::assertSame(2, $customers[0]["orders"]);
+        self::assertSame(800, $customers[0]["revenue_minor"]);
+        self::assertSame(1, $customers[1]["orders"]);
+
+        $this->order("today-1", "VND", 250, "paid", date("Y-m-d H:i:s"));
+        $today = (new DashboardBiRepository())->todayOrders($this->scope);
+        self::assertSame("today-1", $today[0]["id"]);
+        self::assertSame(250, $today[0]["total_minor"]);
+    }
+
+    public function testLowStockHonoursPerVariantThreshold(): void
+    {
+        $this->product("threshold-product", "Threshold", "threshold");
+        $this->variant("v-threshold", "threshold-product", "TH-1");
+        InventoryItem::query()->insert(["id" => "inv-threshold", "variant_id" => "v-threshold", "source_id" => "default", "on_hand" => 8, "reserved" => 0, "low_threshold" => 10]);
+        $this->variant("v-default", "threshold-product", "TH-2");
+        InventoryItem::query()->insert(["id" => "inv-default", "variant_id" => "v-default", "source_id" => "default", "on_hand" => 6, "reserved" => 0, "low_threshold" => 0]);
+
+        $items = (new DashboardBiRepository())->lowStock($this->scope);
+        $byId = [];
+        foreach ($items as $item) $byId[$item["variant_id"]] = $item;
+        self::assertSame(10, $byId["v-threshold"]["threshold"]);
+        self::assertArrayNotHasKey("v-default", $byId);
+    }
+
     public function testOpsCountsFailedPaymentsPendingRefundsDeadLettersAndOpenAlerts(): void
     {
         $this->order('ops-order', 'VND', 100, 'paid', '2026-09-20 10:00:00');

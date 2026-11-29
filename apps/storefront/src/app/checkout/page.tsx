@@ -11,5 +11,5 @@ export default async function CheckoutPage() {
   const copy = getCopy(await requestLocale()).purchase;
   const snapshot = await loadCartSnapshot();
   const config = await getConfiguredStorefrontConfig();
-  return <><section className="page-intro"><p className="eyebrow">{copy.checkoutPageEyebrow}</p><h1>{copy.checkoutPageTitle}</h1><p>{copy.checkoutPageCopy}</p></section><PurchaseFlowLazy initialStep="checkout" initialCart={snapshot ? toDisplayCart(snapshot) : undefined} quoteMode={config.purchase.quoteMode} /><Slot name="checkout" /></>;
+  return <><section className="page-intro"><p className="eyebrow">{copy.checkoutPageEyebrow}</p><h1>{copy.checkoutPageTitle}</h1><p>{copy.checkoutPageCopy}</p></section><PurchaseFlowLazy initialStep="checkout" initialCart={snapshot ? toDisplayCart(snapshot) : undefined} quoteMode={config.purchase.quoteMode} onePage /><Slot name="checkout" /></>;
 }

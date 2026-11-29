@@ -27,6 +27,12 @@ function payload(range = "7d") {
       orders: 2,
       aov_minor: 61700,
       refunds_minor: 1000,
+      previous_gross_minor: 100000,
+      previous_orders: 2,
+      previous_aov_minor: 50000,
+      gross_change_pct: 23.4,
+      orders_change_pct: 0,
+      aov_change_pct: 23.4,
       by_day: [
         { date: "2026-09-19", gross_minor: 23400, orders: 1 },
         { date: "2026-09-20", gross_minor: 100000, orders: 1 },
@@ -34,7 +40,9 @@ function payload(range = "7d") {
     },
     funnel: { sessions: 10, product_views: 6, add_to_cart: 3, checkout_started: 2, orders: 1 },
     top_products: [{ product_id: "p1", name: "Alpha", slug: "alpha", qty: 2, revenue_minor: 200 }],
-    low_stock: [{ variant_id: "v1", name: "Alpha small", sku: "SKU-A", available: 2 }],
+    top_customers: [{ customer_id: "c1", customer_ref: "abc123", name: "Customer c1", orders: 2, revenue_minor: 900 }],
+    today_orders: [{ id: "o1", number: "SO-1", state: "paid", currency: "VND", total_minor: 500, created_at: "2026-09-20T10:00:00Z" }],
+    low_stock: [{ variant_id: "v1", name: "Alpha small", sku: "SKU-A", available: 2, threshold: 3 }],
     ops: { failed_payments: 1, pending_refunds: 2, queue_dead_letters: 3, open_ops_alerts: 4 },
     generated_at: "2026-09-20T12:00:00Z",
   };
@@ -65,6 +73,9 @@ describe("dashboard business pulse", () => {
     expect(screen.getByText(formatMinor(61700, "VND"))).toBeVisible();
     expect(screen.getByText("Alpha")).toBeVisible();
     expect(screen.getByText("Alpha small")).toBeVisible();
+    expect(screen.getAllByText(/23.4% vs previous/).length).toBeGreaterThan(0);
+    expect(screen.getByText("Customer c1")).toBeVisible();
+    expect(screen.getByText("#SO-1")).toBeVisible();
     expect(screen.getByText("Dead letters")).toBeVisible();
     expect(screen.getByText("Open ops alerts")).toBeVisible();
     expect(screen.getAllByText("50%").length).toBeGreaterThan(0);
@@ -105,6 +116,6 @@ describe("dashboard business pulse", () => {
 
     expect(await screen.findByText("No sales in this range")).toBeVisible();
     expect(screen.getByText("No product sales in this range.")).toBeVisible();
-    expect(screen.getByText("No variants at or below 5 units.")).toBeVisible();
+    expect(screen.getByText("No variants at or below their threshold.")).toBeVisible();
   });
 });

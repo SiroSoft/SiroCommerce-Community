@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "@/layouts/user-nav";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { AdminScopeSwitcher } from "@/components/admin-scope-switcher";
 import { useI18n } from "@/providers/i18n-provider";
 import { cn } from "@/lib/utils";
 import { AdminGlobalSearch } from "@/components/admin-global-search";
@@ -51,6 +52,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
       </Button>
 
       <div className="flex-1" />
+
+      <AdminScopeSwitcher />
 
       <LocaleSwitcher />
 

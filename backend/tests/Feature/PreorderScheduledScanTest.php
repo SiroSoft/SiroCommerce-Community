@@ -59,6 +59,9 @@ final class PreorderScheduledScanTest extends TestCase
 
     private function createPluginTables(): void
     {
+        foreach (['ext_preorder_queue', 'ext_preorder_allocation_log', 'ext_preorder_cart_intents', 'ext_preorder_windows', 'ext_preorder_settings'] as $table) {
+            Schema::dropIfExists($table);
+        }
         // Minimal window table: the healing scan's nextQueueSeq() locks the
         // variant's window row, so the window table is part of the scan's
         // tables-present guard.

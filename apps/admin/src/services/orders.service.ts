@@ -1,6 +1,7 @@
 import api from "./api";
 import type { components } from "@/types/api";
 import type { OrderId } from "@/types/api-compat";
+import { collectAllPages } from "./paginated";
 import type { OrderTransitionRequest } from "@sirocommerce/api-client/generated";
 
 export interface OrderCancelRequest { reason?: string; }
@@ -20,6 +21,10 @@ export const ordersService = {
   async list(params?: Record<string, unknown>) {
     const res = await api.get<OrdersResponse>("/api/orders", { params });
     return res.data;
+  },
+
+  async listAll(params: Record<string, unknown> = {}) {
+    return collectAllPages((page) => this.list({ ...params, page, per_page: 100 }));
   },
 
   async get(id: OrderId) {

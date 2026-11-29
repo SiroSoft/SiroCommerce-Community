@@ -143,7 +143,7 @@ describe("purchase flow session restore", () => {
   });
 });
 
-function mount(path = "/cart", options: { quoteMode?: "required" | "auto" | "off" } = {}) {
+function mount(path = "/cart", options: { quoteMode?: "required" | "auto" | "off"; onePage?: boolean } = {}) {
   window.history.replaceState({}, "", path);
   return renderHook(() => usePurchaseFlow(options));
 }
@@ -248,6 +248,17 @@ describe("purchase flow hook", () => {
     await act(async () => { await result.current.placeOrder(); });
     expect(result.current.quote).toBeDefined();
     expect(result.current.order?.number).toBe("SO-100001");
+  });
+
+  it("one-page checkout skips quote even when the config requires it", async () => {
+    const { result } = mount("/checkout", { quoteMode: "required", onePage: true });
+    expect(result.current.quoteStepEnabled).toBe(false);
+    expect(result.current.steps).toEqual(["cart", "checkout", "order-result"]);
+    expect(result.current.step).toBe("checkout");
+    await act(async () => { await result.current.placeOrder(); });
+    expect(result.current.quote).toBeDefined();
+    expect(result.current.order?.number).toBe("SO-100001");
+    expect(result.current.step).toBe("order-result");
   });
 
   it("validates quantity and fails closed while offline", async () => {

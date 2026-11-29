@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-29] v0.3.9 dashboard, compare, datagrid and admin workflow
+
+### Added
+- Admin homepage builder with drag/drop ordering, live preview and draft/publish.
+- B2C one-page checkout; B2B quote flow remains available.
+- Operational dashboard KPI deltas, today's orders, top customers and low-stock thresholds.
+- Guest compare and Buy Now (core stopgap; batch 3 C1 plugin supersedes compare in v0.3.10).
+- Datagrid filters/presets, persistent bulk bars and export of all filtered results.
+- Admin scope selector and order action slide-over.
+
+### Verification
+- Internal backend 2,185; admin 648; storefront 752 tests.
+
 ## [2026-11-29] v0.3.8 order/catalog hotfixes
 
 ### Fixed

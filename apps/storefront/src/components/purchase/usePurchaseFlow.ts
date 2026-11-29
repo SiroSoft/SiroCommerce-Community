@@ -53,10 +53,10 @@ import {
   testMode,
 } from "./helpers";
 
-export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "required" }: { initialStep?: string; initialCart?: Cart; flash?: "added" | "updated" | "removed" | "failed"; quoteMode?: QuoteMode } = {}) {
+export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "required", onePage = false }: { initialStep?: string; initialCart?: Cart; flash?: "added" | "updated" | "removed" | "failed"; quoteMode?: QuoteMode; onePage?: boolean } = {}) {
   const { live: liveMode, fixture: fixtureMode, unavailable: checkoutUnavailable } = resolvePurchaseMode();
-  const quoteStepEnabled = quoteMode === "required";
-  const steps = quoteStepEnabled ? checkoutSteps : checkoutSteps.filter((item) => item !== "quote");
+  const quoteStepEnabled = !onePage && quoteMode === "required";
+  const steps = onePage ? ["cart", "checkout", "order-result"] : quoteStepEnabled ? checkoutSteps : checkoutSteps.filter((item) => item !== "quote");
   const defaultAddress = fixtureMode ? fixtureAddress : blankAddress;
   const [step, setStep] = useState(initialStep === "quote" && !quoteStepEnabled ? "checkout" : initialStep ?? "cart");
   const [quantity, setQuantity] = useState(1);
@@ -280,7 +280,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
   }, []);
 
   useEffect(() => {
-    if (quoteStepEnabled || step !== "checkout" || !cart || !addressComplete || (isPickup && !pickupPoint)) return;
+    if ((!onePage && quoteStepEnabled) || step !== "checkout" || !cart || !addressComplete || (isPickup && !pickupPoint)) return;
     const generation = flowGeneration.current;
     const timer = window.setTimeout(() => {
       if (actionInFlight.current) return;
@@ -295,7 +295,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     }, 400);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteStepEnabled, step, cart, addressComplete, address.name, address.line1, address.city, address.country, address.postal_code, shippingMethod, isPickup, pickupPoint, voucher?.code, giftKey]);
+  }, [onePage, quoteStepEnabled, step, cart, addressComplete, address.name, address.line1, address.city, address.country, address.postal_code, shippingMethod, isPickup, pickupPoint, voucher?.code, giftKey]);
 
   function navigate(next: string) {
     userNavigated.current = true;
@@ -722,7 +722,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     const query = orderQuery.trim().toLowerCase();
     return (!query || item.number.toLowerCase().includes(query) || item.id.toLowerCase().includes(query)) && (orderStatus === "all" || item.status === orderStatus);
   });
-  const actionLabel = step === "cart" ? copy.purchase.primaryCart : step === "quote" ? copy.purchase.primaryQuote : step === "checkout" ? (checkoutUnavailable || liveMode ? copy.purchase.unavailableTitle : copy.purchase.primaryCheckout) : copy.purchase.primaryDefault;
+  const actionLabel = step === "cart" ? (onePage ? copy.purchase.continueToCheckout : copy.purchase.primaryCart) : step === "quote" ? copy.purchase.primaryQuote : step === "checkout" ? (checkoutUnavailable || liveMode ? copy.purchase.unavailableTitle : copy.purchase.primaryCheckout) : copy.purchase.primaryDefault;
   const runPrimaryAction = () => { if (step === "cart") void addToCart(); else if (step === "quote") void createQuote(); else if (step === "checkout") void placeOrder(); };
   const stepLabel = (name: string) => copy.purchase.stepNames[name as keyof typeof copy.purchase.stepNames] ?? name.replace("-", " ");
   const addressFieldLabel = (field: string) => field === "name" ? copy.purchase.addressName : field === "line1" ? copy.purchase.addressLine1 : field === "city" ? copy.purchase.addressCity : field === "country" ? copy.purchase.addressCountry : field === "postal_code" ? copy.purchase.addressPostal : field.replace("_", " ");

@@ -2,6 +2,7 @@ import api, { fetchWithAuth } from "./api";
 import { AdminApiError } from "./api-errors";
 import type { components } from "@/types/api";
 import { mapProductFromApi, mapProductToApi } from "@/lib/api-mapping";
+import { collectAllPages } from "./paginated";
 
 type Product = components["schemas"]["Product"];
 type PaginationMeta = components["schemas"]["PaginationMeta"];
@@ -40,6 +41,10 @@ export const productsService = {
       return true;
     });
     return { ...res.data, data: mapped };
+  },
+
+  async listAll(params: Record<string, unknown> = {}) {
+    return collectAllPages((page) => this.list({ ...params, page, per_page: 100 }));
   },
 
   async get(id: number) {

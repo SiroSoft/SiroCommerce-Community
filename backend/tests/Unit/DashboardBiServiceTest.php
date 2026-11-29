@@ -23,6 +23,7 @@ final class DashboardBiServiceTest extends TestCase
         $now = (int) strtotime('2026-09-20 12:00:00');
 
         self::assertSame(['2026-09-14 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('7d', $now));
+        self::assertSame(['2026-09-07 00:00:00', '2026-09-13 23:59:59'], DashboardBiService::previousWindowForRange('7d', $now));
         self::assertSame(['2026-08-22 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('30d', $now));
         self::assertSame(['2026-06-23 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('90d', $now));
 
@@ -37,16 +38,16 @@ final class DashboardBiServiceTest extends TestCase
         $scope = new CommerceScope('store-a', 'channel-a', 'en', 'VND');
 
         $service->bi('7d', $scope);
-        self::assertSame(5, $reader->calls);
+        self::assertSame(8, $reader->calls);
 
         $service->bi('7d', $scope);
-        self::assertSame(5, $reader->calls, 'same range and scope must reuse the 60s cache entry');
+        self::assertSame(8, $reader->calls, 'same range and scope must reuse the 60s cache entry');
 
         $service->bi('30d', $scope);
-        self::assertSame(10, $reader->calls, 'range is part of the cache key');
+        self::assertSame(16, $reader->calls, 'range is part of the cache key');
 
         $service->bi('30d', new CommerceScope('store-b', 'channel-a', 'en', 'VND'));
-        self::assertSame(15, $reader->calls, 'scope is part of the cache key');
+        self::assertSame(24, $reader->calls, 'scope is part of the cache key');
     }
 
     public function testFailureFallsBackToZerosInsteadOfThrowing(): void
@@ -111,6 +112,16 @@ final class DashboardBiServiceTest extends TestCase
                 return [];
             }
             public function lowStock(CommerceScope $scope): array
+            {
+                $this->touch();
+                return [];
+            }
+            public function todayOrders(CommerceScope $scope, int $limit = 5): array
+            {
+                $this->touch();
+                return [];
+            }
+            public function topCustomers(string $from, string $to, CommerceScope $scope, int $limit = 5): array
             {
                 $this->touch();
                 return [];

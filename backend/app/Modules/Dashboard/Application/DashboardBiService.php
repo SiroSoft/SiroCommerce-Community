@@ -23,17 +23,22 @@ final class DashboardBiService
     public function bi(string $range, CommerceScope $scope): array
     {
         [$from, $to] = self::windowForRange($range);
-        $key = 'admin:dashboard:bi:v1:' . $range . ':' . $scope->key();
+        [$previousFrom, $previousTo] = self::previousWindowForRange($range);
+        $key = 'admin:dashboard:bi:v2:' . $range . ':' . $scope->key();
         /** @var array<string, mixed> $payload */
-        $payload = Cache::remember($key, self::CACHE_TTL_SECONDS, function () use ($range, $from, $to, $scope): array {
+        $payload = Cache::remember($key, self::CACHE_TTL_SECONDS, function () use ($range, $from, $to, $previousFrom, $previousTo, $scope): array {
             $blocks = $this->attempt(fn (): array => $this->reader->sales($from, $to, $scope), []);
+            $previousBlocks = $this->attempt(fn (): array => $this->reader->sales($previousFrom, $previousTo, $scope), []);
             return [
                 'range' => $range,
                 'window' => ['from' => $from, 'to' => $to],
-                'sales' => count($blocks) === 1 ? $blocks[0] : ($blocks === [] ? $this->zeroSalesBlock($scope->currency) : $blocks),
-                'sales_by_currency' => $blocks,
+                'previous_window' => ['from' => $previousFrom, 'to' => $previousTo],
+                'sales' => count($blocks) === 1 ? $this->withComparison($blocks[0], $previousBlocks) : ($blocks === [] ? $this->zeroSalesBlock($scope->currency) : $this->compareSales($blocks, $previousBlocks)),
+                'sales_by_currency' => $this->compareSales($blocks, $previousBlocks),
                 'funnel' => $this->normalizeFunnel($this->attempt(fn (): array => $this->reader->funnel($from, $to, $scope), [])),
                 'top_products' => $this->attempt(fn (): array => $this->reader->topProducts($from, $to, $scope), []),
+                'top_customers' => $this->attempt(fn (): array => $this->reader->topCustomers($from, $to, $scope), []),
+                'today_orders' => $this->attempt(fn (): array => $this->reader->todayOrders($scope), []),
                 'low_stock' => $this->attempt(fn (): array => $this->reader->lowStock($scope), []),
                 'ops' => $this->normalizeOps($this->attempt(fn (): array => $this->reader->ops($scope), [])),
                 'generated_at' => gmdate('c'),
@@ -58,6 +63,74 @@ final class DashboardBiService
         ];
     }
 
+    /**
+     * The equal-length window immediately before the selected range.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function previousWindowForRange(string $range, ?int $now = null): array
+    {
+        $days = self::RANGES[$range] ?? null;
+        if ($days === null) throw new \InvalidArgumentException('Range must be one of 7d, 30d, 90d');
+        $now ??= time();
+        return [
+            date('Y-m-d 00:00:00', strtotime('-' . (($days * 2) - 1) . ' days', $now)),
+            date('Y-m-d 23:59:59', strtotime('-' . $days . ' days', $now)),
+        ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $blocks
+     * @return list<array<string, mixed>>
+     */
+    private function compareSales(array $blocks, array $previousBlocks): array
+    {
+        $previousByCurrency = [];
+        foreach ($previousBlocks as $block) {
+            if (is_array($block) && is_string($block['currency'] ?? null)) {
+                $previousByCurrency[strtoupper($block['currency'])] = $block;
+            }
+        }
+        return array_map(fn (array $block): array => $this->withComparison($block, $previousBlocks, $previousByCurrency), $blocks);
+    }
+
+    /**
+     * @param array<string, mixed> $block
+     * @param list<array<string, mixed>> $previousBlocks
+     * @param array<string, mixed>|null $previousByCurrency
+     * @return array<string, mixed>
+     */
+    private function withComparison(array $block, array $previousBlocks, ?array $previousByCurrency = null): array
+    {
+        if ($previousByCurrency === null) {
+            $previousByCurrency = [];
+            foreach ($previousBlocks as $previous) {
+                if (is_array($previous) && is_string($previous['currency'] ?? null)) {
+                    $previousByCurrency[strtoupper($previous['currency'])] = $previous;
+                }
+            }
+        }
+        $currency = strtoupper(is_string($block['currency'] ?? null) ? $block['currency'] : '');
+        $previous = $previousByCurrency[$currency] ?? [];
+        $previousGross = is_int($previous['gross_minor'] ?? null) ? $previous['gross_minor'] : 0;
+        $previousOrders = is_int($previous['orders'] ?? null) ? $previous['orders'] : 0;
+        $previousAov = is_int($previous['aov_minor'] ?? null) ? $previous['aov_minor'] : 0;
+        return $block + [
+            'previous_gross_minor' => $previousGross,
+            'previous_orders' => $previousOrders,
+            'previous_aov_minor' => $previousAov,
+            'gross_change_pct' => $this->changePercent(is_int($block['gross_minor'] ?? null) ? $block['gross_minor'] : 0, $previousGross),
+            'orders_change_pct' => $this->changePercent(is_int($block['orders'] ?? null) ? $block['orders'] : 0, $previousOrders),
+            'aov_change_pct' => $this->changePercent(is_int($block['aov_minor'] ?? null) ? $block['aov_minor'] : 0, $previousAov),
+        ];
+    }
+
+    private function changePercent(int $current, int $previous): ?float
+    {
+        if ($previous === 0) return null;
+        return round((($current - $previous) / $previous) * 100, 1);
+    }
+
     /** @return array<string, mixed> */
     public function emptyPayload(string $range, CommerceScope $scope): array
     {
@@ -68,6 +141,8 @@ final class DashboardBiService
             'sales_by_currency' => [],
             'funnel' => $this->normalizeFunnel([]),
             'top_products' => [],
+            'top_customers' => [],
+            'today_orders' => [],
             'low_stock' => [],
             'ops' => $this->normalizeOps([]),
             'generated_at' => gmdate('c'),
@@ -92,7 +167,7 @@ final class DashboardBiService
     /** @return array<string, mixed> */
     private function zeroSalesBlock(string $currency): array
     {
-        return ['currency' => strtoupper($currency), 'gross_minor' => 0, 'orders' => 0, 'aov_minor' => 0, 'refunds_minor' => 0, 'by_day' => []];
+        return ['currency' => strtoupper($currency), 'gross_minor' => 0, 'orders' => 0, 'aov_minor' => 0, 'refunds_minor' => 0, 'by_day' => [], 'previous_gross_minor' => 0, 'previous_orders' => 0, 'previous_aov_minor' => 0, 'gross_change_pct' => null, 'orders_change_pct' => null, 'aov_change_pct' => null];
     }
 
     /**

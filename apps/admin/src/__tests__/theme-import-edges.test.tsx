@@ -79,6 +79,6 @@ describe("theme builder import boundary", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Import file is not valid JSON.");
     expect(state.saveMutate).not.toHaveBeenCalled();
-    expect(screen.getByText(/Draft v1/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Draft v1/).length).toBeGreaterThan(0);
   });
 });

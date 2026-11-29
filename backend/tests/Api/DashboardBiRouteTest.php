@@ -31,7 +31,7 @@ final class DashboardBiRouteTest extends TestCase
             self::assertTrue($response['json']['success'] ?? false);
             /** @var array<string, mixed> $data */
             $data = $response['json']['data'] ?? [];
-            foreach (['range', 'sales', 'funnel', 'top_products', 'low_stock', 'ops'] as $key) {
+            foreach (['range', 'sales', 'funnel', 'top_products', 'top_customers', 'today_orders', 'low_stock', 'ops'] as $key) {
                 self::assertArrayHasKey($key, $data);
             }
             self::assertSame('7d', $data['range']);

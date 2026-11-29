@@ -6889,6 +6889,12 @@ export interface components {
             orders: number;
             aov_minor: number;
             refunds_minor: number;
+            previous_gross_minor?: number;
+            previous_orders?: number;
+            previous_aov_minor?: number;
+            gross_change_pct?: number | null;
+            orders_change_pct?: number | null;
+            aov_change_pct?: number | null;
             by_day: components["schemas"]["DashboardBiSalesDay"][];
         };
         DashboardBiSales: components["schemas"]["DashboardBiSalesBlock"] | components["schemas"]["DashboardBiSalesBlock"][];
@@ -6911,6 +6917,22 @@ export interface components {
             name: string;
             sku: string;
             available: number;
+            threshold?: number;
+        };
+        DashboardBiTopCustomer: {
+            customer_id: string;
+            customer_ref: string;
+            name: string;
+            orders: number;
+            revenue_minor: number;
+        };
+        DashboardBiTodayOrder: {
+            id: string;
+            number: string;
+            state: string;
+            currency: string;
+            total_minor: number;
+            created_at: string;
         };
         DashboardBiOps: {
             failed_payments: number;
@@ -6929,6 +6951,8 @@ export interface components {
             sales_by_currency?: components["schemas"]["DashboardBiSalesBlock"][];
             funnel: components["schemas"]["DashboardBiFunnel"];
             top_products: components["schemas"]["DashboardBiTopProduct"][];
+            top_customers?: components["schemas"]["DashboardBiTopCustomer"][];
+            today_orders?: components["schemas"]["DashboardBiTodayOrder"][];
             low_stock: components["schemas"]["DashboardBiLowStock"][];
             ops: components["schemas"]["DashboardBiOps"];
             /** Format: date-time */

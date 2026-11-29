@@ -82,6 +82,18 @@ describe("order detail route", () => {
     expect(apiMock.get).not.toHaveBeenCalledWith("/api/orders/NaN");
   });
 
+  it("opens order actions in a slide-over without leaving the detail page", async () => {
+    renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "11" }) }));
+    await screen.findByText("Order #11");
+    fireEvent.click(screen.getByRole("button", { name: "Order actions" }));
+    const drawer = await screen.findByRole("dialog", { name: "Order actions" });
+    expect(within(drawer).getByRole("tab", { name: "Invoice" })).toBeInTheDocument();
+    expect(within(drawer).getByRole("tab", { name: "Fulfillment" })).toBeInTheDocument();
+    fireEvent.click(within(drawer).getByRole("tab", { name: "Refund" }));
+    expect(within(drawer).getByLabelText("Refund amount (minor units)")).toBeInTheDocument();
+    expect(screen.getByText("Order #11")).toBeInTheDocument();
+  });
+
   it("transitions and cancels the order through backend-authoritative routes", async () => {
     renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "11" }) }));
     await screen.findByText("Order #11");

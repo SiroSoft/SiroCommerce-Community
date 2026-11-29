@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Download, Eye, History, Plus, RotateCcw, Save, Send, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Download, Eye, GripVertical, History, Plus, RotateCcw, Save, Send, Trash2, Upload } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { CapabilityGate } from "@/components/capability-gate";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +36,7 @@ import {
   addHomepageSection,
   contrastRatio,
   moveHomepageSection,
+  reorderHomepageSections,
   presetGallery,
   previewPresetConfig,
   validateThemeImport,
@@ -103,7 +104,7 @@ function toBody(state: ThemeConfig): ThemeWrite {
 
 export function Builder({ config }: { config: ThemeConfig }) {
   const [draft, setDraft] = useState(() => withChromeDefaults(config));
-  const [preview, setPreview] = useState<ThemeConfig | null>(null);
+  const [draggedSectionId, setDraggedSectionId] = useState<string | null>(null);
   const [selectedRevision, setSelectedRevision] = useState("");
   const [newSectionType, setNewSectionType] = useState<HomepageSectionType>("campaign_hero");
   const [message, setMessage] = useState<string | null>(null);
@@ -156,7 +157,6 @@ export function Builder({ config }: { config: ThemeConfig }) {
     update(() => next);
     const previewConfig = preset ? previewPresetConfig(draft, preset.preset) : next;
     previewMutation.mutate(toBody(previewConfig), {
-      onSuccess: (value) => { if (value && typeof value === "object" && "version" in value) setPreview(value as ThemeConfig); },
       onError: () => setMessage("Preset selected. Preview is unavailable, but you can still apply it."),
     });
   };
@@ -334,6 +334,15 @@ export function Builder({ config }: { config: ThemeConfig }) {
                   section={section}
                   canMoveUp={index > 0}
                   canMoveDown={index < orderedSections.length - 1}
+                  dragging={draggedSectionId === section.id}
+                  onDragStart={() => setDraggedSectionId(section.id)}
+                  onDragEnd={() => setDraggedSectionId(null)}
+                  onDrop={() => {
+                    if (draggedSectionId && draggedSectionId !== section.id) {
+                      update((current) => ({ ...current, homepage: { sections: reorderHomepageSections(current.homepage.sections, draggedSectionId, section.id) } }));
+                    }
+                    setDraggedSectionId(null);
+                  }}
                   onChange={(next) => update((current) => ({ ...current, homepage: { sections: current.homepage.sections.map((item) => item.id === section.id ? next : item) } }))}
                   onMove={(direction) => update((current) => ({ ...current, homepage: { sections: moveHomepageSection(current.homepage.sections, section.id, direction) } }))}
                   onRemove={() => update((current) => ({ ...current, homepage: { sections: current.homepage.sections.filter((item) => item.id !== section.id) } }))}
@@ -354,9 +363,9 @@ export function Builder({ config }: { config: ThemeConfig }) {
         </div>
 
         <aside className="space-y-6">
-          <Card><CardHeader><CardTitle>Workflow</CardTitle><CardDescription>Optimistic versioning protects concurrent edits.</CardDescription></CardHeader><CardContent className="space-y-2"><Button className="w-full" disabled={save.isPending || previewMutation.isPending || publish.isPending} onClick={() => { if (!requireBrand()) return; run(() => save.mutate(body(), { onSuccess: (value) => onSuccess(value, "Draft saved."), onError })); }}><Save className="mr-2 h-4 w-4" />{save.isPending ? "Saving..." : "Save draft"}</Button><div className="flex gap-2"><Button variant="outline" className="flex-1" disabled={save.isPending} onClick={() => run(exportDraft)}><Download className="mr-2 h-4 w-4" />Export</Button><label className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm hover:bg-muted"><Upload className="h-4 w-4" />Import<input aria-label="Import theme draft JSON" type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) importDraft(file); event.target.value = ""; }} /></label></div><label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm hover:bg-muted"><Upload className="h-4 w-4" />Import Siro theme<input aria-label="Import Siro theme package JSON" type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) importThemePackage(file); event.target.value = ""; }} /></label><label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm hover:bg-muted"><Upload className="h-4 w-4" />Import theme archive (.zip)<input aria-label="Import Siro theme archive" type="file" accept=".zip,application/zip" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) importThemeArchive(file); event.target.value = ""; }} /></label><Button variant="outline" className="w-full" onClick={exportThemePackage}><Download className="mr-2 h-4 w-4" />Export Siro theme</Button><Button variant="outline" className="w-full" onClick={exportThemeArchive}><Download className="mr-2 h-4 w-4" />Export theme archive (.zip)</Button><Button variant="outline" className="w-full" disabled={previewMutation.isPending || save.isPending} onClick={() => run(() => previewMutation.mutate(body(), { onSuccess: (value) => { setPreview(value as ThemeConfig); onSuccess(value, "Preview generated."); }, onError }))}><Eye className="mr-2 h-4 w-4" />{previewMutation.isPending ? "Previewing..." : "Preview state"}</Button><Button variant="secondary" className="w-full" disabled={publish.isPending || save.isPending} onClick={() => confirmRun("Publish theme", `Publish theme draft v${draft.version}? The storefront will serve it immediately.`, () => publish.mutate({ expected_version: draft.version, key: operationKey() }, { onSuccess: (value) => onSuccess(value, "Theme published."), onError }))}><Send className="mr-2 h-4 w-4" />{publish.isPending ? "Publishing..." : "Publish"}</Button><p className="pt-1 text-xs text-muted-foreground">Import replaces the local draft only. It never saves or publishes until you choose.</p></CardContent></Card>
-          {preview && <Card><CardHeader><CardTitle>Preview state</CardTitle><CardDescription>Unpublished v{preview.version} representation.</CardDescription></CardHeader><CardContent><div className="rounded-lg border p-4" style={{ backgroundColor: preview.theme.tokens.colors.paper, color: preview.theme.tokens.colors.ink }}><p className="text-xs uppercase tracking-widest opacity-70">{preview.brand.wordmark}</p><p className="mt-2 text-xl font-semibold">{preview.brand.name}</p><p className="mt-1 text-sm opacity-70">{preview.homepage.sections.filter((section) => section.enabled).length} enabled sections</p></div></CardContent></Card>}
-          <RevisionPanel revisions={revisions.data ?? []} selected={selectedRevision} onSelect={setSelectedRevision} diff={diff.data?.changes ?? []} busy={restore.isPending} onRestore={(revision) => confirmRun("Restore revision", `Restore revision ${revision} as a new draft? Unsaved draft changes will be replaced.`, () => restore.mutate({ revision, expected_version: draft.version, key: operationKey() }, { onSuccess: (value) => onSuccess(value, "Revision restored as a new draft."), onError }))} />
+          <Card><CardHeader><CardTitle>Workflow</CardTitle><CardDescription>Optimistic versioning protects concurrent edits.</CardDescription></CardHeader><CardContent className="space-y-2"><Button className="w-full" disabled={save.isPending || previewMutation.isPending || publish.isPending} onClick={() => { if (!requireBrand()) return; run(() => save.mutate(body(), { onSuccess: (value) => onSuccess(value, "Draft saved."), onError })); }}><Save className="mr-2 h-4 w-4" />{save.isPending ? "Saving..." : "Save draft"}</Button><div className="flex gap-2"><Button variant="outline" className="flex-1" disabled={save.isPending} onClick={() => run(exportDraft)}><Download className="mr-2 h-4 w-4" />Export</Button><label className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm hover:bg-muted"><Upload className="h-4 w-4" />Import<input aria-label="Import theme draft JSON" type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) importDraft(file); event.target.value = ""; }} /></label></div><label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm hover:bg-muted"><Upload className="h-4 w-4" />Import Siro theme<input aria-label="Import Siro theme package JSON" type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) importThemePackage(file); event.target.value = ""; }} /></label><label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm hover:bg-muted"><Upload className="h-4 w-4" />Import theme archive (.zip)<input aria-label="Import Siro theme archive" type="file" accept=".zip,application/zip" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) importThemeArchive(file); event.target.value = ""; }} /></label><Button variant="outline" className="w-full" onClick={exportThemePackage}><Download className="mr-2 h-4 w-4" />Export Siro theme</Button><Button variant="outline" className="w-full" onClick={exportThemeArchive}><Download className="mr-2 h-4 w-4" />Export theme archive (.zip)</Button><Button variant="outline" className="w-full" disabled={previewMutation.isPending || save.isPending} onClick={() => run(() => previewMutation.mutate(body(), { onSuccess: (value) => { onSuccess(value, "Preview generated."); }, onError }))}><Eye className="mr-2 h-4 w-4" />{previewMutation.isPending ? "Previewing..." : "Preview state"}</Button><Button variant="secondary" className="w-full" disabled={publish.isPending || save.isPending} onClick={() => confirmRun("Publish theme", `Publish theme draft v${draft.version}? The storefront will serve it immediately.`, () => publish.mutate({ expected_version: draft.version, key: operationKey() }, { onSuccess: (value) => onSuccess(value, "Theme published."), onError }))}><Send className="mr-2 h-4 w-4" />{publish.isPending ? "Publishing..." : "Publish"}</Button><p className="pt-1 text-xs text-muted-foreground">Import replaces the local draft only. It never saves or publishes until you choose.</p></CardContent></Card>
+          <HomepageLivePreview config={draft} />
+          <RevisionPanel revisions={revisions.data ?? []} selected={selectedRevision} onSelect={setSelectedRevision} diff={diff.data?.changes ?? []} busy={restore.isPending} onRestore={(revision) => confirmRun("Restore revision", `Restore revision ${revision} and publish it? Unsaved draft changes will be replaced.`, () => restore.mutate({ revision, expected_version: draft.version, key: operationKey() }, { onSuccess: (value) => onSuccess(value, "Revision restored and published."), onError }))} />
         </aside>
       </div>
       <ConfirmDialog
@@ -378,11 +387,79 @@ export function Builder({ config }: { config: ThemeConfig }) {
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <div className="space-y-2"><Label>{label}</Label><Input value={value} onChange={(event) => onChange(event.target.value)} /></div>; }
 function SelectField({ label, value, options, labels, onChange }: { label: string; value: string; options: string[]; labels?: Record<string, string>; onChange: (value: string) => void }) { return <div className="space-y-2"><Label>{label}</Label><Select value={value} onValueChange={onChange}><SelectTrigger aria-label={label}><SelectValue /></SelectTrigger><SelectContent>{options.map((option) => <SelectItem key={option} value={option}>{labels?.[option] ?? sectionLabel(option)}</SelectItem>)}</SelectContent></Select></div>; }
 
-function SectionRow({ section, canMoveUp, canMoveDown, onChange, onMove, onRemove }: { section: HomepageSection; canMoveUp: boolean; canMoveDown: boolean; onChange: (section: HomepageSection) => void; onMove: (direction: "up" | "down") => void; onRemove: () => void }) {
+function HomepageLivePreview({ config }: { config: ThemeConfig }) {
+  const sections = config.homepage.sections.slice().sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)).filter((section) => section.enabled);
+  const colors = config.theme.tokens.colors;
+  return (
+    <Card data-testid="homepage-live-preview">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Eye className="h-4 w-4" />Live homepage preview <Badge variant="outline">Draft v{config.version}</Badge></CardTitle>
+        <CardDescription>Updates as you edit, reorder or toggle sections. Publish when ready.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-hidden rounded-xl border shadow-sm" style={{ backgroundColor: colors.paper, color: colors.ink }}>
+          {config.header.announcement && <div className="px-4 py-1.5 text-center text-[10px] uppercase tracking-[0.2em]" style={{ backgroundColor: colors.ink, color: colors.paper }}>Store announcement</div>}
+          <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: colors.muted }}>
+            <span className="text-sm font-semibold">{config.brand.wordmark || config.brand.name}</span>
+            <span className="text-[10px] uppercase tracking-widest opacity-60">{config.header.layout}</span>
+          </div>
+          <div className="space-y-3 p-3">
+            {sections.length === 0 ? <p className="rounded-lg border border-dashed p-4 text-center text-xs opacity-60">Add an enabled homepage section to see the preview.</p> : sections.map((section) => <PreviewSection key={section.id} section={section} colors={colors} />)}
+          </div>
+          <div className="border-t px-4 py-3 text-[10px] opacity-60" style={{ borderColor: colors.muted }}>{config.footer.layout} footer · {config.footer.show_policies ? "policies" : "no policies"}</div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function PreviewSection({ section, colors }: { section: HomepageSection; colors: ThemeTokens["colors"] }) {
+  const title = section.props.title || sectionLabel(section.type);
+  const subtitle = section.props.subtitle;
+  if (section.type === "campaign_hero") {
+    return <div className="rounded-lg p-4" style={{ backgroundColor: colors.surface }}>
+      <p className="text-[9px] uppercase tracking-[0.2em] opacity-60">{section.props.eyebrow || "Editorial"}</p>
+      <p className="mt-1 text-lg font-semibold">{title}</p>
+      {subtitle && <p className="mt-1 text-xs opacity-70">{subtitle}</p>}
+      <span className="mt-3 inline-block rounded px-2 py-1 text-[10px] font-medium" style={{ backgroundColor: colors.accent, color: colors.paper }}>Shop now</span>
+    </div>;
+  }
+  if (section.type === "banner_grid") {
+    return <div className="grid grid-cols-2 gap-2">{[0, 1].map((index) => <div key={index} className="min-h-16 rounded-lg p-3" style={{ backgroundColor: index === 0 ? colors.accent : colors.ink, color: colors.paper }}><p className="text-xs font-medium">{index === 0 ? title : "Campaign"}</p><p className="mt-1 text-[10px] opacity-70">Promotion tile</p></div>)}</div>;
+  }
+  if (section.type === "product_collection") {
+    return <div><p className="mb-2 text-xs font-semibold">{title}</p><div className="grid grid-cols-3 gap-2">{["Product", "Product", "Product"].map((label, index) => <div key={index} className="rounded-lg border p-2" style={{ borderColor: colors.muted }}><div className="mb-2 h-10 rounded" style={{ backgroundColor: colors.surface }} /><p className="truncate text-[10px]">{label}</p><p className="text-[10px] font-semibold" style={{ color: colors.accent }}>—</p></div>)}</div></div>;
+  }
+  if (section.type === "faq") {
+    return <div className="rounded-lg border p-3" style={{ borderColor: colors.muted }}><p className="text-xs font-semibold">{title}</p>{[0, 1, 2].map((index) => <div key={index} className="mt-2 flex justify-between border-t pt-2 text-[10px] opacity-70" style={{ borderColor: colors.muted }}><span>Common question {index + 1}</span><span>+</span></div>)}</div>;
+  }
+  return <div className="rounded-lg border p-3" style={{ borderColor: colors.muted }}><p className="text-xs font-semibold">{title}</p>{subtitle && <p className="mt-1 text-[10px] opacity-70">{subtitle}</p>}</div>;
+}
+
+function SectionRow({ section, canMoveUp, canMoveDown, dragging, onDragStart, onDragEnd, onDrop, onChange, onMove, onRemove }: { section: HomepageSection; canMoveUp: boolean; canMoveDown: boolean; dragging: boolean; onDragStart: () => void; onDragEnd: () => void; onDrop: () => void; onChange: (section: HomepageSection) => void; onMove: (direction: "up" | "down") => void; onRemove: () => void }) {
   const setProp = (key: "title" | "subtitle" | "eyebrow", value: string) => onChange({ ...section, props: { ...section.props, [key]: value } });
   return (
-    <div className="space-y-3 rounded-lg border p-3">
-      <div className="grid gap-3 sm:grid-cols-[1fr_7rem_auto_auto_auto_auto] sm:items-end">
+    <div
+      className={cn("space-y-3 rounded-lg border p-3 transition-opacity", dragging && "opacity-50")}
+      onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+      onDrop={(event) => { event.preventDefault(); onDrop(); }}
+    >
+      <div className="grid gap-3 sm:grid-cols-[auto_1fr_7rem_auto_auto_auto_auto] sm:items-end">
+        <span
+          role="button"
+          tabIndex={0}
+          draggable
+          aria-label={`Drag ${sectionLabel(section.type)} section`}
+          className="mb-1 inline-flex h-9 w-8 cursor-grab items-center justify-center rounded-md border text-muted-foreground active:cursor-grabbing"
+          onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", section.id); onDragStart(); }}
+          onDragEnd={onDragEnd}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowUp" && canMoveUp) { event.preventDefault(); onMove("up"); }
+            if (event.key === "ArrowDown" && canMoveDown) { event.preventDefault(); onMove("down"); }
+          }}
+        >
+          <GripVertical className="h-4 w-4" aria-hidden="true" />
+        </span>
         <div className="space-y-1"><Label className="text-xs">Section</Label><Select value={section.type} onValueChange={(type) => onChange({ ...section, type: type as HomepageSection["type"] })}><SelectTrigger aria-label="Section type"><SelectValue /></SelectTrigger><SelectContent>{HOMEPAGE_SECTION_TYPES.map((type) => <SelectItem key={type} value={type}>{sectionLabel(type)}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-1"><Label className="text-xs">Order</Label><Input aria-label="Section order" type="number" min={0} max={10000} value={section.order} onChange={(event) => onChange({ ...section, order: Math.min(10000, Math.max(0, Number(event.target.value))) })} /></div>
         <div className="flex items-center gap-2 pb-2"><Switch aria-label={`Enable ${sectionLabel(section.type)}`} checked={section.enabled} onCheckedChange={(enabled) => onChange({ ...section, enabled })} /><Label>Enabled</Label></div>

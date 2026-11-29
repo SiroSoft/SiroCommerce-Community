@@ -22,6 +22,6 @@ const PurchaseFlow = dynamic(
   { ssr: false, loading: () => <FlowSkeleton /> },
 );
 
-export function PurchaseFlowLazy(props: { initialStep?: string; initialCart?: Cart; flash?: "added" | "updated" | "removed" | "failed"; quoteMode?: QuoteMode }) {
+export function PurchaseFlowLazy(props: { initialStep?: string; initialCart?: Cart; flash?: "added" | "updated" | "removed" | "failed"; quoteMode?: QuoteMode; onePage?: boolean }) {
   return <PurchaseFlow {...props} />;
 }

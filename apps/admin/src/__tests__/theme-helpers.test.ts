@@ -3,6 +3,7 @@ import {
   addHomepageSection,
   contrastRatio,
   moveHomepageSection,
+  reorderHomepageSections,
   presetGallery,
   previewPresetConfig,
   validateThemeImport,
@@ -67,6 +68,9 @@ describe("theme token helpers", () => {
     expect(moveHomepageSection(sections, "a", "up")).toBe(sections);
     expect(moveHomepageSection(sections, "c", "down")).toBe(sections);
     expect(moveHomepageSection(sections, "missing", "down")).toBe(sections);
+    const dragged = reorderHomepageSections(sections, "c", "a");
+    expect(dragged.slice().sort((a, b) => a.order - b.order).map((item) => item.id)).toEqual(["c", "a", "b"]);
+    expect(dragged.slice().sort((a, b) => a.order - b.order).map((item) => item.order)).toEqual([10, 20, 30]);
   });
 
   it("previews a vertical preset without mutating the draft config", () => {

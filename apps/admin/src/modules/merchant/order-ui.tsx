@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Clock3, PackageCheck, RefreshCw, Truck } from "lucide-react";
+import { ArrowRight, Check, Clock3, Download, PackageCheck, RefreshCw, Truck } from "lucide-react";
+import { ordersService } from "@/services/orders.service";
+import { downloadCsv } from "@/lib/csv";
+import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +21,7 @@ import { Pagination } from "@/components/pagination";
 import { useAuth } from "@/hooks/use-auth";
 import { useBulkOrderTransition, useCancelOrder, useCreateOrder, useOrder, useOrders, useOrderTransition, useRefundOrder, useRefundRemaining, useRefundToCredit } from "@/hooks/use-orders";
 import { OrderFormDialog } from "@/modules/orders/components/order-form-dialog";
+import { OrderActionDrawer } from "@/modules/orders/components/order-action-drawer";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { ApiState, PermissionState } from "./api-state";
 import { canOperateMerchant, canUseRoute } from "./permissions";
@@ -30,6 +34,10 @@ const transitionLabels: Record<string, string> = { confirmed: "Confirm", process
 
 export function OrderList() {
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [exporting, setExporting] = useState(false);
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const create = useCreateOrder();
@@ -38,7 +46,7 @@ export function OrderList() {
   const [bulkConfirmation, setBulkConfirmation] = useState<{ description: string; run: () => void } | null>(null);
   const [bulkSummary, setBulkSummary] = useState<{ succeeded: number; failed: number } | null>(null);
   const bulkLock = useRef(false);
-  const query = useOrders({ search: search.trim() || undefined, page, per_page: 20 });
+  const query = useOrders({ search: search.trim() || undefined, status: status || undefined, from: from || undefined, to: to || undefined, page, per_page: 20 });
   const regionRef = useRef<HTMLDivElement>(null);
   const hadListError = useRef(false);
   useEffect(() => {
@@ -63,6 +71,20 @@ export function OrderList() {
   const toggle = (id: OrderId) => setSelected((ids) => ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]);
   const toggleAll = () => setSelected(selectedVisible.length === visibleIds.length ? [] : visibleIds);
   const useBulkEndpoint = canOperateMerchant(user, "admin_workbench");
+  const exportFiltered = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const rows = await ordersService.listAll({ search: search.trim() || undefined, status: status || undefined, from: from || undefined, to: to || undefined });
+      downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, [["Order", "Customer", "Status", "Total", "Created"], ...rows.map((order) => [order.id, order.customer_email || order.user_name || "", order.status, order.total ?? "", order.created_at ?? ""])]);
+      toast({ title: "Orders exported", description: `${rows.length} orders exported with the current filters.` });
+    } catch {
+      toast({ title: "Export failed", description: "Could not export the filtered orders.", variant: "destructive" });
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const runBulk = () => {
     if (bulkLock.current || bulk.isPending || !selectedVisible.length || !eligible) return;
     setBulkConfirmation({
@@ -83,7 +105,15 @@ export function OrderList() {
 
   return <div className="space-y-5">
     <PageHeader title="Orders" description="Review scoped orders and move them through backend-authoritative transitions." />
-      <div className="flex flex-wrap items-center gap-3"><SearchInput value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search orders" /><Badge variant="outline">Live API contract</Badge>{canOperate && <Button size="sm" onClick={() => setDialogOpen(true)}>New order</Button>}<OrderFormDialog open={dialogOpen} onOpenChange={setDialogOpen} onSubmit={(data) => create.mutate(data as Parameters<typeof create.mutate>[0], { onSuccess: () => setDialogOpen(false) })} isPending={create.isPending} /></div>
+      <div className="flex flex-wrap items-center gap-3"><SearchInput value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search orders" /><Badge variant="outline">Live API contract</Badge>{canOperate && <Button size="sm" onClick={() => setDialogOpen(true)}>New order</Button>}<Button size="sm" variant="outline" onClick={() => void exportFiltered()} disabled={exporting}><Download className="mr-2 h-4 w-4" />{exporting ? "Exporting..." : "Export filtered"}</Button><OrderFormDialog open={dialogOpen} onOpenChange={setDialogOpen} onSubmit={(data) => create.mutate(data as Parameters<typeof create.mutate>[0], { onSuccess: () => setDialogOpen(false) })} isPending={create.isPending} /></div>
+      <div className="flex flex-wrap items-end gap-2" aria-label="Order filters">
+        <label className="grid gap-1 text-sm">Status<select className="h-9 rounded-md border bg-background px-3" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Filter orders by status"><option value="">All statuses</option>{["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">From<input type="date" className="h-9 rounded-md border bg-background px-3" value={from} onChange={(event) => { setFrom(event.target.value); setPage(1); }} aria-label="Orders from date" /></label>
+        <label className="grid gap-1 text-sm">To<input type="date" className="h-9 rounded-md border bg-background px-3" value={to} onChange={(event) => { setTo(event.target.value); setPage(1); }} aria-label="Orders to date" /></label>
+        <Button size="sm" variant="ghost" onClick={() => { const today = new Date().toISOString().slice(0, 10); setFrom(today); setTo(today); setStatus(""); setPage(1); }}>Today</Button>
+        <Button size="sm" variant="ghost" onClick={() => { setStatus("pending"); setFrom(""); setTo(""); setPage(1); }}>Needs action</Button>
+        <Button size="sm" variant="ghost" onClick={() => { setSearch(""); setStatus(""); setFrom(""); setTo(""); setPage(1); }}>Reset</Button>
+      </div>
     {query.isLoading ? <Card><CardContent className="space-y-3 p-6" role="status"><span className="sr-only">Loading orders</span>{[1, 2, 3, 4].map((n) => <Skeleton key={n} className="h-12 w-full" />)}</CardContent></Card>
       : query.isError ? <ApiState error={query.error} onRetry={() => query.refetch()} />
       : query.orders.length === 0 ? <EmptyState title="No orders yet" description="Orders returned by the service will appear here." />
@@ -127,6 +157,7 @@ export function OrderDetail({ id }: { id: OrderId }) {
   const refundAll = useRefundRemaining(id);
   const refundCredit = useRefundToCredit(id);
   const [refundMinor, setRefundMinor] = useState("");
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<{ title: string; description: string; destructive?: boolean; run: () => void } | null>(null);
   if (query.isLoading) return <div className="space-y-4" role="status"><span className="sr-only">Loading order</span><Skeleton className="h-10 w-64" /><Skeleton className="h-64 w-full" /></div>;
   if (query.isError || !query.data) return <ApiState error={query.error} onRetry={() => query.refetch()} />;
@@ -139,11 +170,20 @@ export function OrderDetail({ id }: { id: OrderId }) {
     return Array.isArray(raw) ? raw.filter((item): item is { id?: string; provider?: string; state?: string; amount?: number; captured?: number; refunded?: number } => typeof item === "object" && item !== null) : [];
   })();
   const pickupCode = (order as unknown as { pickup_point_code?: unknown }).pickup_point_code;
-  return <div className="space-y-5"><PageHeader title={`Order #${order.id}`} description={`${order.customer_email || order.user_name || "Customer unavailable"} • ${formatDate(order.created_at)}`}><Button asChild variant="outline"><Link href="/orders">Back to orders</Link></Button></PageHeader>
+  return <div className="space-y-5"><PageHeader title={`Order #${order.id}`} description={`${order.customer_email || order.user_name || "Customer unavailable"} • ${formatDate(order.created_at)}`}><Button type="button" onClick={() => setActionsOpen(true)}>Order actions</Button><Button asChild variant="outline"><Link href="/orders">Back to orders</Link></Button></PageHeader>
     {typeof pickupCode === "string" && pickupCode !== "" && <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">Store pickup at <strong>{pickupCode}</strong> — use Ready for pickup / Collected transitions, not Ship.</p>}
     {message && <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">{message}</p>}
      <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><div className="space-y-5"><Card><CardHeader><CardTitle>Items</CardTitle></CardHeader><CardContent>{order.items?.length ? <div className="divide-y">{order.items.map((item) => <div className="flex justify-between gap-4 py-3" key={item.id ?? `${item.product_id}-${item.product_name}`}><div><p className="font-medium">{item.product_name || `Product #${item.product_id}`}</p><p className="text-sm text-muted-foreground">Qty {item.quantity ?? 0}</p></div><span>{formatCurrency(item.subtotal ?? item.unit_price ?? 0)}</span></div>)}</div> : <EmptyState title="No line items" description="The service returned no order items." className="py-8" />}<div className="mt-4 border-t pt-4 text-right font-semibold">Total {formatCurrency(order.total ?? 0)}</div></CardContent></Card><Card><CardHeader><CardTitle>Payments</CardTitle></CardHeader><CardContent>{orderPayments.length ? <div className="divide-y">{orderPayments.map((payment) => <div className="flex justify-between gap-4 py-2 text-sm" key={payment.id ?? payment.provider}><div><p className="font-medium">{payment.provider || "Payment"}</p><p className="text-muted-foreground">{payment.id} · {payment.state}</p></div><span className="text-right">{formatCurrency(payment.amount ?? 0)}<span className="block text-xs text-muted-foreground">captured {formatCurrency(payment.captured ?? 0)} · refunded {formatCurrency(payment.refunded ?? 0)}</span></span></div>)}</div> : <p className="text-sm text-muted-foreground">No payments recorded on this order.</p>}</CardContent></Card><Card><CardHeader><CardTitle>Fulfillment</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Use the Fulfillment workspace to allocate this order with its contract-required variant lines.</p><Button asChild variant="outline" className="mt-4"><Link href="/fulfillment">Open fulfillment</Link></Button></CardContent></Card><Card><CardHeader><CardTitle>Refunds and returns</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Refunds, returns, and the audit timeline live with this order below.</p><div className="mt-4 flex flex-wrap gap-2"><Button asChild variant="outline"><a href="#order-panels">Open order panels</a></Button></div></CardContent></Card></div>
       <div className="space-y-5"><Card><CardHeader><CardTitle>Status</CardTitle></CardHeader><CardContent className="space-y-4"><StatusBadge status={order.status} />{!canTransition && <PermissionState />}<div className="flex flex-wrap gap-2">{next.filter((status) => status !== "cancelled").map((status) => <Button key={status} size="sm" disabled={!canTransition || mutation.isPending} onClick={() => { setMessage(`Updating order to ${status}...`); mutation.mutate(status as Order["status"], { onSuccess: () => setMessage(`Order updated to ${status}.`), onError: () => setMessage("Order was not updated. Refresh before retrying.") }); }}>{transitionLabels[status]}</Button>)}{next.includes("cancelled") && <Button variant="destructive" disabled={!canTransition || cancel.isPending} onClick={() => setConfirmation({ title: "Cancel order", description: `Cancel order #${order.id}? This cannot be undone.`, destructive: true, run: () => cancel.mutate(undefined, { onSuccess: () => setMessage("Order cancelled."), onError: () => setMessage("Order was not cancelled. Refresh before retrying.") }) })}>Cancel</Button>}{mutation.isPending && <span role="status" className="inline-flex items-center"><RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /><span className="sr-only">Updating</span></span>}</div>{(mutation.isError || cancel.isError) && <ApiState error={mutation.error || cancel.error} onRetry={() => query.refetch()} />}{next.length === 0 && <p className="text-sm text-muted-foreground">No named transitions are available from this status.</p>}</CardContent></Card><Card><CardHeader><CardTitle>Refund</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Enter a positive amount in the order currency's minor units.</p><Input aria-label="Refund amount in minor units" type="number" min="1" step="1" value={refundMinor} onChange={(event) => setRefundMinor(event.target.value)} /><Button disabled={!canRefund || refund.isPending || !/^[1-9]\d*$/.test(refundMinor)} onClick={() => setConfirmation({ title: "Refund payment", description: `Refund ${refundMinor} (minor units) on order #${order.id}?`, destructive: true, run: () => refund.mutate({ amount_minor: Number(refundMinor) }, { onSuccess: () => setMessage("Refund accepted."), onError: () => setMessage("Refund was not accepted. Refresh before retrying.") }) })}>Refund</Button><Button variant="outline" disabled={!canRefund || refundAll.isPending} onClick={() => setConfirmation({ title: "Refund remaining balance", description: `Refund everything remaining on order #${order.id}?`, destructive: true, run: () => refundAll.mutate(undefined, { onSuccess: () => setMessage("Remaining refund accepted."), onError: () => setMessage("Refund was not accepted. Refresh before retrying.") }) })}>{refundAll.isPending ? "Refunding..." : "Refund remaining"}</Button><Button variant="outline" disabled={!canRefund || refundCredit.isPending} onClick={() => setConfirmation({ title: "Refund to store credit", description: `Refund everything remaining on order #${order.id} to store credit? The customer keeps the value in their wallet instead of a provider refund.`, destructive: true, run: () => refundCredit.mutate(undefined, { onSuccess: (result) => setMessage(`Refunded to store credit${result?.credit?.code ? ` (${result.credit.code})` : ""}.`), onError: () => setMessage("Refund to credit was not accepted. Only customer orders can refund to credit.") }) })}>{refundCredit.isPending ? "Crediting..." : "Refund to credit"}</Button>{!canRefund && <PermissionState />}{(refund.isError || refundAll.isError || refundCredit.isError) && <ApiState error={refund.error || refundAll.error || refundCredit.error} onRetry={() => query.refetch()} />}</CardContent></Card><Card><CardHeader><CardTitle>Timeline</CardTitle></CardHeader><CardContent><Timeline order={order} /></CardContent></Card></div></div>
+    <OrderActionDrawer
+      order={order}
+      paymentId={orderPayments[0]?.id ?? ""}
+      open={actionsOpen}
+      onOpenChange={setActionsOpen}
+      canOperate={canTransition}
+      canRefund={canRefund}
+      onChanged={() => query.refetch()}
+    />
     <ConfirmDialog
       open={confirmation !== null}
       title={confirmation?.title ?? ""}

@@ -301,6 +301,19 @@ export function moveHomepageSection(sections: HomepageSection[], id: string, dir
   return sections.map((section) => ({ ...section, order: orders.get(section.id) ?? section.order }));
 }
 
+/** Move one section before/at another section and renumber deterministically. */
+export function reorderHomepageSections(sections: HomepageSection[], movingId: string, targetId: string): HomepageSection[] {
+  if (movingId === targetId) return sections;
+  const ordered = [...sections].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  const from = ordered.findIndex((section) => section.id === movingId);
+  const to = ordered.findIndex((section) => section.id === targetId);
+  if (from < 0 || to < 0) return sections;
+  const [moving] = ordered.splice(from, 1);
+  ordered.splice(to, 0, moving);
+  const orders = new Map(ordered.map((section, position) => [section.id, (position + 1) * 10]));
+  return sections.map((section) => ({ ...section, order: orders.get(section.id) ?? section.order }));
+}
+
 /** Builds a preview-only config from a vertical preset without mutating the draft. */
 export function previewPresetConfig(config: ThemeConfig, preset: VerticalPreset): ThemeConfig {
   const defaults = (preset.theme_defaults ?? {}) as Record<string, unknown>;
@@ -389,6 +402,22 @@ const unwrap = <T>(response: { data: Envelope<T> | T }): T => {
 
 const idempotency = (key: string) => ({ headers: { "Idempotency-Key": key } });
 
+/**
+ * Admin config endpoints return `{id, status, version, config}` while the
+ * builder consumes the flat ThemeConfig. Normalise both shapes here so the
+ * editor, save/publish and preview paths cannot drift.
+ */
+function themeConfigPayload(value: unknown): ThemeConfig {
+  if (value && typeof value === "object" && !Array.isArray(value) && "config" in value) {
+    const wrapper = value as { config: ThemeConfig; version?: unknown };
+    return {
+      ...wrapper.config,
+      ...(typeof wrapper.version === "number" ? { version: wrapper.version } : {}),
+    };
+  }
+  return value as ThemeConfig;
+}
+
 const safeEdition = (edition?: ThemeCatalogEdition): ThemeCatalogEdition =>
   edition && (THEME_CATALOG_EDITIONS as readonly string[]).includes(edition) ? edition : "all";
 
@@ -405,7 +434,7 @@ export const storefrontThemeService = {
     return unwrap(await api.get<Envelope<ThemeUpdatesResponse> | ThemeUpdatesResponse>("/api/admin/ecosystem/updates"));
   },
   async getConfig() {
-    return unwrap(await api.get<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config"));
+    return themeConfigPayload(unwrap(await api.get<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config")));
   },
   async themes() {
     return unwrap(await api.get<Envelope<ThemeOption[]> | ThemeOption[]>("/api/admin/storefront/themes"));
@@ -420,28 +449,28 @@ export const storefrontThemeService = {
     return unwrap(await api.get<Envelope<RevisionDiff> | RevisionDiff>("/api/admin/storefront/config/revisions/diff", { params: { from, to } }));
   },
   async saveDraft(body: ThemeWrite, idempotencyKey: string) {
-    return unwrap(await api.put<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config", body, { idempotencyKey }));
+    return themeConfigPayload(unwrap(await api.put<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config", body, { idempotencyKey })));
   },
   async preview(body: ThemeWrite, idempotencyKey: string) {
-    return unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/preview", body, { idempotencyKey }));
+    return themeConfigPayload(unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/preview", body, { idempotencyKey })));
   },
   async applyPreset(expected_version: number, vertical_key: string, key: string) {
-    return unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/apply-preset", { expected_version, vertical_key }, idempotency(key)));
+    return themeConfigPayload(unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/apply-preset", { expected_version, vertical_key }, idempotency(key))));
   },
   async publish(expected_version: number, key: string) {
-    return unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/publish", { expected_version }, idempotency(key)));
+    return themeConfigPayload(unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/publish", { expected_version }, idempotency(key))));
   },
   async restore(revision: string, expected_version: number, key: string) {
-    return unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>(`/api/admin/storefront/config/restore/${revision}`, { expected_version }, idempotency(key)));
+    return themeConfigPayload(unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>(`/api/admin/storefront/config/restore/${revision}`, { expected_version }, idempotency(key))));
   },
   async exportConfig() {
     return unwrap(await api.get<Envelope<{ exported_at: string; scope: unknown; config: ThemeConfig }> | { exported_at: string; scope: unknown; config: ThemeConfig }>("/api/admin/storefront/config/export"));
   },
   async importConfig(config: unknown, expected_version: number | undefined, key: string) {
-    return unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/import", expected_version === undefined ? { config } : { config, expected_version }, idempotency(key)));
+    return themeConfigPayload(unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/import", expected_version === undefined ? { config } : { config, expected_version }, idempotency(key))));
   },
   async importThemePackage(theme: Record<string, unknown>, expected_version: number | undefined, key: string) {
-    return unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/import-theme", expected_version === undefined ? { theme } : { theme, expected_version }, idempotency(key)));
+    return themeConfigPayload(unwrap(await api.post<Envelope<ThemeConfig> | ThemeConfig>("/api/admin/storefront/config/import-theme", expected_version === undefined ? { theme } : { theme, expected_version }, idempotency(key))));
   },
   async exportThemePackage() {
     return unwrap(await api.get<Envelope<Record<string, unknown>> | Record<string, unknown>>("/api/admin/storefront/config/export-theme"));
@@ -460,6 +489,6 @@ export const storefrontThemeService = {
     const response = await fetchWithAuth("/api/admin/storefront/config/import-theme-archive", { method: "POST", headers: { "Idempotency-Key": key }, body });
     const json = await response.json().catch(() => ({})) as { data?: { draft?: ThemeConfig }; message?: string };
     if (!response.ok) throw new Error(json.message ?? "Theme archive import failed");
-    return json.data?.draft as ThemeConfig;
+    return themeConfigPayload(json.data?.draft);
   },
 };

@@ -16,6 +16,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   const rawQuantity = Number(form?.get("quantity") ?? 1);
   const quantity = Number.isSafeInteger(rawQuantity) && rawQuantity > 0 ? Math.min(99, rawQuantity) : 1;
   const slotStart = String(form?.get("slot_start") ?? "").trim() || undefined;
+  const buyNow = String(form?.get("redirect") ?? "").trim() === "checkout" || new URL(request.url).searchParams.get("redirect") === "checkout";
+  const destination = buyNow ? new URL("/checkout", origin) : bag;
   // Reject missing/placeholder variants before any commerce mutation.
   if (!productId || productId.length > 120 || /^(undefined|null|nan)$/i.test(productId)) return NextResponse.redirect(bag, 303);
   if (slotStart && slotStart.length > 120) return NextResponse.redirect(bag, 303);
@@ -26,6 +28,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     bag.searchParams.set("add", "failed");
     return NextResponse.redirect(bag, 303);
   }
-  bag.searchParams.set("added", "1");
-  return NextResponse.redirect(bag, 303);
+  destination.searchParams.set("added", "1");
+  return NextResponse.redirect(destination, 303);
 }

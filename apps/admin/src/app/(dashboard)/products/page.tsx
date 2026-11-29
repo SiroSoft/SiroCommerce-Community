@@ -11,6 +11,7 @@ import { ProductImportDialog } from "@/modules/products/components/product-impor
 import { useCreateProduct, useUpdateProduct } from "@/hooks/use-products";
 import { useI18n } from "@/providers/i18n-provider";
 import { productsService } from "@/services/products.service";
+import { downloadCsv } from "@/lib/csv";
 import { toast } from "@/hooks/use-toast";
 import type { components } from "@/types/api";
 import type { CreateProductFormData, UpdateProductFormData } from "@/modules/products/schemas/product.schema";
@@ -33,6 +34,7 @@ export default function ProductsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct(editProduct?.id ?? 0);
@@ -54,27 +56,30 @@ export default function ProductsPage() {
   const handleExport = useCallback(async () => {
     setIsExporting(true);
     try {
-      const result = await productsService.exportCsv();
-      const url = URL.createObjectURL(result.blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = result.filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
-      toast({
-        title: "Product export ready",
-        description: result.truncated
-          ? `Exported ${result.rows} of ${result.total} products (limit 10,000).`
-          : `Exported ${result.rows} products.`,
-      });
+      const rows = await productsService.listAll({ search: search || undefined, status: status || undefined, category_id: categoryId ? Number(categoryId) : undefined, min_price: minPrice ? Number(minPrice) : undefined, max_price: maxPrice ? Number(maxPrice) : undefined });
+      downloadCsv(`products-${new Date().toISOString().slice(0, 10)}.csv`, [["ID", "Name", "SKU", "Price", "Stock", "Status"], ...rows.map((product) => [product.id, product.name, product.sku ?? "", product.price ?? "", product.stock ?? "", product.status ?? ""])]);
+      toast({ title: "Product export ready", description: `${rows.length} filtered products exported.` });
     } catch (error) {
       toast({ title: "Export failed", description: error instanceof Error ? error.message : "Could not export products.", variant: "destructive" });
     } finally {
       setIsExporting(false);
     }
-  }, []);
+  }, [categoryId, maxPrice, minPrice, search, status]);
+
+  const exportSelected = useCallback(async () => {
+    if (isExporting || selectedIds.length === 0) return;
+    setIsExporting(true);
+    try {
+      const rows = await productsService.listAll({ search: search || undefined, status: status || undefined, category_id: categoryId ? Number(categoryId) : undefined, min_price: minPrice ? Number(minPrice) : undefined, max_price: maxPrice ? Number(maxPrice) : undefined });
+      const selected = rows.filter((product) => selectedIds.includes(product.id));
+      downloadCsv(`products-selected-${new Date().toISOString().slice(0, 10)}.csv`, [["ID", "Name", "SKU", "Price", "Stock", "Status"], ...selected.map((product) => [product.id, product.name, product.sku ?? "", product.price ?? "", product.stock ?? "", product.status ?? ""])]);
+      toast({ title: "Selection exported", description: `${selected.length} products exported.` });
+    } catch {
+      toast({ title: "Export failed", description: "Could not export the selected products.", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
+  }, [categoryId, isExporting, maxPrice, minPrice, search, selectedIds, status]);
 
   const handleCreateSubmit = useCallback(
     (data: CreateProductFormData | UpdateProductFormData) => createMutation.mutate(data as components["schemas"]["CreateProductRequest"], { onSuccess: () => setShowCreate(false) }),
@@ -112,6 +117,7 @@ export default function ProductsPage() {
         <label className="grid gap-1 text-sm">Max price<input className="h-10 w-28 rounded-md border bg-background px-3" type="number" min="0" step="0.01" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} aria-label="Maximum price" /></label>
       </div>
 
+      {selectedIds.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-md border p-3" role="region" aria-label="Product bulk actions"><span className="text-sm font-medium">{selectedIds.length} selected</span><Button size="sm" variant="outline" onClick={() => void exportSelected()} disabled={isExporting}><Download className="mr-2 h-4 w-4" />Export selected</Button><Button size="sm" variant="ghost" onClick={() => setSelectedIds([])}>Clear</Button></div>}
       <ProductTable
         onEdit={handleEdit}
         onCreate={() => setShowCreate(true)}
@@ -119,6 +125,8 @@ export default function ProductsPage() {
         onParamsChange={(p) => { if (p.page) setPage(p.page as number);
           if ("sort" in p) setSort(p.sort as string | undefined);
           if ("order" in p) setOrder(p.order as string | undefined); }}
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
       />
 
       <ProductFormDialog

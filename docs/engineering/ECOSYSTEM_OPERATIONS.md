@@ -16,7 +16,7 @@ Do not describe planned capability as shipped.
 
 | Capability | Status today | Notes |
 |---|---|---|
-| Checked-in catalog overlay | CURRENT (P0/P2) | Source path is `backend/resources/ecosystem/catalog.json`; 23 items (18 plugins, 5 themes; 4 Pro). Affiliate and both premium themes are published with signed artifacts; Abandoned Cart Pro is planned/private until signed. Public feeds still strip artifact/signature metadata. The build tool exits `3` with a clear message when absent. |
+| Checked-in catalog overlay | CURRENT (P0/P2) | Source path is `backend/resources/ecosystem/catalog.json`; 29 items (24 plugins, 5 themes; 5 Pro). Affiliate and both premium themes are published with signed artifacts; Abandoned Cart Pro and Review Requests Pro are planned/private until signed. Public feeds still strip artifact/signature metadata. The build tool exits `3` with a clear message when absent. |
 | Catalog feed build/validate tool | CURRENT | `scripts/ecosystem-catalog/build.php`; offline, deterministic, no network. |
 | Catalog read model / admin tabs | CURRENT (P0/P1) | `GET /api/admin/ecosystem/catalog` and `/updates`; Extensions tabs Installed/Catalog/Updates/Licenses; `/storefront/themes` catalog. Bundled free install/update actions exist; read-only metadata otherwise. |
 | Static public feed | CURRENT (P1) | Public-safe feed generated at `apps/storefront/public/ecosystem/catalog.json` and served at `/ecosystem/catalog.json`. Regenerate with `npm run ecosystem:catalog`, drift-check with `npm run ecosystem:catalog:check`. No remote feed server or artifact download endpoint exists. |
@@ -26,7 +26,7 @@ Do not describe planned capability as shipped.
 | Vendor / license portal | PARTIAL (P2) | Admin can import/remove a signed license (`/api/admin/extensions/license/import`); customer self-service purchase/delivery portal does not exist. |
 | Offline license verify/enforce/issue CLI | CURRENT foundation | See [`operations/EXTENSION_LICENSE_ISSUANCE.md`](../operations/EXTENSION_LICENSE_ISSUANCE.md). |
 | Pro entitlement gating of enable/update | CURRENT (P2) | Affiliate enable is license-gated; Pro artifact feed/download/install/update and theme download are license-gated. |
-| Update channel / auto-update | PARTIAL (P1) | Bundled free plugins can be updated from catalog; remote artifacts and auto-update stay manual/planned. |
+| Update channel / auto-update | CURRENT (opt-in) | Bundled free plugins can be updated from catalog or the opt-in hourly `extension:auto-update` job. Auto-update is off by default, never enables plugins and skips Pro/licensed, incompatible or failed items. Remote artifact auto-update is not implemented. |
 | GitHub Actions CI | DISABLED | Minutes are exhausted. The workflows are the intended gate but do not run on push/PR. Run the same commands locally and record the output. Do not claim a CI-gated result. |
 
 Rules:
@@ -395,8 +395,10 @@ and update-entitlement checks are P1/P2 work. Do not claim they exist.
 The feed reports that a newer version exists. P1 adds bundled free-plugin
 actions: `POST /api/admin/ecosystem/install` installs a discovered free plugin
 without enabling it, and `POST /api/admin/ecosystem/update` syncs the registry
-version from the deployed manifest while preserving state. Remote artifact
-download/apply and auto-update are not implemented.
+version from the deployed manifest while preserving state. Opt-in auto-update
+runs hourly for installed free bundled plugins, only when the per-plugin
+`auto_update` flag is on; it never enables plugins and skips Pro/licensed,
+incompatible and failed items. Remote artifact auto-update is not implemented.
 
 ### 5.1 Update sequence (manual)
 
@@ -647,8 +649,9 @@ procedures, or a core deploy rollback. Use the main
 - [ ] Run `npm run ecosystem:catalog:check` and commit the regenerated
       `apps/storefront/public/ecosystem/catalog.json` with the release.
 - [ ] Publish catalog status `published` only after staging and QIT.
-- [ ] Do not enable, auto-update or auto-rollback anything as a side effect of
-      publishing metadata.
+- [ ] Do not enable or auto-rollback anything as a side effect of publishing
+      metadata. Auto-update is opt-in per plugin and runs only from the scheduled
+      job, never as part of catalog publication.
 
 ### 11.3 After publication
 

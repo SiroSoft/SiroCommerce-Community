@@ -100,7 +100,7 @@ export type Subscription = { id: string; status: "active" | "paused" | "cancelle
 
 export type { CustomerPrice, FinancialCapability, MarketplaceOwnership, OrganizationContext, OrderPolicy, QuantityTier, QuoteRequest, QuoteRequestStatus, StorefrontCommerceContext } from "./b2b";
 
-export type PlaceOrderInput = { checkout_id: string; payment_method: PaymentMethod; idempotency_key: string };
+export type PlaceOrderInput = { checkout_id: string; payment_method: PaymentMethod; idempotency_key: string; coupon_code?: string };
 
 export interface PurchaseOperations {
   addToCart(input: ProductHandoff): Promise<Cart>;

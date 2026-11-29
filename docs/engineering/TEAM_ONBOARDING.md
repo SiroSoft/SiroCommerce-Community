@@ -90,7 +90,7 @@ Tóm tắt:
 - Pro khai báo `requires.community: ^X.Y`.
 - Cập nhật `release/compatibility.json` mỗi release.
 - Tag bất biến; không force-push/re-tag.
-- Không auto-update.
+- Auto-update chỉ opt-in cho plugin free đã cài; mặc định tắt và không tự enable.
 
 ## 6. Free vs Pro vs theme/plugin
 

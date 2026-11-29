@@ -22,7 +22,7 @@ describe("auth.service turnstile token", () => {
       "cf-turnstile-response": "turnstile-test-token",
     });
     expect(mockedPost).toHaveBeenCalledWith(
-      "/api/auth/login",
+      "/api/admin/auth/login",
       expect.objectContaining({ "cf-turnstile-response": "turnstile-test-token" }),
     );
   });

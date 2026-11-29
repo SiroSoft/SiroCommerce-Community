@@ -1,9 +1,11 @@
 import api, { session } from "./api";
 import type { components } from "@/types/api";
 
+type AdminLoginRequest = components["schemas"]["LoginRequest"] & { code?: string };
+
 export const authService = {
-  async login(data: components["schemas"]["LoginRequest"]) {
-    const res = await api.post<components["schemas"]["AuthTokenResponse"]>("/api/auth/login", data);
+  async login(data: AdminLoginRequest) {
+    const res = await api.post<components["schemas"]["AuthTokenResponse"]>("/api/admin/auth/login", data);
     return res.data;
   },
 

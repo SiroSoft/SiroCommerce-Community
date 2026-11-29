@@ -282,6 +282,51 @@ describe("generated catalog adapter", () => {
     await expect(catalog.getProduct("limited/edition", signal)).resolves.toMatchObject({ slug: "limited/edition", name: "Limited edition" });
   });
 
+  it("maps the default variant id for a simple product (T-verify-3 fix)", async () => {
+    const transport = vi.fn(async () => response({
+      success: true,
+      message: "ok",
+      data: {
+        id: "p-serum",
+        name: "Serum",
+        slug: "serum",
+        status: "active",
+        price: 200000,
+        currency: "VND",
+        // Simple product: one variant, no named options — variantOptions
+        // parses to undefined, but defaultVariantId must still resolve.
+        variant_options: [{ variant_id: "v-serum", sku: "SERUM-1", options: {}, price_minor: 200000, currency: "VND" }],
+        variants: [{ id: "v-serum", product_id: "p-serum", price_minor: 200000 }],
+      },
+      meta: {},
+    }));
+    const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport });
+
+    const product = await catalog.getProduct("serum");
+    expect(product).toMatchObject({ id: "p-serum", defaultVariantId: "v-serum" });
+    expect(product?.variantOptions).toBeUndefined();
+  });
+
+  it("falls back to the variants array when variant_options is absent", async () => {
+    const transport = vi.fn(async () => response({
+      success: true,
+      message: "ok",
+      data: {
+        id: "p-1",
+        name: "Simple",
+        slug: "simple",
+        status: "active",
+        price: 100,
+        currency: "USD",
+        variants: [{ id: "v-1", product_id: "p-1", price_minor: 100 }],
+      },
+      meta: {},
+    }));
+    const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport });
+
+    await expect(catalog.getProduct("simple")).resolves.toMatchObject({ defaultVariantId: "v-1" });
+  });
+
   it("passes query and detail cancellation signals through the API boundary", async () => {
     const listSignal = new AbortController();
     const detailSignal = new AbortController();

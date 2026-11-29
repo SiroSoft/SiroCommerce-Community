@@ -2,9 +2,13 @@ import type { SlotName } from "@/slots";
 import { registerContactWidget } from "./contact-widget/register";
 import { registerEmailCapturePopup } from "./email-capture-popup/register";
 import { registerFreeShippingBannerSlot } from "./free-shipping-banner/register";
+import { registerFrequentlyBoughtTogether } from "./frequently-bought-together/register";
+import { registerLoyaltyPoints } from "./loyalty-points/register";
+import { registerPreorderSales } from "./preorder-sales/register";
 import { registerProductLabels } from "./product-labels/register";
 import { registerProductPhotoReviews } from "./product-photo-reviews/register";
 import { registerProductQa } from "./product-qa/register";
+import { registerRecentlyViewed } from "./recently-viewed/register";
 import { registerSizeGuide } from "./size-guide/register";
 import { registerSocialShare } from "./social-share/register";
 import { registerShopperAssistant } from "./shopper-assistant/register";
@@ -44,6 +48,12 @@ export const PLUGIN_SLOT_REGISTRY: readonly PluginSlotEntry[] = [
     slot: "cart",
     priority: 100,
     register: registerFreeShippingBannerSlot,
+  },
+  {
+    extensionId: "siro/frequently-bought-together",
+    slot: "cart",
+    priority: 110,
+    register: registerFrequentlyBoughtTogether,
   },
   {
     extensionId: "siro/product-photo-reviews",
@@ -98,10 +108,38 @@ export const PLUGIN_SLOT_REGISTRY: readonly PluginSlotEntry[] = [
     register: registerStickyAddToCart,
   },
   {
+    // Pre-order Sales renders on FOUR slots; the entry below is the
+    // pdp.below-atc half, and registerPreorderSales() also registers
+    // cart, my-account and order-status with the same id and priority
+    // (see register.ts). Intended order on pdp.below-atc: preorder-sales
+    // (100) then sticky-add-to-cart (100); on cart: free-shipping-banner
+    // (100) then preorder-sales (100).
+    extensionId: "siro/preorder-sales",
+    slot: "pdp.below-atc",
+    priority: 100,
+    register: registerPreorderSales,
+  },
+  {
     extensionId: "siro/store-locator",
     slot: "footer",
     priority: 80,
     register: registerStoreLocator,
+  },
+  {
+    // Loyalty Points renders on FIVE slots (my-account, pdp.below-atc, cart,
+    // checkout, order-status) but the registry holds one entry per extension
+    // id: the entry below is the my-account half, and registerLoyaltyPoints()
+    // also registers the other four slots with the same id (see register.ts).
+    extensionId: "siro/loyalty-points",
+    slot: "my-account",
+    priority: 100,
+    register: registerLoyaltyPoints,
+  },
+  {
+    extensionId: "siro/recently-viewed",
+    slot: "footer",
+    priority: 100,
+    register: registerRecentlyViewed,
   },
   {
     extensionId: "siro/shopper-assistant",

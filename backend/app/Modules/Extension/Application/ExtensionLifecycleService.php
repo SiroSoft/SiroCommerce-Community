@@ -203,6 +203,21 @@ final class ExtensionLifecycleService implements ExtensionLifecycle
         return $state;
     }
 
+    /**
+     * Opt-in auto-update only. Persists the preference on an already
+     * discovered/installed extension and deliberately leaves lifecycle state,
+     * version, manifest and error fields untouched.
+     */
+    public function setAutoUpdate(string $extensionId, bool $enabled): bool
+    {
+        $row = $this->row($extensionId);
+        $row->setAttribute('auto_update', $enabled);
+        $row->setAttribute('updated_at', date('Y-m-d H:i:s'));
+        $row->save();
+
+        return $enabled;
+    }
+
     public function uninstall(string $extensionId, bool $removeData): void
     {
         $row = $this->row($extensionId);

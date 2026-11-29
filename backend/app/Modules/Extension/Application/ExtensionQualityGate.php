@@ -148,7 +148,7 @@ final class ExtensionQualityGate
         $last = (string) end($groups);
         foreach (explode(',', $last) as $token) {
             $token = trim($token, " \t\n\r\0\x0B'\"");
-            if ($token === 'auth' || $token === 'public' || $token === 'optional-auth' || str_starts_with($token, 'cap:')) {
+            if ($token === 'auth' || $token === 'public' || $token === 'optional-auth' || str_starts_with($token, 'cap:') || str_starts_with($token, 'auth:')) {
                 return true;
             }
         }

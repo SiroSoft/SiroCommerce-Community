@@ -271,6 +271,7 @@ $app->router->post('/api/auth/verify-email', [AuthController::class, 'verifyEmai
 $app->router->post('/api/auth/verify-email/resend', [AuthController::class, 'resendVerificationEmail'])->middleware(array_merge($fe, ['auth']));
 $app->router->post('/api/auth/register', [AuthController::class, 'register'])->middleware($authThrottle);
 $app->router->post('/api/auth/login', [AuthController::class, 'login'])->middleware($authThrottle);
+$app->router->post('/api/admin/auth/login', [AuthController::class, 'adminLogin'])->middleware($authThrottle);
 $app->router->post('/api/auth/refresh', [AuthController::class, 'refresh'])->middleware($authThrottle);
 $app->router->get('/api/auth/me', [AuthController::class, 'me'])->middleware(array_merge($fe, ['auth']));
 $app->router->put('/api/auth/me', [AuthController::class, 'updateProfile'])->middleware(array_merge($fe, ['auth']));
@@ -409,6 +410,7 @@ $app->router->post('/api/admin/extensions/package/qit', [ExtensionAdminControlle
 $app->router->post('/api/admin/extensions/package/install', [ExtensionAdminController::class, 'installPackage'])->middleware($extensionStaff);
 $app->router->post('/api/admin/extensions/enable', [ExtensionAdminController::class, 'enable'])->middleware($extensionStaff);
 $app->router->post('/api/admin/extensions/disable', [ExtensionAdminController::class, 'disable'])->middleware($extensionStaff);
+$app->router->post('/api/admin/extensions/auto-update', [ExtensionAdminController::class, 'autoUpdate'])->middleware($extensionStaff);
 $app->router->post('/api/admin/extensions/uninstall', [ExtensionAdminController::class, 'uninstall'])->middleware($extensionStaff);
 $app->router->post('/api/admin/extensions/health', [ExtensionAdminController::class, 'health'])->middleware($extensionRead);
 $app->router->post('/api/admin/extensions/upgrade', [ExtensionAdminController::class, 'upgrade'])->middleware($extensionStaff);

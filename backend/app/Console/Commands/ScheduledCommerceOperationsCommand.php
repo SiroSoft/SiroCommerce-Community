@@ -86,6 +86,11 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
                 // --minutes threshold marks carts stale, and eligibility
                 // requires state=open, so scanning after expiry would find none.
                 'abandoned_carts' => $this->scanAbandonedCarts($before, $limit, $dryRun),
+                'review_requests' => $this->scanReviewRequests($now, $limit, $dryRun),
+                // W0-5e (RV-23): preorder allocation + healing + intent
+                // sweep. Key `preorders` is distinct from the C6 key
+                // `review_requests`.
+                'preorders' => $this->scanPreorders($limit, $dryRun),
                 'carts' => $this->expireCarts($before, $limit, $dryRun),
                 'reservations' => $this->expireReservations($now, $limit, $dryRun),
                 'promotion_expired' => $this->expirePromotionReservations($limit, $dryRun),
@@ -151,6 +156,18 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
     }
 
     /** @return array<string, mixed> */
+    private function scanPreorders(int $limit, bool $dryRun): array
+    {
+        try {
+            return (new \App\Modules\Preorder\Application\PreorderScheduledScan())->scan($limit, $dryRun);
+        } catch (\Throwable $e) {
+            // A preorder scan failure must not fail the whole scheduler run
+            // (the plugin tables may be half-installed); report it and move on.
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'allocated' => 0, 'healed' => 0, 'intents_swept' => 0, 'blocked' => 0, 'emails_failed' => 0, 'tables_present' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    /** @return array<string, mixed> */
     private function scanAbandonedCarts(string $before, int $limit, bool $dryRun): array
     {
         $ids = [];
@@ -181,6 +198,26 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
             }
         }
         return ['candidate_ids' => $ids, 'processed' => $scheduled, 'skipped' => $dryRun ? count($ids) : 0, 'failed' => $failed, 'scheduled' => $scheduled, 'emitted' => $emitted];
+    }
+
+    /**
+     * Review-request due-scan (Batch 2 Wave-0 W0-2, C6). Core only emits
+     * the tick event; the siro/review-requests plugin owns its queue table
+     * and processes due rows on `review-requests.due`. The event is never
+     * emitted in dry-run mode, and the scan runs under the scheduler lock
+     * held by run(). Result key `review_requests` is distinct from the C3
+     * preorder scan key (RV-23): the C3 scan must use a different key.
+     * @return array<string, mixed>
+     */
+    private function scanReviewRequests(string $now, int $limit, bool $dryRun): array
+    {
+        if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0];
+        try {
+            Event::emit('review-requests.due', ['at' => $now, 'limit' => $limit]);
+        } catch (\Throwable) {
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0];
+        }
+        return ['processed' => 1, 'skipped' => 0, 'failed' => 0, 'emitted' => 1];
     }
 
     /**

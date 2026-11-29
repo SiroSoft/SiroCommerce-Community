@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "label": "Loyalty points",
+    "panels": [
+      {
+        "endpoint": "admin/overview",
+        "key": "overview",
+        "permission": "loyalty-points:manage",
+        "title": "Overview",
+        "type": "stats"
+      },
+      {
+        "endpoint": "admin/redemptions",
+        "key": "redemptions",
+        "permission": "loyalty-points:manage",
+        "title": "Burn redemptions",
+        "type": "table"
+      },
+      {
+        "endpoint": "admin/settings",
+        "key": "settings",
+        "permission": "loyalty-points:manage",
+        "title": "Settings",
+        "type": "table"
+      }
+    ],
+    "section": "Growth"
+  },
+  "bagisto": {
+    "compatible": "not-applicable",
+    "kind": "extension",
+    "source": null
+  },
+  "capabilities": [
+    "loyalty-points:read",
+    "loyalty-points:manage",
+    "coupon:create"
+  ],
+  "config": {
+    "auto_accrual_enabled": 1,
+    "burn_coupon_valid_days": 7,
+    "burn_enabled": 1,
+    "max_burn_points_per_order": 0,
+    "min_burn_points": 100,
+    "points_value_minor": 10
+  },
+  "description": "Automatic points accrual on settled orders, my-account balance and history, and points burn at checkout \u2014 over the core loyalty engine. Owns no ledger, no balance, no tiers.",
+  "id": "siro/loyalty-points",
+  "license": {
+    "features": [
+      "loyalty-points"
+    ],
+    "required": false,
+    "sku": "siro-loyalty-points"
+  },
+  "migrations": [
+    "migrations/20261127000001_create_ext_loyalty_settings.php",
+    "migrations/20261127000002_create_ext_loyalty_redemptions.php"
+  ],
+  "name": "Loyalty Points",
+  "permissions": [
+    "loyalty-points:manage",
+    "coupon:create"
+  ],
+  "provider": "App\\Extensions\\Siro\\LoyaltyPoints\\Extension",
+  "requires": {
+    "commerce": "^0.3",
+    "core": "^1.0"
+  },
+  "routes": [
+    "routes.php"
+  ],
+  "runtime": {
+    "php": ">=8.2"
+  },
+  "schema": "siro.extension/2",
+  "slots": {
+    "admin": {
+      "label": "Loyalty points",
+      "section": "Growth"
+    },
+    "storefront": [
+      "my-account",
+      "pdp.below-atc",
+      "cart",
+      "checkout",
+      "order-status"
+    ]
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

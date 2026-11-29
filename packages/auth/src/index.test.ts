@@ -10,6 +10,31 @@ describe("AuthSessionCoordinator", () => {
     const state = storage({ access: "old", refresh: "refresh" }); let resolve!: (value: AuthTokens) => void; const refresh = vi.fn(() => new Promise<AuthTokens>(r => { resolve = r; })); const auth = new AuthSessionCoordinator(state, { refresh });
     const calls = Promise.all(Array.from({ length: 10 }, () => auth.refresh())); resolve(tokens); expect(await calls).toEqual(Array(10).fill(true)); expect(refresh).toHaveBeenCalledTimes(1); expect(state.values).toEqual({ access: tokens.token, refresh: "new-refresh" });
   });
+  it("shares one refresh flight across coordinator instances presenting the same token", async () => {
+    // Two page mounts each own a coordinator over the same stored refresh
+    // token. The backend rotates refresh tokens, so a second concurrent
+    // refresh would replay a revoked token and sign the session out.
+    const first = storage({ access: null, refresh: "shared-refresh" });
+    const second = storage({ access: null, refresh: "shared-refresh" });
+    let resolve!: (value: AuthTokens) => void;
+    const refresh = vi.fn(() => new Promise<AuthTokens>(r => { resolve = r; }));
+    const one = new AuthSessionCoordinator(first, { refresh });
+    const two = new AuthSessionCoordinator(second, { refresh });
+    const calls = Promise.all([one.refresh(), two.refresh()]);
+    resolve(tokens);
+    expect(await calls).toEqual([true, true]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(first.values.refresh).toBe("new-refresh");
+  });
+  it("does not share a refresh flight across different refresh tokens", async () => {
+    const first = storage({ access: null, refresh: "refresh-a" });
+    const second = storage({ access: null, refresh: "refresh-b" });
+    const refresh = vi.fn(async () => tokens);
+    const one = new AuthSessionCoordinator(first, { refresh });
+    const two = new AuthSessionCoordinator(second, { refresh });
+    expect(await Promise.all([one.refresh(), two.refresh()])).toEqual([true, true]);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
   it("handles absent and failed refresh tokens by logging out", async () => {
     const absent = storage(); expect(await new AuthSessionCoordinator(absent, { refresh: vi.fn() }).refresh()).toBe(false);
     const failed = storage({ access: "old", refresh: "refresh" }); const auth = new AuthSessionCoordinator(failed, { refresh: async () => { throw new Error("expired"); } }); expect(await auth.refresh()).toBe(false); expect(failed.values).toEqual({ access: null, refresh: null });

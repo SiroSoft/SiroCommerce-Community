@@ -98,6 +98,7 @@ interface ApiProduct {
   bundleComponents?: unknown;
   variant_options?: unknown;
   variantOptions?: unknown;
+  variants?: unknown;
   grouped_items?: unknown;
   groupedItems?: unknown;
 }
@@ -228,6 +229,7 @@ function productFromApi(value: ApiProduct): Product {
   const attributes = parseAttributes(value.attributes);
   const options = parseOptions(value.options);
   const variantOptions = parseVariantOptions(value.variant_options ?? value.variantOptions);
+  const defaultVariantId = firstVariantId(value);
   const groupedItems = parseGroupedItems(value.grouped_items ?? value.groupedItems, value.currency ?? "USD");
   const optionPricing = parseOptionPricing(value.option_pricing ?? value.optionPricing, value.currency ?? "USD");
   const quantityPricing = parseQuantityPricing(value.quantity_pricing ?? value.quantityPricing, value.currency ?? "USD");
@@ -275,6 +277,7 @@ function productFromApi(value: ApiProduct): Product {
     ...(subscriptionPlans ? { subscriptionPlans } : {}),
     ...(bundleComponents ? { bundleComponents } : {}),
     ...(variantOptions ? { variantOptions } : {}),
+    ...(defaultVariantId ? { defaultVariantId } : {}),
     ...(groupedItems ? { groupedItems } : {}),
     ...(bookingSlots ? { bookingSlots } : {}),
     ...(booking ? { booking } : {}),
@@ -408,6 +411,26 @@ function parseAttributes(value: unknown): Product["attributes"] | undefined {
     return typeof record.name === "string" && typeof record.value === "string" ? { name: record.name, value: record.value } : null;
   });
   return parsed.every(Boolean) ? parsed as Product["attributes"] : undefined;
+}
+
+/**
+ * First/default variant id from the raw API detail payload. Reads the raw
+ * `variant_options` first (it carries one entry per variant, including the
+ * empty-options entry of a simple product that `parseVariantOptions` drops),
+ * then the raw `variants` array. Returns undefined when neither yields a
+ * usable id — callers fall back to the product id.
+ */
+function firstVariantId(value: ApiProduct): string | undefined {
+  for (const key of ["variant_options", "variantOptions", "variants"] as const) {
+    const list = value[key];
+    if (!Array.isArray(list) || list.length === 0) continue;
+    const first = list[0];
+    if (!first || typeof first !== "object") continue;
+    const record = first as Record<string, unknown>;
+    const id = record.variant_id ?? record.id;
+    if (typeof id === "string" && id.trim() !== "" && id.trim().length <= 64) return id.trim();
+  }
+  return undefined;
 }
 
 function parseVariantOptions(value: unknown): Product["variantOptions"] | undefined {

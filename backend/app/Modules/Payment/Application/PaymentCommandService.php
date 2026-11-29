@@ -120,8 +120,14 @@ final class PaymentCommandService
         $updated = $this->payments->find($paymentId);
         if ($updated === null) throw new \RuntimeException('Payment lost after operation');
         if ($type === 'capture') {
+            // Batch 2 W0-3d: the capture event must fire on every capture
+            // path. Callers that go through this service (notably the
+            // payment API) do not always carry order_id in the context, so
+            // resolve it from the payment row itself — the payment always
+            // belongs to its order.
             $orderId = Arr::nullableStr($context, 'order_id');
-            if ($orderId !== null) Event::emit('payment.captured', ['order_id' => $orderId, 'payment_id' => $paymentId]);
+            if ($orderId === null || $orderId === '') $orderId = Arr::nullableStr($payment, 'order_id');
+            if ($orderId !== null && $orderId !== '') Event::emit('payment.captured', ['order_id' => $orderId, 'payment_id' => $paymentId]);
         }
         $this->audit($type, $payment, $updated, $context, $idempotencyKey);
         return $updated;

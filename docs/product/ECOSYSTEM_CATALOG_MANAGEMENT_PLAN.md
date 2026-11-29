@@ -6,9 +6,13 @@ free/Pro boundaries, admin surfaces, and a release/update model.
 
 Implementation update 2026-11-24: P0 catalog, P1 static feed + bundled
 install/update + notifications, and P2 admin license portal + Affiliate enable
-gate + private Pro feed + premium theme packages are implemented. Marketplace,
-billing, customer license delivery, remote Pro artifacts and auto-update remain
-out of scope.
+gate + private Pro feed + premium theme packages are implemented.
+
+Implementation update 2026-11-29: opt-in auto-update for installed free bundled
+plugins is implemented via the `extension:auto-update` hourly job and per-plugin
+admin flag; it is off by default, never enables plugins and skips Pro/licensed,
+incompatible or failed items. Marketplace, billing, customer license delivery,
+remote Pro artifacts and remote artifact auto-update remain out of scope.
 
 Related docs:
 - [`contracts/EXTENSION_ECOSYSTEM_SPEC.md`](../contracts/EXTENSION_ECOSYSTEM_SPEC.md)
@@ -241,7 +245,8 @@ Rules:
   the 3 theme packages.
 - Implement backend catalog merge + updates endpoints with tests.
 - Implement Extensions tabs: Catalog, Updates, Licenses; theme catalog page.
-- No billing, no remote feed, no auto-update writes.
+- No billing, no remote feed, no auto-update writes (historical P0 scope;
+  opt-in bundled auto-update landed later, see implementation update).
 
 Exit: admin can see free/Pro items, installed state, compatibility, update
 availability and license status; all existing lifecycle actions still work.
@@ -367,8 +372,9 @@ service:
   Pro items are never installable/updateable in P1 without entitlement.
 - **Notifications**: Extensions shows an update-count notice and changelog for
   available updates; theme catalog shows changelog too.
-- **No auto-update/auto-enable**: install leaves the plugin installed; the
-  operator enables it explicitly. Update never runs migrations silently.
+- **No auto-enable**: install leaves the plugin installed; the operator enables
+  it explicitly. Opt-in auto-update updates installed free bundled plugins only;
+  it never enables them and never runs migrations silently.
 - **No Pro sales**: Affiliate remains `planned` until P2 license/artifact gates
   are complete.
 

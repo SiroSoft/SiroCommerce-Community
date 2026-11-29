@@ -208,7 +208,12 @@ export class FixturePurchaseAdapter implements PurchaseOperations {
   async placeOrder(input: PlaceOrderInput): Promise<Order> {
     if (!this.checkout || input.checkout_id !== this.checkout.id || !this.payment) throw new PurchaseError("conflict", "Payment is required", { status: 409 });
     if (this.payment.status !== "authorized") throw new PurchaseError("conflict", this.payment.failure_reason ?? "Payment was not authorized", { status: 409 });
-    const payload = { checkout_id: input.checkout_id, payment_method: input.payment_method };
+    // PLATFORM-BUG-7: the place fingerprint includes the coupon code, so a
+    // replay under the same idempotency key with a different code conflicts
+    // instead of silently returning the first order. The total is NOT
+    // recomputed here: this.quote.total already includes the voucher
+    // discount from createQuote, so subtracting again would double-discount.
+    const payload = { checkout_id: input.checkout_id, payment_method: input.payment_method, ...(input.coupon_code ? { coupon_code: input.coupon_code } : {}) };
     const existing = this.mutations.get(input.idempotency_key);
     if (existing) {
       if (existing.fingerprint !== fingerprint(payload)) throw new PurchaseError("conflict", "Idempotency key was reused with a different order", { status: 409 });

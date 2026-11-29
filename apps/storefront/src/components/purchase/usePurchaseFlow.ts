@@ -199,20 +199,48 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     if (deepLink.error === "scope_mismatch" || deepLink.error === "invalid") setHandoffError(copy.handoff.staleLink);
     const token = authStorage.getAccessToken() ?? "";
     setSessionToken(token);
-    setCustomerAccessToken(token || undefined);
-    if (token) void loadSession(token, generation);
-    else {
+    if (token) {
+      setCustomerAccessToken(token);
+      void loadSession(token, generation);
+    } else {
       // A reload or navigation drops the memory-only access token. The
       // persisted refresh token restores the session without asking twice.
+      // This storage instance is fresh, so an empty access token says
+      // nothing about the session another page's flow established: do NOT
+      // wipe the module token here. It is cleared only below, when the
+      // refresh actually fails for the token presented — or when there is
+      // no refresh token to restore from at all (e.g. signed out elsewhere).
       const refresh = authStorage.getRefreshToken();
       if (refresh && service.refreshSession) {
         void service.refreshSession(refresh).then((session) => {
+          // The exchange already rotated the token server-side, so the new
+          // tokens must be persisted even if this flow unmounted mid-flight
+          // (navigation): dropping them would strand the next mount with
+          // the revoked token and sign the customer out. Skip only when
+          // the stored token changed meanwhile (e.g. logout cleared it) —
+          // resurrecting a signed-out session would be worse.
+          if (authStorage.getRefreshToken() === refresh) {
+            persistSession(authStorage, session);
+            setCustomerAccessToken(session.access_token);
+          }
           if (flowGeneration.current !== generation) return;
-          setCustomerAccessToken(session.access_token);
-          persistSession(authStorage, session);
           setSessionToken(session.access_token);
           void loadSession(session.access_token, flowGeneration.current);
-        }).catch(() => undefined);
+        }).catch((value) => {
+          // A 401 for the token we presented, with that token still stored,
+          // proves the session dead. Any other failure (transient, or a
+          // concurrent flight already rotated the tokens) must not sign
+          // the customer out; the next mount retries the exchange. The
+          // stored-token check — not the generation — decides: a flow that
+          // unmounted mid-flight must still clear a dead token.
+          if (value instanceof PurchaseError && value.code === "unauthorized" && authStorage.getRefreshToken() === refresh) {
+            authStorage.clear();
+            setCustomerAccessToken(undefined);
+            setSessionToken("");
+          }
+        });
+      } else {
+        setCustomerAccessToken(undefined);
       }
     }
     if (adapter.getCommerceContext) void adapter.getCommerceContext().then((next) => { if (flowGeneration.current === generation) setCommerceContext(next); }).catch(() => undefined);
@@ -439,7 +467,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       const next = cart ?? await syncCart();
       const nextQuote = await service.quote({ cart_id: next.id, shipping_address: address, shipping_method: shippingMethod, ...(voucher ? { coupon_code: voucher.code } : {}), ...(giftCodes.length > 0 ? { gift_codes: giftCodes } : {}), ...(isPickup ? { fulfillment_method: "pickup", ...(pickupPoint ? { pickup_point: pickupPoint } : {}) } : {}) });
       setQuote(nextQuote);
-      const checkout = await service.checkout({ cart_id: next.id, shipping_address: address, shipping_method: shippingMethod, email, ...(giftCodes.length > 0 ? { gift_codes: giftCodes } : {}), ...(isPickup ? { fulfillment_method: "pickup", ...(pickupPoint ? { pickup_point: pickupPoint } : {}) } : {}) });
+      const checkout = await service.checkout({ cart_id: next.id, shipping_address: address, shipping_method: shippingMethod, email, ...(voucher ? { coupon_code: voucher.code } : {}), ...(giftCodes.length > 0 ? { gift_codes: giftCodes } : {}), ...(isPickup ? { fulfillment_method: "pickup", ...(pickupPoint ? { pickup_point: pickupPoint } : {}) } : {}) });
       if (flowGeneration.current !== generation) return;
       setCheckoutId(checkout.id);
       sessionSet("siro.purchase.checkout-id", checkout.id);
@@ -465,7 +493,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       if (payment.status === "pending" && !liveMode) { navigate("order-result"); if (!testMode) setNotice(copy.purchase.processingNote); return; }
       if (payment.status === "failed") throw new PurchaseError("conflict", payment.failure_reason ?? copy.purchase.authRequiredNote, { status: 409 });
       if (payment.status === "unknown") throw new PurchaseError("unknown_outcome", copy.purchase.unknownPayment);
-      const result = await service.place({ checkout_id: checkout.id, payment_method: paymentMethod, idempotency_key: key });
+      const result = await service.place({ checkout_id: checkout.id, payment_method: paymentMethod, idempotency_key: key, ...(voucher ? { coupon_code: voucher.code } : {}) });
       if (flowGeneration.current !== generation) return;
       setOrder(result); setPaymentState(result.payment.status); if (sessionToken) setHistory((current) => current.some((item) => item.id === result.id) ? current : [result, ...current]); navigate("order-result");
       if (params.has("timeout")) setNotice(testMode ? copy.purchase.reconciledFixture : copy.purchase.reconciledLive);

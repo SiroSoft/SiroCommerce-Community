@@ -69,10 +69,19 @@ export function normalizeEnvelope<T>(body: unknown): NormalizedEnvelope<T> {
   return { ok: false, message: typeof value.message === "string" ? value.message : "Request failed", errorCode: typeof meta.error_code === "string" ? meta.error_code : undefined, errors, meta };
 }
 
+/**
+ * 401-refresh flights shared across coordinator instances, keyed by the
+ * `onUnauthorized` callback. The callback is the refresh operation's
+ * identity: coordinators that share one callback share one session (and one
+ * rotating refresh token), so concurrent 401s from different instances must
+ * not each fire a refresh — the loser would replay a revoked token. A
+ * coordinator with its own callback keeps its own flight.
+ */
+const sharedRefreshFlights = new Map<() => Promise<boolean>, Promise<boolean>>();
+
 export class RequestCoordinator {
   private readonly http: typeof fetch;
   private readonly options: ApiClientOptions;
-  private refresh?: Promise<boolean>;
   constructor(options: ApiClientOptions) { this.options = options; this.http = options.fetch ?? globalThis.fetch.bind(globalThis); }
 
   async request<T>(path: string, request: RequestOptions = {}): Promise<RequestResult<ApiEnvelope<T>>> {
@@ -114,8 +123,13 @@ export class RequestCoordinator {
     };
     try { return await attempt(); } catch (error) {
       if (error instanceof ApiClientError && error.status === 401 && request.retry !== false && this.options.onUnauthorized) {
-        this.refresh ??= this.options.onUnauthorized().finally(() => { this.refresh = undefined; });
-         if (await this.refresh) return this.request(path, { ...request, retry: false, correlationId: request.correlationId ?? error.correlationId });
+        const onUnauthorized = this.options.onUnauthorized;
+        let flight = sharedRefreshFlights.get(onUnauthorized);
+        if (!flight) {
+          flight = onUnauthorized().finally(() => { if (sharedRefreshFlights.get(onUnauthorized) === flight) sharedRefreshFlights.delete(onUnauthorized); });
+          sharedRefreshFlights.set(onUnauthorized, flight);
+        }
+         if (await flight) return this.request(path, { ...request, retry: false, correlationId: request.correlationId ?? error.correlationId });
       }
       throw error;
     }

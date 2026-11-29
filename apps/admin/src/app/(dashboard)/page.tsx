@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useCallback, useRef, useState, useEffect } from "react";
+import { useMemo, useCallback, useState, useEffect } from "react";
 import Link from "next/link";
 import { Users, ShoppingCart, DollarSign, Package, TrendingUp, TrendingDown, ArrowRight, Plus, Eye, Settings, RefreshCw, Activity, Server, Database } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -20,7 +20,7 @@ import { useDashboard } from "@/hooks/use-dashboard";
 import { useAuth } from "@/hooks/use-auth";
 import type { components } from "@/types/api";
 import { adminConsoleService, type AuditEvent } from "@/services/admin-console.service";
-import { WELCOME_TOUR_ID, WELCOME_TOUR_STEPS, hasSeenTour, useTour } from "@/components/guided-tour";
+
 import { DASHBOARD_WIDGETS, useDashboardWidgets } from "@/hooks/use-dashboard-widgets";
 import { BusinessPulse } from "@/modules/dashboard/business-pulse";
 
@@ -110,16 +110,6 @@ export default function DashboardPage() {
   useEffect(() => {
     adminConsoleService.audit(8).then(setAudit).catch(() => setAuditError(true));
   }, []);
-
-  const tour = useTour();
-  const tourStarted = useRef(false);
-  useEffect(() => {
-    if (!isLoading && !tourStarted.current && !hasSeenTour(WELCOME_TOUR_ID)) {
-      tourStarted.current = true;
-      const timer = window.setTimeout(() => tour.start(WELCOME_TOUR_ID, WELCOME_TOUR_STEPS), 800);
-      return () => window.clearTimeout(timer);
-    }
-  }, [isLoading, tour]);
 
   const handleRefresh = useCallback(() => {
     refetch();

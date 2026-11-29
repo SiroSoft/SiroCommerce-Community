@@ -2,6 +2,47 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-29] v0.3.7 plugin batch 2 + catalog UX
+
+### Added
+- Free plugin batch 2: Post-Purchase Review Requests, Frequently Bought
+  Together, Loyalty Points, Recently Viewed, Pre-order Sales.
+- Plugin catalog search/filters, detail drawer, update center and opt-in
+  auto-update for installed free bundled plugins (off by default).
+- Theme gallery previews, one-click apply for free core themes, and signed
+  theme package upload as a draft.
+- Admin command palette, recents/favorites, grouped eight-area navigation.
+
+### Security
+- Loyalty admin overview is owner-only.
+- Opt-in auto-update skips Pro/licensed, incompatible and failed plugins and
+  never enables a plugin.
+
+### Verification
+- Backend 2,127 tests, admin 643 tests, storefront 746 tests.
+- Extension check + pack/QIT-lite 24/24.
+- Catalog: 29 items (24 plugins, 5 themes; 5 Pro).
+
+## [2026-11-28] v0.3.6 admin code validation hotfix
+
+### Fixed
+- Admin login code validation no longer treats a numeric code as a numeric
+  maximum; codes up to 32 characters are accepted.
+
+## [2026-11-28] v0.3.5 numeric admin login gate
+
+### Added
+- Separate `POST /api/admin/auth/login` endpoint with a numeric
+  `ADMIN_LOGIN_CODE` gate and owner/admin-only access. Storefront customer
+  login remains unchanged.
+- Admin login page now asks for the numeric access code; one-click demo also
+  requires it.
+
+### Verification
+- Admin typecheck/build and 616 tests pass.
+- API contract PASS: 470 operations / 407 paths; handoff 470 routes / 2,350
+  layers.
+
 ## [2026-11-28] v0.3.4 admin console under /admin
 
 ### Changed

@@ -36,6 +36,9 @@ final class QuoteService
         $pricingLines = [];
         foreach ($lines as $line) {
             $productType = ProductTypeDefinition::fromLine($line);
+            // W0-5b: the cart line's preorder flag rides the pricing lines so
+            // it lands in lines_json; bundle component lines inherit it.
+            $lineIsPreorder = Arr::int($line, 'is_preorder', 0) === 1;
             $sourceLines = [$line];
             $components = [];
             if ($productType->type === 'bundle') {
@@ -53,6 +56,7 @@ final class QuoteService
             }
             foreach ($sourceLines as $line) {
             $pricingLine = ['variant_id' => Arr::requiredStr($line, 'variant_id'), 'sku' => Arr::str($line, 'sku'), 'name' => Arr::str($line, 'name'), 'qty' => Arr::requiredInt($line, 'qty'), 'unit_price_minor' => Arr::requiredInt($line, 'unit_price_minor')];
+            if ($lineIsPreorder) $pricingLine['is_preorder'] = 1;
             foreach (['product_id', 'category_id'] as $scopeKey) {
                 $scopeValue = Arr::str($line, $scopeKey);
                 if ($scopeValue !== '') $pricingLine[$scopeKey] = $scopeValue;

@@ -15,7 +15,7 @@ export function useAuth() {
   const authGeneration = useRef(0);
 
   const loginMutation = useMutation({
-    mutationFn: ({ data }: { data: components["schemas"]["LoginRequest"]; generation: number }) => authService.login(data),
+    mutationFn: ({ data }: { data: components["schemas"]["LoginRequest"] & { code?: string }; generation: number }) => authService.login(data),
     onSuccess: (res, variables) => {
        if (variables.generation !== authGeneration.current) return;
       const payload = res.data;
@@ -67,7 +67,7 @@ export function useAuth() {
     user,
     isAuthenticated,
     isLoading: isLoading || sessionQuery.isLoading,
-    login: (data: components["schemas"]["LoginRequest"]) => {
+    login: (data: components["schemas"]["LoginRequest"] & { code?: string }) => {
       const generation = ++authGeneration.current;
       loginMutation.mutate({ data, generation });
     },

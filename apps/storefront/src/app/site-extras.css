@@ -920,6 +920,18 @@
   margin-bottom: var(--space-2);
 }
 
+.sf-recent-clear {
+  align-self: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0.25rem 0.75rem;
+}
+
 .sf-fbt-list,
 .sf-recent-list {
   display: grid;
@@ -936,6 +948,25 @@
 .sf-fbt-card,
 .sf-recent-card {
   min-width: 0;
+}
+
+.sf-fbt-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-fbt-add-form {
+  margin-top: 0.5rem;
+}
+
+.sf-fbt-add {
+  min-height: var(--control-h);
+  min-width: 1.5rem;
+  width: 100%;
+}
+
+.sf-fbt-cart-skeleton {
+  min-height: 18rem;
 }
 
 .sf-fbt-link,

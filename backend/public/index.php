@@ -30,7 +30,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     header('Vary: Origin');
     header('Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS');
     $requestedHeaders = isset($_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS']) && is_string($_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS']) ? $_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS'] : '';
-    $safeHeaders = ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id', 'X-Store-Id', 'X-Channel-Id', 'X-Locale', 'X-Currency', 'X-Siro-FE', 'X-Correlation-Id', 'X-Causation-Id', 'X-Siro-Trace-Id', 'Idempotency-Key'];
+    // X-Cart-Token: the storefront sends the cart access token when the
+    // loyalty burn form reserves points for an unclaimed cart (PLATFORM-BUG-4:
+    // without it the browser blocks the burn POST at the preflight).
+    $safeHeaders = ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id', 'X-Store-Id', 'X-Channel-Id', 'X-Locale', 'X-Currency', 'X-Cart-Token', 'X-Siro-FE', 'X-Correlation-Id', 'X-Causation-Id', 'X-Siro-Trace-Id', 'Idempotency-Key'];
     $echoHeaders = [];
     foreach (array_filter(array_map('trim', explode(',', $requestedHeaders))) as $requestedHeader) {
         foreach ($safeHeaders as $safeHeader) {

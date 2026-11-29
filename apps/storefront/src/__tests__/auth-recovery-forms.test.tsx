@@ -120,7 +120,7 @@ describe("auth recovery forms", () => {
       search = "?token=verify-token";
       render(<VerifyEmailForm />);
       expect(screen.getByRole("status")).toHaveTextContent("Confirming your email");
-      expect(await screen.findByRole("status")).toHaveTextContent("Email verified");
+      await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Email verified"));
       expect(operations.verifyEmail).toHaveBeenCalledWith("verify-token");
     });
 

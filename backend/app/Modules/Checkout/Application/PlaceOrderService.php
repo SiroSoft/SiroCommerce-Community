@@ -248,6 +248,15 @@ final class PlaceOrderService implements CheckoutHandler
                         }
                         continue;
                     }
+                    // W0-5c (SPEC-pre-order D2): a preorder line buys future
+                    // stock that does not exist yet, so there is nothing to
+                    // reserve — skip inventory->reserve() entirely and create
+                    // no reservation row. The claim is the plugin queue row
+                    // (§2.1), created from the order.placed event. This also
+                    // skips the flash-sale re-validation below: a preorder
+                    // line never carries a flash deal (CartService rejects
+                    // that combination at add time).
+                    if (Arr::int($line, 'is_preorder', 0) === 1) continue;
                     if ($productType->type === 'bundle') {
                         $components = ProductTypeDefinition::normalizeComponents($line['components'] ?? []);
                         foreach ($components as $component) {
@@ -302,7 +311,7 @@ final class PlaceOrderService implements CheckoutHandler
                       $lineVendorId = Arr::nullableStr($orderLine, 'vendor_id');
                       $lineGross = $lineUnit * $lineQty;
                       $lineCommission = $lineVendorId === null ? null : VendorCommission::minor($lineGross, Arr::int($orderLine, 'vendor_commission_bps'));
-                      $this->orders->addLine(['id' => Ids::new(), 'order_id' => $orderId, 'variant_id' => Arr::requiredStr($orderLine, 'variant_id'), 'sku' => Arr::str($orderLine, 'sku'), 'name' => Arr::str($orderLine, 'name'), 'qty' => $lineQty, 'unit_price_minor' => $lineUnit, 'product_type' => Arr::str($orderLine, 'product_type', 'simple'), 'components_json' => json_encode($orderLine['components'] ?? [], JSON_THROW_ON_ERROR), 'vendor_id' => $lineVendorId, 'vendor_commission_minor' => $lineCommission]);
+                      $this->orders->addLine(['id' => Ids::new(), 'order_id' => $orderId, 'variant_id' => Arr::requiredStr($orderLine, 'variant_id'), 'sku' => Arr::str($orderLine, 'sku'), 'name' => Arr::str($orderLine, 'name'), 'qty' => $lineQty, 'unit_price_minor' => $lineUnit, 'product_type' => Arr::str($orderLine, 'product_type', 'simple'), 'components_json' => json_encode($orderLine['components'] ?? [], JSON_THROW_ON_ERROR), 'vendor_id' => $lineVendorId, 'vendor_commission_minor' => $lineCommission, 'is_preorder' => Arr::int($orderLine, 'is_preorder', 0) === 1 ? 1 : 0]);
                   }
                 $paymentId = Ids::new();
                   $this->orders->payment(['id' => $paymentId, 'order_id' => $orderId, 'provider' => $chosenProvider, 'amount_minor' => $grandTotal, 'currency' => $currency, 'minor_unit' => Currency::minorUnit($currency), 'state' => 'pending', 'provider_ref' => null, 'idempotency_key' => $idempotencyKey . ':pay']);
@@ -399,6 +408,11 @@ final class PlaceOrderService implements CheckoutHandler
             if (Arr::str($stored, 'variant_id') !== Arr::str($line, 'variant_id') || Arr::int($stored, 'qty') !== Arr::int($line, 'qty') || Arr::int($stored, 'unit_price_minor') !== Arr::int($line, 'unit_price_minor')) return false;
             // P0: booking slot change must invalidate the price snapshot.
             if (Arr::nullableStr($stored, 'slot_start') !== Arr::nullableStr($line, 'slot_start')) return false;
+            // W0-5b: a preorder flag change must invalidate the price
+            // snapshot, same as the booking slot rule above. Stored lines
+            // from snapshots written before W0-5a carry no flag and read
+            // as 0, matching an unflagged cart line.
+            if (Arr::int($stored, 'is_preorder', 0) !== Arr::int(Arr::row($line), 'is_preorder', 0)) return false;
         }
         $evidence = json_decode(Arr::str($snapshot, 'promotion_evidence_json', '[]'), true);
         if (!is_array($evidence)) return false;

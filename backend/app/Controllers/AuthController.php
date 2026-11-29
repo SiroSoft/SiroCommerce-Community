@@ -85,6 +85,37 @@ final class AuthController extends Controller
         return $this->success($result->toArray(), 'Logged in');
     }
 
+    public function adminLogin(Request $request): Response
+    {
+        Lang::setLocale(LocaleResolver::resolve($request));
+        /** @var array<string, mixed> $data */
+        $data = $request->validate([
+            'email' => 'required|string',
+            'password' => 'required|string',
+            'code' => 'required|string|min:4',
+        ]);
+        $expected = trim((string) \Siro\Core\Env::get('ADMIN_LOGIN_CODE', ''));
+        if ($expected === '') {
+            return $this->error('Admin login code is not configured.', 503);
+        }
+        $submittedCode = $data['code'] ?? '';
+        if (!is_string($submittedCode) || !hash_equals($expected, trim($submittedCode))) {
+            return $this->error('Invalid admin access code.', 422, ['code' => ['Invalid admin access code.']]);
+        }
+        try {
+            $result = $this->auth->login(Arr::requiredStr($data, 'email'), Arr::requiredStr($data, 'password'));
+        } catch (\RuntimeException) {
+            return $this->error('Invalid credentials', 401);
+        }
+        $payload = $result->toArray();
+        $role = is_array($payload['user'] ?? null) && is_string($payload['user']['role'] ?? null) ? strtolower($payload['user']['role']) : '';
+        if (!in_array($role, ['owner', 'admin'], true)) {
+            return $this->error('This account is not allowed in the admin console.', 403);
+        }
+
+        return $this->success($payload, 'Logged in');
+    }
+
     public function refresh(Request $request): Response
     {
         /** @var array<string, mixed> $data */

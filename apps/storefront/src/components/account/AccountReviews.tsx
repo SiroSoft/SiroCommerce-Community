@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { customer, CustomerRequestError, type CustomerAdapter } from "@/services/customer";
 import { useCopy } from "@/lib/i18n-client";
 
@@ -17,12 +17,29 @@ export function AccountReviews({ sessionToken, adapter }: { sessionToken?: strin
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Review-request emails link here with ?review_product=&review_order=
+  // &review_line=. Prefill the three ids on mount and move focus to the
+  // form heading. Never auto-submits: the customer still reviews + sends.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const prefilledProduct = params.get("review_product") ?? "";
+    const prefilledOrder = params.get("review_order") ?? "";
+    const prefilledLine = params.get("review_line") ?? "";
+    if (prefilledProduct === "" && prefilledOrder === "" && prefilledLine === "") return;
+    if (prefilledProduct !== "") setProductId(prefilledProduct);
+    if (prefilledOrder !== "") setOrderId(prefilledOrder);
+    if (prefilledLine !== "") setOrderLineId(prefilledLine);
+    headingRef.current?.focus();
+  }, []);
 
   if (!signedIn) {
     return (
       <section className="account-panel" aria-labelledby="account-reviews-title">
         <div className="account-section-heading">
-          <h3 id="account-reviews-title">{copy.title}</h3>
+          <h3 id="account-reviews-title" ref={headingRef} tabIndex={-1}>{copy.title}</h3>
         </div>
         <p className="muted" role="note">{copy.signInRequired}</p>
       </section>
@@ -63,7 +80,7 @@ export function AccountReviews({ sessionToken, adapter }: { sessionToken?: strin
   return (
     <section className="account-panel" aria-labelledby="account-reviews-title">
       <div className="account-section-heading">
-        <h3 id="account-reviews-title">{copy.title}</h3>
+        <h3 id="account-reviews-title" ref={headingRef} tabIndex={-1}>{copy.title}</h3>
       </div>
       <p className="muted">{copy.intro}</p>
       <p className="muted" role="note">{copy.noHistory}</p>

@@ -234,7 +234,8 @@ describe("theme catalog page", () => {
     expect(await screen.findByText("Atelier Noir")).toBeInTheDocument();
     expect(screen.getByText("Apothecary Calm")).toBeInTheDocument();
     expect(screen.getAllByText("Pro").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText("Planned")).toHaveLength(2);
+    const gallery = screen.getByRole("list", { name: "Theme gallery" });
+    expect(within(gallery).getAllByText("Planned")).toHaveLength(2);
     expect(screen.getAllByText("License missing")).toHaveLength(2);
     expect(screen.getByText(atelierChangelog)).toBeInTheDocument();
     expect(screen.getByText(apothecaryChangelog)).toBeInTheDocument();
@@ -334,8 +335,8 @@ describe("theme catalog page", () => {
     expect(api.get.mock.calls.some(([path]) => path === "/api/admin/ecosystem/updates")).toBe(false);
     fireEvent.click(screen.getByRole("tab", { name: "Updates" }));
 
-    const panel = await screen.findByRole("tabpanel");
-    expect(within(panel).getByText("Noir")).toBeInTheDocument();
+    const panel = await screen.findByRole("tabpanel", { name: "Updates" });
+    expect(await within(panel).findByText("Noir")).toBeInTheDocument();
     expect(within(panel).queryByText("Plugin update")).not.toBeInTheDocument();
     expect(within(panel).getByText("Latest v2.0.0")).toBeInTheDocument();
     expect(within(panel).getByRole("link", { name: /changelog/i })).toHaveAttribute("href", "https://example.com/noir");
@@ -361,6 +362,7 @@ describe("theme catalog sidebar entries", () => {
   it("links the desktop sidebar from cms-capable roles and hides it from viewers", () => {
     authState.user = { role: "marketer" };
     const first = render(<I18nProvider><Sidebar collapsed={false} onToggle={() => undefined} /></I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Storefront" }));
     expect(screen.getByRole("link", { name: "Theme catalog" })).toHaveAttribute("href", "/storefront/themes");
     first.unmount();
 
@@ -372,6 +374,7 @@ describe("theme catalog sidebar entries", () => {
   it("links the mobile sidebar to the theme catalog", () => {
     authState.user = { role: "admin" };
     render(<I18nProvider><MobileSidebar open onClose={() => undefined} /></I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Storefront" }));
     expect(screen.getByRole("link", { name: "Theme catalog" })).toHaveAttribute("href", "/storefront/themes");
   });
 });

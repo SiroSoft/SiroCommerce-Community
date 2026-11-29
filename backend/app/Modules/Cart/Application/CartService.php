@@ -49,12 +49,14 @@ final class CartService
                 'unit_price' => Arr::requiredInt($line, 'unit_price_minor'),
                 'line_total' => Arr::requiredInt($line, 'unit_price_minor') * Arr::requiredInt($line, 'qty'),
             ];
-            // Surface booking/flash context so the cart page can show which slot
-            // was booked and which lines carry a flash deal price.
+            // Surface booking/flash/preorder context so the cart page can show which slot
+            // was booked, which lines carry a flash deal price, and which lines
+            // are preorders.
             foreach (['slot_start', 'booking_slot_id', 'flash_sale_id'] as $extra) {
                 $value = Arr::nullableStr($line, $extra);
                 if ($value !== null && $value !== '') $out[$extra] = $value;
             }
+            if (Arr::int($line, 'is_preorder', 0) === 1) $out['is_preorder'] = 1;
             return $out;
         }, $lines));
         $cart['subtotal'] = $subtotal;
@@ -150,14 +152,24 @@ final class CartService
         if (!method_exists($this->carts, 'accessTokenIsValidForReplay')) return false;
         return $this->carts->accessTokenIsValidForReplay($cartId, $token);
     }
-    /** @return array<string, mixed> */
-    public function addLine(string $cartId, string $variantId, int $qty, ?string $slotStart = null): array
+    /**
+     * Sanctioned write path for the preorder flag (W0-5a, SPEC-pre-order §9.1).
+     * The C3 lane's cart endpoint calls this with $isPreorder = true; the
+     * flag is persisted on the core cart line by the repository. No other
+     * code — and no raw SQL — may write cart_lines.is_preorder.
+     * @return array<string, mixed>
+     */
+    public function addLine(string $cartId, string $variantId, int $qty, ?string $slotStart = null, bool $isPreorder = false): array
     {
         if ($qty <= 0) throw new \InvalidArgumentException('qty must be > 0');
         if ($qty > 99) throw new \InvalidArgumentException('Quantity must be between 1 and 99');
         $cart = $this->carts->find($cartId);
         if ($cart === null || Arr::str($cart, 'state') !== 'open') throw new \RuntimeException('Cart not available');
         $resolved = $this->carts->resolveVariant($variantId) ?? $variantId;
+        // Preorder is a future-stock purchase mode for simple/bundle lines;
+        // it never applies to booking products (place creates a booking
+        // reservation for those, which a preorder must not have).
+        if ($isPreorder && $this->isBookingProduct($resolved)) throw new \InvalidArgumentException('Booking products cannot be preordered');
         $variantPrice = $this->carts->price($resolved);
         if ($variantPrice === null) throw new \RuntimeException('Variant not found');
         $price = $variantPrice;
@@ -204,6 +216,12 @@ final class CartService
         if ($slotStart !== null && $slotStart !== '') $extra['slot_start'] = $slotStart;
         if ($bookingSlotId !== null) $extra['booking_slot_id'] = $bookingSlotId;
         if ($flashSaleId !== null) $extra['flash_sale_id'] = $flashSaleId;
+        // A preorder line never carries a flash deal: flash pricing requires
+        // stock and is re-validated at place time, which a preorder skips.
+        if ($isPreorder) {
+            if ($flashSaleId !== null) throw new \InvalidArgumentException('Preorder lines cannot use a flash sale');
+            $extra['is_preorder'] = 1;
+        }
         return $this->carts->addLine($cartId, $resolved, $qty, $price, $extra);
     }
     /**
@@ -219,6 +237,9 @@ final class CartService
         $pricingLines = [];
         foreach ($lines as $line) {
             $pricingLine = ['variant_id' => Arr::requiredStr($line, 'variant_id'), 'sku' => Arr::str($line, 'sku'), 'name' => Arr::str($line, 'name'), 'qty' => Arr::requiredInt($line, 'qty'), 'unit_price_minor' => Arr::requiredInt($line, 'unit_price_minor')];
+            // W0-5b: the preorder flag rides the pricing line so it lands in
+            // lines_json and snapshotMatchesCart() can compare it.
+            if (Arr::int($line, 'is_preorder', 0) === 1) $pricingLine['is_preorder'] = 1;
             foreach (['product_id', 'category_id'] as $scopeKey) {
                 $scopeValue = Arr::str($line, $scopeKey);
                 if ($scopeValue !== '') $pricingLine[$scopeKey] = $scopeValue;

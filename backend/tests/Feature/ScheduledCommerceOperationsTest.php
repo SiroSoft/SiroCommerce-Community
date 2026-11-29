@@ -18,7 +18,7 @@ final class ScheduledCommerceOperationsTest extends TestCase
         $property->setAccessible(true);
         $tasks = $property->getValue($schedule);
 
-        self::assertCount(4, $tasks);
+        self::assertCount(5, $tasks);
         self::assertSame('command', $tasks[0]->type);
         self::assertSame('commerce:scheduled --apply', $tasks[0]->task);
         self::assertSame('command', $tasks[1]->type);
@@ -26,7 +26,9 @@ final class ScheduledCommerceOperationsTest extends TestCase
         self::assertSame('command', $tasks[2]->type);
         self::assertSame('metrics:persist', $tasks[2]->task);
         self::assertSame('command', $tasks[3]->type);
-        self::assertSame('search:index-products', $tasks[3]->task);
+        self::assertSame('extension:auto-update', $tasks[3]->task);
+        self::assertSame('command', $tasks[4]->type);
+        self::assertSame('search:index-products', $tasks[4]->task);
     }
 
     public function test_scheduled_command_is_dry_run_by_default(): void

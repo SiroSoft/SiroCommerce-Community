@@ -111,6 +111,83 @@ describe("generated API purchase adapter contract", () => {
     expect(JSON.parse(String(calls[3]?.init.body))).toEqual({ cart_id: "cart-1", guest_email: "buyer@example.com", payment_method: "card" });
   });
 
+  it("carries the applied voucher code through checkout into the place request (PLATFORM-BUG-7)", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      if (calls.length === 1) return envelope({ id: "cart-1", token: "cart-token" });
+      if (calls.length === 2) return envelope({ id: "line-1", line_total: { amount_minor: 250000, currency: "VND" }, subtotal_minor: 250000 });
+      if (calls.length === 3) return envelope({ subtotal_minor: 250000, discount_minor: 25000, shipping_minor: 0, tax_minor: 0, total_minor: 225000, expires_at: "2099-01-01T00:00:00Z" });
+      return envelope({ id: "order-1", number: "SO-1", state: "placed", grand_total_minor: 225000, currency: "VND" });
+    });
+    const purchase = new PurchaseService(adapter(fetch as typeof globalThis.fetch));
+    const cart = await purchase.addProduct(product);
+    const quote = await purchase.quote({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", coupon_code: "SAVE10" });
+    expect(new URL(calls[2]!.url).searchParams.get("coupon")).toBe("SAVE10");
+    expect(quote.total).toEqual({ amount_minor: 225000, currency: "VND" });
+    const checkout = await purchase.checkout({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", email: "buyer@example.com", coupon_code: "SAVE10" });
+    await purchase.pay(checkout.id, "card", "payment-key");
+    const order = await purchase.place({ checkout_id: checkout.id, payment_method: "card", idempotency_key: "order-key", coupon_code: "SAVE10" });
+    expect(order.total).toEqual({ amount_minor: 225000, currency: "VND" });
+    const placeCall = calls.find((call) => new URL(call.url).pathname === "/api/checkout/place");
+    expect(placeCall).toBeDefined();
+    expect(JSON.parse(String(placeCall?.init.body))).toEqual({ cart_id: "cart-1", guest_email: "buyer@example.com", payment_method: "card", coupon_code: "SAVE10" });
+  });
+
+  it("carries the checkout voucher code into the place request even when place is called without one (PLATFORM-BUG-7)", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      if (calls.length === 1) return envelope({ id: "cart-1", token: "cart-token" });
+      if (calls.length === 2) return envelope({ id: "line-1", line_total: { amount_minor: 250000, currency: "VND" }, subtotal_minor: 250000 });
+      if (calls.length === 3) return envelope({ subtotal_minor: 250000, discount_minor: 25000, shipping_minor: 0, tax_minor: 0, total_minor: 225000, expires_at: "2099-01-01T00:00:00Z" });
+      return envelope({ id: "order-1", number: "SO-1", state: "placed", grand_total_minor: 225000, currency: "VND" });
+    });
+    const purchase = new PurchaseService(adapter(fetch as typeof globalThis.fetch));
+    const cart = await purchase.addProduct(product);
+    await purchase.quote({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", coupon_code: "SAVE10" });
+    const checkout = await purchase.checkout({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", email: "buyer@example.com", coupon_code: "SAVE10" });
+    await purchase.pay(checkout.id, "card", "payment-key");
+    await purchase.place({ checkout_id: checkout.id, payment_method: "card", idempotency_key: "order-key" });
+    const placeCall = calls.find((call) => new URL(call.url).pathname === "/api/checkout/place");
+    expect(JSON.parse(String(placeCall?.init.body))).toEqual({ cart_id: "cart-1", guest_email: "buyer@example.com", payment_method: "card", coupon_code: "SAVE10" });
+  });
+
+  it("omits coupon_code from the place request when no voucher was applied", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      if (calls.length === 1) return envelope({ id: "cart-1", token: "cart-token" });
+      if (calls.length === 2) return envelope({ id: "line-1", line_total: { amount_minor: 250000, currency: "VND" }, subtotal_minor: 250000 });
+      if (calls.length === 3) return envelope({ subtotal_minor: 250000, shipping_minor: 0, tax_minor: 0, total_minor: 250000, expires_at: "2099-01-01T00:00:00Z" });
+      return envelope({ id: "order-1", number: "SO-1", state: "placed", grand_total_minor: 250000, currency: "VND" });
+    });
+    const purchase = new PurchaseService(adapter(fetch as typeof globalThis.fetch));
+    const cart = await purchase.addProduct(product);
+    await purchase.quote({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard" });
+    const checkout = await purchase.checkout({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", email: "buyer@example.com" });
+    await purchase.pay(checkout.id, "card", "payment-key");
+    await purchase.place({ checkout_id: checkout.id, payment_method: "card", idempotency_key: "order-key" });
+    const placeCall = calls.find((call) => new URL(call.url).pathname === "/api/checkout/place");
+    expect(JSON.parse(String(placeCall?.init.body))).toEqual({ cart_id: "cart-1", guest_email: "buyer@example.com", payment_method: "card" });
+  });
+
+  it("keeps the fixture place total discounted exactly once when a voucher code is placed (PLATFORM-BUG-7)", async () => {
+    const { FixturePurchaseAdapter } = await import("../purchase/fixture-adapter.js");
+    const purchase = new PurchaseService(new FixturePurchaseAdapter());
+    const cart = await purchase.addProduct({ product_id: "siro-dao", slug: "siro-dao", name: "Siro dao", unit_price: { amount_minor: 125000, currency: "USD" }, quantity: 2 });
+    const quote = await purchase.quote({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", coupon_code: "SAVE10" });
+    // subtotal 250000 + shipping 25000 + tax 25000 - discount 25000 = 275000
+    expect(quote.total).toEqual({ amount_minor: 275000, currency: "USD" });
+    const checkout = await purchase.checkout({ cart_id: cart.id, shipping_address: { name: "A", line1: "1", city: "Hanoi", country: "VN", postal_code: "100000" }, shipping_method: "standard", email: "buyer@example.com", coupon_code: "SAVE10" });
+    await purchase.pay(checkout.id, "card", "payment-key");
+    const order = await purchase.place({ checkout_id: checkout.id, payment_method: "card", idempotency_key: "order-key", coupon_code: "SAVE10" });
+    expect(order.total).toEqual({ amount_minor: 275000, currency: "USD" });
+    const replay = await purchase.place({ checkout_id: checkout.id, payment_method: "card", idempotency_key: "order-key", coupon_code: "SAVE10" });
+    expect(replay.id).toBe(order.id);
+    await expect(purchase.place({ checkout_id: checkout.id, payment_method: "card", idempotency_key: "order-key", coupon_code: "OTHER" })).rejects.toMatchObject({ code: "conflict" });
+  });
+
   it("keeps booking slots and flash markers without collapsing distinct lines", async () => {
     const slotA = "2026-10-05 10:00:00";
     const slotB = "2026-10-05 11:00:00";
@@ -272,6 +349,54 @@ describe("generated API purchase adapter contract", () => {
     const adapter = new ApiPurchaseAdapter({ baseUrl: "https://commerce.test", fetch: boundary.transport });
     await expect(adapter.getPaymentStatus("payment-1")).resolves.toMatchObject({ id: "payment-1", status: expected });
     expect(new URL(boundary.calls[0]!.url).pathname).toBe("/api/v2/payments/payment-1/status");
+  });
+
+  it("shares one refresh flight across adapter instances presenting the same token", async () => {
+    // Every page mount creates a new adapter, so a per-instance flight cannot
+    // dedupe: two concurrent mounts would each POST /api/auth/refresh with
+    // the same rotating token and the loser would get a 401 that clears the
+    // session. Joiners share the winner's session.
+    const freshAccess = "a.eyJleHAiOjk5OTk5OTk5OTl9.c";
+    let calls = 0;
+    let resolveRefresh!: () => void;
+    const gate = new Promise<void>((resolve) => { resolveRefresh = resolve; });
+    const fetch = vi.fn(async (input: RequestInfo | URL) => {
+      expect(new URL(String(input)).pathname).toBe("/api/auth/refresh");
+      calls++;
+      if (calls === 1) await gate;
+      return envelope({ access_token: freshAccess, refresh_token: "rotated-refresh", customer_id: "c-1" });
+    });
+    const one = adapter(fetch as typeof globalThis.fetch);
+    const two = adapter(fetch as typeof globalThis.fetch);
+    const callsPromise = Promise.all([one.refreshSession("shared-refresh"), two.refreshSession("shared-refresh")]);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    resolveRefresh();
+    const sessions = await callsPromise;
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(sessions).toEqual([
+      { access_token: freshAccess, refresh_token: "rotated-refresh", customer_id: "c-1" },
+      { access_token: freshAccess, refresh_token: "rotated-refresh", customer_id: "c-1" },
+    ]);
+    // A later refresh with the rotated token is a new flight, not the old one.
+    const again = adapter(fetch as typeof globalThis.fetch);
+    await expect(again.refreshSession("rotated-refresh")).resolves.toMatchObject({ refresh_token: "rotated-refresh" });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not share a refresh flight across different refresh tokens", async () => {
+    const fetch = vi.fn(async () => envelope({ access_token: "a.eyJleHAiOjk5OTk5OTk5OTl9.c", refresh_token: "next", customer_id: "c-1" }));
+    const one = adapter(fetch as typeof globalThis.fetch);
+    const two = adapter(fetch as typeof globalThis.fetch);
+    await Promise.all([one.refreshSession("refresh-a"), two.refreshSession("refresh-b")]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("rethrows a failed shared refresh to every joiner", async () => {
+    const fetch = vi.fn(async () => errorResponse(401));
+    const one = adapter(fetch as typeof globalThis.fetch);
+    const two = adapter(fetch as typeof globalThis.fetch);
+    await expect(Promise.all([one.refreshSession("shared-refresh"), two.refreshSession("shared-refresh")])).rejects.toMatchObject({ code: "unauthorized", status: 401 });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("maps generated order totals and cart line minor-unit fields", async () => {

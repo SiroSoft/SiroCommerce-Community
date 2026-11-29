@@ -636,6 +636,11 @@ export interface Request_post_api_auth_login {
   email: string;
   password: string;
 }
+export interface Request_post_api_admin_auth_login {
+  email: string;
+  password: string;
+  code: string;
+}
 export interface Request_post_api_auth_refresh {
   refresh: string;
 }
@@ -2088,6 +2093,7 @@ export class SiroCommerceClient {
   post_api_account_subscriptions(options: ApiRequestOptions<Request_post_api_account_subscriptions> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/subscriptions', options); }
   post_api_account_subscriptions_id_renew(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/subscriptions/{id}/renew', options); }
   post_api_account_subscriptions_id_transition(options: ApiRequestOptions<Request_post_api_account_subscriptions_id_transition> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/subscriptions/{id}/transition', options); }
+  post_api_admin_auth_login(options: ApiRequestOptions<Request_post_api_admin_auth_login> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/auth/login', options); }
   post_api_admin_b2b_companies(options: ApiRequestOptions<Request_post_api_admin_b2b_companies> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/b2b/companies', options); }
   post_api_admin_b2b_companies_id_approval_scopes(options: ApiRequestOptions<Request_post_api_admin_b2b_companies_id_approval_scopes> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/b2b/companies/{id}/approval-scopes', options); }
   post_api_admin_b2b_companies_id_catalogs(options: ApiRequestOptions<Request_post_api_admin_b2b_companies_id_catalogs> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/b2b/companies/{id}/catalogs', options); }

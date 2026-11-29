@@ -12,9 +12,16 @@ function Skeleton() {
   </section>;
 }
 
+export function ProductFbtSkeleton() {
+  return <Skeleton />;
+}
+
 const ProductFbt = dynamic(
   () => import("../ProductFbt").then((module) => module.ProductFbt),
-  { ssr: false, loading: () => <Skeleton /> },
+  // No loading skeleton: the block is below the fold and only fetches when
+  // scrolled near (IntersectionObserver in ProductFbt). A load-time skeleton
+  // would collapse to nothing on mount and shift the layout (CLS).
+  { ssr: false, loading: () => null },
 );
 
 export function LazyProductFbt({ variantIds }: { variantIds: string[] }) {

@@ -31,6 +31,10 @@ final class MailTemplateRegistryTest extends TestCase
         self::assertSame('abandoned_cart', MailTemplateRegistry::templateFor('cart.abandoned'));
         self::assertSame(['customer_name', 'cart_url', 'lines', 'coupon_code'], MailTemplateRegistry::variablesFor('abandoned_cart'));
         self::assertSame(['customer_name', 'coupon_code'], MailTemplateRegistry::variablesFor('welcome'));
+        self::assertSame(['customer_name', 'product_name', 'review_url', 'coupon_note'], MailTemplateRegistry::variablesFor('review_request'));
+        // The `review-requests.due` binding is the plugin's job (boot()),
+        // not a platform default — platform only registers the template.
+        self::assertNull(MailTemplateRegistry::templateFor('review-requests.due'));
         self::assertNull(MailTemplateRegistry::templateFor('order.placed'));
     }
 
@@ -83,6 +87,73 @@ final class MailTemplateRegistryTest extends TestCase
         self::assertSame('Welcome to SiroCommerce', $rendered['subject']);
         self::assertStringContainsString('Hi Minh', $rendered['body']);
         self::assertStringContainsString('HELLO15', $rendered['body']);
+    }
+
+    /** Batch 2 Wave-0 W0-1: review_request template, all variables. */
+    public function testRenderReviewRequestIncludesAllVariables(): void
+    {
+        $url = 'https://shop.test/account?review_product=prod-9&review_order=ord-9&review_line=line-9#account-reviews-title';
+        $note = 'Once your review is published, we will send you a 10% coupon — any rating qualifies.';
+        $rendered = MailTemplateRegistry::render('review_request', [
+            'customer_name' => 'Lan',
+            'product_name' => 'Silk dress',
+            'review_url' => $url,
+            'coupon_note' => $note,
+        ]);
+        self::assertStringContainsString('Silk dress', $rendered['subject']);
+        self::assertStringContainsString('Hi Lan', $rendered['body']);
+        self::assertStringContainsString('Silk dress', $rendered['body']);
+        // Bare URL on its own line (text-only email, no HTML anchor).
+        self::assertStringContainsString("\n" . $url . "\n", $rendered['body']);
+        self::assertStringContainsString('Or open your account, go to Reviews', $rendered['body']);
+        self::assertStringContainsString($note, $rendered['body']);
+    }
+
+    /** Batch 2 Wave-0 W0-1: optional coupon_note omitted (Free sends). */
+    public function testRenderReviewRequestOmitsCouponNoteWhenMissing(): void
+    {
+        $rendered = MailTemplateRegistry::render('review_request', [
+            'customer_name' => 'Lan',
+            'product_name' => 'Silk dress',
+            'review_url' => 'https://shop.test/account?review_product=prod-9',
+        ]);
+        self::assertStringContainsString('Silk dress', $rendered['subject']);
+        self::assertStringContainsString('Hi Lan', $rendered['body']);
+        self::assertStringContainsString('https://shop.test/account?review_product=prod-9', $rendered['body']);
+        self::assertStringNotContainsString('coupon', strtolower($rendered['body']));
+    }
+
+    /** Batch 2 Wave-0 W0-1: missing optional variables still render. */
+    public function testRenderReviewRequestHandlesMissingOptionalVariables(): void
+    {
+        $rendered = MailTemplateRegistry::render('review_request', ['customer_name' => 'Minh']);
+        self::assertSame('How was your order? — a quick review helps', $rendered['subject']);
+        self::assertStringContainsString('Hi Minh', $rendered['body']);
+        self::assertStringContainsString('Or open your account, go to Reviews', $rendered['body']);
+    }
+
+    /** Batch 2 Wave-0 W0-1: plugin binding + send path (as the C6 plugin does in boot()). */
+    public function testSendReviewRequestViaPluginBinding(): void
+    {
+        MailTemplateRegistry::register('review-requests.due', 'review_request', ['customer_name', 'product_name', 'review_url', 'coupon_note']);
+        $sent = [];
+        Mailer::useProvider(new class($sent) implements MailProvider {
+            /** @var list<array<string, mixed>> */
+            public array $sent;
+            /** @param list<array<string, mixed>> $sent */
+            public function __construct(array &$sent) { $this->sent = &$sent; }
+            /** @param array<string, mixed> $mail */
+            public function send(array $mail): bool { $this->sent[] = $mail; return true; }
+        });
+        self::assertTrue(MailTemplateRegistry::send('review-requests.due', 'lan@test.local', [
+            'customer_name' => 'Lan', 'product_name' => 'Silk dress',
+            'review_url' => 'https://shop.test/account?review_product=prod-9',
+        ]));
+        self::assertCount(1, $sent);
+        self::assertSame('lan@test.local', $sent[0]['to'] ?? null);
+        self::assertStringContainsString('Silk dress', (string) ($sent[0]['subject'] ?? ''));
+        self::assertStringContainsString('Silk dress', (string) ($sent[0]['body'] ?? ''));
+        self::assertStringContainsString('https://shop.test/account?review_product=prod-9', (string) ($sent[0]['body'] ?? ''));
     }
 
     public function testRenderUnknownTemplateThrows(): void

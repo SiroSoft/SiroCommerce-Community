@@ -16,6 +16,7 @@ final class OrderLine extends Model
         'qty' => 'int',
         'unit_price_minor' => 'int',
         'vendor_commission_minor' => 'int',
+        'is_preorder' => 'int',
     ];
 
     protected array $fillable = [
@@ -30,5 +31,6 @@ final class OrderLine extends Model
         'components_json',
         'vendor_id',
         'vendor_commission_minor',
+        'is_preorder',
     ];
 }

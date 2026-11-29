@@ -44,6 +44,28 @@ final class OrderAdminService
         $result = $this->state->transition($id, $to, $actor, $reason);
         if ($to === 'paid') {
             $this->orders->markPaymentsCaptured($id);
+            // Batch 2 W0-3d safety net: the paid transition is the point
+            // where the order is settled, so re-emit `payment.captured`
+            // for every payment of the order currently in
+            // `captured|settled`. This covers the paths that never go
+            // through PaymentCommandService — admin-mark-paid (payments
+            // are marked captured by direct row update above), provider
+            // webhooks and reconciliation (which set the payment state
+            // without emitting). It must run here, after
+            // markPaymentsCaptured(): `order.transitioned` fires inside
+            // state->transition(), before the payments are captured, so a
+            // listener on that event alone would see the payment still
+            // pending. Every known `payment.captured` listener is
+            // idempotent per order/payment (loyalty earn key, affiliate
+            // per-order ledger, notification delivery key, analytics
+            // event_id), so a second emission after an API capture is a
+            // safe replay, not a double accrual.
+            foreach ($this->orders->payments($id) as $paymentRow) {
+                if (!in_array(Arr::str($paymentRow, 'state'), ['captured', 'settled'], true)) continue;
+                $paymentId = Arr::str($paymentRow, 'id');
+                if ($paymentId === '') continue;
+                Event::emit('payment.captured', ['order_id' => $id, 'payment_id' => $paymentId]);
+            }
             // Commission snapshot -> ledger is best effort: a ledger
             // misconfiguration must never roll back a paid order.
             try { $this->vendorLedger()->recordSalesForOrder($id); } catch (\Throwable $e) { error_log('[vendor-ledger] sale recording failed: ' . $e->getMessage()); }

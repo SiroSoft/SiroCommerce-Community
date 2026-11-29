@@ -7,6 +7,7 @@ export type ExtensionItem = {
   manifest_version: string;
   state: string;
   last_error: string | null;
+  auto_update: boolean;
   capabilities: string[];
   permissions: string[];
   migrations: string[];
@@ -15,7 +16,10 @@ export type ExtensionItem = {
   admin_ui: { label: string; section: string; href: string; panels: ExtensionPanel[] } | null;
 };
 
-export type ExtensionPanel = { key: string; title: string; type: "stats" | "table"; endpoint: string; permission: string };
+export type AffiliateReferrer = { id: string; code: string; customer_id: string | null; rate: number | null; state: string; created_at: string };
+export type AffiliateLedgerRow = { id: string; order_id: string; code: string; amount_minor: number; currency: string; state: string; created_at: string };
+
+export type ExtensionPanel = { key: string; title: string; type: "stats" | "table" | "assistant"; endpoint: string; permission: string };
 export type ExtensionView = { id: string; label: string; section: string; href: string; panels: ExtensionPanel[] };
 
 export type ExtensionPackageReport = {
@@ -168,8 +172,8 @@ function catalogSearch(value: string | undefined): string | undefined {
   return trimmed ? trimmed.slice(0, 200) : undefined;
 }
 
-// Adapter seam for forthcoming generated OpenAPI methods. Extension ids
-// contain slashes (vendor/name), so the id travels in the body, never path.
+// Download failures are reported with safe, fixed copy so no server message
+// (which may include internal detail) reaches the UI.
 const PRO_ARTIFACT_DOWNLOAD_ERRORS: Record<number, string> = {
   403: "A valid Pro license is required to download this artifact.",
   404: "This Pro artifact is not available.",
@@ -177,6 +181,8 @@ const PRO_ARTIFACT_DOWNLOAD_ERRORS: Record<number, string> = {
   410: "This Pro artifact download link has expired.",
 };
 
+// Adapter seam for forthcoming generated OpenAPI methods. Extension ids
+// contain slashes (vendor/name), so the id travels in the body, never path.
 export const extensionsService = {
   async list() {
     return unwrap(await api.get<Envelope<ExtensionItem[]> | ExtensionItem[]>("/api/admin/extensions"));
@@ -255,6 +261,11 @@ export const extensionsService = {
     if (!clean || clean.includes("..") || /^[a-z][a-z0-9+.-]*:\/\//i.test(clean)) throw new Error("Panel endpoint is invalid.");
     return unwrap(await api.get<Envelope<unknown> | unknown>(`/api/ext/${extensionId}/${clean}`));
   },
+  async assistantAsk(extensionId: string, endpoint: string, body: { question: string; order_id?: string; product_id?: string; customer_id?: string }) {
+    const clean = endpoint.replace(/^\/+/, "");
+    if (!clean || clean.includes("..") || /^[a-z][a-z0-9+.-]*:\/\//i.test(clean)) throw new Error("Assistant endpoint is invalid.");
+    return unwrap(await api.post<Envelope<unknown> | unknown>(`/api/ext/${extensionId}/${clean}`, body, { idempotencyKey: idempotencyKey() }));
+  },
   async install(id: string) {
     return unwrap(await api.post<Envelope<unknown> | unknown>("/api/admin/extensions/install", { id }, { idempotencyKey: idempotencyKey() }));
   },
@@ -263,6 +274,13 @@ export const extensionsService = {
   },
   async disable(id: string) {
     return unwrap(await api.post<Envelope<unknown> | unknown>("/api/admin/extensions/disable", { id }, { idempotencyKey: idempotencyKey() }));
+  },
+  async setAutoUpdate(id: string, enabled: boolean) {
+    return unwrap(await api.post<Envelope<{ id: string; auto_update: boolean }> | { id: string; auto_update: boolean }>(
+      "/api/admin/extensions/auto-update",
+      { id, enabled },
+      { idempotencyKey: idempotencyKey() },
+    ));
   },
   async uninstall(id: string, removeData: boolean) {
     return unwrap(await api.post<Envelope<unknown> | unknown>("/api/admin/extensions/uninstall", { id, remove_data: removeData }, { idempotencyKey: idempotencyKey() }));
@@ -297,5 +315,14 @@ export const extensionsService = {
     const json = await response.json().catch(() => ({})) as { data?: { id?: string; version?: string; path?: string }; message?: string };
     if (!response.ok) throw new Error(json.message ?? "Package installation failed");
     return json.data ?? {};
+  },
+  async affiliateReferrers() {
+    return unwrap(await api.get<Envelope<AffiliateReferrer[]> | AffiliateReferrer[]>("/api/ext/siro/affiliate/referrals"));
+  },
+  async affiliateLedger() {
+    return unwrap(await api.get<Envelope<AffiliateLedgerRow[]> | AffiliateLedgerRow[]>("/api/ext/siro/affiliate/ledger"));
+  },
+  async affiliatePayout(ledgerId: string, to: "approved" | "paid" | "rejected") {
+    return unwrap(await api.post<Envelope<unknown> | unknown>("/api/ext/siro/affiliate/ledger/payout", { ledger_id: ledgerId, to }, { idempotencyKey: idempotencyKey() }));
   },
 };

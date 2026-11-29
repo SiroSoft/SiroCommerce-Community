@@ -22,6 +22,7 @@ export default function LoginPage() {
   const { t, locale } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [accessCode, setAccessCode] = useState("");
 
   // Built per-render so validation messages follow the active locale
   // without a page reload.
@@ -53,13 +54,13 @@ export default function LoginPage() {
     }
   }, [setValue]);
 
-  const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL || "demo@skeleton.sirophp.com"; const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "Demo123!"; const demoEnabled = process.env.NEXT_PUBLIC_DEMO_ENABLED !== "false"; const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""; const [turnstileToken, setTurnstileToken] = useState(""); const onDemoLogin = () => { login({ email: demoEmail, password: demoPassword, ...(turnstileToken ? { "cf-turnstile-response": turnstileToken } : {}) }); }; const onSubmit = (data: LoginForm) => {
+  const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL || "demo@skeleton.sirophp.com"; const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "Demo123!"; const demoEnabled = process.env.NEXT_PUBLIC_DEMO_ENABLED !== "false"; const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""; const [turnstileToken, setTurnstileToken] = useState(""); const onDemoLogin = () => { login({ email: demoEmail, password: demoPassword, code: accessCode, ...(turnstileToken ? { "cf-turnstile-response": turnstileToken } : {}) }); }; const onSubmit = (data: LoginForm) => {
     if (remember) {
       localStorage.setItem(REMEMBER_EMAIL_KEY, data.email);
     } else {
       localStorage.removeItem(REMEMBER_EMAIL_KEY);
     }
-    login({ ...data, ...(turnstileToken ? { "cf-turnstile-response": turnstileToken } : {}) });
+    login({ ...data, code: accessCode, ...(turnstileToken ? { "cf-turnstile-response": turnstileToken } : {}) });
   };
 
 return (
@@ -110,6 +111,11 @@ return (
             {errors.password && (
               <p className="text-sm text-destructive">{errors.password.message}</p>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="access-code">Admin access code <span className="text-destructive">*</span></Label>
+            <Input id="access-code" inputMode="numeric" pattern="[0-9]*" maxLength={32} placeholder="Enter the numeric admin code" value={accessCode} onChange={(event) => setAccessCode(event.target.value.replace(/[^0-9]/g, ""))} autoComplete="one-time-code" />
           </div>
 
           {loginError && (

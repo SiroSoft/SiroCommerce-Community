@@ -15,6 +15,7 @@ final class CartLine extends Model
     protected array $casts = [
         'qty' => 'int',
         'unit_price_minor' => 'int',
+        'is_preorder' => 'int',
     ];
 
     protected array $fillable = [
@@ -26,5 +27,6 @@ final class CartLine extends Model
         'slot_start',
         'booking_slot_id',
         'flash_sale_id',
+        'is_preorder',
     ];
 }

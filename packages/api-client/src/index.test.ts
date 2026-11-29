@@ -78,6 +78,29 @@ describe("RequestCoordinator", () => {
     expect(refreshes).toBe(1); expect(calls).toBe(20);
   });
 
+  it("shares one 401 refresh across coordinator instances with the same handler", async () => {
+    // Two coordinators over one session (e.g. two page mounts) must not each
+    // fire a refresh: the backend rotates refresh tokens, so the second
+    // concurrent refresh replays a revoked token and signs the session out.
+    let refreshes = 0;
+    const onUnauthorized = async () => { refreshes++; await Promise.resolve(); return true; };
+    const t = transport([response(401, envelope(false)), response(401, envelope(false)), response(200, envelope(true, 1)), response(200, envelope(true, 2))]);
+    const one = new RequestCoordinator({ baseUrl: "https://api.test", fetch: t.fetch, getAccessToken: () => "old", onUnauthorized });
+    const two = new RequestCoordinator({ baseUrl: "https://api.test", fetch: t.fetch, getAccessToken: () => "old", onUnauthorized });
+    await Promise.all([one.request("/item/1"), two.request("/item/2")]);
+    expect(refreshes).toBe(1);
+    expect(t.fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it("keeps separate 401 refresh flights for different handlers", async () => {
+    let refreshes = 0;
+    const t = transport([response(401, envelope(false)), response(401, envelope(false)), response(200, envelope(true, 1)), response(200, envelope(true, 2))]);
+    const one = new RequestCoordinator({ baseUrl: "https://api.test", fetch: t.fetch, getAccessToken: () => "old", onUnauthorized: async () => { refreshes++; return true; } });
+    const two = new RequestCoordinator({ baseUrl: "https://api.test", fetch: t.fetch, getAccessToken: () => "old", onUnauthorized: async () => { refreshes++; return true; } });
+    await Promise.all([one.request("/item/1"), two.request("/item/2")]);
+    expect(refreshes).toBe(2);
+  });
+
   it("does not replay after refresh failure or a second 401", async () => {
     const failed = transport([response(401, envelope(false))]);
     await expect(new RequestCoordinator({ baseUrl: "https://api.test", fetch: failed.fetch, onUnauthorized: async () => false }).request("/fail")).rejects.toMatchObject({ status: 401 });

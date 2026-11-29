@@ -25,7 +25,10 @@ final class NativeModuleContractTest extends TestCase
         $reader = new class implements PromotionReader { public function findActive(string $code): ?array { return ['id' => 'coupon-1', 'rules' => '{"type":"percent","value":10}']; } };
         $usage = new class implements PromotionUsageWriter { public array $calls = []; public function record(string $couponId, string $orderId, int $discountMinor): void { $this->calls[] = [$couponId, $orderId, $discountMinor]; } };
         $service = new PromotionService($reader, $usage);
-        self::assertSame(['discount_minor' => 1000, 'coupon_id' => 'coupon-1'], $service->preview('SALE', 10000));
+        // PLATFORM-BUG-6 (28 Nov 2026): a successful preview carries
+        // 'eligibility' => 'eligible' for the storefront voucher
+        // normalizer (eligibility ?? status, default "unknown").
+        self::assertSame(['eligibility' => 'eligible', 'discount_minor' => 1000, 'coupon_id' => 'coupon-1'], $service->preview('SALE', 10000));
         $service->recordUsage('coupon-1', 'order-1', 1000);
         self::assertSame([['coupon-1', 'order-1', 1000]], $usage->calls);
     }

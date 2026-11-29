@@ -59,8 +59,8 @@ GitHub org teams exist. Until then, maintainer handles are used.
 - Each package keeps its own SemVer in `manifest.json` / `theme.json`.
 - Catalog `latest_version` is authoritative for updates.
 - Optional tags: `plugin/<vendor>/<name>@vX.Y.Z`, `theme/<key>@vX.Y.Z`.
-- Packages ship with a Community release or as catalog artifacts; no
-  auto-update.
+- Packages ship with a Community release or as catalog artifacts. Auto-update is
+  opt-in for installed free bundled plugins and off by default.
 
 ### Pro bundle and packages
 

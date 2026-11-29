@@ -1,9 +1,147 @@
 import "@testing-library/jest-dom/vitest";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setCustomerAccessToken } from "@/services/customer";
+import { getCustomerAccessToken, setCustomerAccessToken } from "@/services/customer";
 import { usePurchaseFlow } from "@/components/purchase/usePurchaseFlow";
 import { CHECKOUT_UNAVAILABLE_NOTICE } from "@/components/purchase/mode";
+
+const liveAccessToken = "a.eyJleHAiOjk5OTk5OTk5OTl9.c";
+const liveEnvelope = (data: unknown, status = 200) => new Response(JSON.stringify({ success: status < 400, message: status < 400 ? "ok" : "failed", data, meta: {} }), { status, headers: { "Content-Type": "application/json" } });
+
+/** Live-mode fetch mock: the mount refresh is gated so the pre-resolution state is observable. */
+function liveFetch(refresh: (init?: RequestInit) => Promise<Response>) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/api/auth/refresh") return refresh(init);
+    if (url.pathname === "/api/auth/me") return liveEnvelope({ id: "c-1", email: "buyer@example.com", name: "Buyer", email_verified_at: "2026-01-01T00:00:00Z" });
+    if (url.pathname === "/api/account/orders") return liveEnvelope([]);
+    if (url.pathname === "/api/account/subscriptions") return liveEnvelope([]);
+    return liveEnvelope(null);
+  });
+}
+
+function mountLive(path = "/cart") {
+  vi.stubEnv("NEXT_PUBLIC_STOREFRONT_PURCHASE_SOURCE", "api");
+  vi.stubEnv("NEXT_PUBLIC_STOREFRONT_API_BASE_URL", "https://commerce.test");
+  return mount(path);
+}
+
+async function flush() {
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+}
+
+describe("purchase flow session restore", () => {
+  it("does not wipe the module session token while a mount refresh is in flight", async () => {
+    // Regression: the previous mount effect cleared the module token whenever
+    // its own storage instance had no access token — which is every reload
+    // and navigation, since access tokens live in memory only. The account
+    // page's session was wiped before the refresh could restore it.
+    setCustomerAccessToken("previous-access-token");
+    window.localStorage.setItem("siro_storefront_refresh_token", "stored-refresh");
+    let resolveRefresh!: () => void;
+    const gate = new Promise<void>((resolve) => { resolveRefresh = resolve; });
+    const fetchMock = liveFetch(async () => { await gate; return liveEnvelope({ access_token: liveAccessToken, refresh_token: "rotated-refresh", customer_id: "c-1" }); });
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = mountLive("/cart");
+
+    await vi.waitFor(() => expect(fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === "/api/auth/refresh")).toHaveLength(1));
+    expect(getCustomerAccessToken()).toBe("previous-access-token");
+
+    resolveRefresh();
+    await flush();
+    expect(result.current.sessionToken).toBe(liveAccessToken);
+    expect(getCustomerAccessToken()).toBe(liveAccessToken);
+    expect(window.localStorage.getItem("siro_storefront_refresh_token")).toBe("rotated-refresh");
+  });
+
+  it("shares one mount refresh across two concurrent page mounts", async () => {
+    setCustomerAccessToken("previous-access-token");
+    window.localStorage.setItem("siro_storefront_refresh_token", "stored-refresh");
+    let resolveRefresh!: () => void;
+    const gate = new Promise<void>((resolve) => { resolveRefresh = resolve; });
+    const fetchMock = liveFetch(async () => { await gate; return liveEnvelope({ access_token: liveAccessToken, refresh_token: "rotated-refresh", customer_id: "c-1" }); });
+    vi.stubGlobal("fetch", fetchMock);
+    const first = mountLive("/cart");
+    const second = mountLive("/checkout");
+
+    await vi.waitFor(() => expect(fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === "/api/auth/refresh")).toHaveLength(1));
+    resolveRefresh();
+    await flush();
+    expect(fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === "/api/auth/refresh")).toHaveLength(1);
+    expect(first.result.current.sessionToken).toBe(liveAccessToken);
+    expect(second.result.current.sessionToken).toBe(liveAccessToken);
+    expect(getCustomerAccessToken()).toBe(liveAccessToken);
+  });
+
+  it("clears the session only when the mount refresh fails for the stored token", async () => {
+    setCustomerAccessToken("previous-access-token");
+    window.localStorage.setItem("siro_storefront_refresh_token", "dead-refresh");
+    vi.stubGlobal("fetch", liveFetch(async () => liveEnvelope(null, 401)));
+    const { result } = mountLive("/cart");
+    await flush();
+    expect(result.current.sessionToken).toBe("");
+    expect(getCustomerAccessToken()).toBe("");
+    expect(window.localStorage.getItem("siro_storefront_refresh_token")).toBeNull();
+  });
+
+  it("persists rotated tokens when the refresh resolves after unmount", async () => {
+    // A navigation during the exchange used to drop the new tokens: the
+    // generation guard returned before persistSession, so the next mount
+    // presented the revoked token and the session died with a 401.
+    window.localStorage.setItem("siro_storefront_refresh_token", "stored-refresh");
+    let resolveRefresh!: () => void;
+    const gate = new Promise<void>((resolve) => { resolveRefresh = resolve; });
+    const fetchMock = liveFetch(async () => { await gate; return liveEnvelope({ access_token: liveAccessToken, refresh_token: "rotated-refresh", customer_id: "c-1" }); });
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = mountLive("/cart");
+    await vi.waitFor(() => expect(fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === "/api/auth/refresh")).toHaveLength(1));
+    unmount();
+    resolveRefresh();
+    await flush();
+    expect(window.localStorage.getItem("siro_storefront_refresh_token")).toBe("rotated-refresh");
+    expect(getCustomerAccessToken()).toBe(liveAccessToken);
+    // The next mount restores from the persisted tokens instead of 401ing.
+    const next = mountLive("/cart");
+    await flush();
+    expect(next.result.current.sessionToken).toBe(liveAccessToken);
+  });
+
+  it("does not resurrect a session logged out during the refresh", async () => {
+    window.localStorage.setItem("siro_storefront_refresh_token", "stored-refresh");
+    let resolveRefresh!: () => void;
+    const gate = new Promise<void>((resolve) => { resolveRefresh = resolve; });
+    const fetchMock = liveFetch(async () => { await gate; return liveEnvelope({ access_token: liveAccessToken, refresh_token: "rotated-refresh", customer_id: "c-1" }); });
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = mountLive("/cart");
+    await vi.waitFor(() => expect(fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === "/api/auth/refresh")).toHaveLength(1));
+    // Another flow signed out while the exchange was in flight.
+    unmount();
+    window.localStorage.removeItem("siro_storefront_refresh_token");
+    setCustomerAccessToken(undefined);
+    resolveRefresh();
+    await flush();
+    expect(window.localStorage.getItem("siro_storefront_refresh_token")).toBeNull();
+    expect(getCustomerAccessToken()).toBe("");
+  });
+
+  it("keeps the session on a transient mount refresh failure", async () => {
+    setCustomerAccessToken("previous-access-token");
+    window.localStorage.setItem("siro_storefront_refresh_token", "stored-refresh");
+    vi.stubGlobal("fetch", liveFetch(async () => { throw new TypeError("offline"); }));
+    mountLive("/cart");
+    await flush();
+    expect(getCustomerAccessToken()).toBe("previous-access-token");
+    expect(window.localStorage.getItem("siro_storefront_refresh_token")).toBe("stored-refresh");
+  });
+
+  it("clears the module token on mount when nothing can restore the session", async () => {
+    setCustomerAccessToken("previous-access-token");
+    vi.stubGlobal("fetch", liveFetch(async () => liveEnvelope(null)));
+    mountLive("/cart");
+    await flush();
+    expect(getCustomerAccessToken()).toBe("");
+  });
+});
 
 function mount(path = "/cart", options: { quoteMode?: "required" | "auto" | "off" } = {}) {
   window.history.replaceState({}, "", path);
@@ -81,6 +219,24 @@ describe("purchase flow hook", () => {
 
     await act(async () => { await result.current.refreshOrder(); });
     expect(result.current.notice).toMatch(/refreshed/i);
+  });
+
+  it("keeps an applied voucher discount on the placed order (PLATFORM-BUG-7)", async () => {
+    const { result } = mount();
+
+    await act(async () => { await result.current.addToCart(); });
+    await act(async () => { await result.current.createQuote(); });
+    act(() => result.current.setVoucherCode("SAVE10"));
+    await act(async () => { await result.current.applyVoucher(); });
+    expect(result.current.voucher).toMatchObject({ code: "SAVE10", eligibility: "eligible" });
+
+    await act(async () => { await result.current.placeOrder(); });
+    expect(result.current.order?.number).toBe("SO-100001");
+    expect(result.current.step).toBe("order-result");
+    // subtotal 125000 + shipping 25000 + tax 12500 - SAVE10 12500 = 150000.
+    // The placed order must carry the discounted total, not the full 162500.
+    expect(result.current.quote?.total.amount_minor).toBe(150000);
+    expect(result.current.order?.total.amount_minor).toBe(150000);
   });
 
   it("skips the quote step when the store config does not require it", async () => {

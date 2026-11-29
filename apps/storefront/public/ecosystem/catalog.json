@@ -225,6 +225,27 @@
             ]
         },
         {
+            "id": "siro/frequently-bought-together",
+            "type": "plugin",
+            "name": "Frequently Bought Together",
+            "description": "Frequently bought together on the product page and affinity cross-sell in the cart, powered by the core Smart affinities engine (hourly co-purchase rollup). No affinity data is stored by this plugin.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: PDP block upgrade in place (per-item Add to Cart, Add all, settings gate, co-purchase impression tracking) + affinity cart block in the cart slot + admin control plane (per-placement enable/disable, max_items 1-4, cart fallback).",
+            "published_at": "2026-11-27",
+            "tags": [
+                "recommendations",
+                "pdp",
+                "cart"
+            ]
+        },
+        {
             "id": "siro/license-portal",
             "type": "plugin",
             "name": "License Portal",
@@ -245,6 +266,27 @@
             ]
         },
         {
+            "id": "siro/loyalty-points",
+            "type": "plugin",
+            "name": "Loyalty Points",
+            "description": "Automatic points accrual on settled orders, my-account balance and history, and points burn at checkout \u2014 over the core loyalty engine. Owns no ledger, no balance, no tiers.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: auto-accrual on payment capture, my-account balance and history, PDP earn line, cart/checkout points burn as a single-use coupon, admin overview and settings.",
+            "published_at": "2026-11-27",
+            "tags": [
+                "growth",
+                "loyalty",
+                "checkout"
+            ]
+        },
+        {
             "id": "siro/pharmacy",
             "type": "theme",
             "name": "Pharmacy",
@@ -262,6 +304,27 @@
             "tags": [
                 "theme",
                 "pharmacy"
+            ]
+        },
+        {
+            "id": "siro/preorder-sales",
+            "type": "plugin",
+            "name": "Pre-order Sales",
+            "description": "Let shoppers pay full price today for a future-stock product, with a merchant-stated expected date and a FIFO allocation queue on restock.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: pre-order windows with expected dates, FIFO allocation queue on restock, date-slip workflow with buyer emails, mixed carts with ship-when-whole, guest and my-account order tracking.",
+            "published_at": "2026-11-28",
+            "tags": [
+                "preorder",
+                "pdp",
+                "cart"
             ]
         },
         {
@@ -323,6 +386,68 @@
             "tags": [
                 "pdp",
                 "support"
+            ]
+        },
+        {
+            "id": "siro/recently-viewed",
+            "type": "plugin",
+            "name": "Recently Viewed Products",
+            "description": "Shows shoppers the products they recently viewed, in a lazy strip in the footer slot on every page. History stays in the shopper's browser (localStorage); no server-side history is stored.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: footer-slot recents strip on every page (reuses core localStorage history), merchant on/off + max items (1-8) + placement scope, per-shopper Clear control.",
+            "published_at": "2026-11-28",
+            "tags": [
+                "pdp",
+                "discovery"
+            ]
+        },
+        {
+            "id": "siro/review-requests",
+            "type": "plugin",
+            "name": "Review Requests",
+            "description": "Sends one consent-gated review request email per delivered order line, N days after delivery, with a link that prefills the storefront review form.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: one consent-gated, deduped review request email per delivered order line, N days (default 7) after delivery; storefront review form prefill via the email link; admin overview.",
+            "published_at": "2026-11-27",
+            "tags": [
+                "growth",
+                "email",
+                "review"
+            ]
+        },
+        {
+            "id": "siro/review-requests-pro",
+            "type": "plugin",
+            "name": "Review Requests Pro",
+            "description": "Multi-step review request sequences, coupon-for-review (disclosed, any rating qualifies) and reporting. Requires siro/review-requests.",
+            "vendor": "Siro",
+            "edition": "pro",
+            "status": "planned",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial Pro release: multi-step sequences (steps 2 and 3 with coupon disclosure), rating-blind coupon-for-review on approval, per-step reporting.",
+            "published_at": "2026-11-27",
+            "tags": [
+                "growth",
+                "email",
+                "review"
             ]
         },
         {

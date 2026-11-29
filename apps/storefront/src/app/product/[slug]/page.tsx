@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogState } from "@/components/CatalogState";
 import { CatalogRequestError, catalog, products } from "@/services/catalog";
+import { resolveFbtVariantIds } from "@/lib/fbt-variant-ids";
 import { siteUrl } from "@/lib/locale";
 import { requestLocale, requestScope } from "@/lib/request-locale";
 import { fill, getCopy } from "@/lib/i18n";
@@ -64,7 +65,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
     const themeImages = Array.isArray(storefrontConfig.productImages) ? storefrontConfig.productImages : [];
     const themeGalleryFrames = themeImages.map((image) => ({ url: image, alt: product.name }));
     const galleryFrames = themeGalleryFrames.length > 0 ? themeGalleryFrames : product.images && product.images.length > 0 ? product.images : product.image ? [{ url: product.image, alt: product.imageAlt || product.name }] : [];
-    const fbtVariantIds = [...new Set([product.id, ...(product.variantOptions ?? []).map((option) => option.variantId)].filter(Boolean))];
+    const fbtVariantIds = resolveFbtVariantIds(product);
     const recentProduct = { slug: product.slug, name: product.name, image: product.image, imageAlt: product.imageAlt, priceMinor: Math.round(product.price), currency: product.currency };
     return <article className="detail" data-detail-variant={detailVariant}><ProductViewTracker productId={product.id} category={product.category} />
       <Breadcrumbs current={product.name} locale={locale} category={{ label: product.categoryName, href: categoryHref(product.category) }} />

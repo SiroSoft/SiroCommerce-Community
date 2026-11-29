@@ -122,7 +122,11 @@ final class CartRepository
         $slotStart = Arr::nullableStr($extra, 'slot_start');
         $bookingSlotId = Arr::nullableStr($extra, 'booking_slot_id');
         $flashSaleId = Arr::nullableStr($extra, 'flash_sale_id');
-        $query = CartLine::query()->where('cart_id', $cartId)->where('variant_id', $variantId);
+        // Preorder flag (W0-5a): part of the line identity — a preorder add
+        // never merges into a normal line for the same variant, and vice
+        // versa. The flag is written only through CartService::addLine.
+        $isPreorder = Arr::int(Arr::row($extra), 'is_preorder', 0) === 1 ? 1 : 0;
+        $query = CartLine::query()->where('cart_id', $cartId)->where('variant_id', $variantId)->where('is_preorder', $isPreorder);
         if ($slotStart !== null) $query = $query->where('slot_start', $slotStart);
         else $query = $query->whereNull('slot_start');
         if ($flashSaleId !== null) $query = $query->where('flash_sale_id', $flashSaleId);
@@ -142,6 +146,7 @@ final class CartRepository
             'variant_id' => $variantId,
             'qty' => $qty,
             'unit_price_minor' => $unitPriceMinor,
+            'is_preorder' => $isPreorder,
         ];
         if ($slotStart !== null) $data['slot_start'] = $slotStart;
         if ($bookingSlotId !== null) $data['booking_slot_id'] = $bookingSlotId;

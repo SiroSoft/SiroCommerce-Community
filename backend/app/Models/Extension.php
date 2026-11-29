@@ -12,12 +12,17 @@ final class Extension extends Model
 
     protected bool $timestamps = false;
 
+    protected array $casts = [
+        'auto_update' => 'boolean',
+    ];
+
     protected array $fillable = [
         'id',
         'version',
         'state',
         'manifest_json',
         'last_error',
+        'auto_update',
         'installed_at',
         'updated_at',
     ];

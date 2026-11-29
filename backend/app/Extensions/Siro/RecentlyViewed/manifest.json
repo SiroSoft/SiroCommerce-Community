@@ -1,0 +1,75 @@
+{
+  "admin": {
+    "label": "Recently Viewed Products",
+    "panels": [
+      {
+        "endpoint": "admin/stats",
+        "key": "overview",
+        "permission": "recently-viewed:manage",
+        "title": "Overview",
+        "type": "stats"
+      },
+      {
+        "endpoint": "admin/settings",
+        "key": "settings",
+        "permission": "recently-viewed:manage",
+        "title": "Strip settings",
+        "type": "table"
+      }
+    ],
+    "section": "Commerce"
+  },
+  "bagisto": {
+    "compatible": "not-applicable",
+    "kind": "extension",
+    "source": null
+  },
+  "capabilities": [
+    "recently-viewed:read",
+    "recently-viewed:manage"
+  ],
+  "config": {
+    "default_active": false,
+    "default_max_items": 8,
+    "default_placement_scope": "non_product"
+  },
+  "description": "Shows shoppers the products they recently viewed, in a lazy strip in the footer slot on every page. History stays in the shopper's browser (localStorage); no server-side history is stored.",
+  "id": "siro/recently-viewed",
+  "license": {
+    "features": [
+      "recently-viewed"
+    ],
+    "required": false,
+    "sku": "siro-recently-viewed"
+  },
+  "migrations": [
+    "migrations/20261127000021_create_ext_recently_viewed_settings.php"
+  ],
+  "name": "Recently Viewed Products",
+  "permissions": [
+    "recently-viewed:manage"
+  ],
+  "provider": "App\\Extensions\\Siro\\RecentlyViewed\\Extension",
+  "requires": {
+    "commerce": "^0.3",
+    "core": "^1.0"
+  },
+  "routes": [
+    "routes.php"
+  ],
+  "runtime": {
+    "php": ">=8.2"
+  },
+  "schema": "siro.extension/2",
+  "slots": {
+    "admin": {
+      "label": "Recently Viewed Products",
+      "section": "Commerce"
+    },
+    "storefront": [
+      "footer"
+    ]
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

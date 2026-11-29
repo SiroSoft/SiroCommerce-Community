@@ -110,6 +110,12 @@ final class ExtensionRouteLoader
         foreach ($middleware as $item) {
             if ($item === 'auth') {
                 $stack[] = 'auth';
+            } elseif (str_starts_with($item, 'auth:')) {
+                // Role gate, e.g. 'auth:owner' — the auth middleware already
+                // supports role params (core routes use 'auth:owner'); the
+                // loader used to silently drop such tokens, leaving the
+                // route unauthenticated. Pass the token through verbatim.
+                $stack[] = $item;
             } elseif ($item === 'optional-auth') {
                 // Guest-capable route that attaches the user when a valid
                 // Bearer token is present but never rejects anonymous guests.

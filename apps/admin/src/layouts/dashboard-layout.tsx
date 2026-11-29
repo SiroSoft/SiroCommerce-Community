@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useI18n, type TranslationKey } from "@/providers/i18n-provider";
 import { Sidebar } from "@/layouts/sidebar";
 import { Header } from "@/layouts/header"; import { OpenSourceLinks } from "@/components/open-source-links";
-import { TourProvider } from "@/components/guided-tour";
+import { PageTourAutoStart, TourProvider } from "@/components/guided-tour";
 import { MobileSidebar } from "@/layouts/mobile-sidebar";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +63,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <TourProvider>
+    <PageTourAutoStart />
     <div className="min-h-screen bg-background">
       <Suspense>
         <DashboardTitle />
@@ -79,7 +80,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       >
         <Header onMenuToggle={() => setMobileOpen(true)} />
 
-        <main id="main-content" tabIndex={-1} className="p-4 lg:p-6 animate-fade-in">
+        <main id="main-content" tabIndex={-1} data-tour="page-content" className="p-4 lg:p-6 animate-fade-in">
           {children}
         </main>
         <footer className="px-4 pb-6 lg:px-6">

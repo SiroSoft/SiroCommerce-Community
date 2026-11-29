@@ -43,8 +43,17 @@ export function browserAuthStorage(prefix = "siro_", options: BrowserAuthStorage
   };
 }
 
+/**
+ * Refresh flights shared across coordinator instances, keyed by the refresh
+ * token presented. Refresh tokens rotate on use: two concurrent refreshes
+ * with the same token race, and the loser replays a revoked token and signs
+ * the session out. Instances that present the same token (e.g. two page
+ * mounts, each with its own storage instance over the same localStorage)
+ * must share one flight; a rotated token gets a fresh key.
+ */
+const sharedRefreshFlights = new Map<string, Promise<boolean>>();
+
 export class AuthSessionCoordinator {
-  private refreshFlight?: Promise<boolean>;
   private generation = 0;
   private readonly channel?: BroadcastChannel;
   constructor(private readonly storage: AuthStorage, private readonly transport: AuthTransport) {
@@ -53,13 +62,16 @@ export class AuthSessionCoordinator {
   get accessToken(): string | undefined { return this.storage.getAccessToken() ?? undefined; }
   setTokens(tokens: AuthTokens): void { this.generation++; this.storage.setTokens(tokens); }
   async refresh(signal?: AbortSignal): Promise<boolean> {
-    this.refreshFlight ??= this.doRefresh(signal).finally(() => { this.refreshFlight = undefined; });
-    return this.refreshFlight;
-  }
-  private async doRefresh(signal?: AbortSignal): Promise<boolean> {
     const token = this.storage.getRefreshToken();
-    const generation = this.generation;
     if (!token) return false;
+    const existing = sharedRefreshFlights.get(token);
+    if (existing) return existing;
+    const flight = this.doRefresh(token, signal).finally(() => { if (sharedRefreshFlights.get(token) === flight) sharedRefreshFlights.delete(token); });
+    sharedRefreshFlights.set(token, flight);
+    return flight;
+  }
+  private async doRefresh(token: string, signal?: AbortSignal): Promise<boolean> {
+    const generation = this.generation;
     try {
       const tokens = await this.transport.refresh(token, signal);
       if (generation !== this.generation || this.storage.getRefreshToken() !== token) return false;

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/layouts/sidebar";
 import { I18nProvider } from "@/providers/i18n-provider";
@@ -39,9 +39,15 @@ function link(name: string) {
   return screen.queryByRole("link", { name });
 }
 
+function expand(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: `Expand ${name}` }));
+}
+
 describe("sidebar capability filtering", () => {
   it("shows owner/admin configuration and settings without requiring a settings capability", () => {
     renderSidebar("admin");
+    expand("System");
+    expand("Marketing");
     expect(link("Configuration")).toBeInTheDocument();
     expect(link("Settings")).toBeInTheDocument();
     expect(link("AI copilot queue")).toBeInTheDocument();
@@ -49,6 +55,7 @@ describe("sidebar capability filtering", () => {
 
   it("shows finance and subscription surfaces to finance only", () => {
     renderSidebar("finance");
+    expand("Finance");
     expect(link("Finance")).toBeInTheDocument();
     expect(link("Tax rules")).toBeInTheDocument();
     expect(link("Subscriptions")).toBeInTheDocument();
@@ -61,7 +68,9 @@ describe("sidebar capability filtering", () => {
 
   it("shows campaign and content surfaces to marketers", () => {
     renderSidebar("marketer");
-    expect(link("Campaign automation")).toBeInTheDocument();
+    expand("Marketing");
+    expand("Storefront");
+    expect(link("Marketing")).toBeInTheDocument();
     expect(link("Media library")).toBeInTheDocument();
     expect(link("Pages")).toBeInTheDocument();
     expect(link("AI copilot queue")).toBeInTheDocument();

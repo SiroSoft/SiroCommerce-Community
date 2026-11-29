@@ -48,6 +48,13 @@ export interface Product {
   subscriptionPlans?: SubscriptionPlan[];
   bundleComponents?: BundleComponent[];
   variantOptions?: ProductVariantOption[];
+  /**
+   * First/default variant id from the API detail payload (`variant_options[0]`
+   * or `variants[0]`). Present even for simple products, whose
+   * `variantOptions` is empty because they have no named options — the PDP
+   * FBT block needs a real variant id to query affinities (T-verify-3 fix).
+   */
+  defaultVariantId?: string;
   groupedItems?: GroupedChild[];
   bookingSlots?: BookingSlot[];
   booking?: { variant_id: string; slots_count: number; delivery?: DeliveryContract };

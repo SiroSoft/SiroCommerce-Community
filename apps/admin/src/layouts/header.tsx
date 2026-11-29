@@ -1,7 +1,7 @@
 "use client";
 
-import { CircleHelp, Menu, Moon, Sun, ChevronRight } from "lucide-react";
-import { WELCOME_TOUR_ID, WELCOME_TOUR_STEPS, useTour } from "@/components/guided-tour";
+import { CircleHelp, Menu, Moon, Sun, ChevronRight, Zap } from "lucide-react";
+import { tourForPath, useTour } from "@/components/guided-tour";
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { useI18n } from "@/providers/i18n-provider";
 import { cn } from "@/lib/utils";
 import { AdminGlobalSearch } from "@/components/admin-global-search";
+import { openCommandPalette } from "@/components/command-palette-storage";
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -20,6 +21,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const pathname = usePathname();
   const { t } = useI18n();
   const tour = useTour();
+  const pageTour = tourForPath(pathname);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 lg:px-6">
@@ -43,17 +45,24 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
       <AdminGlobalSearch />
 
+      <Button variant="outline" size="sm" onClick={openCommandPalette} aria-label="Quick actions" className="hidden gap-2 sm:inline-flex">
+        <Zap className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden lg:inline">Quick actions</span>
+      </Button>
+
       <div className="flex-1" />
 
       <LocaleSwitcher />
 
       <Button
         variant="ghost"
-        size="icon"
-        onClick={() => tour.start(WELCOME_TOUR_ID, WELCOME_TOUR_STEPS)}
+        size="sm"
+        onClick={() => tour.start(pageTour.id, pageTour.steps)}
         aria-label="Take the guided tour"
+        className="gap-2"
       >
-        <CircleHelp className="h-5 w-5" />
+        <CircleHelp className="h-4 w-4" />
+        <span className="hidden md:inline">Guide tour</span>
       </Button>
 
       <Button

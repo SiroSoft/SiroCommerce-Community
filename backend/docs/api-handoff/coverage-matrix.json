@@ -2,7 +2,7 @@
     "schema": "sirocommerce.api-handoff.coverage.v1",
     "generated_from": "routes/api.php",
     "generated_at": "deterministic",
-    "route_count": 469,
+    "route_count": 470,
     "coverage_policy": "PASS requires semantic evidence; BLOCKED/SKIP requires reason, owner, and issue; route references alone never qualify.",
     "routes": {
         "DELETE /api/admin/extensions/license": {
@@ -11781,6 +11781,57 @@
                     "reason": null,
                     "owner": null,
                     "issue": null,
+                    "prerequisite": null,
+                    "command": null
+                }
+            }
+        },
+        "POST /api/admin/auth/login": {
+            "method": "POST",
+            "path": "/api/admin/auth/login",
+            "layers": {
+                "unit": {
+                    "status": "BLOCKED",
+                    "evidence": null,
+                    "reason": "No exact semantic evidence registered for this route/layer.",
+                    "owner": "API-1",
+                    "issue": "API-1-coverage-gap",
+                    "prerequisite": null,
+                    "command": null
+                },
+                "integration": {
+                    "status": "BLOCKED",
+                    "evidence": null,
+                    "reason": "No exact semantic evidence registered for this route/layer.",
+                    "owner": "API-1",
+                    "issue": "API-1-coverage-gap",
+                    "prerequisite": null,
+                    "command": null
+                },
+                "api_component": {
+                    "status": "BLOCKED",
+                    "evidence": null,
+                    "reason": "No exact semantic evidence registered for this route/layer.",
+                    "owner": "API-1",
+                    "issue": "API-1-coverage-gap",
+                    "prerequisite": null,
+                    "command": null
+                },
+                "contract": {
+                    "status": "BLOCKED",
+                    "evidence": null,
+                    "reason": "No exact semantic evidence registered for this route/layer.",
+                    "owner": "API-1",
+                    "issue": "API-1-coverage-gap",
+                    "prerequisite": null,
+                    "command": null
+                },
+                "workflow": {
+                    "status": "BLOCKED",
+                    "evidence": null,
+                    "reason": "No exact semantic evidence registered for this route/layer.",
+                    "owner": "API-1",
+                    "issue": "API-1-coverage-gap",
                     "prerequisite": null,
                     "command": null
                 }

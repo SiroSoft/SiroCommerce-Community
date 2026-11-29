@@ -24,6 +24,7 @@ const installedItem: ExtensionItem = {
   manifest_version: "1.0.0",
   state: "enabled",
   last_error: null,
+  auto_update: false,
   capabilities: [],
   permissions: [],
   migrations: [],
@@ -405,8 +406,9 @@ describe("catalog actions", () => {
     await screen.findByText("siro/demo");
     fireEvent.click(screen.getByRole("tab", { name: "Catalog" }));
 
+    expect(await screen.findByText("<script>bad()</script>Safe description")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Product Q&A" }));
     expect(await screen.findByText("<img src=x onerror=alert(1)>Security fixes")).toBeVisible();
-    expect(screen.getByText("<script>bad()</script>Safe description")).toBeVisible();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
   });

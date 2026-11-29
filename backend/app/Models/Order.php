@@ -50,6 +50,14 @@ final class Order extends Model
         'grand_total_minor',
         'state',
         'idempotency_key',
+        // PLATFORM-BUG-6 follow-up (28 Nov 2026): PlaceOrderService passes
+        // 'created_at' on every order create (and Order::$timestamps is
+        // false, so nothing else sets it) — same one-line $fillable miss as
+        // PLATFORM-BUG-5's coupon 'version'. Without this entry core
+        // Model::fill() discards it with an E_USER_WARNING (APP_DEBUG=true)
+        // that prefixes the POST /api/checkout/place JSON body, and the
+        // persisted created_at stays NULL (column is nullable, no default).
+        'created_at',
         'store_id',
         'channel_id',
         'tenant_id',

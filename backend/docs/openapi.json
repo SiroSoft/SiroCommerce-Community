@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SiroCommerce API",
-        "version": "0.3.4",
+        "version": "0.3.7",
         "description": "Version-safe SiroCommerce API contract generated from routes/api.php. REST envelopes use contract version 1; /api/v2 routes are marked explicitly.",
         "x-be2-contract": {
             "scope": {
@@ -2983,6 +2983,102 @@
                     "replay": "safe read"
                 },
                 "x-request-body": "not_applicable"
+            }
+        },
+        "/api/admin/auth/login": {
+            "post": {
+                "operationId": "post_api_admin_auth_login",
+                "summary": "Post /api/admin/auth/login",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_auth_login",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 30,
+                    "window_seconds": 60
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_post_api_admin_auth_login"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
             }
         },
         "/api/admin/b2b/companies": {
@@ -48352,6 +48448,30 @@
                     "password": {
                         "type": "string",
                         "format": "password"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
+            "Request_post_api_admin_auth_login": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "email",
+                    "password",
+                    "code"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 32
                     }
                 },
                 "description": "Fields accepted by the route request validator."

@@ -156,7 +156,13 @@ final class PromotionService
             }
         }
         if ($applied !== [] && ($exclusive || $previousExclusive)) return ['error' => 'Promotion cannot be stacked'];
-        $result = ['discount_minor' => max(0, min($discount, $eligible, $subtotalMinor)), 'coupon_id' => Arr::requiredStr($coupon, 'id')];
+        // PLATFORM-BUG-6 (28 Nov 2026): the storefront voucher normalizer
+        // (apps/storefront/src/purchase/api-adapter.ts) reads
+        // `eligibility ?? status` and defaults to "unknown"; the service
+        // (purchase/service.ts) then rejects anything but "eligible". A
+        // successful preview must therefore carry eligibility explicitly —
+        // the backend owns this payload contract.
+        $result = ['eligibility' => 'eligible', 'discount_minor' => max(0, min($discount, $eligible, $subtotalMinor)), 'coupon_id' => Arr::requiredStr($coupon, 'id')];
         if ($currency !== 'VND' || $lines !== [] || $context !== []) $result += ['code' => $code, 'type' => $type, 'scope' => $scope, 'currency' => $currency, 'eligible_minor' => $eligible, 'exclusive' => $exclusive];
         return $result;
     }

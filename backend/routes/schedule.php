@@ -14,6 +14,11 @@ $schedule->command('smart:aggregate')
 $schedule->command('metrics:persist')
     ->cron('*/5 * * * *')
     ->withoutOverlapping();
+// Opt-in only: the command reads extensions.auto_update=1 and skips Pro,
+// failed and incompatible items. Safe to run hourly; it never enables plugins.
+$schedule->command('extension:auto-update')
+    ->cron('7 * * * *')
+    ->withoutOverlapping();
 // Keeps the optional Meilisearch catalog index aligned with product changes.
 // Product writes are not hooked synchronously; --fresh is run manually when the
 // document/settings schema changes (see docs/engineering/SEARCH_MEILI.md).

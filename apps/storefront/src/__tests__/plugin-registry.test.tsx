@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getSlotRegistry, resetSlotRegistry } from "@/slots";
 import { PLUGIN_SLOT_REGISTRY } from "@/plugins/registry";
 import { registerAllPluginSlots } from "@/plugins/SlotPluginBootstrap";
+import { registerLoyaltyPoints } from "@/plugins/loyalty-points/register";
 
 /**
  * PLAN §2.2: the storefront slot registry is data-driven from the backend
@@ -102,7 +103,25 @@ describe("plugin slot registry (PLAN §2.2)", () => {
         id: item.id,
         priority: item.priority,
       }));
-    expect(bySlot("cart")).toEqual([{ id: "siro/free-shipping-banner", priority: 100 }]);
+    expect(bySlot("cart")).toEqual([
+      { id: "siro/free-shipping-banner", priority: 100 },
+      { id: "siro/loyalty-points", priority: 100 },
+      { id: "siro/preorder-sales", priority: 100 },
+      { id: "siro/frequently-bought-together", priority: 110 },
+    ]);
+    expect(bySlot("pdp.below-atc")).toEqual([
+      { id: "siro/preorder-sales", priority: 100 },
+      { id: "siro/sticky-add-to-cart", priority: 100 },
+      { id: "siro/loyalty-points", priority: 120 },
+    ]);
+    expect(bySlot("my-account")).toEqual([
+      { id: "siro/loyalty-points", priority: 100 },
+      { id: "siro/preorder-sales", priority: 100 },
+    ]);
+    expect(bySlot("order-status")).toEqual([
+      { id: "siro/loyalty-points", priority: 100 },
+      { id: "siro/preorder-sales", priority: 100 },
+    ]);
     expect(bySlot("pdp")).toEqual([
       { id: "siro/social-share", priority: 110 },
       { id: "siro/product-qa", priority: 120 },
@@ -112,6 +131,23 @@ describe("plugin slot registry (PLAN §2.2)", () => {
       { id: "siro/store-locator", priority: 80 },
       { id: "siro/contact-widget", priority: 90 },
       { id: "siro/email-capture-popup", priority: 95 },
+      { id: "siro/recently-viewed", priority: 100 },
     ]);
+  });
+
+  it("registerLoyaltyPoints registers all five loyalty slots", () => {
+    resetSlotRegistry();
+    registerLoyaltyPoints();
+    const registry = getSlotRegistry();
+    const bySlot = (slot: string) =>
+      (registry[slot as keyof typeof registry] ?? []).map((item) => ({
+        id: item.id,
+        priority: item.priority,
+      }));
+    expect(bySlot("my-account")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
+    expect(bySlot("pdp.below-atc")).toEqual([{ id: "siro/loyalty-points", priority: 120 }]);
+    expect(bySlot("cart")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
+    expect(bySlot("checkout")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
+    expect(bySlot("order-status")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
   });
 });

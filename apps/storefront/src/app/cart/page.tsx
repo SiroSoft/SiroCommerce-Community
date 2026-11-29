@@ -13,6 +13,24 @@ import { Slot } from "@/slots";
 import type { Product } from "@/types";
 export async function generateMetadata(): Promise<Metadata> { const copy = getCopy(await requestLocale()).purchase; return { title: copy.cartPageTitle, description: copy.cartPageDesc, robots: { index: false, follow: false } }; }
 
+/**
+ * Raw line variant ids from the cart snapshot. The display snapshot's
+ * `productId` is the PRODUCT id, which the affinities endpoint answers with
+ * `[]` — only the raw lines carry the variant id the endpoint needs
+ * (`siro/frequently-bought-together`, lane report §12.1 T-verify-6).
+ */
+function rawLineVariantIds(snapshot: CartSnapshot | undefined): string[] {
+  const raw = snapshot?.raw as { lines?: unknown } | undefined;
+  const lines = Array.isArray(raw?.lines) ? raw.lines : [];
+  const ids: string[] = [];
+  for (const entry of lines) {
+    if (!entry || typeof entry !== "object") continue;
+    const variantId = (entry as Record<string, unknown>).variant_id;
+    if (typeof variantId === "string" && variantId !== "" && !ids.includes(variantId)) ids.push(variantId);
+  }
+  return ids;
+}
+
 async function CartCrossSell({ exclude }: { exclude: string[] }) {
   const locale = await requestLocale();
   const scope = await requestScope();
@@ -46,7 +64,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
   return <>
     <section className="page-intro"><p className="eyebrow">{copy.cartPageEyebrow}</p><h1>{copy.cartPageTitle}</h1><p>{copy.cartPageCopy}</p></section>
     <PurchaseFlow initialStep="cart" initialCart={snapshot ? toDisplayCart(snapshot) : undefined} flash={notice} quoteMode={config.purchase.quoteMode} />
-    <Slot name="cart" />
+    <Slot name="cart" data={{ lineVariantIds: rawLineVariantIds(snapshot), lineProductIds: lines.map((line) => line.productId) }} />
     {lines.length === 0 && <section className="sf-cart-empty-cta" aria-label={copy.continueShopping}><Link className="button" href="/search">{copy.continueShopping}</Link></section>}
     <Suspense fallback={null}><CartCrossSell exclude={lines.map((line) => line.productId)} /></Suspense>
   </>;

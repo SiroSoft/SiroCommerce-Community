@@ -42,6 +42,15 @@ const money = (value: unknown, currency: string): Money => {
   return { amount_minor: amount, currency: resolvedCurrency };
 };
 const dataOf = <T>(response: { body: ApiEnvelope<T> }): T => response.body.data;
+
+/**
+ * Explicit session-refresh flights shared across adapter instances, keyed by
+ * the refresh token presented. Every page mount creates a new adapter (and a
+ * new `RequestCoordinator`), so a per-instance flight cannot dedupe: two
+ * concurrent mounts present the same rotating refresh token and the loser
+ * gets a 401 that clears the session. Joiners share the winner's session.
+ */
+const refreshSessionFlights = new Map<string, Promise<CustomerSession>>();
 const normalizeVoucher = (value: unknown, currency: string, code: string): Voucher => {
   const item = record(value);
   const eligibility = stringValue(item.eligibility ?? item.status, "unknown");
@@ -347,7 +356,13 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
     if (!this.checkout || input.checkout_id !== this.checkout.id || !this.payment) throw new PurchaseError("conflict", "Payment is required", { status: 409 });
     try {
       const placeCodes = this.checkout.gift_codes ?? (this.checkout.gift_code ? [this.checkout.gift_code] : []);
-      const response = await this.client.request<ApiRecord>("/api/checkout/place", { method: "POST", body: { cart_id: this.checkout.cart_id, guest_email: this.checkout.email, payment_method: input.payment_method, ...(placeCodes.length === 1 && placeCodes[0] ? { gift_code: placeCodes[0] } : {}), ...(placeCodes.length > 1 ? { gift_codes: placeCodes } : {}), ...(this.checkout.fulfillment_method ? { fulfillment_method: this.checkout.fulfillment_method } : {}), ...(this.checkout.pickup_point ? { pickup_point_code: this.checkout.pickup_point } : {}) }, idempotencyKey: input.idempotency_key, cartToken: this.cartToken, scope: this.scope });
+      // PLATFORM-BUG-7: the applied voucher must reach POST /api/checkout/place.
+      // The backend only discounts when coupon_code is sent (PlaceOrderService
+      // applies it only if non-empty); the quote step alone never places it.
+      // Prefer the explicit place input, fall back to the code carried on the
+      // checkout created just before (CheckoutInput already carries the field).
+      const couponCode = input.coupon_code ?? this.checkout.coupon_code;
+      const response = await this.client.request<ApiRecord>("/api/checkout/place", { method: "POST", body: { cart_id: this.checkout.cart_id, guest_email: this.checkout.email, payment_method: input.payment_method, ...(couponCode ? { coupon_code: couponCode } : {}), ...(placeCodes.length === 1 && placeCodes[0] ? { gift_code: placeCodes[0] } : {}), ...(placeCodes.length > 1 ? { gift_codes: placeCodes } : {}), ...(this.checkout.fulfillment_method ? { fulfillment_method: this.checkout.fulfillment_method } : {}), ...(this.checkout.pickup_point ? { pickup_point_code: this.checkout.pickup_point } : {}) }, idempotencyKey: input.idempotency_key, cartToken: this.cartToken, scope: this.scope });
        const order = normalizeOrder(dataOf(response), this.cart?.subtotal.currency ?? "USD", input.payment_method, this.payment);
        this.orderId = order.id;
        if (order.guest_access_token) this.orderToken = order.guest_access_token;
@@ -390,6 +405,14 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
   }
 
   async refreshSession(refreshToken: string): Promise<CustomerSession> {
+    const existing = refreshSessionFlights.get(refreshToken);
+    if (existing) return existing;
+    const flight = this.doRefreshSession(refreshToken).finally(() => { if (refreshSessionFlights.get(refreshToken) === flight) refreshSessionFlights.delete(refreshToken); });
+    refreshSessionFlights.set(refreshToken, flight);
+    return flight;
+  }
+
+  private async doRefreshSession(refreshToken: string): Promise<CustomerSession> {
     try {
       const response = await this.client.request<ApiRecord>("/api/auth/refresh", { method: "POST", body: { refresh_token: refreshToken }, scope: this.scope });
       const value = record(dataOf(response));

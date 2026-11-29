@@ -56,7 +56,7 @@ export function StaffAssistantPanel({ extensionId, panel }: { extensionId: strin
   };
 
   return (
-    <Card>
+    <Card data-tour="staff-assistant-panel">
       <CardHeader><CardTitle>{panel.title}</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         <form className="space-y-2" onSubmit={submit}>

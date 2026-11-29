@@ -276,6 +276,37 @@ final class ExtensionAdminController extends Controller
         }
     }
 
+    /**
+     * Opt-in auto-update toggle. Only discovered/installed extensions can be
+     * changed; the flag never enables, installs or updates an extension.
+     */
+    public function autoUpdate(Request $request): Response
+    {
+        try {
+            $this->key($request);
+            /** @var array<string, mixed> $data */
+            $data = $request->validate(['id' => 'required|string', 'enabled' => 'required|boolean']);
+            $id = Arr::requiredStr($data, 'id');
+            if (preg_match('/^[a-z0-9][a-z0-9._-]*(\/[a-z0-9][a-z0-9._-]*)?$/', $id) !== 1) {
+                return $this->error('Extension id is invalid', 422);
+            }
+            if (!is_bool($data['enabled'] ?? null)) {
+                return $this->error('enabled must be a boolean', 422);
+            }
+
+            $service = $this->service();
+            $this->manifestFor($service, $id);
+            $enabled = $service->setAutoUpdate($id, $data['enabled']);
+
+            return $this->success(['id' => $id, 'auto_update' => $enabled], 'Extension auto-update updated');
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        } catch (\RuntimeException $e) {
+            $code = str_starts_with($e->getMessage(), 'Extension not discovered:') ? 404 : 422;
+            return $this->error($e->getMessage(), $code);
+        }
+    }
+
     public function uninstall(Request $request): Response
     {
         try {
@@ -338,6 +369,7 @@ final class ExtensionAdminController extends Controller
         $state = 'discovered';
         $version = $manifest->version;
         $lastError = null;
+        $autoUpdate = false;
         try {
             $row = \App\Models\Extension::query()->where('id', $manifest->id)->first();
             if ($row !== null) {
@@ -345,10 +377,12 @@ final class ExtensionAdminController extends Controller
                 $state = is_string($data['state'] ?? null) ? $data['state'] : 'discovered';
                 $version = is_string($data['version'] ?? null) ? $data['version'] : $manifest->version;
                 $lastError = is_string($data['last_error'] ?? null) ? $data['last_error'] : null;
+                $flag = $data['auto_update'] ?? false;
+                $autoUpdate = is_bool($flag) ? $flag : in_array($flag, [1, '1', 'true'], true);
             }
         } catch (\Throwable) {
             // Fresh install without the extensions table: discovery still works.
         }
-        return ['id' => $manifest->id, 'version' => $version, 'manifest_version' => $manifest->version, 'state' => $state, 'last_error' => $lastError, 'capabilities' => $manifest->capabilities, 'permissions' => $manifest->permissions, 'migrations' => $manifest->migrations, 'routes' => $manifest->routes, 'requires' => $manifest->requires, 'admin_ui' => $state === 'enabled' ? $manifest->adminUi() : null];
+        return ['id' => $manifest->id, 'version' => $version, 'manifest_version' => $manifest->version, 'state' => $state, 'last_error' => $lastError, 'auto_update' => $autoUpdate, 'capabilities' => $manifest->capabilities, 'permissions' => $manifest->permissions, 'migrations' => $manifest->migrations, 'routes' => $manifest->routes, 'requires' => $manifest->requires, 'admin_ui' => $state === 'enabled' ? $manifest->adminUi() : null];
     }
 }

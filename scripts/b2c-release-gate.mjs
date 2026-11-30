@@ -70,6 +70,19 @@ if (process.env.BACKUP_MANIFEST) {
   blocked("migration-rollback-and-backup-restore", "BACKUP_MANIFEST is not set; no restore or migration up/down rehearsal was claimed");
 }
 
+// Real-MySQL migration gate: every core + extension migration must apply
+// on a fresh MySQL 8.0 database. The SQLite suite cannot catch this class
+// (v0.3.10 shipped index names >64 chars and a smallint default 280 that
+// MySQL rejected on plugin enable; hotfix v0.3.10.1). php8.3 explicitly:
+// the default php is 8.4 and must not run Siro EC gates. Exit 2 from the
+// script means no usable MySQL 8.0 server and is recorded BLOCKED_EXTERNAL.
+run("mysql-migrations", "php8.3", ["scripts/check-mysql-migrations.php"], {
+  cwd: backend,
+  env: { MYSQL_GATE_EVIDENCE_FILE: join(evidenceDir, "mysql-migrations.json") },
+  requirement: "all core + extension migrations apply cleanly on real MySQL 8.0",
+  owner: "Platform Operations",
+});
+
 run("health-security-rate-limit", npm, ["run", "certify:launch"], {
   env: { CERT_RATE_LIMIT: process.env.CERT_RATE_LIMIT || "1", CERT_REQUIRE_READY: "1" },
   requirement: "live/readiness endpoints, security headers, and rate limiting",

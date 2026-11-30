@@ -25,7 +25,7 @@ return new class {
             $t->date('expected_date_at_add')->nullable();
             $t->datetime('created_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'cart_id', 'variant_id']);
+            $t->unique(['store_id', 'channel_id', 'cart_id', 'variant_id'], 'uq_preorder_intents_scope_variant');
             $t->index(['store_id', 'channel_id', 'cart_id']);
         });
     }

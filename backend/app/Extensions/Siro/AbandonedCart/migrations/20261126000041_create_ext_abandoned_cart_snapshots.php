@@ -20,7 +20,7 @@ return new class {
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
             $t->unique(['store_id', 'channel_id', 'cart_id']);
-            $t->index(['store_id', 'channel_id', 'abandoned_at']);
+            $t->index(['store_id', 'channel_id', 'abandoned_at'], 'idx_ac_snapshots_scope_abandoned');
             $t->index(['store_id', 'channel_id', 'customer_id']);
         });
     }

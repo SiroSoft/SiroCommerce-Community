@@ -24,6 +24,7 @@ provider response bodies in evidence.
 - Playwright browser binaries and a running storefront target, or local fixture mode. `PLAYWRIGHT_BASE_URL` selects an external target; otherwise Playwright starts the local storefront.
 - `BASE_URL` must point to the backend target for health, security, and k6 checks. The target must expose `/health/live`, `/health/ready`, and the B2C catalog/cart/checkout APIs.
 - `BACKUP_MANIFEST` must describe a verified disposable database and uploads backup. It is required for migration rollback and restore evidence.
+- A real MySQL 8.0 server must be reachable for the `mysql-migrations` step (`TEST_DB_HOST`/`TEST_DB_PORT`/`TEST_DB_USERNAME`/`TEST_DB_PASSWORD`, defaults `localhost:3306`/`root`/empty). The step drops and recreates its own database (`MYSQL_GATE_DATABASE`, default `sirocommerce_migration_gate`) and runs every core + extension migration against it with `php8.3` — the default `php` (8.4) must not run Siro EC gates. If no MySQL 8.0 server is reachable the step is `BLOCKED_EXTERNAL`, not a pass. Added after v0.3.10 shipped migrations SQLite accepted but MySQL rejected on plugin enable (index names over 64 chars, `smallint` default 280 out of `TINYINT` range; hotfix v0.3.10.1).
 - k6 must be on `PATH` for performance proof. Thresholds are p95 `< 500 ms`, p99 `< 800 ms`, and HTTP errors `< 1%`.
 - Production provider credentials, HTTPS endpoints, webhook secrets, and isolated disposable provider accounts are required for live certification. Configuration preflight is not live provider evidence.
 - `PROVIDER_LIVE_SMOKE=1` explicitly enables live shipping/tax/provider smoke; without it the gate records `BLOCKED_EXTERNAL`. Payment live certification additionally requires `APP_ENV=production`, provider credentials, and `PAYMENT_CERTIFICATION_LIVE=1`. Neither local sandbox certification nor readiness can produce a live claim.
@@ -32,7 +33,9 @@ provider response bodies in evidence.
 ## Coverage
 
 The gate covers build/typecheck, OpenAPI contract and handoff, migration
-static checks plus isolated rollback rehearsal, health/readiness, security
+static checks plus isolated rollback rehearsal, real-MySQL migration
+execution (all core + extension migrations on a fresh MySQL 8.0 database,
+`backend/scripts/check-mysql-migrations.php`), health/readiness, security
 headers and rate limits, guest browse/search/product/cart/checkout/order-result,
 authenticated account/returns/subscriptions, provider readiness, and k6
 performance thresholds. Playwright fixture journeys are safe functional proof;

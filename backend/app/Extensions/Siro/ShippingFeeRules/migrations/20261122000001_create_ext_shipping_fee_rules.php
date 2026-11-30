@@ -25,7 +25,7 @@ return new class {
             $t->primary('id');
             $t->unique(['store_id', 'channel_id', 'name', 'method']);
             $t->unique(['store_id', 'channel_id', 'idempotency_key']);
-            $t->index(['store_id', 'channel_id', 'method', 'active', 'priority']);
+            $t->index(['store_id', 'channel_id', 'method', 'active', 'priority'], 'idx_ship_fee_rules_scope_method');
         });
     }
 

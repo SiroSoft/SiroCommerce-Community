@@ -31,7 +31,7 @@ return new class {
             $t->unique(['store_id', 'channel_id', 'coupon_code']);
             $t->unique(['store_id', 'channel_id', 'core_redeem_key']);
             $t->index(['store_id', 'channel_id']);
-            $t->index(['store_id', 'channel_id', 'customer_id', 'created_at']);
+            $t->index(['store_id', 'channel_id', 'customer_id', 'created_at'], 'idx_loyalty_redem_scope_customer');
             $t->index(['store_id', 'channel_id', 'state', 'created_at']);
         });
     }

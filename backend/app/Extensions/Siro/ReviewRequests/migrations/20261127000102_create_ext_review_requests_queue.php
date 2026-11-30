@@ -29,7 +29,7 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'order_id', 'order_line_id']);
+            $t->unique(['store_id', 'channel_id', 'order_id', 'order_line_id'], 'uq_rr_queue_scope_order_line');
             $t->unique(['store_id', 'channel_id', 'idempotency_key']);
             $t->index(['store_id', 'channel_id', 'status', 'due_at']);
             $t->index(['store_id', 'channel_id', 'order_id']);

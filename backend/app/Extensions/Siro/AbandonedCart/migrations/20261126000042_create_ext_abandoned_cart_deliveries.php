@@ -19,7 +19,7 @@ return new class {
             $t->string('idempotency_key', 128);
             $t->datetime('created_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'idempotency_key']);
+            $t->unique(['store_id', 'channel_id', 'idempotency_key'], 'uq_ac_deliveries_scope_idem');
             $t->index(['store_id', 'channel_id', 'cart_id']);
         });
     }

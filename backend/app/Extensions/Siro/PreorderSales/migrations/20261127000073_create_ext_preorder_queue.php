@@ -44,7 +44,7 @@ return new class {
             $t->primary('id');
             $t->unique(['store_id', 'channel_id', 'order_id', 'order_line_id']);
             $t->unique(['store_id', 'channel_id', 'variant_id', 'queue_seq']);
-            $t->index(['store_id', 'channel_id', 'variant_id', 'state', 'queue_seq']);
+            $t->index(['store_id', 'channel_id', 'variant_id', 'state', 'queue_seq'], 'idx_preorder_queue_scope_variant_state');
         });
     }
 

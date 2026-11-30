@@ -28,7 +28,7 @@ return new class {
             $t->text('reason')->nullable();
             $t->datetime('created_at')->nullable();
             $t->primary('id');
-            $t->index(['store_id', 'channel_id', 'variant_id', 'created_at']);
+            $t->index(['store_id', 'channel_id', 'variant_id', 'created_at'], 'idx_preorder_alloc_scope_variant');
         });
     }
 

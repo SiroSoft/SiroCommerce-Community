@@ -34,6 +34,7 @@
         "certify:providers": "php scripts/run-provider-certification.php",
         "certify:payment": "php scripts/certify-payment.php",
         "check:evidence": "php scripts/check-evidence.php",
+ "check:mysql-migrations": "php8.3 scripts/check-mysql-migrations.php",
         "seed:demo": "php scripts/seed-demo.php",
         "seed:b2c": "php scripts/seed-b2c.php",
         "test:unit": "php vendor/bin/phpunit --testsuite unit --no-coverage",

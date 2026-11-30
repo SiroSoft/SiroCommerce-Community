@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.4 OpenAPI and MySQL migration gate
+
+### Added
+- Real MySQL 8.0 migration gate and remaining MySQL-safe index names.
+- OpenAPI `0.3.10.4` with batch-3 extension routes and mapped request bodies.
+
 ## [2026-11-30] v0.3.10.3 AI language, budget cache and customer scope
 
 ### Added

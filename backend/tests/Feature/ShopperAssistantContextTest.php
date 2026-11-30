@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Extensions\Siro\ShopperAssistant\ShopperAssistantService;
+use App\Models\InventoryItem;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Modules\Ai\Application\AiSuggestionService;
 use App\Modules\Ai\Application\AssistantService;
 use App\Modules\Ai\Contracts\AiAuditWriter;
@@ -133,6 +136,57 @@ final class ShopperAssistantContextTest extends TestCase
         self::assertNotNull($gateway->request);
         self::assertArrayNotHasKey('order', $gateway->request->input['facts']);
         self::assertSame('guest', $gateway->request->actorId);
+    }
+
+    public function testProductContextIncludesPriceAvailabilityAndVariants(): void
+    {
+        Product::create([
+            'id' => 'p-ai-linen',
+            'name' => 'Linen shirt',
+            'slug' => 'ai-linen-shirt',
+            'description' => 'A lightweight linen shirt.',
+            'status' => 'active',
+            'type' => 'simple',
+            'store_id' => 'store-shopper',
+            'channel_id' => 'web',
+            'locale' => 'en',
+            'currency' => 'USD',
+            'allow_backorder' => 0,
+        ]);
+        ProductVariant::create([
+            'id' => 'v-ai-linen',
+            'product_id' => 'p-ai-linen',
+            'sku' => 'AI-LINEN',
+            'price_minor' => 1250,
+            'currency' => 'USD',
+        ]);
+        InventoryItem::create([
+            'id' => 'inv-ai-linen',
+            'variant_id' => 'v-ai-linen',
+            'source_id' => 'default',
+            'on_hand' => 4,
+            'reserved' => 1,
+        ]);
+
+        $gateway = new CapturingShopperGateway();
+        $result = $this->service($gateway)->ask($this->scope(), [
+            'question' => 'What is the price and availability?',
+            'product_slug' => 'ai-linen-shirt',
+        ]);
+
+        self::assertSame('available', $result['status']);
+        self::assertNotNull($gateway->request);
+        $facts = $gateway->request->input['facts'];
+        self::assertIsArray($facts);
+        self::assertArrayHasKey('product', $facts);
+        $product = $facts['product'];
+        self::assertIsArray($product);
+        self::assertSame(1250, $product['price_minor']);
+        self::assertSame('USD', $product['currency']);
+        self::assertSame('active', $product['availability']);
+        self::assertTrue($product['in_stock']);
+        self::assertArrayNotHasKey('stock', $product);
+        self::assertSame('/product/ai-linen-shirt', $result['sources'][0]['url']);
     }
 
     public function testSignedInCustomerGetsOnlyTheirOwnOrderFacts(): void

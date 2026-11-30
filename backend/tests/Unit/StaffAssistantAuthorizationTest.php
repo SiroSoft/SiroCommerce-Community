@@ -7,8 +7,10 @@ namespace Tests\Unit;
 use App\Extensions\Siro\StaffAssistant\StaffAssistantPolicy;
 use App\Extensions\Siro\StaffAssistant\StaffAssistantService;
 use App\Models\Customer;
+use App\Models\InventoryItem;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Modules\Ai\Application\AiSuggestionService;
 use App\Modules\Ai\Application\AssistantService;
 use App\Modules\Ai\Contracts\AiAuditWriter;
@@ -55,6 +57,20 @@ final class StaffAssistantAuthorizationTest extends TestCase
             'channel_id' => 'web',
             'locale' => 'en',
             'currency' => 'USD',
+        ]);
+        ProductVariant::create([
+            'id' => 'staff-variant-1',
+            'product_id' => 'staff-product-1',
+            'sku' => 'STAFF-LINEN',
+            'price_minor' => 1250,
+            'currency' => 'USD',
+        ]);
+        InventoryItem::create([
+            'id' => 'staff-inventory-1',
+            'variant_id' => 'staff-variant-1',
+            'source_id' => 'default',
+            'on_hand' => 4,
+            'reserved' => 1,
         ]);
         Customer::create([
             'id' => 'staff-customer-1',
@@ -158,6 +174,11 @@ final class StaffAssistantAuthorizationTest extends TestCase
         /** @var array<string, mixed> $facts */
         $facts = $captured[0]->input['facts'];
         self::assertSame(['id', 'number', 'state', 'currency', 'minor_unit', 'grand_total_minor', 'created_at'], array_keys($facts['order']));
+        self::assertSame(1250, $facts['product']['price_minor']);
+        self::assertSame('USD', $facts['product']['currency']);
+        self::assertSame(3, $facts['product']['stock']);
+        self::assertSame('active', $facts['product']['availability']);
+        self::assertContains(['label' => 'Linen shirt', 'url' => '/products/staff-product-1'], $facts['sources']);
         self::assertSame('Jane Buyer', $facts['customer']['name']);
         self::assertSame('buyer@example.test', $facts['customer']['email']);
         self::assertStringNotContainsString('guest-private@example.test', (string) json_encode($facts));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Extensions\Siro\StaffAssistant;
 
 use App\Models\Customer;
+use App\Modules\Ai\Application\AssistantProductFacts;
 use App\Modules\Ai\Application\AssistantService;
 use App\Repositories\OrderRepository;
 use App\Repositories\ProductRepository;
@@ -66,16 +67,16 @@ final class StaffAssistantService
         $productId = $this->id($data['product_id'] ?? null);
         if ($productId !== null) {
             $policy->assertAllowed(StaffAssistantPolicy::SCOPE_PRODUCT, $user);
-            $product = ($this->products ?? new ProductRepository())->findInScope($productId, $scope);
+            $products = $this->products ?? new ProductRepository();
+            $product = $products->findInScope($productId, $scope);
             if ($product === null) {
                 throw new \InvalidArgumentException('Product was not found in this scope');
             }
-            $facts['product'] = $this->productFacts($product);
             $slug = $this->text($product['slug'] ?? null);
-            if ($slug !== '') {
-                $name = $this->text($product['name'] ?? null);
-                $sources[] = ['label' => $name !== '' ? $name : $productId, 'url' => '/product/' . rawurlencode($slug)];
-            }
+            $detail = $slug !== '' ? $products->findBySlug($slug, $scope) : null;
+            $facts['product'] = AssistantProductFacts::fromProduct($detail ?? $product, true);
+            $name = $this->text($product['name'] ?? null);
+            $sources[] = ['label' => $name !== '' ? $name : $productId, 'url' => '/products/' . rawurlencode($productId)];
         }
 
         $customerId = $this->id($data['customer_id'] ?? null);
@@ -124,23 +125,6 @@ final class StaffAssistantService
         return $facts;
     }
 
-    /**
-     * @param array<string, mixed> $product
-     * @return array<string, mixed>
-     */
-    private function productFacts(array $product): array
-    {
-        return [
-            'id' => $this->text($product['id'] ?? null),
-            'name' => $this->text($product['name'] ?? null),
-            'slug' => $this->text($product['slug'] ?? null),
-            'status' => $this->text($product['status'] ?? null),
-            'publish_state' => $this->text($product['publish_state'] ?? null),
-            'type' => $this->text($product['type'] ?? null),
-            'is_preorder' => $this->flag($product['is_preorder'] ?? null),
-        ];
-    }
-
     private function text(mixed $value): string
     {
         return is_string($value) ? $value : '';
@@ -149,11 +133,6 @@ final class StaffAssistantService
     private function integer(mixed $value): int
     {
         return is_int($value) ? $value : 0;
-    }
-
-    private function flag(mixed $value): bool
-    {
-        return $value === true || $value === 1;
     }
 
     private function id(mixed $value): ?string

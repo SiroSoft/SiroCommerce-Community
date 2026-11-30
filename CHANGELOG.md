@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.2 AI product grounding
+
+### Fixed
+- Shopper and staff assistants now ground product answers on price,
+  availability, options and variants. Staff sources use admin routes.
+- Staff panel source links respect the admin base path.
+- Admin container healthcheck uses `/admin/login`.
+
 ## [2026-11-30] v0.3.10.1 MySQL migration hotfix
 
 ### Fixed

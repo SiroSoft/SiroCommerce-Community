@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { extensionsService, type ExtensionPanel } from "@/services/extensions.service";
@@ -80,7 +81,7 @@ export function StaffAssistantPanel({ extensionId, panel }: { extensionId: strin
         {reply && (
           <div className="space-y-2 rounded-md border p-3 text-sm">
             {reply.answer ? <p>{reply.answer}</p> : <p role="status" className="text-muted-foreground">No answer was returned.</p>}
-            {reply.sources.length > 0 && <ul className="space-y-1 text-xs">{reply.sources.map((source) => <li key={source.url}><a className="underline" href={source.url}>{source.label}</a></li>)}</ul>}
+            {reply.sources.length > 0 && <ul className="space-y-1 text-xs">{reply.sources.map((source) => <li key={source.url}><Link className="underline" href={source.url}>{source.label}</Link></li>)}</ul>}
           </div>
         )}
         <p className="text-xs text-muted-foreground">Read-only: the assistant cannot change order, price or inventory state.</p>

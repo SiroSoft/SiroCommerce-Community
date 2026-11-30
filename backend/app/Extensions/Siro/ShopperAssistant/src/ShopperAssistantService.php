@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Extensions\Siro\ShopperAssistant;
 
+use App\Modules\Ai\Application\AssistantProductFacts;
 use App\Modules\Ai\Application\AssistantService;
 use App\Modules\Customer\Contracts\CustomerReader;
 use App\Repositories\OrderRepository;
@@ -58,15 +59,7 @@ final class ShopperAssistantService
             $product = $repository->findBySlug($slug, $scope);
         }
         if ($product !== null) {
-            $facts['product'] = [
-                'id' => $this->text($product['id'] ?? null),
-                'name' => $this->text($product['name'] ?? null),
-                'slug' => $this->text($product['slug'] ?? null),
-                'description' => mb_substr($this->text($product['description'] ?? null), 0, 1200),
-                'status' => $this->text($product['status'] ?? null),
-                'type' => $this->text($product['type'] ?? null),
-                'is_preorder' => $this->flag($product['is_preorder'] ?? null),
-            ];
+            $facts['product'] = AssistantProductFacts::fromProduct($product);
             $productSlug = $this->text($product['slug'] ?? null);
             if ($productSlug !== '') {
                 $name = $this->text($product['name'] ?? null);
@@ -225,11 +218,6 @@ final class ShopperAssistantService
     private function text(mixed $value): string
     {
         return is_string($value) ? $value : '';
-    }
-
-    private function flag(mixed $value): bool
-    {
-        return $value === true || $value === 1;
     }
 
     private function clean(mixed $value, int $max): ?string

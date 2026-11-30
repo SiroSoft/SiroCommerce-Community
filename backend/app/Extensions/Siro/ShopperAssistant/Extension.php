@@ -16,7 +16,7 @@ require_once __DIR__ . '/src/ShopperAssistantController.php';
 final class Extension implements ExtensionInterface
 {
     public const EXTENSION_ID = 'siro/shopper-assistant';
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.1.1';
 
     /** @var array<string, int> */
     private const CONFIG = [

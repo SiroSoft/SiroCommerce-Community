@@ -149,9 +149,9 @@ services:
     ports:
       - "127.0.0.1:3005:3000"
     healthcheck:
-      # node:20-alpine ships busybox wget; "/" renders the admin shell without
-      # requiring backend data, so this stays a liveness (not readiness) probe.
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      # node:20-alpine ships busybox wget; the admin basePath means "/" is 404.
+      # /admin/login renders the shell without backend data (liveness only).
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/admin/login || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 6

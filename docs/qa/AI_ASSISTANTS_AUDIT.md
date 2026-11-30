@@ -93,3 +93,34 @@ live** because AUD-03/04/05/06/07/08/10 remain. Next steps:
 2. Dogfood owner/limited staff/signed-in/guest in vi + en (then ja if enabled).
 3. Re-run this audit and record real provider/JWT evidence.
 4. Merge/release only after the staging dogfood is green.
+
+## Re-audit 2026-11-30 (v0.3.10.1 production, fixed in v0.3.10.2)
+
+Production dogfood exposed a product-grounding gap: asking the shopper
+assistant for price/availability returned "not available" even on a live PDP,
+because product facts only carried name/description/status. Staff product facts
+also omitted price and stock, and staff source links used shopper URLs.
+
+Fixed:
+
+- Added `AssistantProductFacts` as the shared bounded fact builder. Both
+  assistants now receive price, compare-at price, currency, availability,
+  options and up to 12 variants. Exact stock is staff-only; shoppers get
+  `in_stock`/`availability` without inventory counts.
+- Staff product lookup hydrates the scoped product detail before building facts;
+  staff sources now use admin routes (`/orders/{id}`, `/products/{id}`).
+- Staff panel uses Next `Link`, so admin `basePath` is applied to source links.
+- Admin container healthcheck probes `/admin/login` instead of `/` (basePath
+  made the old probe a permanent false 404).
+
+Evidence:
+
+- `AssistantProductFactsTest`, `StaffAssistantAuthorizationTest`,
+  `ShopperAssistantContextTest`, `AiAssistantsTest`: **19 tests / 187 assertions
+  pass**.
+- Backend PHPStan max: **0 errors**.
+- Admin `staff-assistant-panel.test.tsx`: **2/2 pass**.
+
+Still open: provider translation cost reservation (AUD-06), language detection
+(AUD-05), global customer profiles (AUD-08), real staging/mobile dogfood
+(AUD-04), and MySQL migration coverage for extension installs.

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.1 MySQL migration hotfix
+
+### Fixed
+- MySQL-safe index names for Gift Cards, GDPR Data Requests and Wishlist Sharing.
+- Wishlist Sharing message length columns use `INT`.
+
 ## [2026-11-30] v0.3.10 plugin batch 3
 
 ### Added

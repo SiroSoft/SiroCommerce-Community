@@ -13,13 +13,13 @@ return new class {
             $t->string('store_id', 64);
             $t->string('channel_id', 64);
             $t->boolean('enabled')->default(true);
-            $t->smallint('default_expiry_days')->nullable();
-            $t->smallint('message_max_length')->default(280);
+            $t->integer('default_expiry_days')->nullable();
+            $t->integer('message_max_length')->default(280);
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id']);
-            $t->index(['store_id', 'channel_id']);
+            $t->unique(['store_id', 'channel_id'], 'uq_wl_settings_scope');
+            $t->index(['store_id', 'channel_id'], 'idx_wl_settings_scope');
         });
     }
 

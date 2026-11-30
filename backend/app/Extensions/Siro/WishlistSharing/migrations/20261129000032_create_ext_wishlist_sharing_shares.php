@@ -31,9 +31,9 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'customer_id']);
-            $t->unique(['store_id', 'channel_id', 'token_hash']);
-            $t->index(['store_id', 'channel_id', 'customer_id']);
+            $t->unique(['store_id', 'channel_id', 'customer_id'], 'uq_wl_share_owner');
+            $t->unique(['store_id', 'channel_id', 'token_hash'], 'uq_wl_share_token');
+            $t->index(['store_id', 'channel_id', 'customer_id'], 'idx_wl_share_owner');
         });
     }
 

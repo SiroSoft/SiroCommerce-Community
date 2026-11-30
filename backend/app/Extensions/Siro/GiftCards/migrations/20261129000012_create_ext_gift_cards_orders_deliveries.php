@@ -43,10 +43,10 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'order_id', 'order_line_id', 'unit_index']);
-            $t->unique(['store_id', 'channel_id', 'idempotency_key']);
-            $t->index(['store_id', 'channel_id', 'status', 'created_at']);
-            $t->index(['order_id']);
+            $t->unique(['store_id', 'channel_id', 'order_id', 'order_line_id', 'unit_index'], 'uq_gc_order_line_unit');
+            $t->unique(['store_id', 'channel_id', 'idempotency_key'], 'uq_gc_order_idem');
+            $t->index(['store_id', 'channel_id', 'status', 'created_at'], 'idx_gc_orders_scope_status');
+            $t->index(['order_id'], 'idx_gc_orders_order');
         });
         Schema::create('ext_gift_cards_deliveries', function (Blueprint $t) {
             $t->string('id', 26);
@@ -63,9 +63,9 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'gift_order_id']);
-            $t->unique(['store_id', 'channel_id', 'idempotency_key']);
-            $t->index(['store_id', 'channel_id', 'status', 'deliver_at']);
+            $t->unique(['store_id', 'channel_id', 'gift_order_id'], 'uq_gc_delivery_order');
+            $t->unique(['store_id', 'channel_id', 'idempotency_key'], 'uq_gc_delivery_idem');
+            $t->index(['store_id', 'channel_id', 'status', 'deliver_at'], 'idx_gc_deliveries_scope_status');
         });
     }
 

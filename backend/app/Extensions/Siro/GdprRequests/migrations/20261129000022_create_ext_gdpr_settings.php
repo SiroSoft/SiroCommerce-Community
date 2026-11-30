@@ -21,7 +21,7 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id']);
+            $t->unique(['store_id', 'channel_id'], 'uq_gdpr_settings_scope');
         });
     }
 

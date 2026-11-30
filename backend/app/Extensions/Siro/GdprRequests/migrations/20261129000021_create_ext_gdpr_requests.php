@@ -43,9 +43,9 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->index(['store_id', 'channel_id', 'state', 'sla_due_at']);
-            $t->index(['store_id', 'channel_id', 'customer_id', 'type']);
-            $t->index(['guest_email_hash']);
+            $t->index(['store_id', 'channel_id', 'state', 'sla_due_at'], 'idx_gdpr_req_scope_state_sla');
+            $t->index(['store_id', 'channel_id', 'customer_id', 'type'], 'idx_gdpr_req_scope_customer_type');
+            $t->index(['guest_email_hash'], 'idx_gdpr_req_guest_hash');
         });
 
         Schema::create('ext_gdpr_request_events', function (Blueprint $t) {
@@ -59,7 +59,7 @@ return new class {
             $t->text('note')->nullable();
             $t->datetime('created_at');
             $t->primary('id');
-            $t->index(['store_id', 'channel_id', 'request_id', 'created_at']);
+            $t->index(['store_id', 'channel_id', 'request_id', 'created_at'], 'idx_gdpr_events_scope_request');
         });
     }
 

@@ -29,8 +29,8 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id']);
-            $t->index(['store_id', 'channel_id']);
+            $t->unique(['store_id', 'channel_id'], 'uq_gc_settings_scope');
+            $t->index(['store_id', 'channel_id'], 'idx_gc_settings_scope');
         });
         Schema::create('ext_gift_cards_cart_intents', function (Blueprint $t) {
             $t->string('id', 26);
@@ -47,8 +47,8 @@ return new class {
             $t->datetime('created_at')->nullable();
             $t->datetime('updated_at')->nullable();
             $t->primary('id');
-            $t->unique(['store_id', 'channel_id', 'cart_id', 'variant_id']);
-            $t->index(['store_id', 'channel_id', 'cart_id']);
+            $t->unique(['store_id', 'channel_id', 'cart_id', 'variant_id'], 'uq_gc_intent_cart_variant');
+            $t->index(['store_id', 'channel_id', 'cart_id'], 'idx_gc_intent_cart');
         });
     }
 

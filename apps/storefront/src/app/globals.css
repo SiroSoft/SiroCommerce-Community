@@ -1138,3 +1138,11 @@ html.ui-has-sticky-bar body { padding-bottom: var(--ui-sticky-bar-height); }
   .product-grid[data-list-layout="list"] > .product-card .product-link { display: flex; flex-direction: column; }
   .product-grid[data-list-layout="list"] > .product-card .product-actions { grid-column: auto; }
 }
+
+@media (max-width: 700px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .product-actions { flex-wrap: wrap; }
+  .product-actions form { min-width: 0; }
+  .sf-quick-add { white-space: normal; }
+  .detail-info, .buyer-assistant, .sf-delivery { max-width: 100%; min-width: 0; }
+}

@@ -207,7 +207,7 @@ final class CustomerController extends Controller
         try {
             $customers = \Siro\Core\Container::getInstance()->make(\App\Modules\Customer\Application\CustomerService::class);
             if ($customers instanceof \App\Modules\Customer\Application\CustomerService) {
-                $customers->register($email, is_array($user) && is_string($user['name'] ?? null) ? $user['name'] : '');
+                $customers->register($email, is_array($user) && is_string($user['name'] ?? null) ? $user['name'] : '', $this->optionalScope($request));
                 return $this->commerce->customerForEmail($email);
             }
         } catch (\Throwable) {

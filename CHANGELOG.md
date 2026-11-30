@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.7 Assistant retry, customer scope and a11y
+
+### Added
+- AI provider retry, customer native scope columns, typed extension request
+  bodies, GDPR RV-06 checklist and mobile/a11y fixes. Production mobile axe
+  (390px) clean.
+
 ## [2026-11-30] v0.3.10.6 PHP zip runtime fix
 
 ### Fixed

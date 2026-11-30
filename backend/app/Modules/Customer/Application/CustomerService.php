@@ -10,17 +10,23 @@ use App\Modules\Shared\Hooks\Hooks;
 use App\Support\Arr;
 use App\Support\Ids;
 use App\Modules\Commerce\Domain\RegionalRules;
+use App\Support\CommerceScope;
 
 final class CustomerService
 {
     public function __construct(private readonly CustomerStore $store) {}
 
     /** @return array<string, mixed> */
-    public function register(string $email, string $name = ''): array
+    public function register(string $email, string $name = '', ?CommerceScope $scope = null): array
     {
         $email = strtolower(trim($email));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new \InvalidArgumentException('A valid email is required');
-        $created = $this->store->create(['id' => Ids::new(), 'email' => $email, 'name' => trim($name), 'created_at' => date('Y-m-d H:i:s')]);
+        $data = ['id' => Ids::new(), 'email' => $email, 'name' => trim($name), 'created_at' => date('Y-m-d H:i:s')];
+        if ($scope !== null) {
+            $data['store_id'] = $scope->storeId;
+            $data['channel_id'] = $scope->channelId;
+        }
+        $created = $this->store->create($data);
         Hooks::notify(HookName::CustomerRegistered, ['customer_id' => Arr::requiredStr($created, 'id'), 'email' => $email, 'name' => trim($name)]);
         return $created;
     }

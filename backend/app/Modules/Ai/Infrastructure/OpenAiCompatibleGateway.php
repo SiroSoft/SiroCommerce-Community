@@ -43,10 +43,8 @@ final class OpenAiCompatibleGateway implements AiSuggestionGateway
             Http::timeout(max(1, (int) Env::get('AI_TIMEOUT_SECONDS', '120')));
             $body = json_encode($payload, JSON_THROW_ON_ERROR);
             $headers = ['Content-Type' => 'application/json', 'Authorization' => 'Bearer ' . $key];
-            $response = $this->request === null
-                ? Http::post($base . '/chat/completions', $body, $headers)
-                : ($this->request)($base . '/chat/completions', $body, $headers);
-            if (!$response instanceof HttpResponse || $response->status() >= 400) {
+            $response = $this->postWithRetry($base . '/chat/completions', $body, $headers);
+            if ($response->status() >= 400) {
                 return new AiSuggestionResult('provider_unavailable', reason: 'AI provider request failed.');
             }
             $decoded = $response->json();
@@ -64,6 +62,44 @@ final class OpenAiCompatibleGateway implements AiSuggestionGateway
             ]);
         } catch (\Throwable) {
             return new AiSuggestionResult('provider_unavailable', reason: 'AI provider request failed.');
+        }
+    }
+
+    /** @param array<string, string> $headers */
+    private function postWithRetry(string $url, string $body, array $headers): HttpResponse
+    {
+        $attempts = max(1, min(3, (int) Env::get('AI_RETRY_ATTEMPTS', '2')));
+        $delayMs = max(0, min(2000, (int) Env::get('AI_RETRY_DELAY_MS', '200')));
+        $retryable = [429, 500, 502, 503, 504];
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $response = $this->request === null
+                    ? Http::post($url, $body, $headers)
+                    : ($this->request)($url, $body, $headers);
+            } catch (\Throwable $exception) {
+                if ($attempt >= $attempts) {
+                    throw $exception;
+                }
+                if ($delayMs > 0) {
+                    usleep($delayMs * 1000);
+                }
+                continue;
+            }
+            if (!$response instanceof HttpResponse) {
+                if ($attempt >= $attempts) {
+                    throw new \RuntimeException('AI provider returned an invalid response.');
+                }
+                if ($delayMs > 0) {
+                    usleep($delayMs * 1000);
+                }
+                continue;
+            }
+            if ($attempt >= $attempts || !in_array($response->status(), $retryable, true)) {
+                return $response;
+            }
+            if ($delayMs > 0) {
+                usleep($delayMs * 1000);
+            }
         }
     }
 }

@@ -98,10 +98,11 @@ Notes:
   does not reveal whether the order/customer exists or belongs to another scope.
 - Order and product context still resolve through their scoped repositories, so
   cross-tenant/cross-site IDs are not readable even for allowed roles.
-- Customer profiles have no native store column yet, so the assistant requires
-  at least one order for that customer in the current scope. A customer with no
-  order in the scope is treated as not found; this prevents cross-store reads
-  without changing the global customer schema.
+- Customer profiles now carry nullable `store_id`/`channel_id` columns. New
+  profiles are created with the request scope, and the migration backfills
+  customers that have orders in exactly one store/channel pair. Legacy profiles
+  without native scope still require an order in the current scope; a profile
+  without either is treated as not found.
 
 ## Context rules
 
@@ -121,6 +122,8 @@ Notes:
 ## Safety
 
 - Read-only: no refund, price, inventory, order or catalog writes.
+- Provider transport failures and 429/5xx responses get one bounded retry
+  (`AI_RETRY_ATTEMPTS`, `AI_RETRY_DELAY_MS`); 4xx responses are not retried.
 - Staff chat is an admin capability; shopper chat uses `optional-auth` and is
   throttled. Anonymous guests are accepted; order context still requires
   ownership/token verification.

@@ -59,6 +59,26 @@ final class ApiOpenApiSdkContractTest extends TestCase
         self::assertFalse($reconcile['requestBody']['required']);
     }
 
+    public function testExtensionJsonRequestBodiesAreTypedAndBodylessWritesHaveNoBody(): void
+    {
+        $base = dirname(__DIR__, 2);
+        $openapi = json_decode((string) file_get_contents($base . '/docs/openapi.json'), true, 512, JSON_THROW_ON_ERROR);
+        foreach ($openapi['paths'] as $path => $methods) {
+            if (!str_starts_with($path, '/api/ext/')) continue;
+            foreach ($methods as $method => $operation) {
+                $schemaName = $operation['x-request-schema'] ?? null;
+                self::assertIsString($schemaName);
+                $schema = $openapi['components']['schemas'][$schemaName] ?? [];
+                if (($operation['x-request-body'] ?? null) === 'application/json') {
+                    self::assertNotEmpty($schema['properties'] ?? [], $method . ' ' . $path . ' still has an untyped extension body');
+                }
+                if (($operation['x-request-body'] ?? null) === 'not_applicable') {
+                    self::assertArrayNotHasKey('requestBody', $operation, $method . ' ' . $path . ' should not advertise a body');
+                }
+            }
+        }
+    }
+
     public function testHandoffPassEvidenceReferencesExistingFiles(): void
     {
         $base = dirname(__DIR__, 2);

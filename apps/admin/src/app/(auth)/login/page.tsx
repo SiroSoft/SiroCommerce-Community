@@ -132,7 +132,7 @@ return (
               />
               {t("auth.rememberMe")}
             </label>
-            <Link href="/forgot-password" className="text-sm text-primary hover:underline">{t("auth.forgotPassword")}</Link>
+            <Link href="/forgot-password" className="text-sm text-primary underline">{t("auth.forgotPassword")}</Link>
           </div>
 
           {turnstileSiteKey !== "" && (
@@ -149,7 +149,7 @@ return (
           </Button>
           <div className="mt-4"><OpenSourceLinks /></div> <p className="text-sm text-center text-muted-foreground mt-4">
             {t("auth.noAccount")}{' '}
-            <Link href="/register" className="text-primary hover:underline">{t("auth.signUp")}</Link>
+            <Link href="/register" className="text-primary underline">{t("auth.signUp")}</Link>
           </p>
           <ApiStatusFooter />
         </form>

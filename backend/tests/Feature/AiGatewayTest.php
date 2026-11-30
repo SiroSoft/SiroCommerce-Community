@@ -129,6 +129,43 @@ final class AiGatewayTest extends TestCase
         self::assertSame('provider_unavailable', $empty->status);
     }
 
+    public function testTransientProviderErrorRetriesOnce(): void
+    {
+        $this->env('AI_BUDGET_MINOR', '1000');
+        $this->env('AI_BASE_URL', 'https://llm.example.test/v1');
+        $this->env('AI_API_KEY', 'secret-key');
+        $this->env('AI_MODEL', 'test-model');
+        $this->env('AI_RETRY_DELAY_MS', '0');
+        $calls = 0;
+        $transport = static function () use (&$calls): \Siro\Core\HttpResponse {
+            $calls++;
+            return $calls === 1
+                ? new \Siro\Core\HttpResponse(503, 'busy', '')
+                : new \Siro\Core\HttpResponse(200, json_encode(['choices' => [['message' => ['content' => '{"answer":"retried"}']]]]), '');
+        };
+        $result = $this->service(new OpenAiCompatibleGateway($transport))->suggest($this->request());
+        self::assertSame('available', $result->status);
+        self::assertSame('retried', $result->suggestion['answer']);
+        self::assertSame(2, $calls);
+    }
+
+    public function testNonTransientProviderErrorIsNotRetried(): void
+    {
+        $this->env('AI_BUDGET_MINOR', '1000');
+        $this->env('AI_BASE_URL', 'https://llm.example.test/v1');
+        $this->env('AI_API_KEY', 'secret-key');
+        $this->env('AI_MODEL', 'test-model');
+        $this->env('AI_RETRY_DELAY_MS', '0');
+        $calls = 0;
+        $transport = static function () use (&$calls): \Siro\Core\HttpResponse {
+            $calls++;
+            return new \Siro\Core\HttpResponse(401, 'nope', '');
+        };
+        $result = $this->service(new OpenAiCompatibleGateway($transport))->suggest($this->request());
+        self::assertSame('provider_unavailable', $result->status);
+        self::assertSame(1, $calls);
+    }
+
     public function testUnconfiguredProviderAndEmptyBudgetStayClosed(): void
     {
         $this->env('AI_BUDGET_MINOR', '0');

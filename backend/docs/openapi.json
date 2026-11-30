@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SiroCommerce API",
-        "version": "0.3.10.6",
+        "version": "0.3.10.7",
         "description": "Version-safe SiroCommerce API contract generated from routes/api.php and app/Extensions/Siro/*/routes.php (Pro extensions excluded). REST envelopes use contract version 1; /api/v2 routes are marked explicitly.",
         "x-be2-contract": {
             "scope": {
@@ -31512,17 +31512,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gdpr_requests_admin_requests_id_approve"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gdpr-requests/admin/requests/{id}/block": {
@@ -31754,17 +31744,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gdpr_requests_admin_requests_id_close"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gdpr-requests/admin/requests/{id}/dry-run": {
@@ -33072,17 +33052,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gdpr_requests_requests_id_cancel"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gdpr-requests/requests/{id}/confirm": {
@@ -33191,17 +33161,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gdpr_requests_requests_id_confirm"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gdpr-requests/requests/{id}/download": {
@@ -33480,17 +33440,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gift_cards_admin_cards_id_reissue"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gift-cards/admin/cards/{id}/void": {
@@ -33601,17 +33551,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gift_cards_admin_cards_id_void"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gift-cards/admin/deliveries": {
@@ -33802,17 +33742,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gift_cards_admin_deliveries_id_resend"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gift-cards/admin/overview": {
@@ -34752,17 +34682,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_gift_cards_my_gift_cards_id_resend"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/gift-cards/order-status": {
@@ -35218,17 +35138,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_license_portal_admin_deliveries_id_revoke"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/license-portal/admin/deliveries/{id}/rotate": {
@@ -37015,17 +36925,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_preorder_sales_admin_run_allocation"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/preorder-sales/admin/settings": {
@@ -37875,17 +37775,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_preorder_sales_admin_windows_id_close"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/preorder-sales/admin/windows/{id}/reopen": {
@@ -37996,17 +37886,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_preorder_sales_admin_windows_id_reopen"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/preorder-sales/cart": {
@@ -40912,17 +40792,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_review_requests_admin_requests_id_resend"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/review-requests/admin/settings": {
@@ -43745,17 +43615,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/wishlist-sharing/mine": {
@@ -44040,17 +43900,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_wishlist_sharing_mine_regenerate"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/wishlist-sharing/mine/revoke": {
@@ -44151,17 +44001,7 @@
                     "requests": 20,
                     "window_seconds": 1
                 },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_post_api_ext_siro_wishlist_sharing_mine_revoke"
-                            }
-                        }
-                    }
-                }
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/wishlist-sharing/shared/{token}": {
@@ -69043,1151 +68883,2035 @@
             },
             "Request_get_api_ext_siro_abandoned_cart_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_abandoned_cart_admin_snapshots": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_abandoned_cart_admin_deliveries": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_abandoned_cart_coupons": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cart_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "rules": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_cart_estimator_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_cart_estimator_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "enabled",
+                    "default_country",
+                    "cache_ttl_seconds",
+                    "show_tax_line"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "string"
+                    },
+                    "default_country": {
+                        "type": "string"
+                    },
+                    "cache_ttl_seconds": {
+                        "type": "integer"
+                    },
+                    "show_tax_line": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_cart_estimator_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_contact_widget_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_contact_widget_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "zalo_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "whatsapp_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "label": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_contact_widget_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_email_capture_popup_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_email_capture_popup_subscribe": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "email"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_email_capture_popup_admin_stats": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_email_capture_popup_admin_subscribers": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_delete_api_ext_siro_email_capture_popup_admin_subscribers_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_email_capture_popup_coupons": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "code"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "rules": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_flat_rate_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_flat_rate_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "flat_minor",
+                    "free_over_minor"
+                ],
+                "properties": {
+                    "flat_minor": {
+                        "type": "integer"
+                    },
+                    "free_over_minor": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_flat_rate_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_free_shipping_banner_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_free_shipping_banner_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "threshold_minor",
+                    "message",
+                    "currency",
+                    "active"
+                ],
+                "properties": {
+                    "threshold_minor": {
+                        "type": "integer"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "active": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_free_shipping_banner_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_frequently_bought_together_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_frequently_bought_together_admin_stats": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_frequently_bought_together_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "pdp_enabled",
+                    "cart_enabled",
+                    "max_items"
+                ],
+                "properties": {
+                    "pdp_enabled": {
+                        "type": "string"
+                    },
+                    "cart_enabled": {
+                        "type": "string"
+                    },
+                    "max_items": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_frequently_bought_together_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_requests": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "type"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "field": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "value": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address_id": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_requests": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_requests_id_cancel": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_gdpr_requests_requests_id_confirm": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_gdpr_requests_requests_id_download": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_public_requests": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "order_number",
+                    "email",
+                    "type"
+                ],
+                "properties": {
+                    "order_number": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_public_verify": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_public_resend_verify": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "request_id",
+                    "email"
+                ],
+                "properties": {
+                    "request_id": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_public_requests_id_cancel": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "email"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_public_download": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_admin_requests": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_admin_requests_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_admin_direct": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_gdpr_requests_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "sla_days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "verify_expiry_days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "export_download_days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "request_retention_months": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_admin_requests_id_approve": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_gdpr_requests_admin_requests_id_reject": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "reason"
+                ],
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_admin_requests_id_block": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "note"
+                ],
+                "properties": {
+                    "note": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_gdpr_requests_admin_requests_id_dry_run": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_admin_requests_id_fulfil": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "dry_run_confirmed": {
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_gdpr_requests_admin_requests_id_close": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_gift_cards_product_status": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gift_cards_intents": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "variant_id",
+                    "recipient_email"
+                ],
+                "properties": {
+                    "variant_id": {
+                        "type": "string"
+                    },
+                    "recipient_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "recipient_email": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "deliver_at": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cart_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cart_token": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "buyer_email": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_put_api_ext_siro_gift_cards_intents": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "variant_id",
+                    "recipient_email"
+                ],
+                "properties": {
+                    "variant_id": {
+                        "type": "string"
+                    },
+                    "recipient_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "recipient_email": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_delete_api_ext_siro_gift_cards_intents": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "variant_id"
+                ],
+                "properties": {
+                    "variant_id": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_gift_cards_cart_cart_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gift_cards_my_gift_cards": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gift_cards_my_gift_cards_id_balance": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_gift_cards_my_gift_cards_id_resend": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_gift_cards_order_status": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gift_cards_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gift_cards_admin_cards": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gift_cards_admin_deliveries": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_gift_cards_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_gift_cards_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "product_ids": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "min_amount_minor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_amount_minor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_units_per_line": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "default_expiry_months": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_purchases_per_buyer_per_day": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_purchases_per_session_per_hour": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_gift_cards_admin_cards_id_void": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_gift_cards_admin_cards_id_reissue": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_gift_cards_admin_deliveries_id_resend": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_license_portal_download_token": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_license_portal_admin_deliveries": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_license_portal_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_license_portal_admin_deliveries": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "customer_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "order_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "order_line_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sku": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "source_sku": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "license_reference": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "send_email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "token_ttl_hours": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_license_portal_admin_deliveries_id_revoke": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_license_portal_admin_deliveries_id_rotate": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "token_ttl_hours": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_loyalty_points_history": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_loyalty_points_settings_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_loyalty_points_burn": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "cart_id",
+                    "points"
+                ],
+                "properties": {
+                    "cart_id": {
+                        "type": "string"
+                    },
+                    "points": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_loyalty_points_burn_void": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "coupon_code"
+                ],
+                "properties": {
+                    "coupon_code": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_loyalty_points_consume": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "order_id",
+                    "coupon_code"
+                ],
+                "properties": {
+                    "order_id": {
+                        "type": "string"
+                    },
+                    "coupon_code": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_loyalty_points_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_loyalty_points_admin_redemptions": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_loyalty_points_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_loyalty_points_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "points_value_minor": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "min_burn_points": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "max_burn_points_per_order": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "burn_coupon_valid_days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "auto_accrual_enabled": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "burn_enabled": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_preorder_sales_windows": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_preorder_sales_cart": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "variant_id"
+                ],
+                "properties": {
+                    "variant_id": {
+                        "type": "string"
+                    },
+                    "qty": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "cart_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cart_token": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "customer_id": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_preorder_sales_cart_cart_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_my_preorders": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_order_status": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_admin_queue": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_admin_windows": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_admin_date_history": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_admin_allocation_log": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_preorder_sales_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_preorder_sales_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "allow_mixed_cart": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "notify_on_date_change": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_windows": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "product_id",
+                    "variant_id"
+                ],
+                "properties": {
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "variant_id": {
+                        "type": "string"
+                    },
+                    "expected_date": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "expected_note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_qty": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_put_api_ext_siro_preorder_sales_admin_windows_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "expected_note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "max_qty": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "expected_date": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_windows_id_change_date_preview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "expected_date": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_windows_id_change_date": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "expected_date": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_windows_id_close": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_windows_id_reopen": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_queue_id_allocate": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "reason"
+                ],
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_queue_id_cancel": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "reason"
+                ],
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_preorder_sales_admin_run_allocation": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_product_compare_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_compare_admin_stats": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_product_compare_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "enabled",
+                    "max_items",
+                    "highlight_differences",
+                    "show_on_cards"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "string"
+                    },
+                    "max_items": {
+                        "type": "integer"
+                    },
+                    "highlight_differences": {
+                        "type": "string"
+                    },
+                    "show_on_cards": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_product_compare_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_labels_admin_stats": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_labels_admin_rules": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_product_labels_admin_rules": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "rule_key",
+                    "text",
+                    "kind"
+                ],
+                "properties": {
+                    "rule_key": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_product_labels_admin_rules_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_product_labels_admin_rules_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "rule_key": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "text": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "kind": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "conditions": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "nullable": true
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_delete_api_ext_siro_product_labels_admin_rules_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_labels_public_labels": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_photo_reviews_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_photo_reviews_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_product_photo_reviews_admin": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_product_photo_reviews_admin_media_id": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "status"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "moderation_note": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_put_api_ext_siro_product_photo_reviews_admin_reviews_id": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "status"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "moderation_note": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_product_qa_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_product_qa_public": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "product_id",
+                    "customer_name",
+                    "question"
+                ],
+                "properties": {
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_slug": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "customer_name": {
+                        "type": "string"
+                    },
+                    "question": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_product_qa_admin": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_product_qa_admin_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "state": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "action": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "answer": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_recently_viewed_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_recently_viewed_admin_stats": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_recently_viewed_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "active",
+                    "max_items",
+                    "placement_scope"
+                ],
+                "properties": {
+                    "active": {
+                        "type": "string"
+                    },
+                    "max_items": {
+                        "type": "integer"
+                    },
+                    "placement_scope": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_recently_viewed_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_review_requests_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_review_requests_admin_requests": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_review_requests_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_review_requests_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "delay_days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_review_requests_admin_requests_id_resend": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_shipping_fee_rules_rules": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_shipping_fee_rules_rules": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "name",
+                    "method",
+                    "fee_minor"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "min_subtotal_minor": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "fee_minor": {
+                        "type": "integer"
+                    },
+                    "free_over_minor": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_put_api_ext_siro_shipping_fee_rules_rules_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "method": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "min_subtotal_minor": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "fee_minor": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "free_over_minor": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_delete_api_ext_siro_shipping_fee_rules_rules_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_shipping_fee_rules_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_shopper_assistant_public_ask": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "question"
+                ],
+                "properties": {
+                    "question": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "product_slug": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "order_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "order_token": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_size_guide_admin_charts": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_size_guide_admin_charts_category": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "title",
+                    "columns",
+                    "rows"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_size_guide_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_social_share_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_social_share_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "networks": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    },
+                    "label": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_social_share_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_staff_assistant_admin_status": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_staff_assistant_admin_ask": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "question"
+                ],
+                "properties": {
+                    "question": {
+                        "type": "string"
+                    },
+                    "order_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "product_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "customer_id": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_sticky_add_to_cart_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_sticky_add_to_cart_admin_stats": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_sticky_add_to_cart_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "button_label",
+                    "show_price",
+                    "active"
+                ],
+                "properties": {
+                    "button_label": {
+                        "type": "string"
+                    },
+                    "show_price": {
+                        "type": "string"
+                    },
+                    "active": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_sticky_add_to_cart_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_store_locator_admin": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_store_locator_admin": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "name",
+                    "address",
+                    "city"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "hours": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "latitude": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "longitude": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_put_api_ext_siro_store_locator_admin_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "hours": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "latitude": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "longitude": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_delete_api_ext_siro_store_locator_admin_id": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_store_locator_public": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_wishlist_sharing_mine": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_wishlist_sharing_mine": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "visibility": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "expiry_days": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_post_api_ext_siro_wishlist_sharing_mine_regenerate": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_post_api_ext_siro_wishlist_sharing_mine_revoke": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_wishlist_sharing_shared_token": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_wishlist_sharing_shared_token_converted": {
                 "type": "object",
-                "additionalProperties": true,
-                "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "additionalProperties": false,
+                "required": [
+                    "added",
+                    "skipped"
+                ],
+                "properties": {
+                    "added": {
+                        "type": "integer"
+                    },
+                    "skipped": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_ext_siro_wishlist_sharing_admin_overview": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_get_api_ext_siro_wishlist_sharing_admin_shares": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "This operation has no request body."
             },
             "Request_get_api_ext_siro_wishlist_sharing_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
                 "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
             "Request_put_api_ext_siro_wishlist_sharing_admin_settings": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [],
-                "properties": [],
-                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+                "properties": {
+                    "enabled": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "default_expiry_days": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "message_max_length": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             }
         },
         "responses": {

@@ -601,6 +601,116 @@ foreach ($matches as $match) {
 // referencing the generic open Request_ schema (the generator does not
 // introspect extension controllers); per-op field mappings can be added to
 // $requestDefinitions the way core routes do.
+/**
+ * Extract the literal $request->validate([...]) fields from one extension
+ * controller action. This keeps extension request bodies typed without
+ * loading the app or executing a route.
+ *
+ * @return array{required: list<string>, properties: array<string, array<string, mixed>>}|null
+ */
+function extensionRequestDefinition(string $routesFile, string $className, string $action): ?array
+{
+    $controllerFile = null;
+    foreach (glob(dirname($routesFile) . '/src/*.php') ?: [] as $candidate) {
+        $source = (string) @file_get_contents($candidate);
+        if (preg_match('~class\s+' . preg_quote($className, '~') . '\b~', $source) === 1) {
+            $controllerFile = $candidate;
+            break;
+        }
+    }
+    if ($controllerFile === null) {
+        return null;
+    }
+    $tokens = token_get_all((string) file_get_contents($controllerFile));
+    $body = null;
+    $inside = false;
+    $depth = 0;
+    foreach ($tokens as $index => $token) {
+        if (!$inside) {
+            if (is_array($token) && $token[0] === T_FUNCTION) {
+                $next = $index + 1;
+                while (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][0] === T_WHITESPACE) {
+                    $next++;
+                }
+                if (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][1] === $action) {
+                    $inside = true;
+                    $body = '';
+                }
+            }
+            continue;
+        }
+        $text = is_array($token) ? $token[1] : $token;
+        $body .= $text;
+        if ($token === '{') $depth++;
+        if ($token === '}') {
+            $depth--;
+            if ($depth === 0) break;
+        }
+    }
+    if (!is_string($body) || preg_match('~\$request->validate\(\s*\[(.*?)\]\s*\)~s', $body, $match) !== 1) {
+        return null;
+    }
+    $required = [];
+    $properties = [];
+    if (preg_match_all("~'([a-z0-9_]+)'\\s*=>\\s*'([^']*)'~i", $match[1], $fields, PREG_SET_ORDER)) {
+        foreach ($fields as $field) {
+            $name = $field[1];
+            $rules = strtolower($field[2]);
+            $property = ['type' => 'string'];
+            if (str_contains($rules, 'integer') || str_contains($rules, 'numeric')) $property = ['type' => 'integer'];
+            elseif (str_contains($rules, 'boolean')) $property = ['type' => 'boolean'];
+            elseif (str_contains($rules, 'array')) $property = ['type' => 'array', 'items' => ['type' => 'string']];
+            if (!str_contains($rules, 'required')) $property['nullable'] = true;
+            if (str_contains($rules, 'required')) $required[] = $name;
+            $properties[$name] = $property;
+        }
+    }
+    if ($properties === []) {
+        return null;
+    }
+
+    return ['required' => array_values(array_unique($required)), 'properties' => $properties];
+}
+
+$extensionRequestOverrides = [
+    'post /api/ext/siro/gdpr-requests/admin/requests/{id}/fulfil' => [
+        'required' => [],
+        'properties' => ['dry_run_confirmed' => ['type' => 'boolean', 'nullable' => true]],
+    ],
+    'put /api/ext/siro/product-labels/admin/rules/{id}' => [
+        'required' => [],
+        'properties' => [
+            'rule_key' => ['type' => 'string', 'nullable' => true],
+            'text' => ['type' => 'string', 'nullable' => true],
+            'kind' => ['type' => 'string', 'nullable' => true],
+            'conditions' => ['type' => 'object', 'additionalProperties' => true, 'nullable' => true],
+            'priority' => ['type' => 'integer', 'nullable' => true],
+            'active' => ['type' => 'boolean', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/license-portal/admin/deliveries/{id}/rotate' => [
+        'required' => [],
+        'properties' => ['token_ttl_hours' => ['type' => 'integer', 'nullable' => true]],
+    ],
+];
+$extensionBodylessPaths = [
+    '/api/ext/siro/gdpr-requests/admin/requests/{id}/approve',
+    '/api/ext/siro/gdpr-requests/admin/requests/{id}/close',
+    '/api/ext/siro/gdpr-requests/requests/{id}/cancel',
+    '/api/ext/siro/gdpr-requests/requests/{id}/confirm',
+    '/api/ext/siro/gift-cards/admin/cards/{id}/reissue',
+    '/api/ext/siro/gift-cards/admin/cards/{id}/void',
+    '/api/ext/siro/gift-cards/admin/deliveries/{id}/resend',
+    '/api/ext/siro/gift-cards/my-gift-cards/{id}/resend',
+    '/api/ext/siro/license-portal/admin/deliveries/{id}/revoke',
+    '/api/ext/siro/preorder-sales/admin/run-allocation',
+    '/api/ext/siro/preorder-sales/admin/windows/{id}/close',
+    '/api/ext/siro/preorder-sales/admin/windows/{id}/reopen',
+    '/api/ext/siro/review-requests/admin/requests/{id}/resend',
+    '/api/ext/siro/wishlist-sharing/admin/shares/{id}/revoke',
+    '/api/ext/siro/wishlist-sharing/mine/regenerate',
+    '/api/ext/siro/wishlist-sharing/mine/revoke',
+];
 $extensionRoutesFiles = glob($base . '/app/Extensions/Siro/*/routes.php') ?: [];
 sort($extensionRoutesFiles);
 foreach ($extensionRoutesFiles as $extensionRoutesFile) {
@@ -619,7 +729,7 @@ foreach ($extensionRoutesFiles as $extensionRoutesFile) {
     }
     $extensionEvidence = substr($extensionRoutesFile, strlen($base) + 1);
     $extensionSource = (string) file_get_contents($extensionRoutesFile);
-    preg_match_all("~\\[\\s*'(GET|POST|PUT|PATCH|DELETE)',\\s*'([^']+)',\\s*\\[[^\\]]+\\],\\s*\\[([^\\]]*)\\]\\s*\\]~", $extensionSource, $extensionMatches, PREG_SET_ORDER);
+    preg_match_all("~\\[\\s*'(GET|POST|PUT|PATCH|DELETE)',\\s*'([^']+)',\\s*\\[\\s*([A-Za-z0-9_]+)::class\\s*,\\s*'([A-Za-z0-9_]+)'\\s*\\]\\s*,\\s*\\[([^\\]]*)\\]\\s*\\]~", $extensionSource, $extensionMatches, PREG_SET_ORDER);
     if ($extensionMatches === []) {
         fwrite(STDERR, "openapi: no routes parsed from {$extensionRoutesFile}\n");
         continue;
@@ -631,7 +741,7 @@ foreach ($extensionRoutesFiles as $extensionRoutesFile) {
             fwrite(STDERR, "openapi: duplicate extension route {$method} {$path} (first wins)\n");
             continue;
         }
-        preg_match_all("~'([^']+)'~", $extensionMatch[3], $extensionTokenMatches);
+        preg_match_all("~'([^']+)'~", $extensionMatch[5], $extensionTokenMatches);
         $middlewareTokens = $extensionTokenMatches[1];
         $operationId = $method . '_' . trim((string) preg_replace('/[^a-zA-Z0-9]+/', '_', $path), '_');
         $isWrite = in_array($method, ['post', 'put', 'patch', 'delete'], true);
@@ -661,7 +771,12 @@ foreach ($extensionRoutesFiles as $extensionRoutesFile) {
             'x-response-envelope' => '#/components/schemas/SuccessEnvelope',
             'x-stable-error-codes' => ['SCOPE_ERROR', 'VALIDATION_ERROR', 'INVALID_ARGUMENT', 'INVALID_REQUEST', 'REQUEST_ERROR', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT', 'RATE_LIMITED', 'INTERNAL_ERROR'],
         ];
-        $requestSchemas['Request_' . $operationId] = ['type' => 'object', 'additionalProperties' => true, 'required' => [], 'properties' => [], 'description' => 'Request fields are validated by the route controller; this generator does not introspect that validator.'];
+        $bodyless = in_array($path, $extensionBodylessPaths, true);
+        $requestDefinition = $extensionRequestOverrides[$method . ' ' . $path]
+            ?? extensionRequestDefinition($extensionRoutesFile, $extensionMatch[3], $extensionMatch[4]);
+        $requestSchemas['Request_' . $operationId] = $requestDefinition !== null
+            ? ['type' => 'object', 'additionalProperties' => false, 'required' => $requestDefinition['required'], 'properties' => $requestDefinition['properties'], 'description' => 'Fields accepted by the route request validator.']
+            : ['type' => 'object', 'additionalProperties' => false, 'required' => [], 'properties' => [], 'description' => $bodyless ? 'This operation has no request body.' : 'Request fields are validated by the route controller; this generator could not introspect that validator.'];
         $capabilityGates = [];
         $hasAuth = false;
         $hasOptionalAuth = false;
@@ -712,7 +827,7 @@ foreach ($extensionRoutesFiles as $extensionRoutesFile) {
             $operation['responses']['200'] = ['description' => 'Successful response', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/WriteResultEnvelope']]]];
             $operation['x-response-envelope'] = '#/components/schemas/WriteResultEnvelope';
         }
-        if ($method === 'delete') {
+        if ($method === 'delete' || $bodyless) {
             $operation['x-request-body'] = 'not_applicable';
         } elseif ($isWrite) {
             // x-request-body precedes requestBody: the hand-added batch-3 order.

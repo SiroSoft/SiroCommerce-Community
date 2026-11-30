@@ -20,6 +20,8 @@ final class Customer extends Model
         'id',
         'email',
         'name',
+        'store_id',
+        'channel_id',
         'created_at',
     ];
 }

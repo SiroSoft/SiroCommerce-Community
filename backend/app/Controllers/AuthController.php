@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Modules\Auth\Application\AuthService;
 use App\Modules\Auth\Application\PermissionResolver;
 use App\Support\Arr;
+use App\Support\CommerceScope;
 use App\Support\LocaleResolver;
 use App\Support\Mailer;
 use App\Support\Turnstile;
@@ -45,19 +46,24 @@ final class AuthController extends Controller
         // A registered shopper is a customer from the first second: without a
         // customer profile every account endpoint answers 404 for a brand-new
         // account. Provisioning is idempotent and never fails registration.
-        $this->ensureCustomerProfile(Arr::str($data, 'email'), Arr::str($data, 'name'));
+        $scope = null;
+        try {
+            $scope = CommerceScope::fromRequest($request);
+        } catch (\Throwable) {
+        }
+        $this->ensureCustomerProfile(Arr::str($data, 'email'), Arr::str($data, 'name'), $scope);
         /** @var array<string, mixed> $user */
         return $this->created($this->auth->publicUser($user), 'Registered');
     }
 
     /** @return array<string, mixed>|null */
-    private function ensureCustomerProfile(string $email, string $name): ?array
+    private function ensureCustomerProfile(string $email, string $name, ?CommerceScope $scope = null): ?array
     {
         if ($email === '') return null;
         try {
             $customers = \Siro\Core\Container::getInstance()->make(\App\Modules\Customer\Application\CustomerService::class);
             if (!$customers instanceof \App\Modules\Customer\Application\CustomerService) return null;
-            return $customers->register($email, $name);
+            return $customers->register($email, $name, $scope);
         } catch (\Throwable) {
             // Best effort: account endpoints provision lazily where needed.
             return null;

@@ -134,9 +134,19 @@ Also fixed in v0.3.10.3:
 Evidence: AI suites **36 tests / 277 assertions pass**; PHPStan max **0**.
 MySQL migration coverage is handled by PR #9.
 
-Still open: real staging/mobile/a11y dogfood (AUD-04), provider transient
-auto-retry, and native customer store columns (the order-proof mitigation is
-fail-closed but denies customers without an order).
+Also fixed on main after PR #10:
+
+- Provider transport failures and 429/5xx responses get one bounded retry
+  (`AI_RETRY_ATTEMPTS`, `AI_RETRY_DELAY_MS`).
+- Customer profiles gained nullable native `store_id`/`channel_id` columns,
+  backfilled when the customer has exactly one order scope; new registrations
+  stamp the request scope. Legacy unscoped profiles still fall back to the
+  fail-closed order proof.
+
+Still open: full staging dogfood (AUD-04). Production mobile axe smoke (390px):
+home clean, product clean, assistant dialog clean, admin login clean; no
+horizontal overflow after the v0.3.10.7 CSS fixes. Full staging/mobile matrix
+still requires a real staging environment.
 
 ## Re-audit 2026-11-30 (lane 4, `fix/raise8-assistants`, unmerged)
 

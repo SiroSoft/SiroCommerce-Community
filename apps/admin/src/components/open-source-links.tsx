@@ -75,7 +75,7 @@ export function OpenSourceLinks({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={copyCmd}
-        className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2 font-mono text-xs text-muted-foreground hover:text-foreground"
+        className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2 font-mono text-xs text-foreground hover:text-primary"
         aria-label={t("a11y.copyComposer")}
       >
         <span className="truncate">{COMPOSER_CMD}</span>

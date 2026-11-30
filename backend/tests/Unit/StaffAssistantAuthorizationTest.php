@@ -217,6 +217,44 @@ final class StaffAssistantAuthorizationTest extends TestCase
         );
     }
 
+    public function testNativeCustomerScopeAllowsWithoutAnOrderAndRejectsAnotherStore(): void
+    {
+        Customer::create([
+            'id' => 'native-customer-in-scope',
+            'name' => 'Native Buyer',
+            'email' => 'native@example.test',
+            'store_id' => 'store-1',
+            'channel_id' => 'web',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $captured = new \ArrayObject();
+        $service = $this->service($captured);
+        $result = $service->ask(
+            $this->scope,
+            ['question' => 'Describe this customer.', 'customer_id' => 'native-customer-in-scope'],
+            '1',
+            $this->owner(),
+        );
+        self::assertSame('available', $result['status']);
+
+        Customer::create([
+            'id' => 'native-customer-other-store',
+            'name' => 'Other Buyer',
+            'email' => 'native-other@example.test',
+            'store_id' => 'store-2',
+            'channel_id' => 'web',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Customer was not found in this scope');
+        $service->ask(
+            $this->scope,
+            ['question' => 'Describe this customer.', 'customer_id' => 'native-customer-other-store'],
+            '1',
+            $this->owner(),
+        );
+    }
+
     public function testSupportReadsOrderAndCustomerButCustomerPiiIsMaskedAndProductIsForbidden(): void
     {
         $captured = new \ArrayObject();

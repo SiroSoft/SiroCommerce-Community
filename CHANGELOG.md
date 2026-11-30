@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.8 Storefront preset media
+
+### Fixed
+- Added all missing preset/default storefront banner images.
+
 ## [2026-11-30] v0.3.10.7 Assistant retry, customer scope and a11y
 
 ### Added

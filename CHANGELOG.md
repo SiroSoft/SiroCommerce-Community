@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.3 AI language, budget cache and customer scope
+
+### Added
+- Detected question language selects the assistant answer language.
+- Translation cache and positive answer/translation budget reservations.
+- Staff customer context requires an order in the current scope.
+
 ## [2026-11-30] v0.3.10.2 AI product grounding
 
 ### Fixed

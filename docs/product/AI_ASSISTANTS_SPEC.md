@@ -18,8 +18,10 @@ budget ledger, audit writer, and fail-closed provider behavior.
 
 The core assistant service uses English as the pivot language.
 
-1. The target answer language is the commerce scope locale (`X-Locale` /
-   `locale`), normalized to its base language tag (for example `vi-VN` -> `vi`).
+1. The question language is detected locally from script/stop-word signals.
+   If detected and supported, it wins over the commerce scope locale; otherwise
+   the target falls back to the scope locale (`X-Locale` / `locale`), normalized
+   to its base language tag (for example `vi-VN` -> `vi`).
 2. Supported languages come from `ASSISTANT_LANGUAGES` (comma-separated,
    default `en,vi,ja,de,zh` from `CommerceScope::ALLOWED_LOCALES`). English is
    always supported as the pivot. An unsupported target locale falls back to
@@ -30,6 +32,10 @@ The core assistant service uses English as the pivot language.
    `assistant.shopper`) answers in English with the same redacted context.
 5. When the question was translated, the English answer is translated back with
    `assistant.translate.out`.
+6. Translations are cached per tenant/store/channel for
+   `ASSISTANT_TRANSLATION_CACHE_SECONDS` (default 900). Answer and translation
+   calls reserve `ASSISTANT_ANSWER_COST_MINOR` / `ASSISTANT_TRANSLATION_COST_MINOR`
+   budget units (defaults 25 / 10) from the existing tenant AI ledger.
 
 Translation reuses the configured `AiSuggestionGateway`; no second provider is
 introduced. If a translation call is unavailable, over budget, or returns no
@@ -92,14 +98,19 @@ Notes:
   does not reveal whether the order/customer exists or belongs to another scope.
 - Order and product context still resolve through their scoped repositories, so
   cross-tenant/cross-site IDs are not readable even for allowed roles.
-- Customer profiles are global in the current schema, matching the existing
-  admin customer detail endpoint.
+- Customer profiles have no native store column yet, so the assistant requires
+  at least one order for that customer in the current scope. A customer with no
+  order in the scope is treated as not found; this prevents cross-store reads
+  without changing the global customer schema.
 
 ## Context rules
 
 - Staff: only the explicit order/product/customer whitelist (order state,
-  totals, names, publish state; customer id/created_at and owner-only PII).
-- Shopper: public catalog facts for the current product. Order facts are added
+  totals, product price/stock/availability/options/variants; customer
+  id/created_at and owner-only PII).
+- Shopper: public catalog facts for the current product, including price,
+  availability, options and variants. Exact inventory counts are staff-only.
+  Order facts are added
   only for the shopper's own order after ownership or a valid guest order token
   is verified. No payment, address, email, customer id or cross-customer data.
 - The model must not invent prices, stock, URLs or order data. Sources returned

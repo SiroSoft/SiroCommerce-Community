@@ -4,7 +4,7 @@
   "type": "module",
   "name": "Shopper Assistant",
   "description": "Public storefront AI assistant for product questions, grounded on scoped public catalog facts with citations.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "requires": {
     "core": "^1.0",
     "commerce": "^0.3"

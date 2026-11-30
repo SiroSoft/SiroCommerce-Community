@@ -266,6 +266,14 @@ final class OrderRepository
         ];
     }
 
+    public function existsForCustomerInScope(string $customerId, CommerceScope $scope): bool
+    {
+        $query = Order::query()->where('customer_id', $customerId);
+        $this->applyScope($query, $scope);
+
+        return $query->first() !== null;
+    }
+
     /** @param list<string> $aliasIds
      * @return array{data: array<int, array<string, mixed>>, meta: array{page: int, per_page: int, total: int, last_page: int}} */
     public function paginateForCustomer(string $customerId, int $page, int $perPage, ?CommerceScope $scope = null, array $aliasIds = []): array

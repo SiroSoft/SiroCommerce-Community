@@ -57,8 +57,8 @@ final class AssistantServiceTest extends TestCase
         $result = $this->assistant($gateway)->ask(
             new CommerceScope('store-1', 'web', 'en', 'VND'),
             'shopper',
-            'Áo này còn không?',
-            ['product' => ['name' => 'Áo linen']],
+            'Is this shirt still available?',
+            ['product' => ['name' => 'Linen shirt']],
             'guest',
         );
 

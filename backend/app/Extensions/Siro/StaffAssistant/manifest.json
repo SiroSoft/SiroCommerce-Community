@@ -4,7 +4,7 @@
   "type": "module",
   "name": "Staff Assistant",
   "description": "Read-only AI assistant for admin and staff, grounded on scoped order and product facts. Proposes actions but never executes them.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "requires": {
     "core": "^1.0",
     "commerce": "^0.3"

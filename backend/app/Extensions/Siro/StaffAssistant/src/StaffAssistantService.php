@@ -82,9 +82,13 @@ final class StaffAssistantService
         $customerId = $this->id($data['customer_id'] ?? null);
         if ($customerId !== null) {
             $policy->assertAllowed(StaffAssistantPolicy::SCOPE_CUSTOMER, $user);
+            $orders = $this->orders ?? new OrderRepository();
+            if (!$orders->existsForCustomerInScope($customerId, $scope)) {
+                throw new \InvalidArgumentException('Customer was not found in this scope');
+            }
             $customer = Customer::find($customerId);
             if ($customer === null) {
-                throw new \InvalidArgumentException('Customer was not found');
+                throw new \InvalidArgumentException('Customer was not found in this scope');
             }
             $facts['customer'] = $this->customerFacts($customer->toArray(), $policy->mayExposeCustomerPii($user));
         }

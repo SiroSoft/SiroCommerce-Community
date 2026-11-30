@@ -13,9 +13,19 @@ use App\Modules\Ai\Contracts\AiSuggestionRequest;
 use App\Modules\Ai\Contracts\AiSuggestionResult;
 use App\Support\CommerceScope;
 use PHPUnit\Framework\TestCase;
+use Siro\Core\Cache;
 
 final class AssistantMultilingualTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        try {
+            Cache::flush('assistant:translate:');
+        } catch (\Throwable) {
+        }
+    }
+
     private function assistant(AiSuggestionGateway $gateway): AssistantService
     {
         $costs = new class implements AiCostLedger {

@@ -94,7 +94,7 @@ live** because AUD-03/04/05/06/07/08/10 remain. Next steps:
 3. Re-run this audit and record real provider/JWT evidence.
 4. Merge/release only after the staging dogfood is green.
 
-## Re-audit 2026-11-30 (v0.3.10.1 production, fixed in v0.3.10.2)
+## Re-audit 2026-11-30 (v0.3.10.1 production, fixed in v0.3.10.2/.3)
 
 Production dogfood exposed a product-grounding gap: asking the shopper
 assistant for price/availability returned "not available" even on a live PDP,
@@ -121,6 +121,19 @@ Evidence:
 - Backend PHPStan max: **0 errors**.
 - Admin `staff-assistant-panel.test.tsx`: **2/2 pass**.
 
-Still open: provider translation cost reservation (AUD-06), language detection
-(AUD-05), global customer profiles (AUD-08), real staging/mobile dogfood
-(AUD-04), and MySQL migration coverage for extension installs.
+Also fixed in v0.3.10.3:
+
+- Local question-language detection (en/vi/ja/de/zh); detected language wins
+  over the storefront locale, with locale fallback.
+- Translation cache v2 per tenant/store/channel (`ASSISTANT_TRANSLATION_CACHE_SECONDS`)
+  and positive answer/translation budget reservations
+  (`ASSISTANT_ANSWER_COST_MINOR` / `ASSISTANT_TRANSLATION_COST_MINOR`).
+- Staff customer context requires an order in the current store/channel scope,
+  so a global customer profile cannot be read cross-store through the assistant.
+
+Evidence: AI suites **36 tests / 277 assertions pass**; PHPStan max **0**.
+MySQL migration coverage is handled by PR #9.
+
+Still open: real staging/mobile/a11y dogfood (AUD-04), provider transient
+auto-retry, and native customer store columns (the order-proof mitigation is
+fail-closed but denies customers without an order).

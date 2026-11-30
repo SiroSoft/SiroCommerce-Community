@@ -185,6 +185,38 @@ final class StaffAssistantAuthorizationTest extends TestCase
         self::assertStringNotContainsString('guest_access_token', (string) json_encode($facts));
     }
 
+    public function testCustomerWithoutAnOrderInScopeIsRejected(): void
+    {
+        Customer::create([
+            'id' => 'other-store-customer',
+            'name' => 'Other Store Buyer',
+            'email' => 'other-store@example.test',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        Order::create([
+            'id' => 'other-store-order',
+            'number' => 'OTHER-1',
+            'customer_id' => 'other-store-customer',
+            'currency' => 'USD',
+            'subtotal_minor' => 1000,
+            'grand_total_minor' => 1000,
+            'state' => 'pending',
+            'idempotency_key' => 'other-store-key',
+            'store_id' => 'store-2',
+            'channel_id' => 'web',
+            'tenant_id' => 'tenant-1',
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Customer was not found in this scope');
+        $this->service(new \ArrayObject())->ask(
+            $this->scope,
+            ['question' => 'Summarize this customer.', 'customer_id' => 'other-store-customer'],
+            '1',
+            $this->owner(),
+        );
+    }
+
     public function testSupportReadsOrderAndCustomerButCustomerPiiIsMaskedAndProductIsForbidden(): void
     {
         $captured = new \ArrayObject();

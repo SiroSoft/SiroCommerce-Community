@@ -7,6 +7,7 @@ namespace App\Modules\Ai\Application;
 use App\Modules\Ai\Contracts\AiSuggestionRequest;
 use App\Modules\Ai\Contracts\AiSuggestionResult;
 use App\Support\CommerceScope;
+use Siro\Core\Cache;
 use Siro\Core\Env;
 
 /**
@@ -32,9 +33,14 @@ final class AssistantService
     public const MAX_COST_MINOR = 1_000_000;
     public const TRANSLATE_IN_TASK = 'assistant.translate.in';
     public const TRANSLATE_OUT_TASK = 'assistant.translate.out';
+    private const DEFAULT_ANSWER_COST_MINOR = 25;
+    private const DEFAULT_TRANSLATION_COST_MINOR = 10;
+    private const DEFAULT_TRANSLATION_CACHE_SECONDS = 900;
 
-    public function __construct(private readonly AiSuggestionService $suggestions)
-    {
+    public function __construct(
+        private readonly AiSuggestionService $suggestions,
+        private readonly ?QuestionLanguageDetector $detector = null,
+    ) {
     }
 
     /**
@@ -61,11 +67,14 @@ final class AssistantService
         $question = $this->redactText($question);
         $actorId = trim($actorId);
         $actorId = $actorId !== '' ? substr($actorId, 0, self::MAX_ACTOR) : 'guest';
-        $maxCostMinor = max(0, min(self::MAX_COST_MINOR, $maxCostMinor));
 
         $facts = $this->boundedFacts($context);
         $scope = $this->withTenant($scope);
-        $targetLocale = $this->targetLocale($scope->locale);
+        $supported = $this->supportedLanguages();
+        $detected = ($this->detector ?? new QuestionLanguageDetector())->detect($question, $supported);
+        $targetLocale = $detected ?? $this->targetLocale($scope->locale);
+        $answerCost = $this->costFromEnv('ASSISTANT_ANSWER_COST_MINOR', self::DEFAULT_ANSWER_COST_MINOR);
+        $maxCostMinor = max($answerCost, min(self::MAX_COST_MINOR, $maxCostMinor));
 
         $questionForModel = $question;
         $questionTranslated = false;
@@ -119,17 +128,29 @@ final class AssistantService
         if ($text === '') {
             return null;
         }
+        $text = mb_substr($text, 0, self::MAX_ANSWER_CHARS);
+        $cacheKey = $this->translationCacheKey($scope, $task, $from, $to, $text);
+        $ttl = $this->translationCacheSeconds();
+        if ($ttl > 0) {
+            try {
+                $cached = Cache::get($cacheKey);
+                if (is_string($cached) && trim($cached) !== '') {
+                    return trim($cached);
+                }
+            } catch (\Throwable) {
+            }
+        }
         try {
             $result = $this->suggestions->suggest(new AiSuggestionRequest(
                 $task,
                 [
-                    'text' => mb_substr($text, 0, self::MAX_ANSWER_CHARS),
+                    'text' => $text,
                     'from' => $from,
                     'to' => $to,
                 ],
                 $scope,
                 $actorId,
-                0,
+                $this->costFromEnv('ASSISTANT_TRANSLATION_COST_MINOR', self::DEFAULT_TRANSLATION_COST_MINOR),
             ));
         } catch (\Throwable) {
             return null;
@@ -137,14 +158,44 @@ final class AssistantService
         if ($result->status !== 'available') {
             return null;
         }
+        $translation = null;
         foreach (['translation', 'answer', 'text', 'message'] as $key) {
             $candidate = $result->suggestion[$key] ?? null;
             if (is_string($candidate) && trim($candidate) !== '') {
-                return trim($candidate);
+                $translation = trim($candidate);
+                break;
+            }
+        }
+        if ($translation !== null && $ttl > 0) {
+            try {
+                Cache::set($cacheKey, $translation, $ttl);
+            } catch (\Throwable) {
             }
         }
 
-        return null;
+        return $translation;
+    }
+
+    private function translationCacheKey(CommerceScope $scope, string $task, string $from, string $to, string $text): string
+    {
+        $scopeKey = implode('|', [$scope->tenantId ?? '', $scope->storeId, $scope->channelId]);
+
+        return 'assistant:translate:' . hash('sha256', $scopeKey . '|' . $task . '|' . $from . '|' . $to . '|' . $text);
+    }
+
+    private function translationCacheSeconds(): int
+    {
+        $value = Env::get('ASSISTANT_TRANSLATION_CACHE_SECONDS', (string) self::DEFAULT_TRANSLATION_CACHE_SECONDS);
+
+        return max(0, min(86400, is_numeric($value) ? (int) $value : self::DEFAULT_TRANSLATION_CACHE_SECONDS));
+    }
+
+    private function costFromEnv(string $key, int $default): int
+    {
+        $value = Env::get($key, (string) $default);
+        $cost = is_numeric($value) ? (int) $value : $default;
+
+        return max(0, min(self::MAX_COST_MINOR, $cost));
     }
 
     /**

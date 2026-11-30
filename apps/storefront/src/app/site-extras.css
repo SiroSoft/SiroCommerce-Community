@@ -1011,6 +1011,242 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Product Compare (siro/product-compare): tray, toggles, modal table. */
+.sf-compare-toggle {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.sf-compare-toggle[aria-pressed="true"] {
+  border-color: var(--accent-dark);
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.sf-compare-status {
+  font-size: var(--text-sm);
+}
+
+.sf-compare-tray {
+  align-items: center;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  left: 0;
+  padding: var(--space-2) var(--space-3);
+  position: fixed;
+  right: 0;
+  z-index: 60;
+}
+
+.sf-compare-thumbs {
+  display: flex;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sf-compare-thumbs img {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: block;
+  height: 2.5rem;
+  object-fit: cover;
+  width: 2.5rem;
+}
+
+.sf-compare-count {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  margin: 0;
+}
+
+.sf-compare-notice {
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.sf-compare-open {
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+}
+
+.sf-compare-clear {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.sf-compare-modal-overlay {
+  align-items: center;
+  background: rgb(0 0 0 / 0.55);
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  padding: var(--space-2);
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 80;
+}
+
+.sf-compare-modal {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 90dvh;
+  max-width: 60rem;
+  overflow: hidden;
+  padding: var(--space-3);
+  width: 100%;
+}
+
+.sf-compare-modal-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sf-compare-modal-head h2 {
+  margin: 0;
+}
+
+.sf-compare-close,
+.sf-compare-remove {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-lg);
+  line-height: 1;
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.sf-compare-highlight {
+  align-items: center;
+  display: flex;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+}
+
+.sf-compare-table-wrap {
+  overflow: auto;
+}
+
+.sf-compare-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.sf-compare-table th,
+.sf-compare-table td {
+  border-bottom: 1px solid var(--line);
+  min-width: 10rem;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sf-compare-table thead th {
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.sf-compare-table tbody th:first-child {
+  background: var(--surface);
+  left: 0;
+  min-width: 8rem;
+  position: sticky;
+  z-index: 1;
+}
+
+.sf-compare-table thead th:first-child {
+  left: 0;
+  min-width: 8rem;
+  position: sticky;
+  z-index: 2;
+}
+
+.sf-compare-differs {
+  background: var(--theme-form-notice-bg, #e6f0e6);
+}
+
+.sf-compare-note {
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.sf-compare-same {
+  font-size: var(--text-sm);
+}
+
+.sf-compare-same summary {
+  cursor: pointer;
+  min-height: 1.5rem;
+}
+
+.sf-compare-same dl {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+}
+
+.sf-compare-same dl div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sf-compare-same dt {
+  font-weight: 700;
+}
+
+.sf-compare-same dd {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .sf-compare-modal-overlay {
+    padding: 0;
+  }
+
+  .sf-compare-modal {
+    border-radius: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-compare-modal,
+  .sf-compare-modal-overlay {
+    animation: none;
+    transition: none;
+  }
+}
+
 .sf-delivery {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1954,3 +2190,215 @@
 .theme-preview-empty { border: 1px solid var(--line, #ddd5c6); padding: 16px; }
 
 .theme-preview-image { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
+
+/* Cart Estimator (siro/cart-estimator, cart slot, priority 100). Single
+   column, stacked: destination form then results. No side-by-side columns,
+   no horizontal scroll at 360 px. All controls >= 24x24 CSS px (WCAG 2.2
+   AA); native selects/inputs only. */
+.sf-cart-estimator {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+}
+
+.sf-cart-estimator h2 {
+  margin: 0 0 var(--space-1);
+}
+
+.sf-cart-estimator-prompt,
+.sf-cart-estimator-prefill {
+  margin: 0 0 var(--space-2);
+}
+
+.sf-cart-estimator form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 32rem;
+}
+
+.sf-cart-estimator-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sf-cart-estimator-field label {
+  font-weight: 600;
+}
+
+.sf-cart-estimator-field select,
+.sf-cart-estimator-field input {
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+.sf-cart-estimator-optional {
+  font-weight: 400;
+}
+
+.sf-cart-estimator-submit {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  min-width: 8rem;
+}
+
+.sf-cart-estimator-results {
+  margin-top: var(--space-3);
+  max-width: 32rem;
+}
+
+.sf-cart-estimator-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}
+
+.sf-cart-estimator-methods label {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.sf-cart-estimator-methods input[type="radio"] {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.sf-cart-estimator-badge {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+}
+
+.sf-cart-estimator-totals {
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: var(--space-2) 0;
+  padding-top: var(--space-2);
+}
+
+.sf-cart-estimator-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sf-cart-estimator-totals dd {
+  margin: 0;
+}
+
+.sf-cart-estimator-disclosure {
+  font-size: var(--text-sm);
+}
+
+.sf-cart-estimator-error {
+  color: var(--danger, #b3261e);
+/* Wishlist Sharing (siro/wishlist-sharing): footer-slot takeover + my-account panel. */
+.sf-wishlist-shared {
+  background: var(--surface);
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 80;
+}
+.sf-wishlist-shared-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 1.5rem 1rem 3rem;
+}
+.sf-wishlist-shared-inner h1 {
+  margin: 0;
+  outline: none;
+}
+.sf-wishlist-back {
+  align-self: flex-start;
+  min-height: 24px;
+}
+.sf-wishlist-message {
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+  margin: 0;
+  padding: 0.5rem 0 0.5rem 1rem;
+}
+.sf-wishlist-shared-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sf-wishlist-shared-row {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+.sf-wishlist-shared-row img {
+  flex: 0 0 auto;
+  object-fit: cover;
+}
+.sf-wishlist-shared-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.sf-wishlist-add-all {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  min-height: 24px;
+}
+.sf-wishlist-report {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.sf-wishlist-panel .sf-wishlist-link-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sf-wishlist-panel .sf-wishlist-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sf-wishlist-panel .sf-wishlist-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.sf-wishlist-panel .sf-wishlist-field textarea {
+  min-height: 4rem;
+}
+.sf-wishlist-panel .sf-wishlist-danger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+.sf-wishlist-panel button,
+.sf-wishlist-shared button {
+  min-height: 24px;
+}

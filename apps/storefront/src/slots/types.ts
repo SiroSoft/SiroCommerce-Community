@@ -5,6 +5,7 @@ export const SLOT_NAMES = [
   "footer",
   "pdp",
   "product-card",
+  "product-card.actions",
   "pdp.title",
   "pdp.below-atc",
   "pdp.below-gallery",

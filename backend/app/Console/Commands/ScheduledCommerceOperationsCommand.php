@@ -91,6 +91,14 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
                 // sweep. Key `preorders` is distinct from the C6 key
                 // `review_requests`.
                 'preorders' => $this->scanPreorders($limit, $dryRun),
+                // Batch 3 Wave-0 W0-G5 (SPEC-gift-cards §6.2): gift-card
+                // due tick. Key `gift_cards` is distinct from
+                // `review_requests`, `preorders` and `gdpr_requests` (X-04).
+                'gift_cards' => $this->scanGiftCards($now, $limit, $dryRun),
+                // Batch 3 Wave-0 W0-G6 (SPEC-gdpr-requests §7.2): GDPR
+                // due tick. Key `gdpr_requests` is distinct from
+                // `review_requests`, `preorders` and `gift_cards` (X-04).
+                'gdpr_requests' => $this->scanGdprRequests($now, $limit, $dryRun),
                 'carts' => $this->expireCarts($before, $limit, $dryRun),
                 'reservations' => $this->expireReservations($now, $limit, $dryRun),
                 'promotion_expired' => $this->expirePromotionReservations($limit, $dryRun),
@@ -214,6 +222,48 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
         if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0];
         try {
             Event::emit('review-requests.due', ['at' => $now, 'limit' => $limit]);
+        } catch (\Throwable) {
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0];
+        }
+        return ['processed' => 1, 'skipped' => 0, 'failed' => 0, 'emitted' => 1];
+    }
+
+    /**
+     * Gift-card due-scan (Batch 3 Wave-0 W0-G5, C3 — SPEC-gift-cards §6.2).
+     * Core only emits the tick event; the siro/gift-cards plugin owns its
+     * delivery table and processes due rows on `gift-cards.due`. The event
+     * is never emitted in dry-run mode, and the scan runs under the
+     * scheduler lock held by run(). Result key `gift_cards` is distinct
+     * from `review_requests`, `preorders` and `gdpr_requests` (X-04).
+     * @return array<string, mixed>
+     */
+    private function scanGiftCards(string $now, int $limit, bool $dryRun): array
+    {
+        if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0];
+        try {
+            Event::emit('gift-cards.due', ['at' => $now, 'limit' => $limit]);
+        } catch (\Throwable) {
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0];
+        }
+        return ['processed' => 1, 'skipped' => 0, 'failed' => 0, 'emitted' => 1];
+    }
+
+    /**
+     * GDPR due-scan (Batch 3 Wave-0 W0-G6, C2 — SPEC-gdpr-requests §7.2).
+     * Core only emits the tick event; the siro/gdpr-requests plugin owns
+     * its request table and runs its four sweeps (verify expiry,
+     * auto-close, export-file deletion, retention purge) on
+     * `gdpr-requests.due`. The event is never emitted in dry-run mode, and
+     * the scan runs under the scheduler lock held by run(). Result key
+     * `gdpr_requests` is distinct from `review_requests`, `preorders` and
+     * `gift_cards` (X-04).
+     * @return array<string, mixed>
+     */
+    private function scanGdprRequests(string $now, int $limit, bool $dryRun): array
+    {
+        if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0];
+        try {
+            Event::emit('gdpr-requests.due', ['at' => $now, 'limit' => $limit]);
         } catch (\Throwable) {
             return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0];
         }

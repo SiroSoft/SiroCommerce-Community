@@ -4,6 +4,7 @@ export const sortValues = ["featured", "price-asc", "price-desc"] as const;
 export type DiscoverySort = (typeof sortValues)[number];
 
 export const discoveryPerPage = 4;
+export const perPageValues = [4, 12, 24, 48] as const;
 
 export function parseSort(value: unknown): DiscoverySort {
   return typeof value === "string" && sortValues.includes(value as DiscoverySort)
@@ -18,6 +19,11 @@ export function parseQuery(value: unknown): string {
 export function parseVendor(value: unknown): string {
   const vendor = typeof value === "string" ? value.trim().toLowerCase() : "";
   return /^[a-z0-9][a-z0-9-]{0,79}$/.test(vendor) ? vendor : "";
+}
+
+export function parsePerPage(value: unknown): number {
+  const parsed = typeof value === "string" ? Number(value) : Number.NaN;
+  return (perPageValues as readonly number[]).includes(parsed) ? parsed : discoveryPerPage;
 }
 
 export function parsePage(value: unknown): number {
@@ -44,6 +50,7 @@ export function queryForUrl(query: ProductQuery, sort: DiscoverySort): string {
     if (values.length) params.set(`facet_${name}`, values.join(","));
   }
   if (query.page && query.page > 1) params.set("page", String(query.page));
+  if (query.perPage && query.perPage !== discoveryPerPage) params.set("per_page", String(query.perPage));
   const value = params.toString();
   return value ? `?${value}` : "";
 }

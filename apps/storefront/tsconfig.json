@@ -22,6 +22,10 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@/plugins/gift-cards-pro/*": [
+        "./src/plugins/gift-cards-pro/*",
+        "./src/plugins/gift-cards-pro-fallback/*"
       ]
     },
     "allowJs": true,

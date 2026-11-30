@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10 plugin batch 3
+
+### Added
+- Product Compare `siro/product-compare` (Free) owns `/compare`; core guest-compare stopgap removed.
+- Gift Cards `siro/gift-cards` (Free), GDPR Data Requests `siro/gdpr-requests`, Wishlist Sharing `siro/wishlist-sharing`, Cart Estimator `siro/cart-estimator`.
+- New `product-card.actions` storefront slot and 5 mail templates.
+- Ecosystem catalog: 35 items (30 plugins, 5 themes; 6 Pro).
+
+### Verification
+- Backend 2,352 tests, storefront 858, admin 648; PHPStan 0 errors; catalog 35.
+
 ## [2026-11-29] v0.3.9 dashboard, compare, datagrid and admin workflow
 
 ### Added

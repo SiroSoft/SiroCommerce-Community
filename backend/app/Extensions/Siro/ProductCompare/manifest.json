@@ -1,0 +1,77 @@
+{
+  "admin": {
+    "label": "Product Compare",
+    "panels": [
+      {
+        "endpoint": "admin/stats",
+        "key": "overview",
+        "permission": "product-compare:manage",
+        "title": "Overview",
+        "type": "stats"
+      },
+      {
+        "endpoint": "admin/settings",
+        "key": "settings",
+        "permission": "product-compare:manage",
+        "title": "Compare settings",
+        "type": "table"
+      }
+    ],
+    "section": "Commerce"
+  },
+  "bagisto": {
+    "compatible": "not-applicable",
+    "kind": "extension",
+    "source": null
+  },
+  "capabilities": [
+    "product-compare:read",
+    "product-compare:manage"
+  ],
+  "config": {
+    "default_highlight_differences": true,
+    "default_max_items": 4,
+    "default_show_on_cards": true
+  },
+  "description": "Guest-capable product comparison: add up to 4 products from cards and the PDP, compare them attribute by attribute in a modal. The compare list lives in the shopper's browser; no account needed.",
+  "id": "siro/product-compare",
+  "license": {
+    "features": [
+      "product-compare"
+    ],
+    "required": false,
+    "sku": "siro-product-compare"
+  },
+  "migrations": [
+    "migrations/20261129000003_create_ext_compare_settings.php"
+  ],
+  "name": "Product Compare",
+  "permissions": [
+    "product-compare:manage"
+  ],
+  "provider": "App\\Extensions\\Siro\\ProductCompare\\Extension",
+  "requires": {
+    "commerce": "^0.3",
+    "core": "^1.0"
+  },
+  "routes": [
+    "routes.php"
+  ],
+  "runtime": {
+    "php": ">=8.2"
+  },
+  "schema": "siro.extension/2",
+  "slots": {
+    "admin": {
+      "label": "Product Compare",
+      "section": "Commerce"
+    },
+    "storefront": [
+      "footer",
+      "product-card.actions",
+      "pdp.below-atc"
+    ]
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

@@ -55,8 +55,8 @@ final class EcosystemCatalogTest extends TestCase
 
         self::assertSame(EcosystemCatalogService::SCHEMA, $catalog['schema']);
         self::assertNotSame('', $catalog['generated_at']);
-        // 29 = 21 catalog.json items at v0.3.1 + 2 AI assistants (main, v0.3.3) + 2 C6 review-requests packages + 1 FBT + 1 loyalty + 1 recently-viewed + 1 preorder, 0 discovered fallback.
-        self::assertCount(29, $catalog['items']);
+        // 35 = 21 catalog.json items at v0.3.1 + 2 AI assistants (main, v0.3.3) + 2 C6 review-requests packages + 1 FBT + 1 loyalty + 1 recently-viewed + 1 preorder + 1 product-compare + 1 C2 gdpr-requests + 2 C3 gift-cards packages + 1 cart-estimator + 1 wishlist-sharing, 0 discovered fallback.
+        self::assertCount(35, $catalog['items']);
 
         $ids = array_column($catalog['items'], 'id');
         foreach ([
@@ -70,6 +70,7 @@ final class EcosystemCatalogTest extends TestCase
             'siro/product-qa',
             'siro/product-photo-reviews',
             'siro/recently-viewed',
+            'siro/product-compare',
             'siro/shipping-fee-rules',
             'siro/size-guide',
             'siro/social-share',
@@ -84,9 +85,14 @@ final class EcosystemCatalogTest extends TestCase
             'siro/abandoned-cart-pro',
             'siro/review-requests',
             'siro/review-requests-pro',
+            'siro/gdpr-requests',
             'siro/frequently-bought-together',
             'siro/loyalty-points',
             'siro/preorder-sales',
+            'siro/gift-cards',
+            'siro/gift-cards-pro',
+            'siro/cart-estimator',
+            'siro/wishlist-sharing',
             'siro/staff-assistant',
             'siro/shopper-assistant',
         ] as $id) {
@@ -132,6 +138,15 @@ final class EcosystemCatalogTest extends TestCase
         self::assertSame('published', $fbt['status']);
         self::assertSame('1.0.0', $fbt['latest_version']);
         self::assertSame('^0.3', $fbt['min_commerce']);
+
+        $estimator = $this->item($catalog['items'], 'siro/cart-estimator');
+        self::assertNotNull($estimator);
+        self::assertSame('plugin', $estimator['type']);
+        self::assertSame('free', $estimator['edition']);
+        self::assertFalse($estimator['license_required']);
+        self::assertSame('published', $estimator['status']);
+        self::assertSame('1.0.0', $estimator['latest_version']);
+        self::assertSame('^0.3', $estimator['min_commerce']);
 
         $qa = $this->item($catalog['items'], 'siro/product-qa');
         self::assertNotNull($qa);
@@ -242,17 +257,17 @@ final class EcosystemCatalogTest extends TestCase
     {
         $service = new EcosystemCatalogService($this->base());
 
-        self::assertCount(24, $service->catalog('plugin')['items']);
+        self::assertCount(30, $service->catalog('plugin')['items']);
         self::assertCount(5, $service->catalog('theme')['items']);
 
         $pro = $service->catalog('all', 'pro');
-        self::assertCount(5, $pro['items']);
+        self::assertCount(6, $pro['items']);
         $proIds = array_column($pro['items'], 'id');
-        foreach (['siro/affiliate', 'siro/atelier-noir', 'siro/apothecary-calm', 'siro/abandoned-cart-pro', 'siro/review-requests-pro'] as $id) {
+        foreach (['siro/affiliate', 'siro/atelier-noir', 'siro/apothecary-calm', 'siro/abandoned-cart-pro', 'siro/review-requests-pro', 'siro/gift-cards-pro'] as $id) {
             self::assertContains($id, $proIds);
         }
 
-        self::assertCount(24, $service->catalog('all', 'free')['items']);
+        self::assertCount(29, $service->catalog('all', 'free')['items']);
 
         $search = $service->catalog('all', 'all', '  AFFILIATE  ');
         self::assertCount(1, $search['items']);
@@ -401,7 +416,7 @@ final class EcosystemCatalogTest extends TestCase
         $catalog = $this->call('GET', '/api/admin/ecosystem/catalog', [], $admin);
         self::assertSame(200, $catalog['status']);
         self::assertSame(EcosystemCatalogService::SCHEMA, $catalog['json']['data']['schema']);
-        self::assertCount(29, $catalog['json']['data']['items']);
+        self::assertCount(35, $catalog['json']['data']['items']);
         self::assertStringNotContainsString('resources', (string) json_encode($catalog['json']));
 
         $theme = $this->call('GET', '/api/admin/ecosystem/catalog?type=theme', [], $admin);
@@ -413,9 +428,9 @@ final class EcosystemCatalogTest extends TestCase
 
         $pro = $this->call('GET', '/api/admin/ecosystem/catalog?edition=pro', [], $admin);
         self::assertSame(200, $pro['status']);
-        self::assertCount(5, $pro['json']['data']['items']);
+        self::assertCount(6, $pro['json']['data']['items']);
         $proIds = array_column($pro['json']['data']['items'], 'id');
-        foreach (['siro/affiliate', 'siro/atelier-noir', 'siro/apothecary-calm', 'siro/abandoned-cart-pro', 'siro/review-requests-pro'] as $id) {
+        foreach (['siro/affiliate', 'siro/atelier-noir', 'siro/apothecary-calm', 'siro/abandoned-cart-pro', 'siro/review-requests-pro', 'siro/gift-cards-pro'] as $id) {
             self::assertContains($id, $proIds);
         }
 

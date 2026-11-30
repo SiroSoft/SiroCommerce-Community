@@ -1,6 +1,18 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import fs from "node:fs";
 import path from "node:path";
+
+// B1: the Community mirror excludes `src/plugins/gift-cards-pro/`, so
+// `@/plugins/gift-cards-pro/*` must resolve to the Community-safe
+// fallback there (`gift-cards-pro-fallback/`, same exports, no Pro
+// behaviour). In trees that ship the Pro dir this alias points at it,
+// exactly as the plain `@` alias would. (tsconfig `paths` carries the
+// same fallback for `tsc` + the Next build; vitest does not read it.)
+const proDir = path.resolve(import.meta.dirname, "./src/plugins/gift-cards-pro");
+const proTarget = fs.existsSync(proDir)
+  ? proDir
+  : path.resolve(import.meta.dirname, "./src/plugins/gift-cards-pro-fallback");
 
 export default defineConfig({
   plugins: [react()],
@@ -23,5 +35,10 @@ export default defineConfig({
       },
     },
   },
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  resolve: {
+    alias: [
+      { find: "@/plugins/gift-cards-pro", replacement: proTarget },
+      { find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
+    ],
+  },
 });

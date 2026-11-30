@@ -1,0 +1,85 @@
+{
+  "admin": {
+    "label": "Wishlist sharing",
+    "panels": [
+      {
+        "endpoint": "admin/overview",
+        "key": "overview",
+        "permission": "wishlist-sharing:manage",
+        "title": "Overview",
+        "type": "stats"
+      },
+      {
+        "endpoint": "admin/shares",
+        "key": "shares",
+        "permission": "wishlist-sharing:manage",
+        "title": "Shared wishlists",
+        "type": "table"
+      },
+      {
+        "endpoint": "admin/settings",
+        "key": "settings",
+        "permission": "wishlist-sharing:manage",
+        "title": "Settings",
+        "type": "table"
+      }
+    ],
+    "section": "Growth"
+  },
+  "bagisto": {
+    "compatible": "not-applicable",
+    "kind": "extension",
+    "source": null
+  },
+  "capabilities": [
+    "wishlist-sharing:read",
+    "wishlist-sharing:manage"
+  ],
+  "config": {
+    "default_expiry_days": null,
+    "default_visibility": "private",
+    "enabled": true,
+    "message_max_length": 280
+  },
+  "description": "Share a wishlist as a public link: a read-only shared view with add-all-to-cart, an optional message, and revocable tokens. Signed-in owners only; no email is sent.",
+  "id": "siro/wishlist-sharing",
+  "license": {
+    "features": [
+      "wishlist-sharing"
+    ],
+    "required": false,
+    "sku": "siro-wishlist-sharing"
+  },
+  "migrations": [
+    "migrations/20261129000031_create_ext_wishlist_sharing_settings.php",
+    "migrations/20261129000032_create_ext_wishlist_sharing_shares.php"
+  ],
+  "name": "Wishlist Sharing",
+  "permissions": [
+    "wishlist-sharing:manage"
+  ],
+  "provider": "App\\Extensions\\Siro\\WishlistSharing\\Extension",
+  "requires": {
+    "commerce": "^0.3",
+    "core": "^1.0"
+  },
+  "routes": [
+    "routes.php"
+  ],
+  "runtime": {
+    "php": ">=8.2"
+  },
+  "schema": "siro.extension/2",
+  "slots": {
+    "admin": {
+      "label": "Wishlist sharing",
+      "section": "Growth"
+    },
+    "storefront": [
+      "my-account",
+      "footer"
+    ]
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

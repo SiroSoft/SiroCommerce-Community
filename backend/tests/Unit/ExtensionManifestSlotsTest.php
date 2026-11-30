@@ -49,6 +49,33 @@ final class ExtensionManifestSlotsTest extends TestCase
         self::assertSame($data['slots'], $manifest->toArray()['slots']);
     }
 
+    public function testFromArrayAcceptsProductCardActionsBatch3(): void
+    {
+        // Batch 3 Wave-0 W0-G2 (SPEC-product-compare §5.1/§14): the Compare
+        // Free manifest declares `product-card.actions`; install must accept
+        // it now that the slot exists (previously a 422, by design).
+        $data = $this->baseManifest();
+        $data['slots'] = ['storefront' => ['product-card.actions']];
+        $manifest = ExtensionManifest::fromArray($data);
+        self::assertSame(['product-card.actions'], $manifest->storefrontSlots());
+        self::assertContains('product-card.actions', ExtensionManifest::SLOT_NAMES);
+        // The pre-existing `product-card` slot is untouched by the new name.
+        self::assertContains('product-card', ExtensionManifest::SLOT_NAMES);
+    }
+
+    public function testInstallerVerifyAcceptsProductCardActionsBatch3(): void
+    {
+        $manifest = $this->baseManifest();
+        $manifest['schema'] = 'siro.extension/2';
+        $manifest['type'] = 'module';
+        $manifest['name'] = 'Demo';
+        $manifest['provider'] = 'App\\Extensions\\Siro\\Demo\\Extension';
+        $manifest['slots'] = ['storefront' => ['product-card.actions']];
+        $zip = $this->package($manifest);
+        $report = (new ExtensionPackageInstaller($this->root))->verify($zip);
+        self::assertTrue($report['ok'], implode('; ', $report['errors']));
+    }
+
     public function testFromArrayDefaultsToNoSlots(): void
     {
         $manifest = ExtensionManifest::fromArray($this->baseManifest());

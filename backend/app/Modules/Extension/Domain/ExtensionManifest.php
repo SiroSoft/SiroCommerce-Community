@@ -12,7 +12,7 @@ final readonly class ExtensionManifest
      * lists in sync; the storefront registry test enforces the mapping.
      * @var list<string>
      */
-    public const SLOT_NAMES = ['header', 'footer', 'pdp', 'product-card', 'pdp.title', 'pdp.below-atc', 'pdp.below-gallery', 'cart', 'checkout', 'my-account', 'email', 'order-status'];
+    public const SLOT_NAMES = ['header', 'footer', 'pdp', 'product-card', 'product-card.actions', 'pdp.title', 'pdp.below-atc', 'pdp.below-gallery', 'cart', 'checkout', 'my-account', 'email', 'order-status'];
 
     /**
      * @param array<string, string> $requires

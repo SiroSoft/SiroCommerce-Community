@@ -1107,31 +1107,34 @@ html.ui-has-sticky-bar body { padding-bottom: var(--ui-sticky-bar-height); }
 .ui-demo label { display: block; margin: .5rem 0; }
 .ui-demo-open { min-height: 2.75rem; }
 
-/* --- Guest compare + Buy now --------------------------------------------- */
-.sf-compare-toggle { margin: 0; }
-.sf-detail-compare { margin: 1rem 0 .25rem; }
-.sf-compare-status { display: block; font-size: var(--text-xs); margin-top: .35rem; }
+/* --- Buy now --------------------------------------------------------- */
 .detail-add-form { align-items: stretch; display: flex; flex-wrap: wrap; gap: .6rem; }
 .detail-add-form .detail-add { flex: 1 1 12rem; margin-top: 0; }
 .detail-add-form .detail-buy-now { flex: 1 1 9rem; margin-top: 0; }
 .mobile-add { display: flex; gap: .5rem; }
 .mobile-add form { display: flex; flex: 1; gap: .5rem; }
 .mobile-add form .button { flex: 1; }
-.sf-compare-tray { align-items: center; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); bottom: 1rem; box-shadow: var(--shadow-lift); display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; justify-content: space-between; left: 50%; max-width: min(92vw, 42rem); padding: .8rem 1rem; position: fixed; transform: translateX(-50%); width: max-content; z-index: 55; }
-.sf-compare-tray p { font-size: var(--text-sm); margin: 0; }
-.sf-compare-tray-actions { align-items: center; display: flex; gap: .75rem; }
-.sf-compare-tray .button { min-height: var(--control-h-sm); padding: 0 1rem; }
-.sf-compare-table-wrap { margin-top: 1.5rem; overflow-x: auto; }
-.sf-compare-table { border-collapse: collapse; min-width: 44rem; width: 100%; }
-.sf-compare-table th, .sf-compare-table td { border-bottom: 1px solid var(--line); padding: .85rem; text-align: left; vertical-align: top; }
-.sf-compare-table thead th { min-width: 11rem; }
-.sf-compare-table tbody th { color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; width: 10rem; }
-.sf-compare-card { display: flex; flex-direction: column; gap: .4rem; }
-.sf-compare-card img { aspect-ratio: 4 / 5; background: var(--surface-alt); object-fit: contain; width: 100%; }
-.sf-compare-card span { font-weight: 600; }
-.sf-compare-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
 @media (max-width: 640px) {
-  .sf-compare-tray { bottom: calc(.75rem + var(--safe-bottom)); width: calc(100% - 1.5rem); }
   .mobile-add { flex-direction: column; }
   .mobile-add form { flex-wrap: wrap; }
+}
+
+/* --- PLP toolbar and true list view --------------------------------------- */
+.sf-plp-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; }
+.sf-view-switch { border: 1px solid var(--line); border-radius: 999px; display: inline-flex; padding: .15rem; }
+.sf-view-button { background: transparent; border: 0; border-radius: 999px; color: var(--muted); cursor: pointer; font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; min-height: 2rem; padding: 0 .75rem; text-transform: uppercase; }
+.sf-view-button.is-active { background: var(--ink); color: var(--surface); }
+.results-per-page { align-items: center; display: inline-flex; font-size: var(--text-xs); gap: .4rem; letter-spacing: .06em; text-transform: uppercase; }
+.results-per-page select { border-radius: 999px; font-size: var(--text-xs); min-height: 2rem; width: auto; }
+.product-grid[data-list-layout="list"] { grid-template-columns: minmax(0, 1fr); }
+.product-grid[data-list-layout="list"] > .product-card { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); }
+.product-grid[data-list-layout="list"] > .product-card .product-link { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); grid-column: 1 / -1; }
+.product-grid[data-list-layout="list"] > .product-card .product-image { aspect-ratio: 1 / 1; padding-top: 0; }
+.product-grid[data-list-layout="list"] > .product-card .product-meta { align-self: start; border-top: 0; }
+.product-grid[data-list-layout="list"] > .product-card .product-actions { align-self: end; grid-column: 2; padding: 0 1.15rem 1.15rem; }
+@media (max-width: 640px) {
+  .sf-plp-toolbar { width: 100%; }
+  .product-grid[data-list-layout="list"] > .product-card,
+  .product-grid[data-list-layout="list"] > .product-card .product-link { display: flex; flex-direction: column; }
+  .product-grid[data-list-layout="list"] > .product-card .product-actions { grid-column: auto; }
 }

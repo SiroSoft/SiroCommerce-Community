@@ -24,6 +24,14 @@ describe("catalog controls", () => {
     expect(remove).toHaveAttribute("href", "?q=linen");
   });
 
+  it("exposes grid/list and per-page controls", () => {
+    const { container } = render(<CatalogControls initialProducts={[products[0]!]} total={12} query={{ search: "", page: 1, perPage: 4 }} />);
+    expect(screen.getByRole("group", { name: "Product view" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Products per page" })).toHaveValue("4");
+    fireEvent.click(screen.getByRole("button", { name: "List" }));
+    expect(container.querySelector(".product-grid")).toHaveAttribute("data-list-layout", "list");
+  });
+
   it("renders numbered pagination with the current page marked and bounded next link", () => {
     render(<CatalogControls initialProducts={products.slice(0, 4)} total={10} query={{ search: "", page: 2, perPage: 4 }} />);
     expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute("href", "?page=1");

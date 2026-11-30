@@ -20,10 +20,17 @@ use App\Support\Mailer;
  * Only built-in templates can be registered today; a custom template body
  * is out of scope for batch 1 (batch-1 plugins use `abandoned_cart` and
  * `welcome`; batch-2 Wave-0 adds the `review_request` template (C6) and the
- * four `preorder_*` templates below). Registering an unknown template key
+ * four `preorder_*` templates below; batch-3 Wave-0 adds `gift_card_delivery`
+ * (C3) and the four `gdpr_*` templates below). Registering an unknown template key
  * fails fast. The `siro/review-requests` plugin binds its
  * `review-requests.due` event to `review_request` in boot(); `coupon_note`
  * is the optional Pro disclosure sentence (empty for Free sends).
+ * The `siro/gift-cards` plugin binds `gift-cards.issued` / `gift-cards.resent`
+ * to `gift_card_delivery` in boot(); the `siro/gdpr-requests` plugin binds
+ * `gdpr-requests.received` / `verify` / `export-ready` / `closed` to the four
+ * `gdpr_*` templates in boot(). No default bindings are registered here for
+ * those events — the plugins own their bindings, as the preorder default
+ * bindings above own theirs only because the lane emits core events.
  */
 final class MailTemplateRegistry
 {
@@ -87,6 +94,13 @@ final class MailTemplateRegistry
             'preorder_date_changed' => self::renderPreorderDateChanged($variables),
             'preorder_ready' => self::renderPreorderReady($variables),
             'preorder_cancelled' => self::renderPreorderCancelled($variables),
+            // Batch 3 Wave-0 W0-G3/W0-G4: gift-card delivery + GDPR request
+            // notifications. Bodies are text-only, no marketing content.
+            'gift_card_delivery' => self::renderGiftCardDelivery($variables),
+            'gdpr_request_received' => self::renderGdprRequestReceived($variables),
+            'gdpr_identity_verify' => self::renderGdprIdentityVerify($variables),
+            'gdpr_export_ready' => self::renderGdprExportReady($variables),
+            'gdpr_request_closed' => self::renderGdprRequestClosed($variables),
             default => throw new \InvalidArgumentException('Unknown mail template: ' . $templateKey),
         };
     }
@@ -138,6 +152,18 @@ final class MailTemplateRegistry
         self::$bindings['preorder.date_changed'] = ['template' => 'preorder_date_changed', 'variables' => ['customer_name', 'product_name', 'old_date', 'new_date', 'order_number', 'order_url']];
         self::$bindings['preorder.ready'] = ['template' => 'preorder_ready', 'variables' => ['customer_name', 'product_name', 'order_number', 'order_url']];
         self::$bindings['preorder.cancelled'] = ['template' => 'preorder_cancelled', 'variables' => ['customer_name', 'product_name', 'cancel_reason', 'order_number', 'order_url']];
+        // Batch 3 Wave-0 W0-G3 (SPEC-gift-cards §6.1) + W0-G4
+        // (SPEC-gdpr-requests §7.1): five new built-in templates. Variable
+        // lists are the specs' verbatim lists. Registry goes 7 → 12.
+        // No default event bindings here: the gift-cards plugin binds
+        // `gift-cards.issued` / `gift-cards.resent` and the gdpr-requests
+        // plugin binds `gdpr-requests.received` / `verify` / `export-ready` /
+        // `closed` in their own boot(), same call shape as batch 1.
+        self::$templates['gift_card_delivery'] = ['variables' => ['recipient_name', 'sender_name', 'code', 'amount_minor', 'currency', 'message', 'redeem_url', 'expires_at']];
+        self::$templates['gdpr_request_received'] = ['variables' => ['customer_name', 'request_type', 'request_id', 'due_date', 'manage_url']];
+        self::$templates['gdpr_identity_verify'] = ['variables' => ['customer_name', 'verify_url', 'expires_at']];
+        self::$templates['gdpr_export_ready'] = ['variables' => ['customer_name', 'download_url', 'expires_at', 'request_id']];
+        self::$templates['gdpr_request_closed'] = ['variables' => ['customer_name', 'request_type', 'outcome', 'reason', 'request_id']];
     }
 
     /**
@@ -301,6 +327,149 @@ final class MailTemplateRegistry
         if ($url !== '') $body .= "\nYou can follow your order here: " . $url . "\n";
         $body .= "\nThanks for shopping with SiroCommerce.";
         return ['subject' => 'Your pre-order was cancelled' . ($product !== '' ? ': ' . $product : ''), 'body' => $body];
+    }
+
+    /**
+     * Batch 3 Wave-0 W0-G3 (SPEC-gift-cards §6.1): gift-card delivery.
+     * Text-only, transactional fulfilment of a paid order — no marketing
+     * content whatsoever (no upsell, no newsletter signup, no coupon);
+     * the transactional classification in SPEC-gift-cards §7 depends on it.
+     * The code and the redeem URL each go on their own line (bare values,
+     * no HTML anchor), the amount is formatted from amount_minor + currency,
+     * and the message is reproduced verbatim as plain text.
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, body: string}
+     */
+    private static function renderGiftCardDelivery(array $variables): array
+    {
+        $name = self::text($variables, 'recipient_name', 'there');
+        $sender = self::text($variables, 'sender_name', '');
+        $code = self::text($variables, 'code', '');
+        $amount = self::formatAmount($variables['amount_minor'] ?? null, self::text($variables, 'currency', ''));
+        $message = self::text($variables, 'message', '');
+        $url = self::text($variables, 'redeem_url', '');
+        $expires = self::text($variables, 'expires_at', '');
+        $body = 'Hi ' . $name . ",\n\n";
+        $body .= $sender !== '' ? 'A gift from ' . $sender . ".\n" : "You have received a gift card.\n";
+        $body .= 'Your gift card code is:' . "\n" . $code . "\n";
+        $body .= 'Amount: ' . $amount . ".\n";
+        if ($message !== '') $body .= "\n" . $message . "\n";
+        $body .= $expires !== '' ? "\nExpires: " . $expires . ".\n" : "\nThis gift card does not expire.\n";
+        if ($url !== '') $body .= "\nRedeem it here:\n" . $url . "\n";
+        $body .= "\nOr open checkout and enter the code in the gift-code field.\n";
+        $body .= "\nThanks for shopping with SiroCommerce.";
+        return ['subject' => "You've received a gift card — " . $amount, 'body' => $body];
+    }
+
+    /**
+     * Batch 3 Wave-0 W0-G4 (SPEC-gdpr-requests §7.1): GDPR receipt.
+     * Text-only. The subject contains the request type; the manage URL goes
+     * on its own line when present (empty for guests).
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, body: string}
+     */
+    private static function renderGdprRequestReceived(array $variables): array
+    {
+        $name = self::text($variables, 'customer_name', 'there');
+        $type = self::text($variables, 'request_type', 'data request');
+        $requestId = self::text($variables, 'request_id', '');
+        $due = self::text($variables, 'due_date', '');
+        $url = self::text($variables, 'manage_url', '');
+        $body = 'Hi ' . $name . ",\n\n";
+        $body .= 'We have received your data request (' . $type . ").\n";
+        if ($requestId !== '') $body .= 'Request ID: ' . $requestId . ".\n";
+        if ($due !== '') $body .= 'We will respond by: ' . $due . ".\n";
+        if ($url !== '') $body .= "\nManage your request here:\n" . $url . "\n";
+        $body .= "\nThanks for contacting SiroCommerce.";
+        return ['subject' => 'Your data request has been received — ' . $type, 'body' => $body];
+    }
+
+    /**
+     * Batch 3 Wave-0 W0-G4 (SPEC-gdpr-requests §7.1): guest identity
+     * verification. Text-only; the verify URL goes on its own line (bare
+     * URL, no HTML anchor). No request_type variable exists for this
+     * template, so the subject names the data request in general.
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, body: string}
+     */
+    private static function renderGdprIdentityVerify(array $variables): array
+    {
+        $name = self::text($variables, 'customer_name', 'there');
+        $url = self::text($variables, 'verify_url', '');
+        $expires = self::text($variables, 'expires_at', '');
+        $body = 'Hi ' . $name . ",\n\n";
+        $body .= "To confirm your data request, please verify your email address.\n";
+        if ($url !== '') $body .= "\nVerify your request here:\n" . $url . "\n";
+        if ($expires !== '') $body .= "\nThis link expires on " . $expires . ".\n";
+        $body .= "\nIf you did not make this request, you can ignore this email.";
+        return ['subject' => 'Verify your data request', 'body' => $body];
+    }
+
+    /**
+     * Batch 3 Wave-0 W0-G4 (SPEC-gdpr-requests §7.1): export download link.
+     * Text-only. The subject contains the request id; the body states the
+     * 7-day download expiry and the download URL goes on its own line.
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, body: string}
+     */
+    private static function renderGdprExportReady(array $variables): array
+    {
+        $name = self::text($variables, 'customer_name', 'there');
+        $url = self::text($variables, 'download_url', '');
+        $expires = self::text($variables, 'expires_at', '');
+        $requestId = self::text($variables, 'request_id', '');
+        $body = 'Hi ' . $name . ",\n\n";
+        $body .= "Your personal data export is ready to download.\n";
+        if ($requestId !== '') $body .= 'Request ID: ' . $requestId . ".\n";
+        if ($url !== '') $body .= "\nDownload your export here:\n" . $url . "\n";
+        $body .= "\nDownload links are available for 7 days.";
+        if ($expires !== '') $body .= ' This link expires on ' . $expires . '.';
+        $body .= "\n";
+        $body .= "\nThanks for contacting SiroCommerce.";
+        return ['subject' => 'Your data request — export ready' . ($requestId !== '' ? ' (' . $requestId . ')' : ''), 'body' => $body];
+    }
+
+    /**
+     * Batch 3 Wave-0 W0-G4 (SPEC-gdpr-requests §7.1): terminal notice.
+     * Text-only. The subject contains the request type; `outcome` is one
+     * of fulfilled / rejected / cancelled / blocked / expired and `reason`
+     * is the admin's reason (empty for fulfilled).
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, body: string}
+     */
+    private static function renderGdprRequestClosed(array $variables): array
+    {
+        $name = self::text($variables, 'customer_name', 'there');
+        $type = self::text($variables, 'request_type', 'data request');
+        $outcome = self::text($variables, 'outcome', 'closed');
+        $reason = self::text($variables, 'reason', '');
+        $requestId = self::text($variables, 'request_id', '');
+        $body = 'Hi ' . $name . ",\n\n";
+        $body .= 'Your data request (' . $type . ') is now ' . $outcome . ".\n";
+        if ($requestId !== '') $body .= 'Request ID: ' . $requestId . ".\n";
+        if ($reason !== '') $body .= 'Reason: ' . $reason . ".\n";
+        $body .= "\nThanks for contacting SiroCommerce.";
+        return ['subject' => 'Your data request — ' . $type . ' ' . $outcome, 'body' => $body];
+    }
+
+    /**
+     * Format a minor-unit amount with its currency for a text-only email.
+     * Zero-decimal currencies (VND, JPY, KRW, ...) take no fraction digits;
+     * all others use two. Falls back to the raw value when the amount is
+     * not numeric.
+     */
+    private static function formatAmount(mixed $minor, string $currency): string
+    {
+        if (!is_numeric($minor)) {
+            if (is_string($minor) && trim($minor) !== '') return $currency !== '' ? trim($minor) . ' ' . $currency : trim($minor);
+            return $currency;
+        }
+        $minorInt = (int) $minor;
+        $zeroDecimal = in_array(strtoupper($currency), ['VND', 'JPY', 'KRW', 'CLP', 'ISK', 'UGX', 'XAF', 'XOF', 'XPF'], true);
+        $formatted = $zeroDecimal
+            ? number_format($minorInt, 0, '.', ',')
+            : number_format($minorInt / 100, 2, '.', ',');
+        return $currency !== '' ? $formatted . ' ' . $currency : $formatted;
     }
 
     /**

@@ -81,13 +81,15 @@ final class DashboardBiService
 
     /**
      * @param list<array<string, mixed>> $blocks
+     * @param list<array<string, mixed>> $previousBlocks
      * @return list<array<string, mixed>>
      */
     private function compareSales(array $blocks, array $previousBlocks): array
     {
+        /** @var array<string, array<string, mixed>> $previousByCurrency */
         $previousByCurrency = [];
         foreach ($previousBlocks as $block) {
-            if (is_array($block) && is_string($block['currency'] ?? null)) {
+            if (is_string($block['currency'] ?? null)) {
                 $previousByCurrency[strtoupper($block['currency'])] = $block;
             }
         }
@@ -97,15 +99,16 @@ final class DashboardBiService
     /**
      * @param array<string, mixed> $block
      * @param list<array<string, mixed>> $previousBlocks
-     * @param array<string, mixed>|null $previousByCurrency
+     * @param array<string, array<string, mixed>>|null $previousByCurrency
      * @return array<string, mixed>
      */
     private function withComparison(array $block, array $previousBlocks, ?array $previousByCurrency = null): array
     {
         if ($previousByCurrency === null) {
+            /** @var array<string, array<string, mixed>> $previousByCurrency */
             $previousByCurrency = [];
             foreach ($previousBlocks as $previous) {
-                if (is_array($previous) && is_string($previous['currency'] ?? null)) {
+                if (is_string($previous['currency'] ?? null)) {
                     $previousByCurrency[strtoupper($previous['currency'])] = $previous;
                 }
             }

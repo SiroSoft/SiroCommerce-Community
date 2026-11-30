@@ -8,7 +8,6 @@ import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import { CARD_IMAGE_SIZES, CARD_IMAGE_WIDTHS, srcSetFor, type ImageSources } from "@/lib/product-image";
 import { WishlistButton } from "./WishlistButton";
-import { CompareButton } from "./CompareButton";
 import { Slot } from "@/slots";
 import { useThemeProductImage } from "@/theme/ThemeMediaContext";
 import { trackStorefrontEvent } from "@/services/storefront-events";
@@ -111,7 +110,7 @@ export function ProductCard({ product, priority = false, recommendationId, recom
     </Link>
     <div className="product-actions">
       <WishlistButton product={product} />
-      <CompareButton product={product} compact />
+      <Slot name="product-card.actions" data={{ productId: product.id, productSlug: product.slug }} />
       {eligible && quickVariant && <form method="post" action="/cart/add" onSubmit={quickAdd}><input type="hidden" name="product_id" value={quickVariant} /><input type="hidden" name="quantity" value="1" /><button className={adding ? "button product-add sf-quick-add is-loading" : "button product-add sf-quick-add"} type="submit" aria-busy={adding} disabled={adding} aria-label={fill(copy.product.quickAddLabel, { name: product.name })}>{adding ? copy.product.addingToBag : copy.product.quickAdd}</button></form>}
       {eligible && !quickVariant && <form method="post" action="/cart/add" onSubmit={() => setAdding(true)}><input type="hidden" name="product_id" value={product.id} /><button className={adding ? "button product-add is-loading" : "button product-add"} type="submit" aria-busy={adding} disabled={adding} aria-label={copy.product.addToCartLabel}>{adding ? copy.product.addingToBag : copy.product.addToCart}</button></form>}
     </div>

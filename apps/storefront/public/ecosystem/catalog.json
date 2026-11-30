@@ -126,6 +126,27 @@
             ]
         },
         {
+            "id": "siro/cart-estimator",
+            "type": "plugin",
+            "name": "Cart Estimator",
+            "description": "Shipping-method quotes plus estimated tax and totals on the cart page, via the core shipping-estimate and cart-quote endpoints. Display-only: it never changes a price. No coupon field \u2014 the coupon field already lives in the one-page checkout (see G14).",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: destination form on the cart page, per-variant shipping-estimate calls (cap 5, union by code) + cart-wide quote for totals, shipping from the estimate endpoint, tax from the quote when it moves with the destination, estimate-is-not-a-quote disclosure, signed-in prefill from the first saved address. Estimate-only \u2014 no coupon field (G14).",
+            "published_at": "2026-11-29",
+            "tags": [
+                "cart",
+                "shipping",
+                "tax"
+            ]
+        },
+        {
             "id": "siro/contact-widget",
             "type": "plugin",
             "name": "Contact Widget",
@@ -246,6 +267,70 @@
             ]
         },
         {
+            "id": "siro/gdpr-requests",
+            "type": "plugin",
+            "name": "GDPR Data Requests",
+            "description": "Lets shoppers request a copy of their personal data, a correction, or account deletion \u2014 signed-in from my-account or as a guest by verified email \u2014 with admin review, a 30-day SLA and a mandatory erasure dry-run preview.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: export / erasure / rectification request workflow with guest email verification, admin review, dry-run erasure preview, gift-credit and legal-hold blocks, 30-day SLA and due-scan sweeps.",
+            "published_at": "2026-11-29",
+            "tags": [
+                "compliance",
+                "privacy",
+                "gdpr"
+            ]
+        },
+        {
+            "id": "siro/gift-cards",
+            "type": "plugin",
+            "name": "Gift Card Purchase",
+            "description": "Let shoppers buy gift cards: pick a denomination, name a recipient, pay normally, and the recipient gets a gift-credit code by email. Issues through the core gift-credit engine \u2014 this plugin owns no balance.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: virtual product + variant-per-denomination, recipient capture on the PDP, issue on payment capture exactly once, immediate email delivery, my-account masked codes, velocity/amount fraud rules, refund-void rules.",
+            "published_at": "2026-11-29",
+            "tags": [
+                "gift-cards",
+                "pdp",
+                "cart",
+                "checkout"
+            ]
+        },
+        {
+            "id": "siro/gift-cards-pro",
+            "type": "plugin",
+            "name": "Gift Cards Pro",
+            "description": "Scheduled gift-card delivery, printable cards, bulk / corporate delivery of admin-issued codes, branded designs and gift-card reporting. Requires siro/gift-cards.",
+            "vendor": "Siro",
+            "edition": "pro",
+            "status": "planned",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: scheduled delivery, printable cards with branded designs, bulk delivery of admin-issued codes, gift-card reporting.",
+            "published_at": "2026-11-29",
+            "tags": [
+                "gift-cards",
+                "pdp",
+                "corporate"
+            ]
+        },
+        {
             "id": "siro/license-portal",
             "type": "plugin",
             "name": "License Portal",
@@ -325,6 +410,26 @@
                 "preorder",
                 "pdp",
                 "cart"
+            ]
+        },
+        {
+            "id": "siro/product-compare",
+            "type": "plugin",
+            "name": "Product Compare",
+            "description": "Guest-capable product comparison: add up to 4 products from cards and the PDP, compare them attribute by attribute in a modal. The compare list lives in the shopper's browser; no account needed.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: guest-capable compare up to 4 products, card + PDP toggles, footer tray, attribute-by-attribute modal with difference highlighting, localStorage-only list.",
+            "published_at": "2026-11-29",
+            "tags": [
+                "pdp",
+                "discovery"
             ]
         },
         {
@@ -587,6 +692,27 @@
             "published_at": "2026-11-24",
             "tags": [
                 "retail"
+            ]
+        },
+        {
+            "id": "siro/wishlist-sharing",
+            "type": "plugin",
+            "name": "Wishlist Sharing",
+            "description": "Let signed-in shoppers share their wishlist with a private link: a read-only shared view anyone can open, with add-all-to-cart. No emails; the link can be revoked or regenerated at any time.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial release: signed-in-only wishlist sharing, opt-in link-only visibility, hash-stored 256-bit token with revoke/regenerate, footer-slot shared view with per-line add-to-cart and add-all, optional message and expiry, admin overview and shares table.",
+            "published_at": "2026-11-29",
+            "tags": [
+                "wishlist",
+                "sharing",
+                "growth"
             ]
         }
     ]

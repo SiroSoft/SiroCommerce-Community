@@ -31,6 +31,33 @@ function rawLineVariantIds(snapshot: CartSnapshot | undefined): string[] {
   return ids;
 }
 
+/**
+ * Per-line quantities keyed by variant id, from the raw cart lines.
+ *
+ * DEV-1 (lane C4, cart-estimator): the cart-id cookie is HttpOnly
+ * (`lib/cart-server.ts` sets `siro_cart_id` with `httpOnly: true`), so a
+ * client slot component cannot read the cart id — or the cart lines — from
+ * `document.cookie`, and the slot data carries variant ids without
+ * quantities. The page therefore passes the cart id + quantities through
+ * the slot data. The cart TOKEN cookie is not HttpOnly, so the quote call
+ * still replays `x-cart-token` from cookies.
+ */
+function lineQuantities(snapshot: CartSnapshot | undefined): Record<string, number> {
+  const raw = snapshot?.raw as { lines?: unknown } | undefined;
+  const lines = Array.isArray(raw?.lines) ? raw.lines : [];
+  const out: Record<string, number> = {};
+  for (const entry of lines) {
+    if (!entry || typeof entry !== "object") continue;
+    const record = entry as Record<string, unknown>;
+    const variantId = record.variant_id;
+    const qty = record.qty;
+    if (typeof variantId === "string" && variantId !== "" && typeof qty === "number" && Number.isSafeInteger(qty) && qty >= 1) {
+      out[variantId] = qty;
+    }
+  }
+  return out;
+}
+
 async function CartCrossSell({ exclude }: { exclude: string[] }) {
   const locale = await requestLocale();
   const scope = await requestScope();
@@ -64,7 +91,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
   return <>
     <section className="page-intro"><p className="eyebrow">{copy.cartPageEyebrow}</p><h1>{copy.cartPageTitle}</h1><p>{copy.cartPageCopy}</p></section>
     <PurchaseFlow initialStep="cart" initialCart={snapshot ? toDisplayCart(snapshot) : undefined} flash={notice} quoteMode={config.purchase.quoteMode} onePage />
-    <Slot name="cart" data={{ lineVariantIds: rawLineVariantIds(snapshot), lineProductIds: lines.map((line) => line.productId) }} />
+    <Slot name="cart" data={{ lineVariantIds: rawLineVariantIds(snapshot), lineProductIds: lines.map((line) => line.productId), cartId: snapshot?.cartId, lineQuantities: lineQuantities(snapshot), cartSubtotalMinor: snapshot?.subtotalMinor, currency: snapshot?.currency }} />
     {lines.length === 0 && <section className="sf-cart-empty-cta" aria-label={copy.continueShopping}><Link className="button" href="/search">{copy.continueShopping}</Link></section>}
     <Suspense fallback={null}><CartCrossSell exclude={lines.map((line) => line.productId)} /></Suspense>
   </>;

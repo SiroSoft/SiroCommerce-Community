@@ -408,7 +408,13 @@ function parseAttributes(value: unknown): Product["attributes"] | undefined {
   const parsed = value.flatMap((item) => {
     if (!item || typeof item !== "object") return [];
     const record = item as Record<string, unknown>;
-    const name = typeof record.name === "string" ? record.name.trim() : "";
+    // The product API returns raw `product_attributes` rows, which carry
+    // `code` (not `name`). Fall back to `code` so PDP specs and the
+    // compare modal actually receive attributes; `name` still wins when
+    // present (C1 live-verification find, 29 Nov 2026).
+    const name = typeof record.name === "string" && record.name.trim() !== ""
+      ? record.name.trim()
+      : typeof record.code === "string" ? record.code.trim() : "";
     const valueText = typeof record.value === "string" ? record.value.trim() : "";
     return name !== "" && valueText !== "" ? [{ name, value: valueText }] : [];
   });

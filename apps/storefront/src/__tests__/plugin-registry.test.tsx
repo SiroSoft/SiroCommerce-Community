@@ -4,8 +4,23 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getSlotRegistry, resetSlotRegistry } from "@/slots";
 import { PLUGIN_SLOT_REGISTRY } from "@/plugins/registry";
+import { GIFT_CARDS_PRO_AVAILABLE } from "@/plugins/gift-cards-pro/register";
 import { registerAllPluginSlots } from "@/plugins/SlotPluginBootstrap";
 import { registerLoyaltyPoints } from "@/plugins/loyalty-points/register";
+import { registerProductCompare } from "@/plugins/product-compare/register";
+
+/**
+ * B1: in trees without the Pro storefront module (Community mirror) the
+ * Pro entry is absent from the registry by design, so the expected slot
+ * contents drop the `siro/gift-cards-pro` rows there. In trees that ship
+ * Pro this is the identity function and the expectations are unchanged.
+ */
+function withoutProRows<T extends { id: string }>(rows: readonly T[]): T[] {
+  return GIFT_CARDS_PRO_AVAILABLE
+    ? [...rows]
+    : rows.filter((row) => row.id !== "siro/gift-cards-pro");
+}
+import { registerWishlistSharing } from "@/plugins/wishlist-sharing/register";
 
 /**
  * PLAN §2.2: the storefront slot registry is data-driven from the backend
@@ -94,7 +109,7 @@ describe("plugin slot registry (PLAN §2.2)", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("registerAllPluginSlots registers the six legacy plugins unchanged", () => {
+  it("registerAllPluginSlots registers the legacy plugins plus gift cards in the intended order (X-06)", () => {
     resetSlotRegistry();
     registerAllPluginSlots();
     const registry = getSlotRegistry();
@@ -104,21 +119,39 @@ describe("plugin slot registry (PLAN §2.2)", () => {
         priority: item.priority,
       }));
     expect(bySlot("cart")).toEqual([
+      { id: "siro/cart-estimator", priority: 100 },
       { id: "siro/free-shipping-banner", priority: 100 },
+      { id: "siro/gift-cards", priority: 100 },
       { id: "siro/loyalty-points", priority: 100 },
       { id: "siro/preorder-sales", priority: 100 },
       { id: "siro/frequently-bought-together", priority: 110 },
     ]);
-    expect(bySlot("pdp.below-atc")).toEqual([
-      { id: "siro/preorder-sales", priority: 100 },
-      { id: "siro/sticky-add-to-cart", priority: 100 },
-      { id: "siro/loyalty-points", priority: 120 },
-    ]);
-    expect(bySlot("my-account")).toEqual([
+    expect(bySlot("pdp.below-atc")).toEqual(
+      withoutProRows([
+        { id: "siro/gift-cards", priority: 100 },
+        { id: "siro/gift-cards-pro", priority: 100 },
+        { id: "siro/preorder-sales", priority: 100 },
+        { id: "siro/product-compare", priority: 100 },
+        { id: "siro/sticky-add-to-cart", priority: 100 },
+        { id: "siro/loyalty-points", priority: 120 },
+      ]),
+    );
+    expect(bySlot("checkout")).toEqual([
+      { id: "siro/gift-cards", priority: 100 },
       { id: "siro/loyalty-points", priority: 100 },
-      { id: "siro/preorder-sales", priority: 100 },
     ]);
+    expect(bySlot("my-account")).toEqual(
+      withoutProRows([
+        { id: "siro/gdpr-requests", priority: 100 },
+        { id: "siro/gift-cards", priority: 100 },
+        { id: "siro/gift-cards-pro", priority: 100 },
+        { id: "siro/loyalty-points", priority: 100 },
+        { id: "siro/preorder-sales", priority: 100 },
+        { id: "siro/wishlist-sharing", priority: 100 },
+      ]),
+    );
     expect(bySlot("order-status")).toEqual([
+      { id: "siro/gift-cards", priority: 100 },
       { id: "siro/loyalty-points", priority: 100 },
       { id: "siro/preorder-sales", priority: 100 },
     ]);
@@ -132,7 +165,24 @@ describe("plugin slot registry (PLAN §2.2)", () => {
       { id: "siro/contact-widget", priority: 90 },
       { id: "siro/email-capture-popup", priority: 95 },
       { id: "siro/recently-viewed", priority: 100 },
+      { id: "siro/wishlist-sharing", priority: 100 },
+      { id: "siro/gdpr-requests", priority: 105 },
+      { id: "siro/product-compare", priority: 110 },
     ]);
+  });
+
+  it("registerProductCompare registers all three compare slots", () => {
+    resetSlotRegistry();
+    registerProductCompare();
+    const registry = getSlotRegistry();
+    const bySlot = (slot: string) =>
+      (registry[slot as keyof typeof registry] ?? []).map((item) => ({
+        id: item.id,
+        priority: item.priority,
+      }));
+    expect(bySlot("footer")).toEqual([{ id: "siro/product-compare", priority: 110 }]);
+    expect(bySlot("product-card.actions")).toEqual([{ id: "siro/product-compare", priority: 100 }]);
+    expect(bySlot("pdp.below-atc")).toEqual([{ id: "siro/product-compare", priority: 100 }]);
   });
 
   it("registerLoyaltyPoints registers all five loyalty slots", () => {
@@ -149,5 +199,51 @@ describe("plugin slot registry (PLAN §2.2)", () => {
     expect(bySlot("cart")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
     expect(bySlot("checkout")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
     expect(bySlot("order-status")).toEqual([{ id: "siro/loyalty-points", priority: 100 }]);
+  });
+
+  it("registerGiftCards registers all five gift-card slots", async () => {
+    const { registerGiftCards } = await import("@/plugins/gift-cards/register");
+    resetSlotRegistry();
+    registerGiftCards();
+    const registry = getSlotRegistry();
+    const bySlot = (slot: string) =>
+      (registry[slot as keyof typeof registry] ?? []).map((item) => ({
+        id: item.id,
+        priority: item.priority,
+      }));
+    expect(bySlot("pdp.below-atc")).toEqual([{ id: "siro/gift-cards", priority: 100 }]);
+    expect(bySlot("cart")).toEqual([{ id: "siro/gift-cards", priority: 100 }]);
+    expect(bySlot("checkout")).toEqual([{ id: "siro/gift-cards", priority: 100 }]);
+    expect(bySlot("my-account")).toEqual([{ id: "siro/gift-cards", priority: 100 }]);
+    expect(bySlot("order-status")).toEqual([{ id: "siro/gift-cards", priority: 100 }]);
+  });
+
+  // B1: asserts the real Pro module; skipped in trees without it
+  // (Community mirror), where the fallback registers nothing.
+  it.skipIf(!GIFT_CARDS_PRO_AVAILABLE)("registerGiftCardsPro registers both Pro slots", async () => {
+    const { registerGiftCardsPro } = await import("@/plugins/gift-cards-pro/register");
+    resetSlotRegistry();
+    registerGiftCardsPro();
+    const registry = getSlotRegistry();
+    const bySlot = (slot: string) =>
+      (registry[slot as keyof typeof registry] ?? []).map((item) => ({
+        id: item.id,
+        priority: item.priority,
+      }));
+    expect(bySlot("pdp.below-atc")).toEqual([{ id: "siro/gift-cards-pro", priority: 100 }]);
+    expect(bySlot("my-account")).toEqual([{ id: "siro/gift-cards-pro", priority: 100 }]);
+  });
+
+  it("registerWishlistSharing registers both the my-account panel and the footer takeover", () => {
+    resetSlotRegistry();
+    registerWishlistSharing();
+    const registry = getSlotRegistry();
+    const bySlot = (slot: string) =>
+      (registry[slot as keyof typeof registry] ?? []).map((item) => ({
+        id: item.id,
+        priority: item.priority,
+      }));
+    expect(bySlot("my-account")).toEqual([{ id: "siro/wishlist-sharing", priority: 100 }]);
+    expect(bySlot("footer")).toEqual([{ id: "siro/wishlist-sharing", priority: 100 }]);
   });
 });

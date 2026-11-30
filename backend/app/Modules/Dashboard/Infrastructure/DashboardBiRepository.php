@@ -17,7 +17,6 @@ use Siro\Core\Database;
 final class DashboardBiRepository implements DashboardBiReader
 {
     private const EXCLUDED_ORDER_STATES = ['cancelled', 'failed'];
-    private const LOW_STOCK_THRESHOLD = 5;
 
     public function sales(string $from, string $to, CommerceScope $scope): array
     {

@@ -325,6 +325,38 @@ describe("generated catalog adapter", () => {
     });
   });
 
+  it("maps code-shaped attributes from the product API (C1 live find)", async () => {
+    const transport = vi.fn(async () => response({
+      success: true,
+      message: "ok",
+      data: {
+        id: "p-lamp-a",
+        name: "Desk Lamp A",
+        slug: "lamp-a",
+        status: "active",
+        price: 450000,
+        currency: "VND",
+        attributes: [
+          { id: "attr-la-1", product_id: "p-lamp-a", code: "Material", value: "Metal", value_type: "string" },
+          { id: "attr-la-2", product_id: "p-lamp-a", code: "Wattage", value: "40W", value_type: "string" },
+          { name: "Color", code: "Colour", value: "White" },
+          { code: "", value: "No code" },
+          { value: "No name or code" },
+        ],
+      },
+      meta: {},
+    }));
+    const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport });
+    await expect(catalog.getProduct("lamp-a")).resolves.toMatchObject({
+      slug: "lamp-a",
+      attributes: [
+        { name: "Material", value: "Metal" },
+        { name: "Wattage", value: "40W" },
+        { name: "Color", value: "White" },
+      ],
+    });
+  });
+
   it("maps the default variant id for a simple product (T-verify-3 fix)", async () => {
     const transport = vi.fn(async () => response({
       success: true,

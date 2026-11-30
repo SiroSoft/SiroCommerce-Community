@@ -2,7 +2,13 @@ import type { CSSProperties } from "react";
 import type { StorefrontTheme } from "./types";
 
 export type ThemeStyle = CSSProperties & Record<`--theme-${string}`, string>;
-const radiusValues = { sharp: ["2px", "4px", "8px"], soft: ["3px", "8px", "16px"], round: ["6px", "14px", "999px"] } as const;
+/* "round" lg was 999px: harmless only while the theme cascade was broken
+   (it never applied). --radius-lg is consumed ONLY by large surfaces —
+   hero, story media, trust band, detail image, empty state, banner cards,
+   USP list — and 999px turns every one of them into an ellipse that clips
+   its content (proven live on fnb's hero). "Round" means generously
+   rounded corners here; pill controls hardcode 999px where they want it. */
+const radiusValues = { sharp: ["2px", "4px", "8px"], soft: ["3px", "8px", "16px"], round: ["6px", "14px", "28px"] } as const;
 
 export function themeCss(theme: StorefrontTheme): ThemeStyle {
   const colors = theme.tokens.colors;

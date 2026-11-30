@@ -55,6 +55,16 @@ describe("storefront theme/config foundation", () => {
     expect(evil.tokens.typography.base_size).toBe(defaultTheme.tokens.typography.base_size);
     expect(themeCss(evil)["--theme-font-display"]).toBeUndefined();
   });
+  it("round radius stays a corner radius, never a pill (T1b)", () => {
+    // The "round" scale used to end in 999px. --radius-lg is consumed only
+    // by large surfaces (hero, story media, trust band, detail image, empty
+    // state, banner cards, USP list) — 999px turned every one of them into
+    // an ellipse that clipped its content (proven live on fnb's hero once
+    // the theme cascade was fixed). Pill controls hardcode 999px themselves.
+    const round = resolveTheme({ key: "round", tokens: { colors: { ink: "#111111", muted: "#222222", paper: "#333333", surface: "#444444", accent: "#555555", accent_dark: "#666666" }, typography: { display: "editorial", body: "system", density: "comfortable" }, shape: { radius: "round", card: "bordered" } } });
+    expect(themeCss(round)["--theme-radius-lg"]).toBe("28px");
+    expect(themeCss(round)["--theme-radius-md"]).toBe("14px");
+  });
   it("resolves the per-store quote mode with a safe fallback", () => {
     expect(getDefaultStorefrontConfig().purchase.quoteMode).toBe("required");
     expect(sanitizeStorefrontConfig({ theme: {}, purchase: { quote_mode: "auto" } }).purchase.quoteMode).toBe("auto");

@@ -30,12 +30,14 @@ describe("deep UX — loading, effects, transitions, a11y", () => {
     await waitFor(() => expect(btn.className).toMatch(/is-loading|aria-busy/));
     expect(btn.getAttribute("aria-busy")).toBeTruthy();
   });
-  it("booking slot picker has radio group, gap-2, capacity and price", () => {
+  it("booking slot picker has radio group, real layout class, capacity and price", () => {
     const booking: Product = { ...product, productType: "booking" };
     const { container } = render(<ProductDecisionPanel product={booking} />);
     const group = container.querySelector('[role="radiogroup"]');
     expect(group).toBeTruthy();
-    expect(group?.className).toMatch(/gap-2/);
+    // C8: was /gap-2/ — a Tailwind token with no rules in this storefront.
+    // The picker now uses the real .booking-slots class (P3).
+    expect(group?.className).toMatch(/booking-slots/);
     const radios = container.querySelectorAll('input[type="radio"][name="booking_slot"]');
     expect(radios.length).toBeGreaterThan(0);
     expect(container.innerHTML).toMatch(/capacity/);

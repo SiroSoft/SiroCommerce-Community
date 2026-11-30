@@ -936,7 +936,9 @@
 .sf-recent-list {
   display: grid;
   gap: var(--space-2);
-  grid-auto-columns: minmax(9rem, 1fr);
+  /* C3: columns were minmax(9rem, 1fr), so a single recently-viewed card
+     stretched to full width and its 4:5 image blew up. Cap the column. */
+  grid-auto-columns: minmax(9rem, 12rem);
   grid-auto-flow: column;
   list-style: none;
   margin: 0;
@@ -1017,10 +1019,12 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  flex-shrink: 0;
   font-size: var(--text-sm);
   min-height: 1.5rem;
   min-width: 1.5rem;
   padding: 0.25rem 0.75rem;
+  white-space: nowrap;
 }
 
 .sf-compare-toggle[aria-pressed="true"] {
@@ -1030,7 +1034,14 @@
 }
 
 .sf-compare-status {
+  flex: 1 1 100%;
   font-size: var(--text-sm);
+}
+
+/* Transient card-action feedback ("Saved", "Added to compare") takes its
+   own line so it never squeezes the actions row again. */
+.sf-wish-status {
+  flex: 1 1 100%;
 }
 
 .sf-compare-tray {
@@ -2305,6 +2316,7 @@
 
 .sf-cart-estimator-error {
   color: var(--danger, #b3261e);
+}
 /* Wishlist Sharing (siro/wishlist-sharing): footer-slot takeover + my-account panel. */
 .sf-wishlist-shared {
   background: var(--surface);
@@ -2402,3 +2414,346 @@
 .sf-wishlist-shared button {
   min-height: 24px;
 }
+
+/* GDPR Data Requests (siro/gdpr-requests): guest modal + account form.
+   The modal shipped with no classes at all, so it rendered as raw inline
+   HTML in the footer flow (all fields on one row, no overlay). These rules
+   reuse the compare-modal overlay pattern: fixed overlay, centered card,
+   stacked form fields. */
+.sf-gdpr-overlay {
+  align-items: center;
+  background: rgb(0 0 0 / 0.55);
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  padding: var(--space-2);
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 80;
+}
+
+.sf-gdpr-modal {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 90dvh;
+  max-width: 32rem;
+  overflow-y: auto;
+  padding: var(--space-3);
+  width: 100%;
+}
+
+.sf-gdpr-modal h2 {
+  margin: 0;
+}
+
+.sf-gdpr-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sf-gdpr-form label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.sf-gdpr-form label input,
+.sf-gdpr-form label select {
+  display: block;
+  margin-top: 0.35rem;
+  width: 100%;
+}
+
+.sf-gdpr-form > p {
+  margin: 0;
+}
+
+.sf-gdpr-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.sf-gdpr-close {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  min-height: 2.25rem;
+  padding: 0.4rem 0.9rem;
+}
+
+.sf-gdpr-footer-link {
+  background: transparent;
+  border: 0;
+  color: var(--on-dark-link);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0;
+  text-align: left;
+}
+
+.sf-gdpr-footer-link:hover {
+  color: var(--on-accent);
+}
+
+.sf-gdpr-row-button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  margin-left: 0.5rem;
+  padding: 0.3rem 0.7rem;
+}
+
+/* Shopper Assistant (siro/shopper-assistant): floating widget.
+   The widget shipped with Tailwind-only classes, but this storefront has
+   no Tailwind — none of its layout classes exist, so it rendered as raw
+   unstyled HTML in normal flow. These rules mirror the compare tray/modal
+   conventions (surface, line, accent, radius, space tokens).
+   Design polish (2026-11-30): the header is an accent-wash band with the
+   brand-mark avatar and a serif title, the close control lives in the
+   header as a round x, Ask is a full-height rust primary, and the idle
+   Ask state is a deliberate wash chip instead of a faded primary. */
+.sf-assistant {
+  align-items: flex-end;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: fixed;
+  right: 1rem;
+  z-index: 50;
+}
+
+.sf-assistant-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--space-3);
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.sf-assistant-head {
+  align-items: center;
+  background: var(--accent-wash);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  display: flex;
+  justify-content: space-between;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+.sf-assistant-brand {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* Rust square with a serif S, mirroring the header .brand-mark. */
+.sf-assistant-avatar {
+  align-items: center;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--on-accent);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font: 400 1.1rem var(--serif);
+  height: 2.3rem;
+  justify-content: center;
+  width: 2.3rem;
+}
+
+.sf-assistant-title {
+  font-family: var(--serif);
+  font-size: var(--text-md);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.sf-assistant-close {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 2rem;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  width: 2rem;
+}
+
+.sf-assistant-close:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.sf-assistant-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sf-assistant-input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  flex: 1;
+  font-size: var(--text-sm);
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+}
+
+.sf-assistant-input:focus {
+  border-color: var(--accent);
+}
+
+.sf-assistant-ask {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+}
+
+/* Idle Ask (empty question) is a deliberate wash chip, not a faded
+   primary: the global button:disabled opacity washes the rust to pale
+   pink over the white panel. Enabled Ask stays full rust via .button. */
+.sf-assistant-ask:disabled {
+  background: var(--accent-wash);
+  border-color: var(--accent-wash);
+  color: var(--accent-dark);
+  opacity: 1;
+}
+
+.sf-assistant-order-toggle {
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 0;
+}
+
+.sf-assistant-order-toggle:hover {
+  text-decoration: underline;
+}
+
+.sf-assistant-order {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.sf-assistant-order-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.sf-assistant-order-label .sf-assistant-input {
+  display: block;
+  margin-top: 0.35rem;
+  width: 100%;
+}
+
+.sf-assistant-note {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.sf-assistant-error {
+  color: var(--danger);
+  font-size: var(--text-xs);
+  margin: 0;
+}
+
+.sf-assistant-reply {
+  background: var(--accent-wash);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+.sf-assistant-muted {
+  color: var(--muted);
+  margin: 0;
+}
+
+.sf-assistant-sources {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-xs);
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sf-assistant-source-link {
+  text-decoration: underline;
+}
+
+.sf-assistant-toggle {
+  box-shadow: var(--shadow-lift);
+}
+
+/* --- Full UI audit, 30 Nov 2026 ------------------------------------------ */
+/* P4: the product Q&A section had no styles at all — name input, question
+   textarea and the ASK A QUESTION button all crammed onto one row, the
+   textarea overlapping its label. Stack the form like every other form. */
+.product-qa { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.5rem; }
+.product-qa-list { display: grid; gap: 1rem; list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.product-qa-list li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .9rem 1rem; }
+.product-qa-question { margin: 0; }
+.product-qa-question strong { font-weight: 600; }
+.product-qa-answer { border-top: 1px solid var(--line); color: var(--muted); margin: .6rem 0 0; padding-top: .6rem; }
+.product-qa-form { display: grid; gap: .9rem; margin-top: 1.25rem; }
+.product-qa-form > .muted { margin: 0; }
+.product-qa-form label { color: var(--muted); display: block; font-size: .76rem; letter-spacing: .035em; }
+.product-qa-form input,
+.product-qa-form textarea { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); display: block; margin-top: .4rem; min-height: 2.75rem; padding: .65rem .75rem; width: 100%; }
+.product-qa-form textarea { min-height: 6rem; resize: vertical; }
+.product-qa-form input:focus,
+.product-qa-form textarea:focus { border-color: var(--accent); }
+.product-qa-form .button { justify-self: start; }
+.product-qa-form .form-notice,
+.product-qa-form .form-error { margin: 0; }
+
+/* C4: the "Your data" footer trigger renders BETWEEN </main> and the dark
+   footer, but its button uses the on-dark link color — faint, nearly
+   invisible text floating above the footer. Give the wrapper the footer's
+   own dark background and padding (and the footer's top margin, so the
+   strip meets the footer seamlessly) and it reads as the footer's first
+   row. The ~ combinator survives other footer-slot content in between. */
+[data-testid="gdpr-footer-link"] { background: var(--ink); margin-top: 4rem; padding: 1.25rem max(var(--gutter), calc((100vw - var(--content-width)) / 2)); }
+[data-testid="gdpr-footer-link"] ~ .site-footer { margin-top: 0; }

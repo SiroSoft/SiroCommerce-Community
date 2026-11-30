@@ -119,6 +119,66 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Theme cascade (T1): ThemeProvider sets --theme-* on a descendant
+   div[data-density], but :root resolved every semantic alias on :root
+   itself, so the theme values never reached the page. Duplicating the
+   alias block here lets var() resolve against the div's own --theme-*
+   values; :root above stays as the fallback for pages without a theme.
+   No hex fallbacks in this block: :root defines every --theme-* default,
+   so inheritance covers missing theme keys — and design-system-css.test.ts
+   forbids hard-coded hex outside :root. */
+div[data-density] {
+  --on-accent: var(--theme-on-accent);
+  --on-dark: var(--theme-on-dark);
+  --on-dark-muted: var(--theme-on-dark-muted);
+  --on-dark-link: var(--theme-on-dark-link);
+  --on-dark-accent: var(--theme-on-dark-accent);
+  --on-dark-line: var(--theme-on-dark-line);
+  --placeholder: var(--theme-placeholder);
+  --form-error-bg: var(--theme-form-error-bg);
+  --form-notice-bg: var(--theme-form-notice-bg);
+  --offline-bg: var(--theme-offline-bg);
+  --shimmer-highlight: var(--theme-shimmer-highlight);
+  --ink: var(--theme-ink);
+  --ink-soft: color-mix(in srgb, var(--ink) 76%, var(--paper));
+  --muted: var(--theme-muted);
+  --paper: var(--theme-paper);
+  --surface: var(--theme-surface);
+  --surface-alt: color-mix(in srgb, var(--ink) 7%, var(--surface));
+  --surface-sunken: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 28%, transparent);
+  --accent: var(--theme-accent);
+  --accent-dark: var(--theme-accent-dark);
+  --accent-wash: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --success: var(--theme-success);
+  --danger: var(--theme-danger);
+  --serif: var(--theme-font-display, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, "Times New Roman", serif);
+  --sans: var(--theme-font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --content-width: var(--theme-content-width, 1380px);
+  --reading-width: var(--theme-reading-width, 760px);
+  --radius-sm: var(--theme-radius-sm, 3px);
+  --radius-md: var(--theme-radius-md, 8px);
+  --radius-lg: var(--theme-radius-lg, 16px);
+  /* Theme base size: the div is display: contents, so its font-size still
+     inherits down to every descendant (rem units stay root-relative). */
+  font-size: var(--theme-font-size, 100%);
+}
+
+/* T1b: atelier-noir's name promises dark, but its tokens are light — give
+   its hero a dark band so the theme reads as "noir" at first glance. The
+   light hero-media card inside keeps the product legible. The double
+   selector is deliberate: `.sf-media-hero-shell .hero` paints the hero
+   with gradients at (0,2,0), which ties a bare [data-theme] rule and wins
+   on later order — the (0,3,0) form beats it. The mesh texture is dimmed
+   on the dark band so the pale headline stays readable. */
+[data-theme="atelier-noir"] .hero,
+[data-theme="atelier-noir"] .sf-media-hero-shell .hero { background: var(--ink); border-color: var(--on-dark-line); color: var(--on-dark); }
+[data-theme="atelier-noir"] .hero .eyebrow { color: var(--on-dark-accent); }
+[data-theme="atelier-noir"] .hero-copy p { color: var(--on-dark-muted); }
+[data-theme="atelier-noir"] .hero .text-link { color: var(--on-dark-link); }
+[data-theme="atelier-noir"] .hero-campaign .hero-mesh { opacity: 0.25; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paper); font-size: max(var(--theme-font-size, 100%), 15px); scroll-behavior: smooth; scrollbar-color: color-mix(in srgb, var(--ink) 34%, var(--paper)) var(--paper); scrollbar-width: thin; }
 body { margin: 0; overflow-x: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: var(--text-base); font-synthesis: none; line-height: var(--leading-loose); }
@@ -219,7 +279,7 @@ p { text-wrap: pretty; }
 .product-meta strong { font-size: .95rem; font-weight: 600; white-space: nowrap; }
 .product-availability { color: var(--success) !important; font-size: var(--text-xs) !important; letter-spacing: .02em; }
 .compare-price { color: var(--muted); font-weight: 400; margin-left: .5rem; }
-.product-actions { align-items: center; border-top: 1px solid var(--line); display: flex; gap: .5rem; justify-content: space-between; margin-top: auto; padding: .8rem 1.15rem 1rem; }
+.product-actions { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-top: auto; padding: .8rem 1.15rem 1rem; }
 .product-actions .wishlist-button { font-size: var(--text-xs); padding: .4rem 0; }
 .product-add { font-size: var(--text-sm); min-height: 2.35rem; padding: .5rem 1.05rem; }
 .product-category { letter-spacing: .04em; text-transform: uppercase; }
@@ -246,6 +306,27 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .review-summary span:first-child, .review-stars { color: var(--accent); letter-spacing: .12em; }
 .decision-section, .bundle-summary, .purchase-controls { border-top: 1px solid var(--line); margin: 1.5rem 0; padding-top: 1.25rem; }
 .decision-section h2, .bundle-summary h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+/* P3: booking slots used to carry the Tailwind classes `grid gap-2`, which
+   have no rules in this storefront (no Tailwind) — every slot crammed onto
+   one wrapping line. Real layout: one card per slot. */
+.booking-slots { display: grid; gap: .5rem; }
+.booking-slot { align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; display: flex; gap: .6rem; padding: .7rem .8rem; }
+.booking-slot:hover { border-color: var(--line-strong); }
+.booking-slot.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.booking-slot input { flex-shrink: 0; margin-top: .2rem; }
+.booking-slot-main { display: grid; gap: .15rem; min-width: 0; }
+.booking-slot-main strong { font-weight: 600; }
+.booking-slot-main .muted { font-size: var(--text-sm); }
+/* C9: the size-guide toggle + table had no styles at all (bare button and
+   unstyled table inside the options section). */
+.sf-size-guide { margin-top: 1rem; }
+.sf-size-guide-toggle { background: transparent; border: 0; color: var(--accent-dark); cursor: pointer; font-size: var(--text-sm); font-weight: 600; letter-spacing: var(--track-mid); padding: 0; text-decoration: underline; text-transform: uppercase; }
+.sf-size-guide-toggle:hover { color: var(--accent); }
+.sf-size-guide-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-top: .75rem; overflow-x: auto; padding: .75rem .9rem; }
+.sf-size-guide-panel table { border-collapse: collapse; font-size: var(--text-sm); width: 100%; }
+.sf-size-guide-panel caption { color: var(--muted); font-size: var(--text-xs); letter-spacing: var(--track-mid); padding-bottom: .5rem; text-align: left; text-transform: uppercase; }
+.sf-size-guide-panel th, .sf-size-guide-panel td { border-top: 1px solid var(--line); padding: .45rem .6rem .45rem 0; text-align: left; vertical-align: top; }
+.sf-size-guide-panel thead th { border-top: 0; color: var(--muted); font-size: var(--text-xs); letter-spacing: var(--track-mid); text-transform: uppercase; }
 .option-control, .purchase-controls > label { display: block; font-size: .76rem; margin: .8rem 0; }
 .option-control select { display: block; margin-top: .4rem; width: 100%; }
 .quantity-control { align-items: center; display: flex; max-width: 10rem; }
@@ -267,6 +348,23 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .purchase-panel input, .purchase-panel select, .buyer-assistant-form input { background: var(--surface); border: 1px solid var(--line); display: block; margin-top: .4rem; max-width: 100%; min-height: 2.75rem; padding: .65rem .75rem; width: 100%; }
 .purchase-panel input:focus, .purchase-panel select:focus, .buyer-assistant-form input:focus { border-color: var(--accent); }
 .purchase-panel input[aria-invalid="true"] { border-color: var(--danger); }
+/* C5: the guest-order lookup (token + email + VIEW GUEST ORDER) had inline
+   labels, so all three controls crammed onto one row. Stack them like the
+   other purchase forms. */
+.account-guest-lookup label { color: var(--muted); display: block; font-size: .76rem; letter-spacing: .035em; margin: 1rem 0; }
+.account-guest-lookup input { background: var(--surface); border: 1px solid var(--line); display: block; margin-top: .4rem; max-width: 100%; min-height: 2.75rem; padding: .65rem .75rem; width: 100%; }
+.account-guest-lookup input:focus { border-color: var(--accent); }
+.account-guest-lookup .button { margin-top: .8rem; }
+/* C11: voucher / gift-code fieldsets had inline "CODE [input]" labels, so
+   the code field and the APPLY button crammed onto one narrow row. Stack
+   them; scoped to .purchase-code-fieldset so the payment radio labels
+   (same panel, same fieldset element) keep their inline layout. The input
+   rule needs the .purchase-panel prefix: `.purchase-panel fieldset input`
+   below sets display: inline / width: auto at (0,1,2), which beats a bare
+   .purchase-code-fieldset selector on equal specificity + later order. */
+.purchase-code-fieldset label { display: block; font-size: var(--text-sm); }
+.purchase-panel .purchase-code-fieldset label input { display: block; margin-top: .4rem; width: 100%; }
+.purchase-code-fieldset .text-button { margin-top: .6rem; }
 .purchase-panel fieldset { border: 1px solid var(--line); margin: 1.5rem 0; min-width: 0; padding: 1rem; }
 .purchase-panel fieldset label { margin: 0; }
 .purchase-panel fieldset input { display: inline; width: auto; }
@@ -328,7 +426,7 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .subscription-consent { display: flex; gap: .65rem; margin-top: 1.25rem; }
 .subscription-consent input { flex: 0 0 auto; margin-top: .2rem; }
 .subscription-detail { background: var(--surface-alt); border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem; }
-.account-unavailable { color: var(--muted); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+.account-unavailable { color: var(--muted); font-size: .82rem; letter-spacing: .01em; }
 .order-list { list-style: none; margin: 0; padding: 0; }
 .order-list li + li { border-top: 1px solid var(--line); }
 .order-row { align-items: center; background: none; border: 0; display: flex; justify-content: space-between; padding: 1rem 0; text-align: left; width: 100%; }
@@ -461,8 +559,15 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
   .detail { display: block; padding-top: 1.5rem; }
   .detail-image { min-height: 430px; }
   .detail-info { padding: 2.5rem 0 1rem; }
-  .mobile-add { background: rgba(245, 245, 240, .94); bottom: 0; display: block; left: 0; padding: .7rem 1.25rem calc(.7rem + var(--safe-bottom)); position: fixed; right: 0; z-index: 5; box-shadow: 0 -10px 28px rgba(30, 36, 32, .1); }
-  .mobile-add .button { width: 100%; }
+  /* P1: the sticky bar lives ONLY in this <=700px query (display: flex +
+     form rules used to sit unconditionally near the end of the file and
+     overrode the base `display: none`, duplicating ADD TO CART / BUY NOW
+     on desktop). P6: right: 4.75rem leaves the fixed Ask toggle its own
+     corner instead of covering BUY NOW; nowrap + text-xs keeps the
+     "ADD TO CART · price" label on one line. */
+  .mobile-add { background: rgba(245, 245, 240, .94); bottom: 0; display: flex; gap: .5rem; left: 0; padding: .7rem 1.25rem calc(.7rem + var(--safe-bottom)); position: fixed; right: 4.75rem; z-index: 5; box-shadow: 0 -10px 28px rgba(30, 36, 32, .1); }
+  .mobile-add form { display: flex; flex: 1; gap: .5rem; }
+  .mobile-add form .button { flex: 1; font-size: var(--text-xs); white-space: nowrap; }
   .main { padding-bottom: calc(8rem + var(--safe-bottom)); }
   .purchase-flow, .account-dashboard { padding-top: 2.5rem; }
   .purchase-panel { padding: 1.25rem; }
@@ -471,8 +576,10 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
   .account-tools, .order-summary { grid-template-columns: 1fr; }
   .subscription-meta { grid-template-columns: repeat(2, 1fr); }
   .order-filters { grid-template-columns: 1fr; }
-  .buyer-assistant-form > div { display: block; }
-  .buyer-assistant-form button { margin-top: .5rem; width: 100%; }
+  /* C12: the <=700px stack rules for the helper pill were dead — the
+     unconditional flex pill below always won. The pill stays a pill on
+     mobile; the input just needs min-width: 0 so it shrinks instead of
+     crowding the SUGGEST button (see the flex rules below). */
   .account-nav { margin: 0 -1.25rem; padding-left: 1.25rem; }
   .footer-links { gap: 2.5rem 1.5rem; margin-top: 2rem; }
   .purchase-primary-action { bottom: calc(.75rem + var(--safe-bottom)); margin-inline: -1.25rem; padding: .75rem 1.25rem; }
@@ -609,8 +716,13 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
   .header-actions { flex: 1 1 100%; flex-wrap: wrap; gap: .45rem; justify-content: flex-start; min-width: 0; padding-right: 3rem; }
   .utility-links { flex: 0 1 auto; gap: .3rem; margin-right: auto; }
   .main { padding-bottom: calc(9rem + var(--safe-bottom)); }
-  .product-meta { display: flex; padding-top: 1rem; }
-  .product-meta strong { display: block; margin-top: 0; }
+  /* P5: on a 161px mobile card the nowrap "$68.00 $82.00" price ran ~57px
+     past the card edge and got clipped. Let the price wrap and drop the
+     struck price to its own line instead. */
+  .product-meta { display: flex; flex-wrap: wrap; padding-top: 1rem; }
+  .product-meta-main { min-width: 0; }
+  .product-meta strong { display: block; margin-top: 0; min-width: 0; white-space: normal; }
+  .product-meta .compare-price { display: block; margin: .15rem 0 0; }
   .product-grid { gap: 1.25rem .8rem; }
   .directory-grid { gap: 1.25rem .8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collection-body { padding: .9rem 1rem 1.1rem; }
@@ -735,7 +847,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .cart-subtotal strong { font-variant-numeric: tabular-nums; }
 .detail-add-form { margin: 0; }
 .detail-add-form .button, .product-actions form .button { width: 100%; }
-.product-actions form { margin: 0; }
+.product-actions form { flex: 0 1 auto; margin: 0; min-width: 9rem; }
 
 /* --- Confirmation and record states --------------------------------------- */
 .purchase-flow[data-step="order-detail"], .purchase-flow[data-step="order-result"] { padding: 2.25rem 0 0; }
@@ -790,6 +902,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 
 .detail { display: block; padding-top: 0; }
 .detail-main { align-items: start; display: grid; gap: clamp(2rem, 4.5vw, 4.5rem); grid-template-columns: minmax(0, 1.06fr) minmax(320px, .94fr); padding-top: 1.5rem; }
+/* P2: the pdp.below-gallery slot (photo reviews) is a direct grid child of
+   .detail-main; without a span it auto-places into column 2 / row 1 and
+   shoves the buybox below the gallery. It must span the full width. */
+.detail-below-gallery { grid-column: 1 / -1; min-width: 0; }
 .detail-gallery { min-width: 0; position: sticky; top: 6.75rem; }
 .detail-gallery figure { margin: 0; }
 .detail-image { aspect-ratio: 4 / 5; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-lg); min-height: 0; overflow: hidden; position: relative; }
@@ -855,9 +971,9 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .buyer-assistant h2 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); margin-bottom: .5rem; }
 .buyer-assistant-copy, .buyer-assistant-note, .buyer-assistant-status { color: var(--muted); font-size: .82rem; }
 .buyer-assistant-form > div { align-items: center; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 999px; display: flex; gap: .4rem; margin-top: .85rem; padding: .3rem .3rem .3rem 1rem; }
-.buyer-assistant-form input { background: transparent; border: 0; border-radius: 0; margin: 0; min-height: var(--control-h); padding: 0; }
+.buyer-assistant-form input { background: transparent; border: 0; border-radius: 0; margin: 0; min-height: var(--control-h); min-width: 0; padding: 0; }
 .buyer-assistant-form input:focus:not(:focus-visible) { outline: none; }
-.buyer-assistant-form button { background: var(--ink); border: 1px solid var(--ink); color: var(--surface); font-size: var(--text-sm); font-weight: 600; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.1rem; text-transform: uppercase; }
+.buyer-assistant-form button { background: var(--ink); border: 1px solid var(--ink); color: var(--surface); flex-shrink: 0; font-size: var(--text-sm); font-weight: 600; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.1rem; text-transform: uppercase; }
 .buyer-assistant-results { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem; }
 .catalog-state { align-items: center; display: grid; gap: .9rem; justify-items: center; margin: 3rem auto 0; max-width: 46rem; text-align: center; }
 .catalog-state h1 { font-size: clamp(1.85rem, 3.6vw, 2.6rem); }
@@ -1111,9 +1227,9 @@ html.ui-has-sticky-bar body { padding-bottom: var(--ui-sticky-bar-height); }
 .detail-add-form { align-items: stretch; display: flex; flex-wrap: wrap; gap: .6rem; }
 .detail-add-form .detail-add { flex: 1 1 12rem; margin-top: 0; }
 .detail-add-form .detail-buy-now { flex: 1 1 9rem; margin-top: 0; }
-.mobile-add { display: flex; gap: .5rem; }
-.mobile-add form { display: flex; flex: 1; gap: .5rem; }
-.mobile-add form .button { flex: 1; }
+/* NOTE: .mobile-add display/form rules live in the <=700px media query
+   above (P1) — they must not exist unconditionally or the bar leaks onto
+   desktop and duplicates the in-flow ADD TO CART / BUY NOW pair. */
 @media (max-width: 640px) {
   .mobile-add { flex-direction: column; }
   .mobile-add form { flex-wrap: wrap; }

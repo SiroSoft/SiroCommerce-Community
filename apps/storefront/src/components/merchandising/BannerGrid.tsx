@@ -13,7 +13,7 @@ export function BannerGrid({ props, locale }: { props?: Record<string, unknown>;
       <p className="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
     </div>
-    <ul className="sf-sec-banner-grid-list" data-count={Math.min(4, Math.max(2, items.length))}>
+    <ul className="sf-sec-banner-grid-list" data-count={Math.min(4, Math.max(1, items.length))}>
       {items.map((item, index) => <li key={`${item.href ?? item.title}-${index}`}>
         <article className={`sf-sec-banner-card${item.image ? " has-media" : ""}`}>
           {item.image && <div className="sf-sec-banner-media">

@@ -113,6 +113,17 @@ describe("shopper assistant widget", () => {
     expect(body).not.toHaveProperty("order_token");
   });
 
+  it("closes from the header button and can be reopened", () => {
+    render(<ShopperAssistant />);
+    openWidget();
+    expect(screen.getByRole("dialog", { name: "Shopping assistant" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close shopping assistant" }));
+    expect(screen.queryByRole("dialog", { name: "Shopping assistant" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open shopping assistant" })).toBeInTheDocument();
+    openWidget();
+    expect(screen.getByRole("dialog", { name: "Shopping assistant" })).toBeInTheDocument();
+  });
+
   it("shows the unavailable message when the endpoint answers 503 (AUD-07 closed surface)", async () => {
     fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: false, message: "Shopper assistant is not enabled for public use." }), {
       status: 503,

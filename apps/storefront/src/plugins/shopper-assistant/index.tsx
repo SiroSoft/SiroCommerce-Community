@@ -122,27 +122,39 @@ export function ShopperAssistant({ locale }: SlotProps) {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className="sf-assistant">
       {open ? (
         <section
           role="dialog"
           aria-label="Shopping assistant"
-          className="mb-2 flex max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-lg border bg-background p-3 shadow-xl"
+          className="sf-assistant-panel"
         >
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Shopping assistant</h2>
-            <button type="button" className="text-xs underline" onClick={() => setOpen(false)}>Close</button>
+          <div className="sf-assistant-head">
+            <div className="sf-assistant-brand">
+              <span className="sf-assistant-avatar" aria-hidden="true">S</span>
+              <h2 className="sf-assistant-title">Shopping assistant</h2>
+            </div>
+            <button
+              type="button"
+              aria-label="Close shopping assistant"
+              className="sf-assistant-close"
+              onClick={() => setOpen(false)}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M1 1l12 12M13 1L1 13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
           </div>
-          <form className="flex gap-2" onSubmit={ask}>
+          <form className="sf-assistant-form" onSubmit={ask}>
             <input
               aria-label="Your question"
-              className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
+              className="sf-assistant-input"
               maxLength={1000}
               placeholder="Ask about a product, size or shipping"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
             />
-            <button type="submit" className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground" disabled={busy || question.trim().length < 3}>
+            <button type="submit" className="button sf-assistant-ask" disabled={busy || question.trim().length < 3}>
               {busy ? "..." : "Ask"}
             </button>
           </form>
@@ -150,18 +162,18 @@ export function ShopperAssistant({ locale }: SlotProps) {
             type="button"
             aria-expanded={showOrderAccess}
             aria-controls="shopper-order-access"
-            className="mt-2 self-start text-xs underline"
+            className="sf-assistant-order-toggle"
             onClick={() => setShowOrderAccess((value) => !value)}
           >
             {showOrderAccess ? "Hide order details" : "Have an order? Add order details"}
           </button>
           {showOrderAccess && (
-            <div id="shopper-order-access" className="mt-2 space-y-2 rounded-md border p-2">
-              <label className="block text-xs font-medium" htmlFor="shopper-order-id">
+            <div id="shopper-order-access" className="sf-assistant-order">
+              <label className="sf-assistant-order-label" htmlFor="shopper-order-id">
                 Order ID
                 <input
                   id="shopper-order-id"
-                  className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                  className="sf-assistant-input"
                   autoComplete="off"
                   maxLength={64}
                   placeholder="From your order confirmation"
@@ -169,12 +181,12 @@ export function ShopperAssistant({ locale }: SlotProps) {
                   onChange={(event) => setOrderId(event.target.value)}
                 />
               </label>
-              <label className="block text-xs font-medium" htmlFor="shopper-order-token">
+              <label className="sf-assistant-order-label" htmlFor="shopper-order-token">
                 Order access token
                 <input
                   id="shopper-order-token"
                   type="password"
-                  className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                  className="sf-assistant-input"
                   autoComplete="off"
                   maxLength={256}
                   placeholder="Only for a guest order"
@@ -182,37 +194,39 @@ export function ShopperAssistant({ locale }: SlotProps) {
                   onChange={(event) => setOrderToken(event.target.value)}
                 />
               </label>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="sf-assistant-note">
                 Only add details for your own order. Signed-in customers do not need a token.
               </p>
             </div>
           )}
-          {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
+          {error && <p role="alert" className="sf-assistant-error">{error}</p>}
           {reply && (
-            <div className="mt-3 space-y-2 overflow-y-auto text-sm">
+            <div className="sf-assistant-reply">
               {reply.answer && <p>{reply.answer}</p>}
-              {!reply.answer && <p role="status" className="text-muted-foreground">The assistant could not answer that yet.</p>}
+              {!reply.answer && <p role="status" className="sf-assistant-muted">The assistant could not answer that yet.</p>}
               {reply.sources.length > 0 && (
-                <ul className="space-y-1 text-xs">
+                <ul className="sf-assistant-sources">
                   {reply.sources.map((source) => (
-                    <li key={source.url}><a className="underline" href={source.url}>{source.label}</a></li>
+                    <li key={source.url}><a className="sf-assistant-source-link" href={source.url}>{source.label}</a></li>
                   ))}
                 </ul>
               )}
             </div>
           )}
-          <p className="mt-3 text-[11px] text-muted-foreground">Answers are read-only and may be limited to the current product and catalog.</p>
+          <p className="sf-assistant-note">Answers are read-only and may be limited to the current product and catalog.</p>
         </section>
       ) : null}
-      <button
-        type="button"
-        aria-label="Open shopping assistant"
-        aria-expanded={open}
-        className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg"
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? "Close" : "Ask"}
-      </button>
+      {open ? null : (
+        <button
+          type="button"
+          aria-label="Open shopping assistant"
+          aria-expanded={open}
+          className="button sf-assistant-toggle"
+          onClick={() => setOpen((value) => !value)}
+        >
+          Ask
+        </button>
+      )}
     </div>
   );
 }

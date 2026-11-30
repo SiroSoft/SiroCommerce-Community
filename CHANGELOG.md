@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.9 Storefront UI audit
+
+### Fixed
+- Theme cascade, PDP/mobile actions, GDPR form, Shopper Assistant, catalog and
+  form styling; restored wishlist-sharing CSS.
+
 ## [2026-11-30] v0.3.10.8 Storefront preset media
 
 ### Fixed

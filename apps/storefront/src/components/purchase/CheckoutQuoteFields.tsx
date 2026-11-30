@@ -11,13 +11,13 @@ export function CheckoutQuoteFields({ flow }: { flow: PurchaseController }) {
   return <>
     <AddressFields address={address} labelFor={addressFieldLabel} onChange={(field, value) => setAddress((current) => ({ ...current, [field]: value }))} />
     <FulfillmentControls flow={flow} />
-    <fieldset>
+    <fieldset className="purchase-code-fieldset">
       <legend>{copy.purchase.voucher}</legend>
       <label htmlFor="voucher">{copy.purchase.code}<input id="voucher" value={voucherCode} onChange={(event) => setVoucherCode(event.target.value)} autoComplete="off" /></label>
       <button className="text-button" type="button" onClick={() => void applyVoucher()} disabled={voucherSubmitting}>{voucherSubmitting ? copy.purchase.checkingVoucher : copy.purchase.applyVoucher}</button>
       {voucher && <p className="form-notice" role="status">{voucher.message ?? fill(copy.purchase.voucherApplied, { code: voucher.code })} · {copy.purchase.discount} {money(voucher.discount.amount_minor)}</p>}
     </fieldset>
-    <fieldset>
+    <fieldset className="purchase-code-fieldset">
       <legend>{copy.purchase.gift}</legend>
       <label htmlFor="gift">{copy.purchase.code}<input id="gift" value={giftCode} onChange={(event) => setGiftCode(event.target.value)} autoComplete="off" /></label>
       <button className="text-button" type="button" onClick={() => void applyGift()} disabled={giftSubmitting}>{giftSubmitting ? copy.purchase.checkingGift : copy.purchase.applyGift}</button>

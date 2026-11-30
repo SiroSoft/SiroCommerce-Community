@@ -533,7 +533,7 @@
     "sort": "並び替え",
     "filterResults": "絞り込み",
     "activeSuffix": "適用中",
-    "optionsSuffix": "{count}件の選択肢",
+    "optionsSuffix": "({count}件の選択肢)",
     "applyFilters": "絞り込む",
     "clearFilters": "絞り込みを解除",
     "clearSearch": "検索を解除",

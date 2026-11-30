@@ -196,7 +196,7 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
 
     {isBooking && <section className="decision-section" aria-labelledby="booking-slots-heading">
       <h2 id="booking-slots-heading">{copy.slotTitle}</h2>
-      {bookingSlots.length === 0 ? <p className="catalog-capability" role="note">{copy.noSlots}</p> : <div className="booking-slots grid gap-2" role="radiogroup" aria-label={copy.slotsLabel}>
+      {bookingSlots.length === 0 ? <p className="catalog-capability" role="note">{copy.noSlots}</p> : <div className="booking-slots" role="radiogroup" aria-label={copy.slotsLabel}>
         {bookingSlots.map((slot) => {
           const starts = serverDate(slot.starts_at);
           const ends = serverDate(slot.ends_at);
@@ -206,7 +206,7 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
           return <label key={slot.id} className={`booking-slot ${isSelected ? "is-selected" : ""}`}><input type="radio" name="booking_slot" value={slot.starts_at} checked={isSelected} onChange={() => setSelectedSlot(slot.starts_at)} aria-label={`${starts.toLocaleString(locale)} to ${ends.toLocaleString(locale)}`} /><span className="booking-slot-main"><strong>{starts.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} → {ends.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}</strong><span className="muted">{price} · {fill(copy.capacityShort, { count: slot.capacity })}{remainingText}</span></span></label>;
         })}
       </div>}
-      {selectedSlotRow && <p className="muted" role="status">{copy.selectedPrefix} {serverDate(selectedSlotRow.starts_at).toLocaleString(locale)} · {formatMinor(unitPrice, lineCurrency, locale)}{remaining !== null ? ` · ${fill(copy.remainingOf, { remaining, capacity: selectedSlotRow.capacity })}` : ` · ${fill(copy.capacityShort, { count: selectedSlotRow.capacity })}`}</p>}
+      {selectedSlotRow && <p className="muted" role="status">{copy.selectedPrefix} {serverDate(selectedSlotRow.starts_at).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}, {serverDate(selectedSlotRow.starts_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })} · {formatMinor(unitPrice, lineCurrency, locale)}{remaining !== null ? ` · ${fill(copy.remainingOf, { remaining, capacity: selectedSlotRow.capacity })}` : ` · ${fill(copy.capacityShort, { count: selectedSlotRow.capacity })}`}</p>}
     </section>}
 
     {product.options && product.options.length > 0 && <section className="decision-section" aria-labelledby="product-options-heading">

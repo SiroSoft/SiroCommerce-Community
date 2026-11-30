@@ -203,13 +203,13 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
   };
 
   return (
-    <section aria-label="Your data" data-testid="gdpr-requests-account">
+    <section aria-label="Your data" data-testid="gdpr-requests-account" className="sf-gdpr-account">
       <h2>Your data</h2>
       <p>
         Download a copy of your personal data, correct something wrong, or ask us to delete your
         account. We respond within 30 days.
       </p>
-      <form onSubmit={handleSubmit} data-testid="gdpr-request-form">
+      <form onSubmit={handleSubmit} data-testid="gdpr-request-form" className="sf-gdpr-form">
         <label>
           Request type
           <select
@@ -264,7 +264,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
             />
           </label>
         )}
-        <button type="submit" disabled={submitting} data-testid="gdpr-request-submit">
+        <button type="submit" disabled={submitting} data-testid="gdpr-request-submit" className="button">
           {submitting ? "Submitting…" : "Submit request"}
         </button>
       </form>
@@ -285,6 +285,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
               {request.download_available ? (
                 <button
                   type="button"
+                  className="sf-gdpr-row-button"
                   disabled={busyId === request.id}
                   onClick={() => void handleDownload(request.id)}
                   data-testid={`gdpr-download-${request.id}`}
@@ -295,6 +296,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
               {request.state === "fulfilled" ? (
                 <button
                   type="button"
+                  className="sf-gdpr-row-button"
                   disabled={busyId === request.id}
                   onClick={() => void handleConfirm(request.id)}
                   data-testid={`gdpr-confirm-${request.id}`}
@@ -305,6 +307,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
               {["received", "identity_pending", "under_review", "approved"].includes(request.state) ? (
                 <button
                   type="button"
+                  className="sf-gdpr-row-button"
                   disabled={busyId === request.id}
                   onClick={() => void handleCancel(request.id)}
                   data-testid={`gdpr-cancel-${request.id}`}
@@ -371,14 +374,15 @@ export function GdprFooterLink() {
 
   return (
     <div data-testid="gdpr-footer-link">
-      <button type="button" onClick={() => setOpen(true)} data-testid="gdpr-footer-open">
+      <button type="button" onClick={() => setOpen(true)} data-testid="gdpr-footer-open" className="sf-gdpr-footer-link">
         Your data
       </button>
       {open ? (
-        <div role="dialog" aria-label="Your data" data-testid="gdpr-guest-modal">
+        <div className="sf-gdpr-overlay" role="presentation">
+          <div role="dialog" aria-label="Your data" data-testid="gdpr-guest-modal" className="sf-gdpr-modal">
           <h2>Your data</h2>
           {submitted === null ? (
-            <form onSubmit={handleSubmit} data-testid="gdpr-guest-form">
+            <form onSubmit={handleSubmit} data-testid="gdpr-guest-form" className="sf-gdpr-form">
               <p>
                 Bought as a guest? Enter your order number and the email on that order to request
                 a copy of your data or its deletion. We will email you a verification link first.
@@ -415,12 +419,14 @@ export function GdprFooterLink() {
                 </select>
               </label>
               {error !== "" ? <p role="alert">{error}</p> : null}
-              <button type="submit" disabled={submitting} data-testid="gdpr-guest-submit">
-                {submitting ? "Submitting…" : "Submit request"}
-              </button>
-              <button type="button" onClick={close}>
-                Close
-              </button>
+              <div className="sf-gdpr-actions">
+                <button type="submit" disabled={submitting} data-testid="gdpr-guest-submit" className="button">
+                  {submitting ? "Submitting…" : "Submit request"}
+                </button>
+                <button type="button" onClick={close} className="sf-gdpr-close">
+                  Close
+                </button>
+              </div>
             </form>
           ) : (
             <div data-testid="gdpr-guest-submitted">
@@ -428,15 +434,18 @@ export function GdprFooterLink() {
                 Request submitted. We emailed a verification link to {email} — click it within 7
                 days to confirm your request.
               </p>
-              <button type="button" disabled={resending} onClick={() => void handleResend()} data-testid="gdpr-guest-resend">
-                {resending ? "Resending…" : "Resend verification email"}
-              </button>
+              <div className="sf-gdpr-actions">
+                <button type="button" disabled={resending} onClick={() => void handleResend()} data-testid="gdpr-guest-resend" className="button">
+                  {resending ? "Resending…" : "Resend verification email"}
+                </button>
+                <button type="button" onClick={close} className="sf-gdpr-close">
+                  Close
+                </button>
+              </div>
               {resentMessage !== "" ? <p>{resentMessage}</p> : null}
-              <button type="button" onClick={close}>
-                Close
-              </button>
             </div>
           )}
+          </div>
         </div>
       ) : null}
     </div>

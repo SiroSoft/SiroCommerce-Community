@@ -14,7 +14,7 @@ export function PaymentStep({ flow }: { flow: PurchaseController }) {
     {commerceContext?.marketplace && <p className="muted" role="note">{commerceContext.marketplace.commissionMessage}</p>}
     <button className={submitting ? "button is-loading" : "button"} type="button" onClick={placeOrder} aria-busy={submitting} disabled={submitting || checkoutUnavailable}>{submitting ? copy.purchase.checkingPayment : copy.purchase.placeOrder}</button>
     {showRetry && <button className="text-button" type="button" onClick={placeOrder} disabled={submitting || checkoutUnavailable}>{copy.purchase.retrySafely}</button>}
-    <p role="note">{authState || copy.purchase.guestCheckout}{history.length > 0 ? `, ${fill(copy.purchase.ordersInHistory, { count: history.length })}` : ""}</p>
+    <p className="muted" role="note">{authState || copy.purchase.guestCheckout}{history.length > 0 ? `, ${fill(copy.purchase.ordersInHistory, { count: history.length })}` : ""}</p>
     <p className="trust-strip" role="note">{copy.purchase.needHelp}{supportEmail ? <> <a className="text-link" href={`mailto:${supportEmail}?subject=Checkout%20help`}>{copy.purchase.contactSupport}</a>.</> : null} {copy.purchase.neverShare}</p>
     <p className="muted">{copy.purchase.secureKeyNote}</p>
   </>;

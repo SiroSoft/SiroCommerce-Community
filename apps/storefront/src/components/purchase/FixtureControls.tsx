@@ -3,6 +3,10 @@ import type { PurchaseController } from "./usePurchaseFlow";
 export function FixtureControls({ flow }: { flow: PurchaseController }) {
   const { copy, step, cart, variant, selectFixtureVariant, authenticateFixtureCustomer, setFixtureStatus, fixtureStatus, isPending, navigate, testMode } = flow;
   if (!testMode) return null;
+  // C6: on steps without controls (account, quote, ...) the aside rendered
+  // as an empty "FIXTURE CONTROLS" card — heading only, no content.
+  const hasControls = step === "cart" || step === "checkout" || (step === "order-result" && isPending) || Boolean(fixtureStatus);
+  if (!hasControls) return null;
   return <aside className="purchase-panel" aria-label="Fixture controls">
     <p className="eyebrow">Fixture controls</p>
     {step === "cart" && <>

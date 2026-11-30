@@ -6,6 +6,8 @@ namespace App\Extensions\Siro\ShopperAssistant;
 
 use App\Contracts\ExtensionInterface;
 
+require_once __DIR__ . '/src/AssistantUnavailableException.php';
+require_once __DIR__ . '/src/PublicAssistantGuard.php';
 require_once __DIR__ . '/src/ShopperAssistantService.php';
 require_once __DIR__ . '/src/ShopperAssistantController.php';
 

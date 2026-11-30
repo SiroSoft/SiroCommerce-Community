@@ -6,7 +6,7 @@ namespace Tests\Unit;
 
 use App\Extension\ExtensionRegistry;
 use App\Extension\VersionConstraint;
-use App\Extensions\FlatRateShipping;
+use App\Extensions\Siro\FlatRateShipping\Extension as FlatRateShipping;
 use PHPUnit\Framework\TestCase;
 
 final class ExtensionRegistryTest extends TestCase

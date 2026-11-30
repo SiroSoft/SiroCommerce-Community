@@ -67,6 +67,55 @@ final class PreorderSalesService
         return $url;
     }
 
+    /**
+     * Order URL for a LATER (post-placement) preorder mail
+     * (`preorder.date_changed`, `preorder.ready`, `preorder.cancelled`).
+     * Guest orders get a FRESH guest token minted through core's
+     * recovery flow (OrderRepository::recoverGuestAccess): the raw token
+     * is never stored — core keeps only a sha256 hash in
+     * `guest_order_access` — so the token from the place response cannot
+     * be recovered later, and the `orders.guest_access_token` column is
+     * always NULL (core strips it on create). Minting rotates the hash,
+     * so the LATEST preorder mail always carries the working link; the
+     * buyer can always re-recover via the order lookup. The minted link
+     * is valid 24h (core recovery default). Member orders need no token
+     * (session auth) and never mint one. A mint failure falls back to
+     * the plain URL instead of dropping the mail.
+     *
+     * Deliberately NOT used for `preorder.confirmed`: that mail is built
+     * inside the synchronous `order.placed` listener, before the place
+     * response hands the buyer the original token (PlaceOrderService
+     * emits, then returns `guest_access_token`) — minting there would
+     * invalidate the token the storefront is about to use. The confirmed
+     * mail therefore keeps the plain URL; the buyer is in-session with
+     * the working token at that moment.
+     * @param array<string, mixed> $order
+     */
+    private function guestOrderUrl(array $order, ?CommerceScope $scope = null): string
+    {
+        $orderId = Arr::str($order, 'id');
+        if ($orderId === '') return '';
+        $customerId = Arr::nullableStr($order, 'customer_id');
+        if ($customerId !== null && $customerId !== '') return self::orderUrl($orderId, null);
+        $email = Arr::nullableStr($order, 'guest_email');
+        $number = Arr::nullableStr($order, 'number');
+        if ($email === null || $email === '' || $number === null || $number === '') return self::orderUrl($orderId, null);
+        $mintScope = $scope ?? new CommerceScope(
+            Arr::str($order, 'store_id', 'default') !== '' ? Arr::str($order, 'store_id', 'default') : 'default',
+            Arr::str($order, 'channel_id', 'web') !== '' ? Arr::str($order, 'channel_id', 'web') : 'web',
+            'en',
+            'VND'
+        );
+        try {
+            $access = (new OrderRepository())->recoverGuestAccess($number, $email, $mintScope);
+        } catch (\Throwable $exception) {
+            error_log('[preorder-sales] guest order link mint failed for order ' . $orderId . ': ' . $exception->getMessage());
+            return self::orderUrl($orderId, null);
+        }
+        if ($access === null) return self::orderUrl($orderId, null);
+        return self::orderUrl($orderId, Arr::str($access, 'token'));
+    }
+
     // ------------------------------------------------------------ scope
 
     public function tablesPresent(): bool
@@ -429,34 +478,44 @@ final class PreorderSalesService
             }
         }
 
-        $this->cartService()->addLine($cartId, $variantId, $qty, null, true);
-        // The merged line qty is the truth (a second add merges into the
-        // existing preorder line); the intent mirrors it.
-        $lineQty = $qty;
-        foreach ($repo->lines($cartId) as $line) {
-            if (Arr::str($line, 'variant_id') === $variantId && Arr::int($line, 'is_preorder', 0) === 1) {
-                $lineQty = Arr::int($line, 'qty');
+        // The cart line and the intent row are one unit: a failed intent
+        // write must roll the line back too, or the cart holds a flagged
+        // preorder line with no intent — it would place without preorder
+        // validation and no queue row (the healing scan is a backstop,
+        // not the contract). Database::transaction nests via savepoints,
+        // so this is safe even when an outer transaction is already open.
+        /** @var int $lineQty The closure declares `: int`; the cast is avoided (PHPStan max forbids casting mixed). */
+        $lineQty = Database::transaction(function () use ($repo, $cartId, $variantId, $qty, $storeId, $channelId, $window): int {
+            $this->cartService()->addLine($cartId, $variantId, $qty, null, true);
+            // The merged line qty is the truth (a second add merges into the
+            // existing preorder line); the intent mirrors it.
+            $lineQty = $qty;
+            foreach ($repo->lines($cartId) as $line) {
+                if (Arr::str($line, 'variant_id') === $variantId && Arr::int($line, 'is_preorder', 0) === 1) {
+                    $lineQty = Arr::int($line, 'qty');
+                }
             }
-        }
-        $now = $this->now();
-        $existing = $this->firstRow(
-            'SELECT id FROM ext_preorder_cart_intents WHERE store_id = ? AND channel_id = ? AND cart_id = ? AND variant_id = ?',
-            [$storeId, $channelId, $cartId, $variantId]
-        );
-        if ($existing === null) {
-            Database::table('ext_preorder_cart_intents')->insert([
-                'id' => Ids::new(), 'store_id' => $storeId, 'channel_id' => $channelId,
-                'cart_id' => $cartId, 'variant_id' => $variantId, 'qty' => $lineQty,
-                'window_id' => Arr::str($window, 'id'),
-                'expected_date_at_add' => Arr::nullableStr($window, 'expected_date'),
-                'created_at' => $now,
-            ]);
-        } else {
-            Database::table('ext_preorder_cart_intents')->where('id', Arr::str($existing, 'id'))->update([
-                'qty' => $lineQty, 'window_id' => Arr::str($window, 'id'),
-                'expected_date_at_add' => Arr::nullableStr($window, 'expected_date'),
-            ]);
-        }
+            $now = $this->now();
+            $existing = $this->firstRow(
+                'SELECT id FROM ext_preorder_cart_intents WHERE store_id = ? AND channel_id = ? AND cart_id = ? AND variant_id = ?',
+                [$storeId, $channelId, $cartId, $variantId]
+            );
+            if ($existing === null) {
+                Database::table('ext_preorder_cart_intents')->insert([
+                    'id' => Ids::new(), 'store_id' => $storeId, 'channel_id' => $channelId,
+                    'cart_id' => $cartId, 'variant_id' => $variantId, 'qty' => $lineQty,
+                    'window_id' => Arr::str($window, 'id'),
+                    'expected_date_at_add' => Arr::nullableStr($window, 'expected_date'),
+                    'created_at' => $now,
+                ]);
+            } else {
+                Database::table('ext_preorder_cart_intents')->where('id', Arr::str($existing, 'id'))->update([
+                    'qty' => $lineQty, 'window_id' => Arr::str($window, 'id'),
+                    'expected_date_at_add' => Arr::nullableStr($window, 'expected_date'),
+                ]);
+            }
+            return $lineQty;
+        });
         return [
             'cart_id' => $cartId,
             'access_token' => $accessToken,
@@ -716,7 +775,15 @@ final class PreorderSalesService
                     'product_name' => Arr::str($line, 'name', 'your item'),
                     'expected_date' => $window === null || Arr::nullableStr($window, 'expected_date') === null ? 'to be confirmed' : (string) Arr::nullableStr($window, 'expected_date'),
                     'order_number' => Arr::str($order, 'number'),
-                    'order_url' => self::orderUrl($orderId, Arr::nullableStr($order, 'guest_access_token')),
+                    // Plain URL on purpose: this mail is built inside the
+                    // synchronous order.placed listener, before the place
+                    // response hands the buyer the original guest token —
+                    // minting here would invalidate that token. The buyer
+                    // is in-session with the working token at this point.
+                    // (The orders.guest_access_token column is always NULL
+                    // — core strips it on create — so reading it here
+                    // would only pretend to attach a token.)
+                    'order_url' => self::orderUrl($orderId, null),
                 ]);
             }
         }
@@ -1108,7 +1175,7 @@ final class PreorderSalesService
         $notified = 0;
         if ($notify) {
             foreach ($affected as $row) {
-                if ($this->sendDateChangedMail($row, $old, $new)) $notified++;
+                if ($this->sendDateChangedMail($row, $old, $new, $scope)) $notified++;
             }
             Database::table('ext_preorder_date_history')->where('id', $historyId)->update(['notified_count' => $notified]);
         }
@@ -1119,7 +1186,7 @@ final class PreorderSalesService
     }
 
     /** @param array<string, mixed> $queueRow */
-    private function sendDateChangedMail(array $queueRow, ?string $oldDate, ?string $newDate): bool
+    private function sendDateChangedMail(array $queueRow, ?string $oldDate, ?string $newDate, ?CommerceScope $scope = null): bool
     {
         $order = $this->orderRow(Arr::str($queueRow, 'order_id'));
         $email = $this->buyerEmail($queueRow, $order);
@@ -1131,7 +1198,7 @@ final class PreorderSalesService
             'old_date' => $oldDate ?? 'to be confirmed',
             'new_date' => $newDate ?? 'to be confirmed',
             'order_number' => $order === null ? '' : Arr::str($order, 'number'),
-            'order_url' => $order === null ? '' : self::orderUrl(Arr::str($order, 'id'), Arr::nullableStr($order, 'guest_access_token')),
+            'order_url' => $order === null ? '' : $this->guestOrderUrl($order, $scope),
         ]);
     }
 
@@ -1188,17 +1255,22 @@ final class PreorderSalesService
         $variantId = Arr::str($row, 'variant_id');
         $stockBefore = $this->availableQty($variantId);
         $now = $this->now();
-        $updated = Database::table('ext_preorder_queue')
-            ->where('id', $queueId)->where('state', 'queued')
-            ->update(['state' => 'allocated', 'qty_allocated' => $qty, 'allocated_at' => $now, 'updated_at' => $now]);
-        if ($updated !== 1) throw new \RuntimeException('Pre-order changed while allocating; please retry');
-        Database::table('ext_preorder_allocation_log')->insert([
-            'id' => Ids::new(), 'store_id' => Arr::str($row, 'store_id'), 'channel_id' => Arr::str($row, 'channel_id'),
-            'queue_id' => $queueId, 'order_id' => Arr::str($row, 'order_id'), 'variant_id' => $variantId,
-            'qty' => $qty, 'action' => 'manual', 'run_id' => 'manual-' . Ids::new(),
-            'stock_before' => $stockBefore, 'stock_after' => max(0, $stockBefore - $qty),
-            'actor' => $actor, 'reason' => $reason, 'created_at' => $now,
-        ]);
+        // State + log are one unit: a failed log insert must not leave an
+        // allocated row with no audit trail (the mail below stays outside
+        // the transaction — it is a side effect, not state).
+        Database::transaction(function () use ($queueId, $row, $qty, $variantId, $stockBefore, $actor, $reason, $now): void {
+            $updated = Database::table('ext_preorder_queue')
+                ->where('id', $queueId)->where('state', 'queued')
+                ->update(['state' => 'allocated', 'qty_allocated' => $qty, 'allocated_at' => $now, 'updated_at' => $now]);
+            if ($updated !== 1) throw new \RuntimeException('Pre-order changed while allocating; please retry');
+            Database::table('ext_preorder_allocation_log')->insert([
+                'id' => Ids::new(), 'store_id' => Arr::str($row, 'store_id'), 'channel_id' => Arr::str($row, 'channel_id'),
+                'queue_id' => $queueId, 'order_id' => Arr::str($row, 'order_id'), 'variant_id' => $variantId,
+                'qty' => $qty, 'action' => 'manual', 'run_id' => 'manual-' . Ids::new(),
+                'stock_before' => $stockBefore, 'stock_after' => max(0, $stockBefore - $qty),
+                'actor' => $actor, 'reason' => $reason, 'created_at' => $now,
+            ]);
+        });
         $order = $this->orderRow(Arr::str($row, 'order_id'));
         $email = $this->buyerEmail($row, $order);
         if ($email !== null) {
@@ -1207,7 +1279,7 @@ final class PreorderSalesService
                 'customer_name' => $this->buyerName($row, $order),
                 'product_name' => $line === null ? 'your item' : Arr::str($line, 'name', 'your item'),
                 'order_number' => $order === null ? '' : Arr::str($order, 'number'),
-                'order_url' => $order === null ? '' : self::orderUrl(Arr::str($order, 'id'), Arr::nullableStr($order, 'guest_access_token')),
+                'order_url' => $order === null ? '' : $this->guestOrderUrl($order, $scope),
             ]);
         }
         $updated_row = $this->queueRowById($queueId);
@@ -1233,17 +1305,23 @@ final class PreorderSalesService
             throw new \InvalidArgumentException('Only queued or allocated pre-orders can be cancelled (state: ' . $state . ')');
         }
         $now = $this->now();
-        Database::table('ext_preorder_queue')->where('id', $queueId)->update([
-            'state' => 'cancelled', 'cancelled_at' => $now, 'cancel_reason' => $reason, 'updated_at' => $now,
-        ]);
         $available = $this->availableQty(Arr::str($row, 'variant_id'));
-        Database::table('ext_preorder_allocation_log')->insert([
-            'id' => Ids::new(), 'store_id' => Arr::str($row, 'store_id'), 'channel_id' => Arr::str($row, 'channel_id'),
-            'queue_id' => $queueId, 'order_id' => Arr::str($row, 'order_id'), 'variant_id' => Arr::str($row, 'variant_id'),
-            'qty' => Arr::int($row, 'qty'), 'action' => 'cancel', 'run_id' => 'manual-' . Ids::new(),
-            'stock_before' => $available, 'stock_after' => $available,
-            'actor' => $actor, 'reason' => $reason, 'created_at' => $now,
-        ]);
+        // State + log are one unit (same atomicity rule as
+        // manualAllocate): a failed log insert must not leave a cancelled
+        // row with no audit trail. The mail below stays outside the
+        // transaction — it is a side effect, not state.
+        Database::transaction(function () use ($queueId, $row, $reason, $available, $actor, $now): void {
+            Database::table('ext_preorder_queue')->where('id', $queueId)->update([
+                'state' => 'cancelled', 'cancelled_at' => $now, 'cancel_reason' => $reason, 'updated_at' => $now,
+            ]);
+            Database::table('ext_preorder_allocation_log')->insert([
+                'id' => Ids::new(), 'store_id' => Arr::str($row, 'store_id'), 'channel_id' => Arr::str($row, 'channel_id'),
+                'queue_id' => $queueId, 'order_id' => Arr::str($row, 'order_id'), 'variant_id' => Arr::str($row, 'variant_id'),
+                'qty' => Arr::int($row, 'qty'), 'action' => 'cancel', 'run_id' => 'manual-' . Ids::new(),
+                'stock_before' => $available, 'stock_after' => $available,
+                'actor' => $actor, 'reason' => $reason, 'created_at' => $now,
+            ]);
+        });
         $order = $this->orderRow(Arr::str($row, 'order_id'));
         $email = $this->buyerEmail($row, $order);
         if ($email !== null) {
@@ -1253,7 +1331,7 @@ final class PreorderSalesService
                 'product_name' => $line === null ? 'your item' : Arr::str($line, 'name', 'your item'),
                 'cancel_reason' => $reason,
                 'order_number' => $order === null ? '' : Arr::str($order, 'number'),
-                'order_url' => $order === null ? '' : self::orderUrl(Arr::str($order, 'id'), Arr::nullableStr($order, 'guest_access_token')),
+                'order_url' => $order === null ? '' : $this->guestOrderUrl($order, $scope),
             ]);
         }
         $updated = $this->queueRowById($queueId);

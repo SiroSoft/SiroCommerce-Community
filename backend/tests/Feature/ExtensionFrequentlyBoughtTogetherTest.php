@@ -128,13 +128,12 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function settingsBody(bool $pdp = true, bool $cart = true, int $maxItems = 4, string $fallback = 'hide'): array
+    private function settingsBody(bool $pdp = true, bool $cart = true, int $maxItems = 4): array
     {
         return [
             'pdp_enabled' => $pdp,
             'cart_enabled' => $cart,
             'max_items' => $maxItems,
-            'cart_fallback' => $fallback,
         ];
     }
 
@@ -194,7 +193,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertTrue($allowed['json']['data']['pdp_enabled']);
         self::assertTrue($allowed['json']['data']['cart_enabled']);
         self::assertSame(4, $allowed['json']['data']['max_items']);
-        self::assertSame('hide', $allowed['json']['data']['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $allowed['json']['data']);
         self::assertArrayHasKey('table', $allowed['json']['data']);
 
         $stats = $this->call('GET', '/api/ext/siro/frequently-bought-together/admin/stats', [], $this->headers($admin['access']));
@@ -221,7 +220,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertContains('PDP block', $labels);
         self::assertContains('Cart block', $labels);
         self::assertContains('Max items', $labels);
-        self::assertContains('Cart fallback', $labels);
+        self::assertNotContains('Cart fallback', $labels, 'The removed setting must not appear in the stats panel');
     }
 
     public function testPluginBackendCodeNeverReadsCoreAffinityTables(): void
@@ -247,7 +246,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         $this->enableFbt();
         $admin = $this->token('admin');
         $key = 'fbt-save-' . bin2hex(random_bytes(6));
-        $body = $this->settingsBody(true, false, 2, 'bestsellers');
+        $body = $this->settingsBody(true, false, 2);
 
         $first = $this->call('PUT', '/api/ext/siro/frequently-bought-together/admin/settings', $body, $this->headers($admin['access'], 'default', 'web', $key));
         self::assertSame(200, $first['status']);
@@ -255,7 +254,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertTrue($first['json']['data']['pdp_enabled']);
         self::assertFalse($first['json']['data']['cart_enabled']);
         self::assertSame(2, $first['json']['data']['max_items']);
-        self::assertSame('bestsellers', $first['json']['data']['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $first['json']['data']);
 
         $replay = $this->call('PUT', '/api/ext/siro/frequently-bought-together/admin/settings', $body, $this->headers($admin['access'], 'default', 'web', $key));
         self::assertSame(200, $replay['status']);
@@ -272,7 +271,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertIsArray($otherStore['json']);
         self::assertTrue($otherStore['json']['data']['pdp_enabled']);
         self::assertSame(4, $otherStore['json']['data']['max_items']);
-        self::assertSame('hide', $otherStore['json']['data']['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $otherStore['json']['data']);
 
         $otherChannel = $this->call('GET', '/api/ext/siro/frequently-bought-together/admin/settings', [], $this->headers($admin['access'], 'default', 'mobile'));
         self::assertSame(200, $otherChannel['status']);
@@ -285,7 +284,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertTrue($public['json']['data']['pdp_enabled']);
         self::assertFalse($public['json']['data']['cart_enabled']);
         self::assertSame(2, $public['json']['data']['max_items']);
-        self::assertSame('bestsellers', $public['json']['data']['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $public['json']['data']);
 
         $publicOther = $this->call('GET', '/api/ext/siro/frequently-bought-together/public', [], [], ['store_id' => 'store-b', 'channel_id' => 'web', 'locale' => 'en', 'currency' => 'VND']);
         self::assertSame(200, $publicOther['status']);
@@ -293,14 +292,14 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertTrue($publicOther['json']['data']['pdp_enabled']);
         self::assertTrue($publicOther['json']['data']['cart_enabled']);
         self::assertSame(4, $publicOther['json']['data']['max_items']);
-        self::assertSame('hide', $publicOther['json']['data']['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $publicOther['json']['data']);
     }
 
     public function testPublicReflectsDisabledBlocksAndServiceScope(): void
     {
         $this->enableFbt();
         $admin = $this->token('admin');
-        $body = $this->settingsBody(false, false, 1, 'hide');
+        $body = $this->settingsBody(false, false, 1);
         $saved = $this->call('PUT', '/api/ext/siro/frequently-bought-together/admin/settings', $body, $this->headers($admin['access']));
         self::assertSame(200, $saved['status']);
 
@@ -317,12 +316,34 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
             'pdp_enabled' => true,
             'cart_enabled' => '1',
             'max_items' => '3',
-            'cart_fallback' => 'bestsellers',
         ]);
         self::assertTrue($row['pdp_enabled']);
         self::assertSame(3, $row['max_items']);
-        self::assertSame('bestsellers', $service->publicSettings($scope)['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $service->publicSettings($scope));
         self::assertSame(4, $service->publicSettings(new CommerceScope('other', 'svc-channel', 'en', 'USD'))['max_items']);
+    }
+
+    public function testRemovedCartFallbackIsIgnored(): void
+    {
+        $this->enableFbt();
+        $admin = $this->token('admin');
+        $service = new FrequentlyBoughtTogetherService();
+        $scope = new CommerceScope('default', 'web', 'en', 'VND');
+        // A stale value left in the retained column by an older install
+        // is ignored: no payload exposes the key anymore.
+        $now = date('Y-m-d H:i:s');
+        Database::table('ext_fbt_settings')->insert([
+            'id' => 'fbt-stale-1', 'store_id' => 'default', 'channel_id' => 'web',
+            'pdp_enabled' => 1, 'cart_enabled' => 1, 'max_items' => 4,
+            'cart_fallback' => 'bestsellers', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        self::assertArrayNotHasKey('cart_fallback', $service->settings($scope));
+        self::assertArrayNotHasKey('cart_fallback', $service->publicSettings($scope));
+        // An old client still sending the key gets 200; the key is
+        // dropped, not honoured, not an error.
+        $stale = $this->call('PUT', '/api/ext/siro/frequently-bought-together/admin/settings', array_merge($this->settingsBody(), ['cart_fallback' => 'bestsellers']), $this->headers($admin['access']));
+        self::assertSame(200, $stale['status'], (string) json_encode($stale['json']));
+        self::assertArrayNotHasKey('cart_fallback', $stale['json']['data']);
     }
 
     public function testInvalidSettingsReturn422(): void
@@ -335,8 +356,6 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
             ['max_items' => 'three'],
             ['max_items' => 2.5],
             ['max_items' => null],
-            ['cart_fallback' => 'random'],
-            ['cart_fallback' => null],
             ['pdp_enabled' => 'yes'],
             ['pdp_enabled' => null],
             ['cart_enabled' => 'yes'],
@@ -391,7 +410,7 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         $this->enableFbt();
         $admin = $this->token('admin');
         $service = new FrequentlyBoughtTogetherService();
-        $service->save(new CommerceScope('default', 'web', 'en', 'VND'), $this->settingsBody(true, false, 2, 'bestsellers'));
+        $service->save(new CommerceScope('default', 'web', 'en', 'VND'), $this->settingsBody(true, false, 2));
 
         $lifecycle = $this->service();
         $lifecycle->uninstall(FrequentlyBoughtTogetherExtension::id(), false);
@@ -404,14 +423,14 @@ final class ExtensionFrequentlyBoughtTogetherTest extends TestCase
         self::assertIsArray($again['json']);
         self::assertFalse($again['json']['data']['cart_enabled']);
         self::assertSame(2, $again['json']['data']['max_items']);
-        self::assertSame('bestsellers', $again['json']['data']['cart_fallback']);
+        self::assertArrayNotHasKey('cart_fallback', $again['json']['data']);
     }
 
     public function testUpgradeKeepsSettingsAndEndsEnabled(): void
     {
         $this->enableFbt();
         $service = new FrequentlyBoughtTogetherService();
-        $service->save(new CommerceScope('default', 'web', 'en', 'VND'), $this->settingsBody(true, false, 2, 'bestsellers'));
+        $service->save(new CommerceScope('default', 'web', 'en', 'VND'), $this->settingsBody(true, false, 2));
 
         $manifest = (new FrequentlyBoughtTogetherExtension())->manifest();
         $manifest['version'] = '1.0.1';

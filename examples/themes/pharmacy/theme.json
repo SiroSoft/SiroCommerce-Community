@@ -2,7 +2,7 @@
   "schema": "siro.theme/1",
   "id": "siro/pharmacy",
   "key": "pharmacy",
-  "name": "Sample Pharmacy Trust",
+  "name": "Care Pharmacy Trust",
   "version": "1.0.0",
   "description": "Trust-first pharmacy starter: pharmacist proof, health-need categories, refill guidance and clear FAQ.",
   "extends": "general",
@@ -32,8 +32,8 @@
     }
   },
   "brand": {
-    "name": "Sample Pharmacy",
-    "wordmark": "sample/pharmacy",
+    "name": "Care Pharmacy",
+    "wordmark": "care/pharmacy",
     "logo_url": "assets/logo.png",
     "favicon_url": null
   },
@@ -153,6 +153,24 @@
         "enabled": true,
         "order": 70,
         "props": {}
+      },
+      {
+        "id": "pharmacy-banners",
+        "type": "banner_grid",
+        "enabled": true,
+        "order": 80,
+        "props": {
+          "banners": [
+            {
+              "title": "Set up refill reminders",
+              "subtitle": "Never miss a repeat order again.",
+              "href": "/refills",
+              "image": "assets/banner-1.jpg",
+              "image_alt": "Weekly pill organizer with amber prescription bottles on a pale teal surface.",
+              "cta": { "label": "Manage refills", "href": "/refills" }
+            }
+          ]
+        }
       }
     ]
   },

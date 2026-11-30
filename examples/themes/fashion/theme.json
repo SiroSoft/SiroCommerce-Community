@@ -2,7 +2,7 @@
   "schema": "siro.theme/1",
   "id": "siro/fashion",
   "key": "fashion",
-  "name": "Sample Fashion Editorial",
+  "name": "Atelier Edit Editorial",
   "version": "1.0.0",
   "description": "Neutral editorial fashion starter: lookbook banners, new-season collections, size and returns FAQ.",
   "extends": "general",
@@ -32,8 +32,8 @@
     }
   },
   "brand": {
-    "name": "Sample Atelier",
-    "wordmark": "sample/atelier",
+    "name": "Atelier Edit",
+    "wordmark": "atelier/edit",
     "logo_url": "assets/logo.png",
     "favicon_url": null
   },

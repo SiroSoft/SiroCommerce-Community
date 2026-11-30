@@ -112,4 +112,21 @@ describe("shopper assistant widget", () => {
     expect(body).not.toHaveProperty("order_id");
     expect(body).not.toHaveProperty("order_token");
   });
+
+  it("shows the unavailable message when the endpoint answers 503 (AUD-07 closed surface)", async () => {
+    fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: false, message: "Shopper assistant is not enabled for public use." }), {
+      status: 503,
+      headers: { "Content-Type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ShopperAssistant />);
+    openWidget();
+    fireEvent.change(screen.getByRole("textbox", { name: "Your question" }), {
+      target: { value: "What is the price?" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The assistant is unavailable right now.");
+  });
 });

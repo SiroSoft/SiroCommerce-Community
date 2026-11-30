@@ -125,6 +125,7 @@ $requestDefinitions = [
     'put:/api/admin/coupons/{id}' => ['required' => [], 'properties' => ['code' => ['type' => 'string'], 'rules' => ['type' => 'string'], 'state' => ['type' => 'string']]],
     'post:/api/admin/coupons/{id}/enable' => ['required' => [], 'properties' => []],
     'post:/api/admin/extensions/install' => ['required' => ['id'], 'properties' => ['id' => ['type' => 'string']]],
+    'post:/api/admin/extensions/auto-update' => ['required' => ['id', 'enabled'], 'properties' => ['id' => ['type' => 'string'], 'enabled' => ['type' => 'boolean']]],
     'post:/api/admin/extensions/enable' => ['required' => ['id'], 'properties' => ['id' => ['type' => 'string']]],
     'post:/api/admin/extensions/disable' => ['required' => ['id'], 'properties' => ['id' => ['type' => 'string']]],
     'post:/api/admin/extensions/uninstall' => ['required' => ['id'], 'properties' => ['id' => ['type' => 'string'], 'remove_data' => ['type' => 'boolean']]],
@@ -581,6 +582,151 @@ foreach ($matches as $match) {
     }
     $paths[$path][$method] = $operation;
 }
+
+// Extension routes: every extension mounts under /api/ext/<id>/ via
+// ExtensionRouteLoader, reading app/Extensions/Siro/*/routes.php rows of
+// [method, relative path, [controller, action], middleware tokens].
+// The public spec documents all of them EXCEPT Pro extensions: any extension
+// whose manifest declares license.required === true (GiftCardsPro,
+// AbandonedCartPro, ReviewRequestsPro, Affiliate) is excluded, so the public
+// spec never leaks the Pro API surface. The exclusion is by manifest, not by
+// name, so a future Pro package is excluded automatically.
+// Auth mapping mirrors ExtensionRouteLoader::middleware(): 'cap:' adds bearer
+// auth + a capability gate; 'auth'/'auth:*' adds bearer auth; 'optional-auth'
+// accepts an optional bearer token; 'public' or no auth token at all means
+// the frontend shared secret only (the $fe base stack applies to every
+// extension route). The loader appends ExtensionIdempotencyMiddleware to
+// every mutation, so all extension writes require an Idempotency-Key.
+// Mutation request bodies follow the PR #8 convention: a required JSON body
+// referencing the generic open Request_ schema (the generator does not
+// introspect extension controllers); per-op field mappings can be added to
+// $requestDefinitions the way core routes do.
+$extensionRoutesFiles = glob($base . '/app/Extensions/Siro/*/routes.php') ?: [];
+sort($extensionRoutesFiles);
+foreach ($extensionRoutesFiles as $extensionRoutesFile) {
+    $extensionManifest = json_decode((string) @file_get_contents(dirname($extensionRoutesFile) . '/manifest.json'), true);
+    $extensionId = null;
+    if (is_array($extensionManifest) && isset($extensionManifest['id']) && is_string($extensionManifest['id']) && $extensionManifest['id'] !== '') {
+        $extensionId = $extensionManifest['id'];
+    }
+    if ($extensionId === null) {
+        fwrite(STDERR, "openapi: skipping extension routes without a manifest id: {$extensionRoutesFile}\n");
+        continue;
+    }
+    $extensionLicense = isset($extensionManifest['license']) ? $extensionManifest['license'] : null;
+    if (is_array($extensionLicense) && isset($extensionLicense['required']) && $extensionLicense['required'] === true) {
+        continue;
+    }
+    $extensionEvidence = substr($extensionRoutesFile, strlen($base) + 1);
+    $extensionSource = (string) file_get_contents($extensionRoutesFile);
+    preg_match_all("~\\[\\s*'(GET|POST|PUT|PATCH|DELETE)',\\s*'([^']+)',\\s*\\[[^\\]]+\\],\\s*\\[([^\\]]*)\\]\\s*\\]~", $extensionSource, $extensionMatches, PREG_SET_ORDER);
+    if ($extensionMatches === []) {
+        fwrite(STDERR, "openapi: no routes parsed from {$extensionRoutesFile}\n");
+        continue;
+    }
+    foreach ($extensionMatches as $extensionMatch) {
+        $method = strtolower($extensionMatch[1]);
+        $path = '/api/ext/' . $extensionId . '/' . $extensionMatch[2];
+        if (isset($paths[$path][$method])) {
+            fwrite(STDERR, "openapi: duplicate extension route {$method} {$path} (first wins)\n");
+            continue;
+        }
+        preg_match_all("~'([^']+)'~", $extensionMatch[3], $extensionTokenMatches);
+        $middlewareTokens = $extensionTokenMatches[1];
+        $operationId = $method . '_' . trim((string) preg_replace('/[^a-zA-Z0-9]+/', '_', $path), '_');
+        $isWrite = in_array($method, ['post', 'put', 'patch', 'delete'], true);
+        $responses = [
+            '200' => ['$ref' => '#/components/responses/Success'],
+            '400' => ['$ref' => '#/components/responses/BadRequest'],
+            '401' => ['$ref' => '#/components/responses/Unauthorized'],
+            '403' => ['$ref' => '#/components/responses/Forbidden'],
+            '404' => ['$ref' => '#/components/responses/NotFound'],
+            '409' => ['$ref' => '#/components/responses/Conflict'],
+            '422' => ['$ref' => '#/components/responses/ValidationError'],
+            '429' => ['$ref' => '#/components/responses/RateLimited'],
+            '500' => ['$ref' => '#/components/responses/ServerError'],
+        ];
+        if ($method === 'post') $responses['201'] = ['$ref' => '#/components/responses/Created'];
+        $operation = [
+            'operationId' => $operationId,
+            'summary' => ucfirst($method) . ' ' . $path,
+            'tags' => ['extension:' . $extensionId],
+            'responses' => $responses,
+            'x-route-evidence' => $extensionEvidence,
+            'x-api-version' => 'v1',
+            'x-client-contract' => 1,
+            'deprecated' => false,
+            'x-deprecation' => ['status' => 'not_deprecated', 'replacement' => null],
+            'x-request-schema' => 'Request_' . $operationId,
+            'x-response-envelope' => '#/components/schemas/SuccessEnvelope',
+            'x-stable-error-codes' => ['SCOPE_ERROR', 'VALIDATION_ERROR', 'INVALID_ARGUMENT', 'INVALID_REQUEST', 'REQUEST_ERROR', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT', 'RATE_LIMITED', 'INTERNAL_ERROR'],
+        ];
+        $requestSchemas['Request_' . $operationId] = ['type' => 'object', 'additionalProperties' => true, 'required' => [], 'properties' => [], 'description' => 'Request fields are validated by the route controller; this generator does not introspect that validator.'];
+        $capabilityGates = [];
+        $hasAuth = false;
+        $hasOptionalAuth = false;
+        foreach ($middlewareTokens as $middlewareToken) {
+            if (str_starts_with($middlewareToken, 'cap:')) {
+                $capabilityGates[] = substr($middlewareToken, 4);
+            } elseif ($middlewareToken === 'auth' || str_starts_with($middlewareToken, 'auth:')) {
+                $hasAuth = true;
+            } elseif ($middlewareToken === 'optional-auth') {
+                $hasOptionalAuth = true;
+            }
+        }
+        $capabilityGates = array_values(array_unique($capabilityGates));
+        if ($capabilityGates !== [] || $hasAuth) {
+            $operation['security'] = [['bearerAuth' => [], 'feSharedSecret' => []]];
+            $operation['x-authentication'] = 'bearer';
+        } elseif ($hasOptionalAuth) {
+            $operation['security'] = [['bearerAuth' => [], 'feSharedSecret' => []]];
+            $operation['x-authentication'] = 'optional_bearer';
+        } else {
+            $operation['security'] = [['feSharedSecret' => []]];
+            $operation['x-authentication'] = 'fe_shared_secret';
+        }
+        $operation['x-capability-gates'] = $capabilityGates;
+        $operation['x-idempotency'] = $isWrite
+            ? ['header' => 'Idempotency-Key', 'required' => true, 'replay' => 'same key and equivalent request returns the original result']
+            : ['required' => false, 'replay' => 'safe read'];
+        // Parameters are collected locally and assigned once so the key lands
+        // where the hand-added batch-3 ops have it: before x-rate-limit when
+        // the Idempotency-Key parameter exists (writes), after x-rate-limit
+        // for path-only parameters (reads) — the core loop's append order.
+        $parameters = [];
+        if ($isWrite) $parameters[] = ['name' => 'Idempotency-Key', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 128]];
+        /** @var array<int, list<string>> $pathParameters */
+        preg_match_all('~\\{([A-Za-z_][A-Za-z0-9_]*)\\}~', $path, $pathParameters);
+        foreach (array_unique($pathParameters[1]) as $parameter) {
+            $parameters[] = ['name' => $parameter, 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']];
+        }
+        if ($isWrite && $parameters !== []) $operation['parameters'] = $parameters;
+        foreach ($middlewareTokens as $middlewareToken) {
+            if (preg_match('~throttle:(\\d+),(\\d+)~', $middlewareToken, $limit) === 1) {
+                $operation['x-rate-limit'] = ['requests' => (int) $limit[1], 'window_seconds' => (int) $limit[2]];
+                break;
+            }
+        }
+        if (!$isWrite && $parameters !== []) $operation['parameters'] = $parameters;
+        if ($isWrite) {
+            $operation['responses']['200'] = ['description' => 'Successful response', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/WriteResultEnvelope']]]];
+            $operation['x-response-envelope'] = '#/components/schemas/WriteResultEnvelope';
+        }
+        if ($method === 'delete') {
+            $operation['x-request-body'] = 'not_applicable';
+        } elseif ($isWrite) {
+            // x-request-body precedes requestBody: the hand-added batch-3 order.
+            $operation['x-request-body'] = 'application/json';
+            $operation['requestBody'] = [
+                'required' => true,
+                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Request_' . $operationId]]],
+            ];
+        } else {
+            $operation['x-request-body'] = 'not_applicable';
+        }
+        $paths[$path][$method] = $operation;
+    }
+}
 ksort($paths);
 foreach ($paths as &$operations) {
     ksort($operations);
@@ -592,7 +738,7 @@ $document = [
     'info' => [
         'title' => 'SiroCommerce API',
         'version' => $commerceVersion,
-        'description' => 'Version-safe SiroCommerce API contract generated from routes/api.php. REST envelopes use contract version 1; /api/v2 routes are marked explicitly.',
+        'description' => 'Version-safe SiroCommerce API contract generated from routes/api.php and app/Extensions/Siro/*/routes.php (Pro extensions excluded). REST envelopes use contract version 1; /api/v2 routes are marked explicitly.',
         'x-be2-contract' => [
             'scope' => ['tenant' => 'X-Tenant-Id', 'site' => ['X-Store-Id', 'X-Channel-Id', 'X-Locale', 'X-Currency'], 'conflict' => 'reject'],
             'idempotency' => ['header' => 'Idempotency-Key', 'replay' => 'same fingerprint returns original result', 'conflict' => '409'],
@@ -782,7 +928,7 @@ $document = [
             'ServerError' => ['description' => 'Internal server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
         ],
     ],
-    'x-generated-from' => 'routes/api.php',
+    'x-generated-from' => 'routes/api.php + app/Extensions/Siro/*/routes.php (Pro extensions excluded)',
     'x-client-contract' => ['version' => 1, 'api_versions' => ['v1', 'v2'], 'pagination' => 'page/per_page', 'error' => 'envelope'],
     'x-compatibility' => ['current' => 'v1', 'supported' => ['v1', 'v2'], 'v1_policy' => 'additive changes only; /api remains compatible', 'deprecations' => []],
     'x-read-guarantees' => ['writes' => 'request completes after primary write', 'reads' => 'eventual for cached/search read models', 'search_index_lag_seconds' => 20],

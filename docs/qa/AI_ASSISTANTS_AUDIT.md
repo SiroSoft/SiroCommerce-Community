@@ -30,10 +30,10 @@ language-pivot pipeline.
 | AUD-04 | P1 | Provider/JWT dogfood is local; no real staging UI. | PARTIAL: SenseNova passed core vi/en and real-JWT owner/staff + customer own-order API; browser UI/staging still blocked. |
 | AUD-05 | P2 | Language target comes from request/scope locale; there is no independent language detection from question text. A user typing a different language than `X-Locale` gets the locale pipeline. | OPEN — document/UX: language selector or detection. |
 | AUD-06 | P2 | Multilingual path can make three model calls (translate in, answer, translate out); no translation cache. Budget reservation is zero for translation calls. | OPEN — cost/latency hardening. |
-| AUD-07 | P2 | Public shopper route is IP-throttled (20/min). With a configured provider, a public endpoint can still consume AI spend; default `AI_BUDGET_MINOR=0` does not block zero-cost reservations. | OPEN — operator must set provider budget/kill switch before exposing. |
+| AUD-07 | P2 | Public shopper route is IP-throttled (20/min). With a configured provider, a public endpoint can still consume AI spend; default `AI_BUDGET_MINOR=0` does not block zero-cost reservations. | **FIXED in `fix/raise8-assistants` (2026-11-30)**: `PublicAssistantGuard` fail-closes the public `ask` endpoint — it answers 503 unless `SHOPPER_ASSISTANT_PUBLIC_ENABLED=1` AND a real provider (openai/ollama + URL/key) AND a funded budget (`AI_BUDGET_MINOR > 0`) are all configured; the flag is the kill switch. The ledger already blocked zero-cost reservations on an unfunded budget (`PersistentAiCostLedger`, positive 25/10 reservations since v0.3.10.3). Evidence: `ShopperAssistantPublicGuardTest` (10 tests) + `AssistantHttpDispatchTest` (shopper 503/200 cases). |
 | AUD-08 | P2 | Staff customer profiles are global in the current schema; owner-only PII and capability gate are enforced, but cross-store customer scoping is not native. | OPEN — existing schema behavior; document for multi-store. |
 | AUD-09 | P3 | Audit rows store task/status/provider/model/usage only, not prompts/PII. Verified no secrets in scan. | PASS (metadata-only design). |
-| AUD-10 | P3 | No full real-JWT HTTP dispatch test; loader token behavior and ownership logic are covered separately. | OPEN — add dogfood/E2E. |
+| AUD-10 | P3 | No full real-JWT HTTP dispatch test; loader token behavior and ownership logic are covered separately. | **FIXED in `fix/raise8-assistants` (2026-11-30)**: `AssistantHttpDispatchTest` dispatches through the real Router with real JWTs — staff ask with an owner token returns 200 + grounded answer (`assistant.staff`), no token returns 401, viewer token returns 403; shopper ask returns 503 closed / 200 open. |
 
 ## Dogfood matrix
 
@@ -137,3 +137,21 @@ MySQL migration coverage is handled by PR #9.
 Still open: real staging/mobile/a11y dogfood (AUD-04), provider transient
 auto-retry, and native customer store columns (the order-proof mitigation is
 fail-closed but denies customers without an order).
+
+## Re-audit 2026-11-30 (lane 4, `fix/raise8-assistants`, unmerged)
+
+- AUD-07 FIXED: public shopper endpoint is fail-closed behind
+  `PublicAssistantGuard` (`SHOPPER_ASSISTANT_PUBLIC_ENABLED` kill switch +
+  provider + funded budget); 503 before any lookup when closed. Evidence:
+  `ShopperAssistantPublicGuardTest` 10 tests + `AssistantHttpDispatchTest`
+  shopper cases (503 closed/flag-only, 200 open).
+- AUD-10 FIXED: `AssistantHttpDispatchTest` 6 tests — real-JWT staff dispatch
+  (200 owner / 401 anonymous / 403 viewer) plus the shopper guard cases.
+- Cost/budget ops notes added to both assistant READMEs and `.env.example`.
+- NOT done here (staging-only, no staging env in this lane): the live staging
+  run itself, real-browser widget/panel dogfood on staging, mobile/a11y
+  browser checks. The shopper widget was verified statically + by its unit
+  tests (it degrades to a friendly "unavailable" message on any non-2xx,
+  including the new 503); a live PDP check in a real browser is still owed.
+  AUD-03 (revenue/inventory/aggregate tools) is a product feature, out of
+  scope — noted in the staff README.

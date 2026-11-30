@@ -23,6 +23,50 @@ require_once dirname(__DIR__, 2) . '/app/Extensions/Siro/ShopperAssistant/Extens
 
 final class AiAssistantsTest extends TestCase
 {
+    /** @var array<string, string|null> */
+    private array $savedEnv = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // AUD-07: the public shopper surface is fail-closed. These tests run
+        // the real guard, so open it with test-only config and restore after.
+        foreach ($this->openEnv() as $key => $value) {
+            $fromServer = $_ENV[$key] ?? null;
+            $fromGetenv = getenv($key);
+            $this->savedEnv[$key] = $fromServer ?? ($fromGetenv !== false ? $fromGetenv : null);
+            putenv($key . '=' . $value);
+            $_ENV[$key] = $value;
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->savedEnv as $key => $previous) {
+            if ($previous === null) {
+                putenv($key);
+                unset($_ENV[$key]);
+            } else {
+                putenv($key . '=' . $previous);
+                $_ENV[$key] = $previous;
+            }
+        }
+        $this->savedEnv = [];
+        parent::tearDown();
+    }
+
+    /** @return array<string, string> */
+    private function openEnv(): array
+    {
+        return [
+            'SHOPPER_ASSISTANT_PUBLIC_ENABLED' => '1',
+            'AI_PROVIDER' => 'openai',
+            'AI_BASE_URL' => 'https://ai.example.test/v1',
+            'AI_API_KEY' => 'test-key-not-real',
+            'AI_BUDGET_MINOR' => '100000',
+        ];
+    }
+
     private function assistant(): AssistantService
     {
         $gateway = new class implements AiSuggestionGateway {

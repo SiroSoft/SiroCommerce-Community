@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Shipping\Application;
 
+use App\Extension\ExtensionRegistry;
 use App\Models\ProductVariant;
 use App\Modules\Commerce\Domain\RegionalRules;
 use App\Modules\Platform\Infrastructure\ConfiguredShippingProviderRegistry;
@@ -54,6 +55,25 @@ final class ShippingEstimateService
                 if ($methods === []) throw new \RuntimeException('No shipping rate available');
                 $result = $this->response(false, $provider, (string) $methods[0]['currency'], $origin, $packages, $freeThreshold, $methods, 'live', null);
                 $this->audit($variantId, $destinationAddress['country'], count($methods), $provider, false, null);
+                return $result;
+            } catch (\Throwable) {
+                $fallbackReason = 'provider_unavailable';
+            }
+        }
+
+        // Extension provider (flat-rate): SHIPPING_PROVIDER=flat selects the
+        // registered 'flat' provider from ExtensionRegistry. Native stays
+        // the default, and a missing/unconfigured provider falls back to
+        // native with provider_unavailable, like the live carriers above.
+        // The rate is reported as an estimate, never 'live': checkout quotes
+        // never honor flat (PDP estimate only), so the PDP must not present
+        // it as a live carrier rate.
+        if ($provider === 'flat') {
+            try {
+                $flat = $this->flatRateMethods($scope, $currency, $variant, $qty);
+                if ($flat['methods'] === []) throw new \RuntimeException('No shipping rate available');
+                $result = $this->response(true, 'flat', $currency, $origin, $packages, $flat['free_over_minor'], $flat['methods'], 'estimated', null);
+                $this->audit($variantId, $destinationAddress['country'], count($flat['methods']), 'flat', false, null);
                 return $result;
             } catch (\Throwable) {
                 $fallbackReason = 'provider_unavailable';
@@ -125,6 +145,54 @@ final class ShippingEstimateService
             'currency' => $currency,
             'provider' => $provider,
         ]);
+    }
+
+    /**
+     * Flat-rate methods from the registered 'flat' extension provider, if
+     * any. The subtotal is the variant price x quantity; the provider
+     * resolves its own scoped settings from the scope metadata in $ctx.
+     *
+     * @param array<string, mixed> $variant
+     * @return array{methods: array<int, array<string, mixed>>, free_over_minor: int|null}
+     */
+    private function flatRateMethods(CommerceScope $scope, string $currency, array $variant, int $qty): array
+    {
+        $provider = ExtensionRegistry::shippings()['flat'] ?? null;
+        if ($provider === null) {
+            throw new \RuntimeException('Flat-rate provider is not registered');
+        }
+        $subtotal = max(0, Arr::int($variant, 'price_minor')) * $qty;
+        $rates = $provider->getRates(
+            ['subtotal_minor' => $subtotal, 'qty' => $qty],
+            ['scope' => $scope->metadata(), 'currency' => $currency],
+        );
+        [$etaMin, $etaMax] = $this->etaPair();
+        $methods = [];
+        $freeOver = null;
+        foreach ($rates as $rate) {
+            if (!is_array($rate)) {
+                continue;
+            }
+            $code = trim(is_string($rate['id'] ?? null) ? $rate['id'] : '');
+            $amount = $rate['amount_minor'] ?? null;
+            if ($code === '' || !is_numeric($amount)) {
+                continue;
+            }
+            $label = trim(is_string($rate['label'] ?? null) ? $rate['label'] : '');
+            $methods[] = [
+                'code' => $code,
+                'label' => $label !== '' ? $label : $code,
+                'amount_minor' => (int) $amount,
+                'currency' => $currency,
+                'eta_days_min' => $etaMin,
+                'eta_days_max' => $etaMax,
+            ];
+            if ($freeOver === null && is_numeric($rate['free_over_minor'] ?? null)) {
+                $threshold = (int) $rate['free_over_minor'];
+                $freeOver = $threshold > 0 ? $threshold : null;
+            }
+        }
+        return ['methods' => $methods, 'free_over_minor' => $freeOver];
     }
 
     private function shippingService(): ShippingService

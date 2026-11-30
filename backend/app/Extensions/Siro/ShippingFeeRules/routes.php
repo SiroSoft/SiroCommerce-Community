@@ -18,5 +18,7 @@ require_once __DIR__ . '/src/ShippingFeeRuleController.php';
 return [
     ['GET', 'rules', [ShippingFeeRuleController::class, 'index'], ['cap:shipping-fee:manage', 'throttle:60,1']],
     ['POST', 'rules', [ShippingFeeRuleController::class, 'store'], ['cap:shipping-fee:manage', 'throttle:20,1']],
+    ['PUT', 'rules/{id}', [ShippingFeeRuleController::class, 'update'], ['cap:shipping-fee:manage', 'throttle:20,1']],
+    ['DELETE', 'rules/{id}', [ShippingFeeRuleController::class, 'destroy'], ['cap:shipping-fee:manage', 'throttle:20,1']],
     ['GET', 'admin/overview', [ShippingFeeRuleController::class, 'overview'], ['cap:shipping-fee:manage', 'throttle:60,1']],
 ];

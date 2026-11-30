@@ -112,12 +112,10 @@ final class StorefrontVerticalPresetCatalog
                         ['question' => 'Are prescription items available online?', 'answer' => 'Prescription items are shown only where local rules allow. Availability is confirmed before dispatch.'],
                         ['question' => 'How are sensitive items packaged?', 'answer' => 'Orders ship in plain packaging with no product names on the outside.'],
                         ['question' => 'What if I need a refill?', 'answer' => 'Enable refill reminders from your account and we will notify you before you run out.'],
-                        ['question' => 'Can I return health products?', 'answer' => 'For safety, opened health products cannot be returned unless they are faulty or incorrect.'],
                     ]]],
-                    ['id' => 'pharmacy-service', 'type' => 'service_proof', 'enabled' => true, 'order' => 70, 'props' => []],
+                    ['id' => 'pharmacy-proof', 'type' => 'service_proof', 'enabled' => true, 'order' => 70, 'props' => []],
                     ['id' => 'pharmacy-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 80, 'props' => ['banners' => [
                         ['title' => 'Set up refill reminders', 'subtitle' => 'Never miss a repeat order again.', 'href' => '/refills', 'image' => '/media/storefront/pharmacy-refills.jpg', 'cta' => ['label' => 'Manage refills', 'href' => '/refills']],
-                        ['title' => 'Ask a pharmacist', 'subtitle' => 'Clear answers before you buy.', 'href' => '/pharmacist-advice', 'image' => '/media/storefront/pharmacy-advice.jpg', 'cta' => ['label' => 'Ask now', 'href' => '/pharmacist-advice']],
                     ]]],
                 ],
             ],
@@ -141,28 +139,25 @@ final class StorefrontVerticalPresetCatalog
                 'policies' => ['shipping_url' => '/shipping', 'returns_url' => '/returns', 'support_url' => '/contact'],
                 'purchase' => ['quote_mode' => 'auto'],
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'page-gallery-left', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'compact'],
-                'preferred_sections' => ['campaign_hero', 'banner_grid', 'collection_directory', 'product_collection', 'editorial_story', 'category_links', 'usp_strip', 'faq', 'service_proof'],
+                'preferred_sections' => ['campaign_hero', 'banner_grid', 'collection_directory', 'product_collection', 'usp_strip', 'faq'],
                 'sections' => [
                     ['id' => 'fashion-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'The new season edit', 'eyebrow' => 'Lookbook', 'cta' => ['label' => 'Shop new in', 'href' => '/search?tag=new']]],
                     ['id' => 'fashion-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
-                        ['title' => 'Tailored layers', 'subtitle' => 'Clean lines and quiet colour.', 'href' => '/collection/tailored-layers', 'image' => '/media/storefront/fashion-tailoring.jpg', 'cta' => ['label' => 'View edit', 'href' => '/collection/tailored-layers']],
+                        ['title' => 'Tailored layers', 'subtitle' => 'Clean lines and quiet colour for everyday dressing.', 'href' => '/collection/tailored-layers', 'image' => '/media/storefront/fashion-tailoring.jpg', 'cta' => ['label' => 'View edit', 'href' => '/collection/tailored-layers']],
                         ['title' => 'Weekend denim', 'subtitle' => 'Relaxed fits for off-duty days.', 'href' => '/collection/weekend-denim', 'image' => '/media/storefront/fashion-denim.jpg', 'cta' => ['label' => 'Shop denim', 'href' => '/collection/weekend-denim']],
                     ]]],
                     ['id' => 'fashion-collections', 'type' => 'collection_directory', 'enabled' => true, 'order' => 30, 'props' => ['title' => 'Collections']],
                     ['id' => 'fashion-new', 'type' => 'product_collection', 'enabled' => true, 'order' => 40, 'props' => ['source' => 'tag:new', 'title' => 'Just arrived', 'eyebrow' => 'New in', 'limit' => 8, 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
-                    ['id' => 'fashion-story', 'type' => 'editorial_story', 'enabled' => true, 'order' => 50, 'props' => ['title' => 'The studio notes', 'eyebrow' => 'Journal']],
-                    ['id' => 'fashion-categories', 'type' => 'category_links', 'enabled' => true, 'order' => 60, 'props' => ['title' => 'Shop by category']],
-                    ['id' => 'fashion-promises', 'type' => 'usp_strip', 'enabled' => true, 'order' => 70, 'props' => ['items' => [
+                    ['id' => 'fashion-promises', 'type' => 'usp_strip', 'enabled' => true, 'order' => 50, 'props' => ['items' => [
                         ['icon' => 'ruler', 'title' => 'Detailed size guide', 'copy' => 'Measurements and fit notes on every product page.'],
                         ['icon' => 'truck', 'title' => 'Tracked delivery', 'copy' => 'Orders are tracked from dispatch to doorstep.'],
                         ['icon' => 'refresh', 'title' => '30-day returns', 'copy' => 'Return eligible unworn items within 30 days.'],
                     ]]],
-                    ['id' => 'fashion-faq', 'type' => 'faq', 'enabled' => true, 'order' => 80, 'props' => ['items' => [
+                    ['id' => 'fashion-faq', 'type' => 'faq', 'enabled' => true, 'order' => 60, 'props' => ['items' => [
                         ['question' => 'How do I choose a size?', 'answer' => 'Each product page includes a size guide with measurements and fit notes.'],
                         ['question' => 'Can I exchange an item?', 'answer' => 'Eligible unworn items can be exchanged within 30 days of delivery.'],
                         ['question' => 'When is new stock added?', 'answer' => 'New arrivals are added regularly. Check the new in collection for the latest drop.'],
                     ]]],
-                    ['id' => 'fashion-proof', 'type' => 'service_proof', 'enabled' => true, 'order' => 90, 'props' => []],
                 ],
             ],
             'fnb' => [
@@ -179,6 +174,7 @@ final class StorefrontVerticalPresetCatalog
                 'header' => ['announcement' => true, 'layout' => 'standard', 'sticky' => false],
                 'footer' => ['layout' => 'minimal', 'show_help' => true, 'show_policies' => true, 'columns' => [
                     ['title' => 'Menu', 'links' => [['label' => 'Coffee', 'href' => '/category/coffee'], ['label' => 'Pantry', 'href' => '/category/pantry'], ['label' => 'Gifts', 'href' => '/category/gifts']]],
+                    ['title' => 'Orders', 'links' => [['label' => 'Delivery', 'href' => '/shipping'], ['label' => 'Pickup', 'href' => '/pickup'], ['label' => 'Contact', 'href' => '/contact']]],
                 ]],
                 'policies' => ['shipping_url' => '/shipping', 'returns_url' => '/returns', 'support_url' => '/contact'],
                 'purchase' => ['quote_mode' => 'auto'],
@@ -191,21 +187,20 @@ final class StorefrontVerticalPresetCatalog
                         ['title' => 'Pantry staples', 'subtitle' => 'Small-batch essentials for everyday cooking.', 'href' => '/category/pantry', 'image' => '/media/storefront/fnb-pantry.jpg', 'cta' => ['label' => 'Stock the pantry', 'href' => '/category/pantry']],
                     ]]],
                     ['id' => 'fnb-categories', 'type' => 'category_links', 'enabled' => true, 'order' => 30, 'props' => ['title' => 'Browse the menu']],
-                    ['id' => 'fnb-bestsellers', 'type' => 'product_collection', 'enabled' => true, 'order' => 40, 'props' => ['source' => 'best_selling', 'title' => 'Customer favourites', 'eyebrow' => 'Best sellers', 'limit' => 8, 'cta' => ['label' => 'See all favourites', 'href' => '/search?sort=best_selling']]],
-                    ['id' => 'fnb-featured', 'type' => 'product_collection', 'enabled' => true, 'order' => 50, 'props' => ['source' => 'featured', 'title' => 'This week on the menu', 'eyebrow' => 'Featured', 'limit' => 4, 'cta' => ['label' => 'See featured', 'href' => '/search?featured=1']]],
+                    ['id' => 'fnb-featured', 'type' => 'product_collection', 'enabled' => true, 'order' => 40, 'props' => ['source' => 'featured', 'title' => 'This week on the menu', 'eyebrow' => 'Featured', 'limit' => 4, 'cta' => ['label' => 'See featured', 'href' => '/search?featured=1']]],
                     ['id' => 'fnb-story', 'type' => 'editorial_story', 'enabled' => true, 'order' => 60, 'props' => ['title' => 'From our kitchen', 'eyebrow' => 'Stories']],
-                    ['id' => 'fnb-promises', 'type' => 'usp_strip', 'enabled' => true, 'order' => 70, 'props' => ['items' => [
+                    ['id' => 'fnb-promises', 'type' => 'usp_strip', 'enabled' => true, 'order' => 50, 'props' => ['items' => [
                         ['icon' => 'leaf', 'title' => 'Freshly prepared', 'copy' => 'Small batches prepared close to dispatch.'],
                         ['icon' => 'truck', 'title' => 'Chilled delivery', 'copy' => 'Temperature-aware packaging where required.'],
                         ['icon' => 'store', 'title' => 'Pickup available', 'copy' => 'Collect in store at a time that suits you.'],
                     ]]],
-                    ['id' => 'fnb-faq', 'type' => 'faq', 'enabled' => true, 'order' => 80, 'props' => ['items' => [
+                    ['id' => 'fnb-faq', 'type' => 'faq', 'enabled' => true, 'order' => 70, 'props' => ['items' => [
                         ['question' => 'How is fresh food delivered?', 'answer' => 'Chilled items ship in insulated packaging with tracking. Delivery windows are shown at checkout.'],
                         ['question' => 'Can I pause a subscription?', 'answer' => 'Yes. Pause, skip or cancel from your account before the next billing date.'],
                         ['question' => 'Do you offer pickup?', 'answer' => 'Select pickup at checkout to collect from the store during opening hours.'],
                         ['question' => 'What is your returns policy?', 'answer' => 'For food safety, perishable items cannot be returned unless faulty or incorrect.'],
                     ]]],
-                    ['id' => 'fnb-proof', 'type' => 'service_proof', 'enabled' => true, 'order' => 90, 'props' => []],
+                    ['id' => 'fnb-proof', 'type' => 'service_proof', 'enabled' => true, 'order' => 80, 'props' => []],
                 ],
             ],
             'electronics' => [
@@ -838,7 +833,7 @@ final class StorefrontVerticalPresetCatalog
             if (!is_array($sections)) {
                 continue;
             }
-            $presets[$key]['sections'] = self::orderSections($archetype, $sections);
+            $presets[$key]['sections'] = self::orderSections($archetype, $sections, $key);
         }
 
         return $presets;
@@ -878,9 +873,10 @@ final class StorefrontVerticalPresetCatalog
 
     /**
      * @param list<array<string, mixed>> $sections
+     * @param string|null $presetKey preset key, when the preset ships a theme package
      * @return list<array<string, mixed>>
      */
-    private static function orderSections(string $archetype, array $sections): array
+    private static function orderSections(string $archetype, array $sections, ?string $presetKey = null): array
     {
         $recipes = [
             'editorial' => ['campaign_hero' => 10, 'editorial_story' => 20, 'collection_directory' => 25, 'product_collection' => 40, 'banner_grid' => 50, 'category_links' => 60, 'usp_strip' => 70, 'trust_strip' => 65, 'faq' => 80, 'service_proof' => 90],
@@ -889,7 +885,17 @@ final class StorefrontVerticalPresetCatalog
             'technical' => ['campaign_hero' => 10, 'trust_strip' => 20, 'category_links' => 30, 'product_collection' => 40, 'banner_grid' => 50, 'usp_strip' => 60, 'editorial_story' => 70, 'faq' => 80, 'service_proof' => 90],
             'lifestyle' => ['campaign_hero' => 10, 'category_links' => 20, 'banner_grid' => 30, 'product_collection' => 40, 'editorial_story' => 50, 'usp_strip' => 60, 'trust_strip' => 55, 'faq' => 70, 'service_proof' => 80],
         ];
-        $priorities = $recipes[$archetype] ?? $recipes['editorial'];
+        // Presets that ship a theme package (fashion/pharmacy/fnb) order their
+        // sections exactly like the package: the package is the single source
+        // of truth, so the archetype recipe must not reshuffle them.
+        $packageRecipes = [
+            'fashion' => ['campaign_hero' => 10, 'banner_grid' => 20, 'collection_directory' => 30, 'product_collection' => 40, 'usp_strip' => 50, 'editorial_story' => 60, 'category_links' => 65, 'trust_strip' => 55, 'faq' => 70, 'service_proof' => 80],
+            'pharmacy' => ['campaign_hero' => 10, 'trust_strip' => 15, 'usp_strip' => 20, 'category_links' => 30, 'product_collection' => 40, 'editorial_story' => 50, 'faq' => 60, 'service_proof' => 70, 'banner_grid' => 80],
+            'fnb' => ['campaign_hero' => 10, 'banner_grid' => 20, 'category_links' => 30, 'product_collection' => 40, 'usp_strip' => 50, 'editorial_story' => 60, 'faq' => 70, 'service_proof' => 80, 'trust_strip' => 55],
+        ];
+        $priorities = ($presetKey !== null && isset($packageRecipes[$presetKey]))
+            ? $packageRecipes[$presetKey]
+            : ($recipes[$archetype] ?? $recipes['editorial']);
 
         /** @var list<array{section: array<string, mixed>, index: int, priority: int}> $indexed */
         $indexed = [];

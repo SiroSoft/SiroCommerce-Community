@@ -130,7 +130,10 @@ final class StorefrontConfigValidator
     private function validBannerGrid(mixed $value): bool
     {
         if ($value === null) return true;
-        if (!is_array($value) || count($value) < 2 || count($value) > 4) return false;
+        // A grid of one banner is valid: the pharmacy theme package ships a
+        // single-banner grid, the package installer accepts it, and the
+        // storefront BannerGrid renders any count (data-count clamps to 2..4).
+        if (!is_array($value) || count($value) < 1 || count($value) > 4) return false;
         foreach ($value as $banner) {
             if (!is_array($banner)) return false;
             $banner = $this->stringKeyed($banner);

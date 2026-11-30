@@ -42,6 +42,8 @@ final class ShopperAssistantController extends Controller
             $result = $this->service->ask($scope, $data, is_array($user) ? $user : null);
         } catch (CommerceScopeException $exception) {
             return $this->error($exception->getMessage(), 400);
+        } catch (AssistantUnavailableException $exception) {
+            return $this->error($exception->getMessage(), 503);
         } catch (\InvalidArgumentException $exception) {
             return $this->error($exception->getMessage(), 422);
         } catch (\RuntimeException $exception) {

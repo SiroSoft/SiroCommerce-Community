@@ -15,8 +15,7 @@ No affinity data is stored by this plugin.
   cross-sell; the two sections coexist (same as the PDP, where the FBT block
   sits above `RecommendationSurface`).
 - **Admin control plane:** per-placement enable/disable (PDP, cart),
-  `max_items` (1–4, default 4), cart fallback (`hide` default |
-  `bestsellers`).
+  `max_items` (1–4, default 4).
 
 ## Settings
 
@@ -25,7 +24,6 @@ No affinity data is stored by this plugin.
 | `pdp_enabled` | bool | `true` | PDP block on/off. |
 | `cart_enabled` | bool | `true` | Cart block on/off. |
 | `max_items` | int 1–4 | `4` | Caps items shown on both placements (4 is the core API cap). |
-| `cart_fallback` | `hide` \| `bestsellers` | `hide` | What an empty cart block does. |
 
 Settings are scoped per store + channel (one row per scope in
 `ext_fbt_settings`). The admin endpoints are `GET/PUT admin/settings` and
@@ -41,14 +39,17 @@ only above genuine affinity items — never above bestsellers or catalog order.
 - **PDP:** no block at all on a cold-start store. The PDP already shows
   `RecommendationSurface` ("Also like") below, so shoppers still see
   recommendations.
-- **Cart, `cart_fallback = hide` (default):** no FBT block; the generic
-  `CartCrossSell` ("You may also like") still renders.
-- **Cart, `cart_fallback = bestsellers` (admin opt-in):** the FBT block is
-  still hidden when there are no affinities; the generic cross-sell already
-  IS the bestsellers/catalog-order list, so nothing extra renders. The setting
-  is retained so a future server-side merge can honour it without a settings
-  migration. It never relabels the generic block as "Frequently bought
-  together".
+- **Cart:** no FBT block; the generic `CartCrossSell` ("You may also
+  like") still renders — it already IS the bestsellers/catalog-order
+  list, so there is nothing extra to show.
+
+There used to be a `cart_fallback` setting (`hide` | `bestsellers`).
+It was removed: `bestsellers` could never be honoured without
+mislabeling the generic bestsellers list as "Frequently bought
+together", and the generic cross-sell already renders it. The
+`ext_fbt_settings.cart_fallback` column is retained (no migration)
+but is ignored by the service; the storefront tolerates its absence
+from the public payload (defaults to hide).
 
 The block appears automatically once customers buy products together; it stays
 hidden until then. New co-purchases appear after the next hourly rollup (up to

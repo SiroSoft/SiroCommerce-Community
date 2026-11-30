@@ -172,8 +172,25 @@ final class StorefrontConfigTest extends TestCase
         self::assertNotNull($valid);
         self::assertSame('banner_grid', $valid['homepage']['sections'][0]['type']);
 
+        // A single-banner grid is valid: the pharmacy theme package ships one
+        // banner and the storefront BannerGrid renders any count.
+        $one = $config;
+        $one['homepage']['sections'][0]['props']['banners'] = [['title' => 'Only one', 'href' => '/one']];
+        self::assertNotNull($validator->writeConfig($one));
+
+        // Empty and over-full grids are still rejected.
         $bad = $config;
-        $bad['homepage']['sections'][0]['props']['banners'] = [['title' => 'Only one', 'href' => '/one']];
+        $bad['homepage']['sections'][0]['props']['banners'] = [];
+        self::assertNull($validator->writeConfig($bad));
+
+        $bad = $config;
+        $bad['homepage']['sections'][0]['props']['banners'] = [
+            ['title' => 'One', 'href' => '/one'],
+            ['title' => 'Two', 'href' => '/two'],
+            ['title' => 'Three', 'href' => '/three'],
+            ['title' => 'Four', 'href' => '/four'],
+            ['title' => 'Five', 'href' => '/five'],
+        ];
         self::assertNull($validator->writeConfig($bad));
 
         $bad = $config;

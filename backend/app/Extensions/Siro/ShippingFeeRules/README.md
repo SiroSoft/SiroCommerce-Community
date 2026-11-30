@@ -25,6 +25,8 @@ permission `shipping-fee:manage` (owner/admin hold it while enabled).
 |---|---|---|
 | `GET` | `rules` | List scoped rules, highest priority first |
 | `POST` | `rules` | Create a scoped rule (requires `Idempotency-Key`) |
+| `PUT` | `rules/{id}` | Partially update a scoped rule (only present fields change; requires `Idempotency-Key`) |
+| `DELETE` | `rules/{id}` | Delete a scoped rule (requires `Idempotency-Key`) |
 | `GET` | `admin/overview` | Admin panel stats + table payload |
 
 `POST rules` accepts:

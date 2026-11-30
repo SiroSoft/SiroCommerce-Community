@@ -25,12 +25,8 @@ final class FrequentlyBoughtTogetherService
     public const DEFAULT_PDP_ENABLED = true;
     public const DEFAULT_CART_ENABLED = true;
     public const DEFAULT_MAX_ITEMS = 4;
-    public const DEFAULT_CART_FALLBACK = 'hide';
 
-    /** @var list<string> */
-    public const CART_FALLBACKS = ['hide', 'bestsellers'];
-
-    private const COLUMNS = 'id, store_id, channel_id, pdp_enabled, cart_enabled, max_items, cart_fallback, created_at, updated_at';
+    private const COLUMNS = 'id, store_id, channel_id, pdp_enabled, cart_enabled, max_items, created_at, updated_at';
 
     /** @return array<string, mixed> */
     public function settings(CommerceScope $scope): array
@@ -46,7 +42,6 @@ final class FrequentlyBoughtTogetherService
             'pdp_enabled' => self::DEFAULT_PDP_ENABLED,
             'cart_enabled' => self::DEFAULT_CART_ENABLED,
             'max_items' => self::DEFAULT_MAX_ITEMS,
-            'cart_fallback' => self::DEFAULT_CART_FALLBACK,
             'created_at' => null,
             'updated_at' => null,
         ];
@@ -56,7 +51,7 @@ final class FrequentlyBoughtTogetherService
      * Public payload for the storefront gate + `max_items`. Never reads
      * across scopes.
      *
-     * @return array{pdp_enabled: bool, cart_enabled: bool, max_items: int, cart_fallback: string}
+     * @return array{pdp_enabled: bool, cart_enabled: bool, max_items: int}
      */
     public function publicSettings(CommerceScope $scope): array
     {
@@ -65,7 +60,6 @@ final class FrequentlyBoughtTogetherService
             'pdp_enabled' => $settings['pdp_enabled'] === true,
             'cart_enabled' => $settings['cart_enabled'] === true,
             'max_items' => $this->intValue($settings['max_items'] ?? null) ?? self::DEFAULT_MAX_ITEMS,
-            'cart_fallback' => $this->stringValue($settings['cart_fallback'] ?? null) !== '' ? $this->stringValue($settings['cart_fallback'] ?? null) : self::DEFAULT_CART_FALLBACK,
         ];
     }
 
@@ -85,7 +79,7 @@ final class FrequentlyBoughtTogetherService
         if ($existing !== null) {
             [$where, $params] = ExtensionScope::where(ExtensionScope::fromScope($scope));
             $stmt = Database::connection()->prepare(
-                'UPDATE ext_fbt_settings SET pdp_enabled = ?, cart_enabled = ?, max_items = ?, cart_fallback = ?, updated_at = ? WHERE ' . $where . ' AND id = ?'
+                'UPDATE ext_fbt_settings SET pdp_enabled = ?, cart_enabled = ?, max_items = ?, updated_at = ? WHERE ' . $where . ' AND id = ?'
             );
             if (!$stmt instanceof \PDOStatement) {
                 throw new \RuntimeException('Frequently Bought Together settings could not be saved');
@@ -94,7 +88,6 @@ final class FrequentlyBoughtTogetherService
                 $normalized['pdp_enabled'] ? 1 : 0,
                 $normalized['cart_enabled'] ? 1 : 0,
                 $normalized['max_items'],
-                $normalized['cart_fallback'],
                 $now,
                 ...$params,
                 $this->stringValue($existing['id'] ?? ''),
@@ -112,7 +105,6 @@ final class FrequentlyBoughtTogetherService
             'pdp_enabled' => $normalized['pdp_enabled'] ? 1 : 0,
             'cart_enabled' => $normalized['cart_enabled'] ? 1 : 0,
             'max_items' => $normalized['max_items'],
-            'cart_fallback' => $normalized['cart_fallback'],
             'created_at' => $now,
             'updated_at' => $now,
         ], $scope);
@@ -145,6 +137,10 @@ final class FrequentlyBoughtTogetherService
         }
         $stmt->execute($params);
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        // PLATFORM-BUG-1 guard (Recently Viewed pattern): release the
+        // statement before any later write/DROP on the same connection,
+        // or SQLite reports SQLITE_LOCKED during uninstall-with-remove-data.
+        $stmt->closeCursor();
         if (!is_array($row)) {
             return null;
         }
@@ -165,7 +161,6 @@ final class FrequentlyBoughtTogetherService
     private function present(array $row): array
     {
         $maxItems = $this->intValue($row['max_items'] ?? null) ?? self::DEFAULT_MAX_ITEMS;
-        $fallback = $this->stringValue($row['cart_fallback'] ?? null);
         return [
             'id' => $this->stringValue($row['id'] ?? null),
             'store_id' => $this->stringValue($row['store_id'] ?? null),
@@ -173,7 +168,6 @@ final class FrequentlyBoughtTogetherService
             'pdp_enabled' => $this->boolValue($row['pdp_enabled'] ?? null) ?? self::DEFAULT_PDP_ENABLED,
             'cart_enabled' => $this->boolValue($row['cart_enabled'] ?? null) ?? self::DEFAULT_CART_ENABLED,
             'max_items' => $maxItems >= 1 && $maxItems <= 4 ? $maxItems : self::DEFAULT_MAX_ITEMS,
-            'cart_fallback' => in_array($fallback, self::CART_FALLBACKS, true) ? $fallback : self::DEFAULT_CART_FALLBACK,
             'created_at' => $this->stringValue($row['created_at'] ?? null),
             'updated_at' => $this->stringValue($row['updated_at'] ?? null),
         ];
@@ -181,7 +175,7 @@ final class FrequentlyBoughtTogetherService
 
     /**
      * @param array<string, mixed> $data
-     * @return array{pdp_enabled: bool, cart_enabled: bool, max_items: int, cart_fallback: string}
+     * @return array{pdp_enabled: bool, cart_enabled: bool, max_items: int}
      */
     private function normalize(array $data): array
     {
@@ -203,16 +197,10 @@ final class FrequentlyBoughtTogetherService
             throw new \InvalidArgumentException('max_items must be an integer between 1 and 4');
         }
 
-        $fallback = isset($data['cart_fallback']) && is_string($data['cart_fallback']) ? trim($data['cart_fallback']) : '';
-        if (!in_array($fallback, self::CART_FALLBACKS, true)) {
-            throw new \InvalidArgumentException('cart_fallback must be one of: hide, bestsellers');
-        }
-
         return [
             'pdp_enabled' => $pdpEnabled,
             'cart_enabled' => $cartEnabled,
             'max_items' => $maxItems,
-            'cart_fallback' => $fallback,
         ];
     }
 

@@ -10,7 +10,7 @@ RUN composer install --working-dir=backend --no-dev --no-interaction --prefer-di
 # because each release boots fresh containers (see php-opcache.ini).
 FROM dunglas/frankenphp:1-php8.3
 
-RUN install-php-extensions pdo_mysql redis
+RUN install-php-extensions pdo_mysql redis zip
 WORKDIR /app
 COPY backend ./backend
 COPY --from=vendor /app/backend/vendor ./backend/vendor

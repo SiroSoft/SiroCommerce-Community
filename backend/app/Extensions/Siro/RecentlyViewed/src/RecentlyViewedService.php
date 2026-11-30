@@ -166,12 +166,21 @@ final class RecentlyViewedService
      */
     private function present(array $row): array
     {
+        // Clamp on read, not only on write (normalize()): a row written
+        // directly (seed, migration, manual DB edit) can hold an
+        // out-of-range max_items, and the storefront strip caps at 8.
+        // Out-of-range or unparseable values fall back to the default
+        // instead of leaking through to the admin/public payloads.
+        $maxItems = $this->intValue($row['max_items'] ?? null) ?? self::DEFAULT_MAX_ITEMS;
+        if ($maxItems < self::MIN_MAX_ITEMS || $maxItems > self::MAX_MAX_ITEMS) {
+            $maxItems = self::DEFAULT_MAX_ITEMS;
+        }
         return [
             'id' => $this->stringValue($row['id'] ?? null),
             'store_id' => $this->stringValue($row['store_id'] ?? null),
             'channel_id' => $this->stringValue($row['channel_id'] ?? null),
             'active' => $this->boolValue($row['active'] ?? null) ?? self::DEFAULT_ACTIVE,
-            'max_items' => $this->intValue($row['max_items'] ?? null) ?? self::DEFAULT_MAX_ITEMS,
+            'max_items' => $maxItems,
             'placement_scope' => in_array($row['placement_scope'] ?? null, self::PLACEMENT_SCOPES, true)
                 ? (string) $row['placement_scope']
                 : self::DEFAULT_PLACEMENT_SCOPE,

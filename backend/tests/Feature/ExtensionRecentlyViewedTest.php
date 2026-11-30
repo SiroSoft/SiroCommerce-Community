@@ -328,6 +328,37 @@ final class ExtensionRecentlyViewedTest extends TestCase
         self::assertSame(422, $response['status']);
     }
 
+    public function testPresentClampsOutOfRangeMaxItemsWrittenDirectly(): void
+    {
+        $this->enableRecentlyViewed();
+        $admin = $this->token('admin');
+        $now = date('Y-m-d H:i:s');
+        // A row written directly (seed, migration, manual DB edit) bypasses
+        // normalize(), so present() must clamp on read: 99 and 0 both fall
+        // back to the default 8 in the admin AND public payloads.
+        Database::table('ext_recently_viewed_settings')->insert([
+            'id' => 'rv-clamp-1', 'store_id' => 'default', 'channel_id' => 'web',
+            'active' => 1, 'max_items' => 99, 'placement_scope' => 'non_product',
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $service = new RecentlyViewedService();
+        $scope = new CommerceScope('default', 'web', 'en', 'VND');
+        self::assertSame(8, $service->settings($scope)['max_items']);
+        self::assertSame(8, $service->publicSettings($scope)['max_items']);
+        $adminSettings = $this->call('GET', '/api/ext/siro/recently-viewed/admin/settings', [], $this->headers($admin['access']));
+        self::assertSame(200, $adminSettings['status']);
+        self::assertSame(8, $adminSettings['json']['data']['max_items']);
+
+        Database::table('ext_recently_viewed_settings')->where('id', 'rv-clamp-1')->update(['max_items' => 0]);
+        self::assertSame(8, $service->settings($scope)['max_items']);
+        self::assertSame(8, $service->publicSettings($scope)['max_items']);
+
+        // In-range values still pass through untouched.
+        Database::table('ext_recently_viewed_settings')->where('id', 'rv-clamp-1')->update(['max_items' => 3]);
+        self::assertSame(3, $service->settings($scope)['max_items']);
+        self::assertSame(3, $service->publicSettings($scope)['max_items']);
+    }
+
     public function testDisableUnplugsRoutesAndUninstallRemovesData(): void
     {
         $this->enableRecentlyViewed();

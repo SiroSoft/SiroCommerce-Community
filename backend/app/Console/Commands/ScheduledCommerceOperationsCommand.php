@@ -86,6 +86,7 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
                 // --minutes threshold marks carts stale, and eligibility
                 // requires state=open, so scanning after expiry would find none.
                 'abandoned_carts' => $this->scanAbandonedCarts($before, $limit, $dryRun),
+                'abandoned_cart_pro_steps' => $this->scanAbandonedCartProSteps($now, $limit, $dryRun),
                 'review_requests' => $this->scanReviewRequests($now, $limit, $dryRun),
                 // W0-5e (RV-23): preorder allocation + healing + intent
                 // sweep. Key `preorders` is distinct from the C6 key
@@ -206,6 +207,27 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
             }
         }
         return ['candidate_ids' => $ids, 'processed' => $scheduled, 'skipped' => $dryRun ? count($ids) : 0, 'failed' => $failed, 'scheduled' => $scheduled, 'emitted' => $emitted];
+    }
+
+    /**
+     * Abandoned Cart Pro due-scan (Batch 1 raise-8). Core only emits the
+     * tick event; the siro/abandoned-cart-pro plugin owns its steps table
+     * and processes due steps on `abandoned-cart-pro.due`. The event is
+     * never emitted in dry-run mode, and the scan runs under the scheduler
+     * lock held by run(). Result key `abandoned_cart_pro_steps` is
+     * distinct from `abandoned_carts` (the free step-1 scan) and from
+     * `review_requests`, `preorders`, `gift_cards` and `gdpr_requests`.
+     * @return array<string, mixed>
+     */
+    private function scanAbandonedCartProSteps(string $now, int $limit, bool $dryRun): array
+    {
+        if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0];
+        try {
+            Event::emit('abandoned-cart-pro.due', ['at' => $now, 'limit' => $limit]);
+        } catch (\Throwable) {
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0];
+        }
+        return ['processed' => 1, 'skipped' => 0, 'failed' => 0, 'emitted' => 1];
     }
 
     /**

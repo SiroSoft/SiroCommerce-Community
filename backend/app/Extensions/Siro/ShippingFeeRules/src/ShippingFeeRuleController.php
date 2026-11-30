@@ -56,8 +56,64 @@ final class ShippingFeeRuleController extends Controller
     }
 
     /**
+     * Partial update: only the fields present in the body change (validate()
+     * returns only present keys); absent fields keep their stored values.
+     * Unknown rule id is a 404, invalid values a 422.
+     */
+    public function update(Request $request): Response
+    {
+        /** @var array<string, mixed> $data */
+        $data = $request->validate([
+            'name' => 'nullable|string|min:2|max:120',
+            'method' => 'nullable|string|in:cod,standard,express',
+            'min_subtotal_minor' => 'nullable|integer|min:0',
+            'fee_minor' => 'nullable|integer|min:0',
+            'free_over_minor' => 'nullable|integer|min:0',
+            'active' => 'nullable',
+            'priority' => 'nullable|integer|min:0|max:1000',
+        ]);
+        try {
+            $scope = CommerceScope::fromRequest($request);
+            $id = $request->param('id', '');
+            $id = is_string($id) ? $id : '';
+            if ($this->service->find($scope, $id) === null) {
+                return $this->error('Shipping fee rule not found', 404);
+            }
+            $updated = $this->service->update($scope, $id, $data);
+            return $this->success($updated, 'Shipping fee rule updated');
+        } catch (CommerceScopeException $exception) {
+            return $this->error($exception->getMessage(), 400);
+        } catch (\InvalidArgumentException $exception) {
+            return $this->error($exception->getMessage(), 422);
+        } catch (\RuntimeException $exception) {
+            return $this->error($exception->getMessage(), 409);
+        }
+    }
+
+    public function destroy(Request $request): Response
+    {
+        try {
+            $scope = CommerceScope::fromRequest($request);
+            $id = $request->param('id', '');
+            $id = is_string($id) ? $id : '';
+            $deleted = $this->service->delete($scope, $id);
+        } catch (CommerceScopeException $exception) {
+            return $this->error($exception->getMessage(), 400);
+        } catch (\InvalidArgumentException $exception) {
+            return $this->error($exception->getMessage(), 422);
+        } catch (\RuntimeException $exception) {
+            return $this->error($exception->getMessage(), 409);
+        }
+        if (!$deleted) {
+            return $this->error('Shipping fee rule not found', 404);
+        }
+        return $this->success(['id' => $id, 'deleted' => true], 'Shipping fee rule deleted');
+    }
+
+    /**
      * Embedded admin panel payload (spec EXTENSION_UI_SPEC): overview stats
-     * plus the scoped rules table. Mutations stay on POST rules.
+     * plus the scoped rules table. Mutations: POST rules creates, PUT
+     * rules/{id} updates, DELETE rules/{id} deletes.
      */
     public function overview(Request $request): Response
     {

@@ -33,7 +33,6 @@ final class Extension implements ExtensionInterface
         'default_pdp_enabled' => true,
         'default_cart_enabled' => true,
         'default_max_items' => 4,
-        'default_cart_fallback' => 'hide',
     ];
 
     public static function id(): string

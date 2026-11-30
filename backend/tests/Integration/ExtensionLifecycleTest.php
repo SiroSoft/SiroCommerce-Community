@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Extensions\FlatRateShipping;
+use App\Extensions\Siro\FlatRateShipping\Extension as FlatRateShipping;
 use App\Models\Extension;
 use App\Modules\Extension\Application\ExtensionLifecycleService;
 use App\Modules\Extension\Domain\ExtensionManifest;
@@ -64,9 +64,9 @@ final class ExtensionLifecycleTest extends TestCase
         $service->discover();
         $data = json_decode((string) Extension::find('flat-rate')?->manifest_json, true, 512, JSON_THROW_ON_ERROR);
         self::assertSame(['shipping.provider'], $data['capabilities']);
-        self::assertSame(['shipping.read', 'shipping.write'], $data['permissions']);
-        self::assertSame([], $data['migrations']);
-        self::assertSame([], $data['routes']);
+        self::assertSame(['flat-rate:manage'], $data['permissions']);
+        self::assertSame(['migrations/20261130000001_create_ext_flat_rate_settings.php'], $data['migrations']);
+        self::assertSame(['routes.php'], $data['routes']);
     }
 
     public function testManifestRejectsUnsupportedRuntimeAndUnsafeMetadata(): void

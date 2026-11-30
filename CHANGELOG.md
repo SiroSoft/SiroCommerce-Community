@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-11-30] v0.3.10.6 PHP zip runtime fix
+
+### Fixed
+- Backend runtime includes the PHP `zip` extension so theme/package archive
+  verification works.
+
+## [2026-11-30] v0.3.10.5 Raise-8 plugins and themes
+
+### Added
+- Configurable Flat Rate shipping package, shipping rule updates, scheduler and
+  preorder fixes, theme refresh and extension-route OpenAPI generation.
+- Shopper Assistant public surface requires explicit
+  `SHOPPER_ASSISTANT_PUBLIC_ENABLED=1`.
+
+### Release notes
+- Pro theme archives rebuilt and re-signed with `key-2`; `key-1` remains
+  trusted for existing Pro plugins.
+
 ## [2026-11-30] v0.3.10.4 OpenAPI and MySQL migration gate
 
 ### Added

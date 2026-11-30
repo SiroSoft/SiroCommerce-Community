@@ -14,12 +14,12 @@ import {
 
 /** FE_THEME_LAYOUT_SPEC RULE-2: admin options mirror theme/layouts.ts. */
 describe("theme layout options", () => {
-  it("offers every batch-1 layout", () => {
+  it("offers every layout from the storefront single source of truth", () => {
     expect(HEADER_LAYOUT_OPTIONS).toEqual(["standard", "minimal", "centered", "split"]);
     expect(FOOTER_LAYOUT_OPTIONS).toEqual(["standard", "minimal", "mega"]);
     expect(LIST_LAYOUT_OPTIONS).toEqual(["list-editorial", "list-grid-wide"]);
-    expect(PAGE_LAYOUT_OPTIONS).toEqual(["editorial", "focused", "page-gallery-left"]);
-    expect(CARD_VARIANT_OPTIONS).toEqual(["editorial", "minimal"]);
+    expect(PAGE_LAYOUT_OPTIONS).toEqual(["editorial", "focused", "page-gallery-left", "split-buybox"]);
+    expect(CARD_VARIANT_OPTIONS).toEqual(["editorial", "minimal", "spotlight"]);
     expect(PURCHASE_VARIANT_OPTIONS).toEqual(["standard", "compact"]);
     expect(DENSITY_OPTIONS).toEqual(["compact", "comfortable", "spacious"]);
     expect(RADIUS_OPTIONS).toEqual(["sharp", "soft", "round"]);

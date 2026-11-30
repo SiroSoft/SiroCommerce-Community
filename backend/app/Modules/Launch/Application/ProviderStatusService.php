@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Launch\Application;
 
+use App\Extension\ExtensionRegistry;
 use App\Support\Mailer;
 use Siro\Core\Env;
 
@@ -112,6 +113,14 @@ final class ProviderStatusService
     {
         if ($provider === 'native') {
             return true;
+        }
+        // Flat rate needs no credentials — the fee and threshold come from
+        // the extension's scoped settings (or its built-in defaults) — but it
+        // is only configured when the extension is actually enabled.
+        // Otherwise the launch checklist would report a provider the estimate
+        // service falls back from with provider_unavailable.
+        if ($provider === 'flat') {
+            return isset(ExtensionRegistry::shippings()['flat']);
         }
         if ($provider === 'ghn') {
             return trim((string) Env::get('GHN_TOKEN', '')) !== ''

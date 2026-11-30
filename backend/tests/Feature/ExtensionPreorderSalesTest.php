@@ -356,6 +356,19 @@ final class ExtensionPreorderSalesTest extends TestCase
         return $this->firstRow('SELECT * FROM orders WHERE id = ?', [$orderId]);
     }
 
+    /**
+     * Extract the guest_token query value from a captured mail body
+     * ('' when the mail carries no token). Mail bodies are text-only,
+     * so the URL appears literally.
+     * @param array<string, mixed> $mail
+     */
+    private function guestTokenFromMail(array $mail): string
+    {
+        $body = (string) ($mail['body'] ?? '');
+        if (preg_match('/guest_token=([A-Za-z0-9%._-]+)/', $body, $matches) !== 1) return '';
+        return rawurldecode($matches[1]);
+    }
+
     // ------------------------------------------------------------ RULE-E10 #1
 
     public function testManifestValidAndBadManifestRejected(): void
@@ -870,6 +883,13 @@ final class ExtensionPreorderSalesTest extends TestCase
         $ready = $this->sent[2];
         self::assertSame('buyer@example.com', $ready['to'] ?? null);
         self::assertStringContainsString('/order-result?order=', (string) ($ready['body'] ?? ''));
+        // The ready mail carries a FRESH guest token that actually opens
+        // B's order-status panel (minted via core recovery — the old
+        // code read the always-NULL orders.guest_access_token column).
+        $readyToken = $this->guestTokenFromMail($ready);
+        self::assertNotSame('', $readyToken);
+        $readyStatus = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $b['order_id'] . '&guest_token=' . rawurlencode($readyToken), [], $this->publicHeaders());
+        self::assertSame(200, $readyStatus['status'], (string) json_encode($readyStatus['json']));
     }
 
     // ------------------------------------------------------------ T6 (slip)
@@ -910,9 +930,17 @@ final class ExtensionPreorderSalesTest extends TestCase
         $mail = $this->sent[2];
         self::assertSame('buyer@example.com', $mail['to'] ?? null);
         self::assertStringContainsString('2027-04-15', (string) ($mail['body'] ?? ''));
+        // The date-changed mail carries a FRESH guest token (minted via
+        // core recovery). Minting rotates the hash, so the token from the
+        // place response no longer validates — the latest mail always
+        // wins; the buyer re-recovers via the order lookup if needed.
+        $freshToken = $this->guestTokenFromMail($mail);
+        self::assertNotSame('', $freshToken);
+        $stale = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $a['order_id'] . '&guest_token=' . rawurlencode($a['guest_token']), [], $this->publicHeaders());
+        self::assertSame(404, $stale['status'], 'The rotated place-response token must stop validating');
         // My-account / order-status show the new date: the order-status
-        // panel (guest token) carries the live date, not the snapshot.
-        $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $a['order_id'] . '&guest_token=' . rawurlencode($a['guest_token']), [], $this->publicHeaders());
+        // panel (fresh guest token) carries the live date, not the snapshot.
+        $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $a['order_id'] . '&guest_token=' . rawurlencode($freshToken), [], $this->publicHeaders());
         self::assertSame(200, $status['status'], (string) json_encode($status['json']));
         self::assertSame('2027-04-15', $status['json']['data']['preorders'][0]['expected_date_current'] ?? null);
         self::assertSame('2027-03-01', $status['json']['data']['preorders'][0]['expected_date_at_order'] ?? null);
@@ -940,10 +968,18 @@ final class ExtensionPreorderSalesTest extends TestCase
         self::assertNotNull($queueT7);
         self::assertArrayHasKey('expected_date_current', $queueT7);
         self::assertNull($queueT7['expected_date_current']);
+        // The date-changed mail minted a fresh token, rotating the hash:
+        // the place-response token no longer validates (latest mail wins,
+        // same contract as T6) — the order-status panel is reached with
+        // the token from the mail.
         $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=' . rawurlencode($placed['guest_token']), [], $this->publicHeaders());
+        self::assertSame(404, $status['status'], 'The rotated place-response token must stop validating');
+        $mail = $this->sent[1];
+        $freshToken = $this->guestTokenFromMail($mail);
+        self::assertNotSame('', $freshToken);
+        $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=' . rawurlencode($freshToken), [], $this->publicHeaders());
         self::assertSame(200, $status['status'], (string) json_encode($status['json']));
         self::assertSame('to be confirmed', $status['json']['data']['preorders'][0]['expected_date_current'] ?? null);
-        $mail = $this->sent[1];
         self::assertStringContainsString('New expected date: to be confirmed.', (string) ($mail['body'] ?? ''));
         self::assertStringContainsString('Previous expected date: 2027-03-01.', (string) ($mail['body'] ?? ''));
     }
@@ -1262,6 +1298,11 @@ final class ExtensionPreorderSalesTest extends TestCase
         self::assertSame('guest@example.com', $mail['to'] ?? null);
         self::assertStringContainsString('2027-03-01', (string) ($mail['body'] ?? ''));
         self::assertStringContainsString($placed['number'], (string) ($mail['body'] ?? ''));
+        // The confirmed mail deliberately carries NO guest token: it is
+        // built inside the synchronous order.placed listener, before the
+        // place response hands the buyer the original token — minting
+        // there would invalidate that token.
+        self::assertStringNotContainsString('guest_token=', (string) ($mail['body'] ?? ''));
         // Order-status panel via the guest token (from the place
         // response — core never persists the plain token).
         $guestToken = $placed['guest_token'];
@@ -1273,6 +1314,32 @@ final class ExtensionPreorderSalesTest extends TestCase
         // A wrong token learns nothing.
         $wrong = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=wrong-token', [], $this->publicHeaders());
         self::assertSame(404, $wrong['status']);
+    }
+
+    public function testDateChangedMailForMemberOrderHasNoGuestToken(): void
+    {
+        $this->enableFree();
+        $user = $this->token('viewer');
+        $profileId = 'cust-member-notoken';
+        Database::table('customers')->insert([
+            'id' => $profileId, 'email' => $user['email'], 'name' => 'Buyer Test',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $userId = $this->memberUserId($user['email']);
+        $this->seedProduct('p-my-nt', 'v-my-nt', 20000, true);
+        $window = $this->createWindow('p-my-nt', 'v-my-nt', '2027-03-01');
+        $placed = $this->placeMemberPreorder('v-my-nt', 1, 'my-nt-key-1', $userId);
+        $admin = $this->token('admin');
+        $changed = $this->call('POST', '/api/ext/siro/preorder-sales/admin/windows/' . $window['id'] . '/change-date', ['expected_date' => '2027-04-15'], $this->headers($admin['access']));
+        self::assertSame(200, $changed['status'], (string) json_encode($changed['json']));
+        self::assertCount(2, $this->sent);
+        $mail = $this->sent[1];
+        self::assertStringContainsString('/order-result?order=', (string) ($mail['body'] ?? ''));
+        // Member orders authenticate by session — no token is minted and
+        // no guest token appears in the mail; no guest_order_access row
+        // exists for a member order at all.
+        self::assertStringNotContainsString('guest_token=', (string) ($mail['body'] ?? ''));
+        self::assertSame([], $this->rows('SELECT * FROM guest_order_access WHERE order_id = ?', [$placed['order_id']]));
     }
 
     // ------------------------------------------------------------ T19 (cancel)
@@ -1298,6 +1365,12 @@ final class ExtensionPreorderSalesTest extends TestCase
         // Cancellation mail states the refund follows via the normal process.
         self::assertCount(2, $this->sent);
         self::assertStringContainsString('Supplier cancelled the batch', (string) ($this->sent[1]['body'] ?? ''));
+        // The cancelled mail carries a FRESH guest token that actually
+        // opens the order-status panel.
+        $cancelToken = $this->guestTokenFromMail($this->sent[1]);
+        self::assertNotSame('', $cancelToken);
+        $cancelStatus = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=' . rawurlencode($cancelToken), [], $this->publicHeaders());
+        self::assertSame(200, $cancelStatus['status'], (string) json_encode($cancelStatus['json']));
         // No money moved: no payment rows appeared, order state unchanged.
         self::assertSame($paymentsBefore, $this->rows('SELECT * FROM payments'));
         self::assertSame('awaiting_payment', $this->orderRow($placed['order_id'])['state'] ?? null);
@@ -1308,6 +1381,72 @@ final class ExtensionPreorderSalesTest extends TestCase
     }
 
     // ------------------------------------------------------------ fulfilment
+
+    public function testAddToCartIntentFailureRollsBackCartLine(): void
+    {
+        $this->enableFree();
+        $this->seedProduct('p-tx-a', 'v-tx-a', 20000, true);
+        $this->createWindow('p-tx-a', 'v-tx-a', '2027-03-01');
+        $opened = $this->carts->open(null, 'VND');
+        $cartId = (string) ($opened['id'] ?? '');
+        $cartToken = (string) ($opened['access_token'] ?? '');
+        self::assertNotSame('', $cartId);
+        self::assertNotSame('', $cartToken);
+        // Force the intent insert to fail: a BEFORE INSERT trigger that
+        // aborts every write to the intents table.
+        Database::connection()->exec("CREATE TRIGGER preorder_intent_fail_test BEFORE INSERT ON ext_preorder_cart_intents BEGIN SELECT RAISE(ABORT, 'intent insert blocked for test'); END;");
+        try {
+            try {
+                $this->plugin()->addToCart($this->scope(), ['variant_id' => 'v-tx-a', 'qty' => 1, 'cart_id' => $cartId, 'cart_token' => $cartToken]);
+                self::fail('Expected addToCart to fail when the intent insert fails');
+            } catch (\Throwable $exception) {
+                self::assertStringContainsString('intent insert blocked', $exception->getMessage());
+            }
+            // The cart line was rolled back with the failed intent: no
+            // orphan flagged line, no intent row.
+            self::assertSame([], $this->rows('SELECT * FROM cart_lines WHERE cart_id = ?', [$cartId]));
+            self::assertSame([], $this->rows('SELECT * FROM ext_preorder_cart_intents WHERE cart_id = ?', [$cartId]));
+        } finally {
+            Database::connection()->exec('DROP TRIGGER IF EXISTS preorder_intent_fail_test');
+        }
+    }
+
+    public function testManualAllocateAndCancelLogFailureRollsBackState(): void
+    {
+        $this->enableFree();
+        $this->seedProduct('p-tx-b', 'v-tx-b', 20000, true);
+        $this->createWindow('p-tx-b', 'v-tx-b', '2027-03-01');
+        $placed = $this->placePreorder('v-tx-b', 1, 'tx-b-key-1');
+        $queue = $this->queueRowForOrder($placed['order_id']);
+        self::assertNotNull($queue);
+        $queueId = (string) ($queue['id'] ?? '');
+        Database::connection()->exec("CREATE TRIGGER preorder_log_fail_test BEFORE INSERT ON ext_preorder_allocation_log BEGIN SELECT RAISE(ABORT, 'log insert blocked for test'); END;");
+        try {
+            try {
+                $this->plugin()->manualAllocate($this->scope(), $queueId, 'merchant@test.local', 'test allocate');
+                self::fail('Expected manualAllocate to fail when the log insert fails');
+            } catch (\Throwable $exception) {
+                self::assertStringContainsString('log insert blocked', $exception->getMessage());
+            }
+            // State rolled back with the failed log: still queued, no log row, no mail.
+            $row = $this->queueRowForOrder($placed['order_id']);
+            self::assertSame('queued', $row['state'] ?? null);
+            self::assertSame([], $this->rows('SELECT * FROM ext_preorder_allocation_log WHERE queue_id = ?', [$queueId]));
+
+            try {
+                $this->plugin()->cancelQueueRow($this->scope(), $queueId, 'merchant@test.local', 'test cancel');
+                self::fail('Expected cancelQueueRow to fail when the log insert fails');
+            } catch (\Throwable $exception) {
+                self::assertStringContainsString('log insert blocked', $exception->getMessage());
+            }
+            $row = $this->queueRowForOrder($placed['order_id']);
+            self::assertSame('queued', $row['state'] ?? null);
+            self::assertSame([], $this->rows('SELECT * FROM ext_preorder_allocation_log WHERE queue_id = ?', [$queueId]));
+            self::assertCount(1, $this->sent, 'Only the confirmed mail was sent; the failed admin actions sent none');
+        } finally {
+            Database::connection()->exec('DROP TRIGGER IF EXISTS preorder_log_fail_test');
+        }
+    }
 
     public function testDeliveredOrderMarksQueueRowsFulfilled(): void
     {

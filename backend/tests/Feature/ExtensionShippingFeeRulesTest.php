@@ -186,6 +186,68 @@ final class ExtensionShippingFeeRulesTest extends TestCase
         self::assertSame('1', $overview['json']['data']['stats'][0]['value']);
     }
 
+    public function testUpdateAndDeleteRuleViaRoutes(): void
+    {
+        $this->enableShippingFeeRules();
+        $admin = $this->token('admin');
+
+        $created = $this->call('POST', '/api/ext/siro/shipping-fee-rules/rules', $this->ruleBody(), $this->headers($admin['access']));
+        self::assertSame(200, $created['status']);
+        $id = $created['json']['data']['id'];
+        self::assertIsString($id);
+
+        // Partial update: only the fee changes, the rest stays.
+        $updated = $this->call('PUT', '/api/ext/siro/shipping-fee-rules/rules/' . $id, ['fee_minor' => 45000], $this->headers($admin['access']));
+        self::assertSame(200, $updated['status']);
+        self::assertIsArray($updated['json']);
+        self::assertSame(45000, (int) $updated['json']['data']['fee_minor']);
+        self::assertSame('COD standard', $updated['json']['data']['name']);
+        self::assertSame('cod', $updated['json']['data']['method']);
+        self::assertSame(500000, (int) $updated['json']['data']['free_over_minor']);
+
+        $listed = $this->call('GET', '/api/ext/siro/shipping-fee-rules/rules', [], $this->headers($admin['access']));
+        self::assertSame(200, $listed['status']);
+        self::assertSame(45000, (int) $listed['json']['data'][0]['fee_minor']);
+
+        // Unknown id is a 404 for both verbs.
+        $missingUpdate = $this->call('PUT', '/api/ext/siro/shipping-fee-rules/rules/no-such-rule', ['fee_minor' => 1000], $this->headers($admin['access']));
+        self::assertSame(404, $missingUpdate['status']);
+        $missingDelete = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/no-such-rule', [], $this->headers($admin['access']));
+        self::assertSame(404, $missingDelete['status']);
+
+        // Invalid values are a 422 and leave the row untouched.
+        $invalid = $this->call('PUT', '/api/ext/siro/shipping-fee-rules/rules/' . $id, ['fee_minor' => -1], $this->headers($admin['access']));
+        self::assertSame(422, $invalid['status']);
+        $unchanged = $this->call('GET', '/api/ext/siro/shipping-fee-rules/rules', [], $this->headers($admin['access']));
+        self::assertSame(45000, (int) $unchanged['json']['data'][0]['fee_minor']);
+
+        // Delete removes the row; a second delete is a 404.
+        $deleted = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/' . $id, [], $this->headers($admin['access']));
+        self::assertSame(200, $deleted['status']);
+        self::assertTrue((bool) $deleted['json']['data']['deleted']);
+        $empty = $this->call('GET', '/api/ext/siro/shipping-fee-rules/rules', [], $this->headers($admin['access']));
+        self::assertCount(0, $empty['json']['data']);
+        $again = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/' . $id, [], $this->headers($admin['access']));
+        self::assertSame(404, $again['status']);
+    }
+
+    public function testUpdateAndDeleteRequireManageCapability(): void
+    {
+        $this->enableShippingFeeRules();
+        $admin = $this->token('admin');
+        $created = $this->call('POST', '/api/ext/siro/shipping-fee-rules/rules', $this->ruleBody(), $this->headers($admin['access']));
+        self::assertSame(200, $created['status']);
+        $id = $created['json']['data']['id'];
+
+        $viewer = $this->token('viewer');
+        $deniedUpdate = $this->call('PUT', '/api/ext/siro/shipping-fee-rules/rules/' . $id, ['fee_minor' => 1000], $this->headers($viewer['access']));
+        self::assertSame(403, $deniedUpdate['status']);
+        $deniedDelete = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/' . $id, [], $this->headers($viewer['access']));
+        self::assertSame(403, $deniedDelete['status']);
+        $noAuth = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/' . $id, [], ['X-Store-Id' => 'default', 'X-Channel-Id' => 'web']);
+        self::assertSame(401, $noAuth['status']);
+    }
+
     public function testFeeForUsesHighestPriorityAndFreeThreshold(): void
     {
         $this->enableShippingFeeRules();

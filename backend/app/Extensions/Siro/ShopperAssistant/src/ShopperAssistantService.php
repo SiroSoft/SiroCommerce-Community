@@ -35,6 +35,7 @@ final class ShopperAssistantService
         private readonly ?OrderRepository $orders = null,
         private readonly ?UserRepository $users = null,
         private readonly ?CustomerReader $customers = null,
+        private readonly ?PublicAssistantGuard $guard = null,
     ) {
     }
 
@@ -45,6 +46,10 @@ final class ShopperAssistantService
      */
     public function ask(CommerceScope $scope, array $data, ?array $user = null): array
     {
+        // AUD-07: the public surface is fail-closed. The guard runs before any
+        // product/order lookup so a closed endpoint does no work at all.
+        ($this->guard ?? new PublicAssistantGuard())->assertAvailable();
+
         $question = isset($data['question']) && is_string($data['question']) ? trim($data['question']) : '';
         $facts = ['surface' => 'shopper', 'locale' => $scope->locale, 'currency' => $scope->currency];
         $sources = [];

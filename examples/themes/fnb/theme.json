@@ -2,7 +2,7 @@
   "schema": "siro.theme/1",
   "id": "siro/fnb",
   "key": "fnb",
-  "name": "Sample Food & Beverage",
+  "name": "Daily Table Food & Beverage",
   "version": "1.0.0",
   "description": "Appetite-led food and beverage starter: menu shortcuts, subscription banners, freshness proof and delivery FAQ.",
   "extends": "general",
@@ -32,8 +32,8 @@
     }
   },
   "brand": {
-    "name": "Sample Kitchen",
-    "wordmark": "sample/kitchen",
+    "name": "Daily Table",
+    "wordmark": "daily/table",
     "logo_url": "assets/logo.png",
     "favicon_url": null
   },

@@ -54,7 +54,6 @@ final class FrequentlyBoughtTogetherController extends Controller
             ['label' => 'PDP block', 'value' => $settings['pdp_enabled'] === true ? 'On' : 'Off'],
             ['label' => 'Cart block', 'value' => $settings['cart_enabled'] === true ? 'On' : 'Off'],
             ['label' => 'Max items', 'value' => $this->stringValue($settings['max_items'] ?? FrequentlyBoughtTogetherService::DEFAULT_MAX_ITEMS)],
-            ['label' => 'Cart fallback', 'value' => $this->stringValue($settings['cart_fallback'] ?? FrequentlyBoughtTogetherService::DEFAULT_CART_FALLBACK)],
             ['label' => 'Affinity engine', 'value' => 'Core Smart rollup, hourly'],
             ['label' => 'Scope', 'value' => $scope->storeId . ' / ' . $scope->channelId],
         ]], 'Frequently Bought Together overview');
@@ -67,7 +66,6 @@ final class FrequentlyBoughtTogetherController extends Controller
             'pdp_enabled' => 'required',
             'cart_enabled' => 'required',
             'max_items' => 'required|integer|min:1|max:4',
-            'cart_fallback' => 'required|in:hide,bestsellers',
         ]);
         try {
             $scope = CommerceScope::fromRequest($request);
@@ -103,7 +101,6 @@ final class FrequentlyBoughtTogetherController extends Controller
             ['key' => 'pdp_enabled', 'label' => 'PDP block'],
             ['key' => 'cart_enabled', 'label' => 'Cart block'],
             ['key' => 'max_items', 'label' => 'Max items'],
-            ['key' => 'cart_fallback', 'label' => 'Cart fallback'],
         ];
         $row = [];
         foreach ($columns as $column) {

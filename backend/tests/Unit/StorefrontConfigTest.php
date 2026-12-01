@@ -6,6 +6,7 @@ namespace Tests\Unit;
 use App\Controllers\StorefrontConfigController;
 use App\Modules\StorefrontConfig\Application\StorefrontConfigService;
 use App\Modules\StorefrontConfig\Contracts\StorefrontConfigStore;
+use App\Modules\StorefrontConfig\Domain\StorefrontVerticalPresetCatalog;
 use App\Modules\StorefrontConfig\Validation\StorefrontConfigValidator;
 use App\Support\CommerceScope;
 use PHPUnit\Framework\TestCase;
@@ -301,6 +302,51 @@ final class StorefrontConfigTest extends TestCase
         foreach ($data as $preset) {
             foreach ($preset['product_images'] as $image) {
                 self::assertFileExists(__DIR__ . '/../../../apps/storefront/public' . $image, ($preset['key'] ?? '?') . ' product image ' . $image);
+            }
+        }
+    }
+
+    public function testPresetPreviewSvgsExistAndPackagedBannersMatchPackageAssets(): void
+    {
+        $publicRoot = __DIR__ . '/../../../apps/storefront/public';
+        $themesRoot = __DIR__ . '/../../../examples/themes';
+
+        // M2: every preset's raw `preview` SVG exists on disk, so any reader
+        // of the raw preset field (not just publicPresets, which rewrites it
+        // to the JPG) resolves instead of 404ing.
+        foreach (StorefrontVerticalPresetCatalog::all() as $key => $preset) {
+            $preview = $preset['preview'] ?? null;
+            self::assertIsString($preview, $key . ' preview must be a path');
+            self::assertFileExists($publicRoot . $preview, $key . ' preview ' . $preview);
+        }
+
+        // M1: for the 5 packaged themes, the preset banner images are
+        // byte-identical to the package assets/banner-*.jpg, in the same
+        // order — the package photo is the single source of truth.
+        foreach (['fashion', 'pharmacy', 'fnb', 'atelier-noir', 'apothecary-calm'] as $key) {
+            $raw = file_get_contents($themesRoot . '/' . $key . '/theme.json');
+            self::assertIsString($raw, $key . ' theme.json must be readable');
+            $package = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            $packageBanners = [];
+            foreach ($package['homepage']['sections'] ?? [] as $section) {
+                if (($section['type'] ?? null) === 'banner_grid') {
+                    foreach ($section['props']['banners'] ?? [] as $banner) $packageBanners[] = (string) $banner['image'];
+                }
+            }
+            $preset = StorefrontVerticalPresetCatalog::all()[$key];
+            $presetBanners = [];
+            foreach ($preset['sections'] ?? [] as $section) {
+                if (($section['type'] ?? null) === 'banner_grid') {
+                    foreach ($section['props']['banners'] ?? [] as $banner) $presetBanners[] = (string) $banner['image'];
+                }
+            }
+            self::assertSame(count($packageBanners), count($presetBanners), $key . ' banner count');
+            foreach ($presetBanners as $index => $image) {
+                $presetFile = $publicRoot . $image;
+                $packageFile = $themesRoot . '/' . $key . '/' . $packageBanners[$index];
+                self::assertFileExists($presetFile, $key . ' preset banner ' . $image);
+                self::assertFileExists($packageFile, $key . ' package banner ' . $packageBanners[$index]);
+                self::assertSame(md5_file($packageFile), md5_file($presetFile), $key . ' banner ' . $image . ' must match the package asset byte for byte');
             }
         }
     }

@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-01] v0.3.10.11 Theme audit medium fixes
+
+### Fixed
+- Theme audit mediums and complete preset SVG previews.
+
 ## [2026-12-01] v0.3.10.10 Admin gaps, checkout flat rate and theme audit
 
 ### Added

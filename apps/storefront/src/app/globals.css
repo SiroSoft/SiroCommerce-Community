@@ -737,6 +737,15 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
   .menu-label { display: none; }
   .region-selector { flex: 1 1 100%; gap: .5rem; }
   .region-selector select { flex: 1 1 0; max-width: none; width: 100%; }
+  /* M6: recommendation/collection grids collapse to one column so cards are
+     ~350px wide instead of ~110px — titles stop wrapping to 3 lines and the
+     QUICK ADD pill keeps its shape. Scoped to the recommendation surfaces;
+     the catalog grid keeps its 2-column mobile layout. The attribute
+     selectors cover list-grid-wide (3 cols, no mobile override of its own). */
+  .recommendation-surface .product-grid,
+  .editorial-collection .product-grid,
+  .recommendation-surface .product-grid[data-list-layout="list-grid-wide"],
+  .editorial-collection .product-grid[data-list-layout="list-grid-wide"] { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 380px) {
@@ -1111,6 +1120,13 @@ details.filters[open] .facet-groups { animation: filter-expand .28s ease both; }
 .site-footer.footer-minimal .footer-bottom { border-top: 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; padding-top: 0; }
 .product-card.card-minimal .product-meta { padding: .55rem 0 .4rem; }
 .product-card.card-minimal .product-actions { border-top: 0; padding: .45rem 0 .2rem; }
+/* M5: the spotlight card variant (Pro: atelier-noir, apothecary-calm) had no
+   rules of its own, so it rendered exactly like editorial — part of why the
+   Pro themes read as their free twins recolored. A 2px accent rule under the
+   product image + a stronger border give spotlight cards their own treatment
+   without touching the shared .product-card base. */
+.product-card.sf-card-spotlight { border-color: var(--line-strong); }
+.product-card.sf-card-spotlight .product-image { border-bottom: 2px solid var(--accent); }
 .purchase-flow[data-purchase-variant="compact"] .purchase-panel { gap: .6rem; }
 .purchase-flow[data-purchase-variant="compact"] .order-review { font-size: .92em; }
 /* Batch 1 demo layouts (FE_THEME_LAYOUT_SPEC RULE-9). */
@@ -1124,8 +1140,19 @@ details.filters[open] .facet-groups { animation: filter-expand .28s ease both; }
 .detail[data-detail-variant="page-gallery-left"] .detail-gallery { position: sticky; top: 1rem; align-self: start; }
 .detail[data-detail-variant="page-gallery-left"] .detail-supporting { gap: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
+/* M6-adjacent: the page-gallery-left variant re-declares .detail-main as
+   2-col (300px-min buybox) and .detail-supporting as 3-col with a
+   higher-specificity selector than the <=1100px collapse, so without this
+   block the PDP never collapses — at 390px the gallery measured 2px wide
+   and the buybox ~105px. This block MUST stay after the variant rules
+   above: same specificity (0,3,0), so source order decides. */
+@media (max-width: 1100px) {
+  .detail[data-detail-variant="page-gallery-left"] .detail-main { grid-template-columns: minmax(0, 1fr); }
+  .detail[data-detail-variant="page-gallery-left"] .detail-supporting { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Audit P1 additions: cart drawer, quick add, filter chips, numbered pagination. */
-.sf-quick-add { white-space: nowrap; }
+.sf-quick-add { flex-shrink: 0; white-space: nowrap; }
 .sf-cart-drawer-overlay { background: rgba(15, 20, 17, .45); inset: 0; position: fixed; z-index: 60; }
 .sf-cart-drawer { background: var(--surface); border-left: 1px solid var(--line); bottom: 0; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; padding: clamp(1.1rem, 3vw, 1.6rem); position: fixed; right: 0; top: 0; width: min(24rem, 92vw); z-index: 61; }
 .sf-cart-drawer-head { align-items: center; display: flex; gap: 1rem; justify-content: space-between; }
@@ -1265,6 +1292,9 @@ html.ui-has-sticky-bar body { padding-bottom: var(--ui-sticky-bar-height); }
   html, body { max-width: 100%; overflow-x: hidden; }
   .product-actions { flex-wrap: wrap; }
   .product-actions form { min-width: 0; }
-  .sf-quick-add { white-space: normal; }
+  /* M6: the old `white-space: normal` override lived here and let QUICK ADD
+     wrap into a circle on narrow cards. The base nowrap rule above now
+     stands at every width; the <=480px single-column grid below gives the
+     pill room instead of squeezing it. */
   .detail-info, .buyer-assistant, .sf-delivery { max-width: 100%; min-width: 0; }
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="Pets &amp; Pet Supplies theme preview">
+  <rect width="800" height="500" fill="#F1FAF8"/>
+  <rect width="800" height="72" fill="#1F9E8F"/>
+  <text x="48" y="176" font-family="&quot;Nunito&quot;, &quot;Segoe UI&quot;, Roboto, Arial, sans-serif" font-size="52" fill="#173B3A">Pets &amp; Pet Supplies</text>
+  <text x="48" y="222" font-family="Arial, sans-serif" font-size="22" fill="#4F6E6C">pets</text>
+  <rect x="48" y="280" width="224" height="140" rx="12" fill="#FFFFFF" stroke="#000000" stroke-opacity="0.12"/><rect x="48" y="392" width="72" height="10" rx="5" fill="#1F9E8F"/><rect x="296" y="280" width="224" height="140" rx="12" fill="#FFFFFF" stroke="#000000" stroke-opacity="0.12"/><rect x="296" y="392" width="72" height="10" rx="5" fill="#1F9E8F"/><rect x="544" y="280" width="224" height="140" rx="12" fill="#FFFFFF" stroke="#000000" stroke-opacity="0.12"/><rect x="544" y="392" width="72" height="10" rx="5" fill="#1F9E8F"/>
+  <text x="48" y="470" font-family="Arial, sans-serif" font-size="16" letter-spacing="3" fill="#4F6E6C">SIRO THEME PREVIEW</text>
+</svg>

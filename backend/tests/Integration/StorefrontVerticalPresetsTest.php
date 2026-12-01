@@ -61,6 +61,19 @@ final class StorefrontVerticalPresetsTest extends TestCase
         }
     }
 
+    public function testProThemesDifferFromFreeTwinsInShapeTokens(): void
+    {
+        // M5: the Pro themes must not share their shape tokens with the free
+        // theme they were derived from — noir's card vs fashion, apothecary's
+        // radius vs pharmacy. Both the package (theme.json) and the preset
+        // catalog carry the same values; this locks the catalog side.
+        $presets = StorefrontVerticalPresetCatalog::all();
+        self::assertSame('bordered', $presets['atelier-noir']['theme']['tokens']['shape']['card']);
+        self::assertNotSame($presets['fashion']['theme']['tokens']['shape']['card'], $presets['atelier-noir']['theme']['tokens']['shape']['card'], 'atelier-noir card must differ from fashion');
+        self::assertSame('round', $presets['apothecary-calm']['theme']['tokens']['shape']['radius']);
+        self::assertNotSame($presets['pharmacy']['theme']['tokens']['shape']['radius'], $presets['apothecary-calm']['theme']['tokens']['shape']['radius'], 'apothecary-calm radius must differ from pharmacy');
+    }
+
     public function testPresetsUseDistinctLayoutArchetypesAndSectionRecipes(): void
     {
         $presets = StorefrontVerticalPresetCatalog::all();

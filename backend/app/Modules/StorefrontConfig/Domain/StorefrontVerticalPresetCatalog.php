@@ -850,6 +850,9 @@ final class StorefrontVerticalPresetCatalog
             // runs at publish/import/install, never at preview. Their banner
             // images are dedicated /media/storefront files (not the fashion /
             // pharmacy files) so the Pro previews do not recycle free imagery.
+            // M1: those dedicated files are byte-identical copies of the
+            // package assets/banner-*.jpg — the package photo is the single
+            // source of truth, the /media/storefront copy is the servable one.
             'atelier-noir' => [
                 'name' => 'Atelier Noir',
                 'description' => 'Premium fashion editorial theme: monochrome lookbook, couture-scale typography, season-led collections and a refined size and returns service layer.',
@@ -858,7 +861,11 @@ final class StorefrontVerticalPresetCatalog
                     'atelier-noir',
                     ['ink' => '#0B0B0C', 'muted' => '#6E6A65', 'paper' => '#F4F1EC', 'surface' => '#FFFFFF', 'accent' => '#B8894A', 'accent_dark' => '#8C6532', 'success' => '#2F5D46', 'danger' => '#9B3A34'],
                     ['display' => 'editorial', 'density' => 'spacious', 'display_stack' => '"Bodoni 72", "Didot", "Times New Roman", serif', 'base_size' => 17],
-                    ['radius' => 'sharp', 'card' => 'flat'],
+                    // M5: bordered cards, so noir does not read as fashion recolored.
+                    // (shape.card is validated + resolved but has no CSS consumer
+                    // yet — the visible card treatment is the spotlight variant,
+                    // styled in apps/storefront/src/app/globals.css.)
+                    ['radius' => 'sharp', 'card' => 'bordered'],
                 ),
                 'brand' => ['name' => 'Atelier Noir', 'wordmark' => 'atelier/noir', 'logo_url' => '/brand/atelier-noir.svg', 'favicon_url' => null],
                 'navigation' => ['menu_key' => 'primary', 'items' => [
@@ -906,7 +913,10 @@ final class StorefrontVerticalPresetCatalog
                     'apothecary-calm',
                     ['ink' => '#1B2A2A', 'muted' => '#566B68', 'paper' => '#EEF3F0', 'surface' => '#FFFFFF', 'accent' => '#557A63', 'accent_dark' => '#3C5B47', 'success' => '#2E7D4F', 'danger' => '#A94442'],
                     ['display' => 'clean', 'density' => 'comfortable', 'display_stack' => '"Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif', 'base_size' => 16],
-                    ['radius' => 'soft', 'card' => 'bordered'],
+                    // M5: round radius, so apothecary does not read as pharmacy
+                    // recolored (same Source Sans 3 stack, same soft radius
+                    // before this change). Renders via --theme-radius-*.
+                    ['radius' => 'round', 'card' => 'bordered'],
                 ),
                 'brand' => ['name' => 'Apothecary Calm', 'wordmark' => 'apothecary/calm', 'logo_url' => '/brand/apothecary-calm.svg', 'favicon_url' => null],
                 'navigation' => ['menu_key' => 'primary', 'items' => [

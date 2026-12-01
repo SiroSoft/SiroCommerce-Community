@@ -1,0 +1,23 @@
+# Changelog — Fashion
+
+All notable changes to this theme package. The package version has stayed
+`1.0.0` since it was first shipped; the entries below are content changes
+by date.
+
+## Unreleased
+
+- The preset banner images were already byte-identical copies of the
+  package `assets/banner-1.jpg` / `assets/banner-2.jpg` (theme audit M1)
+  — no change needed.
+- Added `README.md` + `CHANGELOG.md` (theme audit M3). Documentation files
+  are never packed into the theme artifact.
+- Added the preset gallery preview SVG
+  (`apps/storefront/public/media/storefront/previews/fashion.svg`,
+  theme audit M2).
+
+## 1.0.0
+
+- 2026-11-30 — Raise-8 round: distinct theme imagery, complete local
+  assets.
+- 2026-11-24 — AI product photography added to the sample theme assets.
+- 2026-11-22 — Initial example theme package (`siro.theme/1`).

@@ -52,6 +52,8 @@ const zh = {
     signIn: '登录您的账户',
     email: '邮箱',
     password: '密码',
+    currentPassword: '当前密码',
+    newPassword: '新密码',
     rememberMe: '记住我',
     forgotPassword: '忘记密码？',
     noAccount: '还没有账户？',

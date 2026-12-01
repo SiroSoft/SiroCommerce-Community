@@ -52,6 +52,8 @@ const ja = {
     signIn: 'アカウントにログイン',
     email: 'メールアドレス',
     password: 'パスワード',
+    currentPassword: '現在のパスワード',
+    newPassword: '新しいパスワード',
     rememberMe: 'ログイン状態を保持',
     forgotPassword: 'パスワードをお忘れですか？',
     noAccount: 'アカウントをお持ちでない場合',

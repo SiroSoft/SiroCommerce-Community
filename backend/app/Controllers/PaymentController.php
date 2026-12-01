@@ -75,13 +75,25 @@ final class PaymentController extends Controller
             $hasGuest = false;
             if ($orderToken !== '') {
                 try {
-                    $access = \App\Models\GuestOrderAccess::query()->where('order_id', $orderId)->first();
-                    if ($access !== null) {
+                    // M1: an order may hold several live access rows (one
+                    // per mint). Check EVERY row — reading only the first
+                    // would reject a valid token minted later. Expiry is
+                    // checked too, matching OrderRepository::guestTokenIsValid.
+                    $seenRow = false;
+                    foreach (\App\Models\GuestOrderAccess::query()->where('order_id', $orderId)->get() as $access) {
+                        $seenRow = true;
                         $accessRow = Arr::row($access);
                         $hash = Arr::str($accessRow, 'token_hash');
                         $revoked = $accessRow['revoked_at'] ?? null;
-                        $hasGuest = $hash !== '' && $revoked === null && hash_equals($hash, hash('sha256', $orderToken));
-                    } else {
+                        $expiresAt = is_string($accessRow['expires_at'] ?? null) ? $accessRow['expires_at'] : null;
+                        if ($hash !== '' && $revoked === null
+                            && ($expiresAt === null || strtotime($expiresAt) > time())
+                            && hash_equals($hash, hash('sha256', $orderToken))) {
+                            $hasGuest = true;
+                            break;
+                        }
+                    }
+                    if (!$seenRow) {
                         $legacy = Arr::str($orderRow, 'guest_access_token');
                         $hasGuest = $legacy !== '' && hash_equals($legacy, $orderToken);
                     }

@@ -17,12 +17,16 @@ import { cn, formatCurrency, formatDate, formatMinor, formatNumber, formatRelati
 
 import { useI18n } from "@/providers/i18n-provider";
 import { useDashboard } from "@/hooks/use-dashboard";
+import { useDashboardBi } from "@/hooks/use-dashboard-bi";
+import { normalizeSalesBlocks } from "@/services/dashboard-bi.service";
 import { useAuth } from "@/hooks/use-auth";
+import { canUseRoute } from "@/modules/merchant/permissions";
 import type { components } from "@/types/api";
 import { adminConsoleService, type AuditEvent } from "@/services/admin-console.service";
 
 import { DASHBOARD_WIDGETS, useDashboardWidgets } from "@/hooks/use-dashboard-widgets";
 import { BusinessPulse } from "@/modules/dashboard/business-pulse";
+import { HomeInbox } from "@/modules/dashboard/home-inbox";
 
 type DashboardStats = components["schemas"]["DashboardStatsResponse"];
 
@@ -40,7 +44,7 @@ const gradColors: Record<string, string> = {
   revenue: "from-emerald-600 to-emerald-400",
 };
 
-function StatCard({ id, title, value, icon: Icon, href }: { id: string; title: string; value: string; icon: React.ComponentType<{ className?: string }>; href?: string }) {
+function StatCard({ id, title, value, icon: Icon, href, delta }: { id: string; title: string; value: string; icon: React.ComponentType<{ className?: string }>; href?: string; delta?: number | null }) {
   const content = (
     <Card className="relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer group">
       <div className={cn("absolute inset-0 opacity-[0.03] bg-gradient-to-br dark:opacity-[0.08]", gradColors[id])} />
@@ -54,6 +58,12 @@ function StatCard({ id, title, value, icon: Icon, href }: { id: string; title: s
         <div className="mt-4">
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
           <p className="text-2xl font-bold tracking-tight mt-1">{value}</p>
+          {typeof delta === "number" && Number.isFinite(delta) && (
+            <p className={cn("mt-1 flex items-center gap-1 text-xs font-medium", delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
+              {delta >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+              {delta >= 0 ? "+" : ""}{delta.toFixed(1)}% vs prev 7d
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -77,7 +87,7 @@ function RangeCards({ data, isLoading }: { data: unknown; isLoading: boolean }) 
     return <Card key={key}><CardHeader><CardTitle className="text-sm font-medium">{label}</CardTitle></CardHeader><CardContent className="space-y-1 text-sm">
       <div className="flex justify-between"><span className="text-muted-foreground">Orders</span><strong>{formatNumber(r.orders)}</strong></div>
       <div className="flex justify-between"><span className="text-muted-foreground">Revenue</span><strong>{formatMinor(r.revenue_minor, currency)}</strong></div>
-      <div className="flex justify-between"><span className="text-muted-foreground">Refunds</span><strong>-{formatMinor(r.refunds_minor, currency)}</strong></div>
+      <div className="flex justify-between"><span className="text-muted-foreground">Refunds</span><strong>{r.refunds_minor > 0 ? `-${formatMinor(r.refunds_minor, currency)}` : formatMinor(r.refunds_minor, currency)}</strong></div>
       <div className="flex justify-between border-t pt-1"><span className="text-muted-foreground">Net</span><strong>{formatMinor(r.net_minor, currency)}</strong></div>
       <div className="flex justify-between"><span className="text-muted-foreground">AOV</span><strong>{formatMinor(r.aov_minor, currency)}</strong></div>
     </CardContent></Card>;
@@ -100,6 +110,12 @@ function StatCardSkeleton() {
 export default function DashboardPage() {
   const { data, isLoading, isError, error, refetch, isRefetching } = useDashboard();
   const { user } = useAuth();
+  // Reuses the same BI query BusinessPulse already fetches (shared React
+  // Query cache, no extra request) for the stat-card period-over-period
+  // deltas. The BI sales block only carries gross/orders/AOV change, so
+  // Users and Products have no delta source and stay totals-only.
+  const { data: bi } = useDashboardBi({ range: "7d", compare: "previous_period" });
+  const biBlock = normalizeSalesBlocks(bi?.sales)[0];
   const { t } = useI18n();
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
   const [audit, setAudit] = useState<AuditEvent[]>([]);
@@ -121,11 +137,11 @@ export default function DashboardPage() {
   const stats = useMemo(
     () => [
       { id: "users", title: t("dashboard.totalUsers"), value: formatNumber(data?.total_users ?? 0), icon: Users, href: "/users" },
-      { id: "orders", title: t("dashboard.totalOrders"), value: formatNumber(data?.total_orders ?? 0), icon: ShoppingCart, href: "/orders" },
+      { id: "orders", title: t("dashboard.totalOrders"), value: formatNumber(data?.total_orders ?? 0), icon: ShoppingCart, href: "/orders", delta: biBlock?.orders_change_pct ?? null },
       { id: "products", title: t("dashboard.totalProducts"), value: formatNumber(data?.total_products ?? 0), icon: Package, href: "/products" },
-      { id: "revenue", title: t("dashboard.totalRevenue"), value: formatCurrency(data?.total_revenue ?? 0), icon: DollarSign, href: "/orders" },
+      { id: "revenue", title: t("dashboard.totalRevenue"), value: formatCurrency(data?.total_revenue ?? 0), icon: DollarSign, href: "/orders", delta: biBlock?.gross_change_pct ?? null },
     ],
-    [data, t],
+    [data, t, biBlock],
   );
 
   if (isError) {
@@ -195,7 +211,9 @@ export default function DashboardPage() {
 
       {widgets.visible("ranges") && <RangeCards data={data} isLoading={isLoading} />}
 
-      <BusinessPulse />
+      {widgets.visible("pulse") && <BusinessPulse />}
+
+      {widgets.visible("inbox") && canUseRoute(user, ["owner", "admin"]) && <HomeInbox />}
 
       {data?.freshness?.status === "stale" && <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">Dashboard data is older than expected. Refresh to verify current operations.</div>}
 
@@ -258,10 +276,10 @@ export default function DashboardPage() {
               ) : data?.orders_by_status && Object.keys(data.orders_by_status).length > 0 ? (
                 <div className="space-y-3">
                   {Object.entries(data.orders_by_status).map(([status, count]) => (
-                    <div key={status} className="flex items-center justify-between">
+                    <Link key={status} href={`/orders?status=${encodeURIComponent(status)}`} className="flex items-center justify-between rounded-md px-1 py-0.5 transition-colors hover:bg-muted/60">
                       <span className="text-sm text-muted-foreground capitalize">{status}</span>
                       <span className="text-sm font-medium">{formatNumber(count ?? 0)}</span>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               ) : (

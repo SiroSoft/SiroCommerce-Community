@@ -37,6 +37,13 @@ function sanitizeProps(raw: unknown, type: HomepageSectionType): Record<string, 
     else if (typeof value === "number" && Number.isFinite(value)) props[key] = value;
     else if (typeof value === "boolean") props[key] = value;
     else if (nestedSectionTypes.has(type) && Array.isArray(value)) props[key] = sanitizeItemList(value);
+    // Single-object props (e.g. campaign_hero's cta {label, href}) keep only
+    // their string children, same as nested list items. Without this the
+    // hero CTA was silently stripped and H1 could never render it.
+    else if (value && typeof value === "object" && !Array.isArray(value)) {
+      const clean = sanitizeItemValue(value);
+      if (clean !== undefined && typeof clean !== "string") props[key] = clean;
+    }
   }
   return props;
 }

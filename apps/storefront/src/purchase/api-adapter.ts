@@ -8,6 +8,7 @@ import {
   type CheckoutInput,
   type CustomerAccount,
   type CustomerSession,
+  type FinancialDocuments,
   type GiftTender,
   type Money,
   type Order,
@@ -130,6 +131,10 @@ const normalizeOrder = (value: unknown, currency: string, paymentMethod: Payment
   const notifications = normalizeOrderNotifications(item.notifications ?? item.notification_events);
   const vendor = normalizeNamedContext(item.vendor);
   const site = normalizeNamedContext(item.site);
+  // F4: lines power Reorder (variant_id + qty per line).
+  const lines = Array.isArray(item.lines)
+    ? item.lines.map((entry) => { const line = record(entry); return { variant_id: stringValue(line.variant_id), name: stringValue(line.name), qty: typeof line.qty === "number" ? line.qty : 1, unit_price_minor: typeof line.unit_price_minor === "number" ? line.unit_price_minor : 0 }; }).filter((line) => line.variant_id !== "")
+    : undefined;
   return {
     id: stringValue(item.id), number: stringValue(item.number ?? item.order_number),
     status: ["placed", "pending_reconciliation", "processing", "ready_to_ship", "shipped", "delivered", "cancelled", "refunded", "partially_refunded", "failed"].includes(stringValue(item.state ?? item.status)) ? stringValue(item.state ?? item.status) as Order["status"] : "placed",
@@ -138,6 +143,7 @@ const normalizeOrder = (value: unknown, currency: string, paymentMethod: Payment
     guest_access_token: stringValue(item.guest_access_token ?? item.guest_token) || undefined,
     pickup_point_code: stringValue(item.pickup_point_code) || undefined,
     ...(delivery ? { delivery } : {}), ...(notifications ? { notifications } : {}), ...(vendor ? { vendor } : {}), ...(site ? { site } : {}),
+    ...(lines && lines.length > 0 ? { lines } : {}),
   };
 };
 
@@ -398,6 +404,17 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
     } catch (error) { throw errorFrom(error); }
   }
 
+  /** F3: one-time impersonation token → shopper session (see backend ImpersonationService). */
+  async exchangeImpersonation(token: string): Promise<CustomerSession> {
+    try {
+      const response = await this.client.request<ApiRecord>("/api/account/impersonate/exchange", { method: "POST", body: { token }, scope: this.scope });
+      const value = record(dataOf(response));
+      const user = record(value.user);
+      const userId = typeof user.id === "number" ? String(user.id) : stringValue(user.id);
+      return { access_token: stringValue(value.access_token ?? value.token), customer_id: stringValue(value.customer_id ?? value.user_id ?? userId), ...(typeof value.refresh_token === "string" && value.refresh_token ? { refresh_token: value.refresh_token } : {}) };
+    } catch (error) { throw errorFrom(error); }
+  }
+
   async logout(accessToken: string): Promise<void> {
     try {
       await this.client.request<ApiRecord>("/api/auth/logout", { method: "POST", accessToken, scope: this.scope });
@@ -474,6 +491,34 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
     try {
       const response = await this.client.request<ApiRecord>(`/api/account/orders/${encodeURIComponent(orderId)}`, { accessToken, scope: this.scope });
       return normalizeOrder(dataOf(response), this.cart?.subtotal.currency ?? "USD", this.payment?.method ?? "card");
+    } catch (error) { throw errorFrom(error); }
+  }
+
+  /** F4: cancel an order the shopper owns (backend state machine decides). */
+  async cancelOrder(accessToken: string, orderId: string): Promise<Order> {
+    try {
+      const response = await this.client.request<ApiRecord>(`/api/account/orders/${encodeURIComponent(orderId)}/cancel`, { method: "POST", accessToken, scope: this.scope });
+      return normalizeOrder(dataOf(response), this.cart?.subtotal.currency ?? "USD", this.payment?.method ?? "card");
+    } catch (error) { throw errorFrom(error); }
+  }
+
+  /** F4: invoices / credit memos for the print view. */
+  async getFinancialDocuments(accessToken: string, orderId: string): Promise<FinancialDocuments> {
+    try {
+      const response = await this.client.request<ApiRecord>(`/api/account/orders/${encodeURIComponent(orderId)}/financial-documents`, { accessToken, scope: this.scope });
+      const value = record(dataOf(response));
+      const totals = record(value.totals);
+      const docs = (input: unknown) => Array.isArray(input) ? input.map((entry) => { const row = record(entry); return { id: stringValue(row.id), number: stringValue(row.number) }; }).filter((row) => row.id !== "" || row.number !== "") : [];
+      return {
+        order_id: stringValue(value.order_id ?? orderId),
+        currency: stringValue(value.currency, this.cart?.subtotal.currency ?? "USD"),
+        totals: { grand_total_minor: typeof totals.grand_total_minor === "number" ? totals.grand_total_minor : 0, refunded_minor: typeof totals.refunded_minor === "number" ? totals.refunded_minor : 0 },
+        invoices: docs(value.invoices),
+        receipts: docs(value.receipts),
+        credit_memos: docs(value.credit_memos),
+        refund_timeline: Array.isArray(value.refund_timeline) ? value.refund_timeline.map((entry) => record(entry)) : [],
+        available: value.available === true,
+      };
     } catch (error) { throw errorFrom(error); }
   }
 

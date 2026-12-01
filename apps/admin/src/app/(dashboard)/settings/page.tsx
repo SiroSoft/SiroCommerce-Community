@@ -236,7 +236,7 @@ function SettingsContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("settings.title")} description={t("settings.title")} />
+      <PageHeader title={t("settings.title")} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -276,7 +276,7 @@ function SettingsContent() {
           <CardContent>
             <form onSubmit={passwordForm.handleSubmit(handlePasswordSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="s-current">{t("auth.password")}</Label>
+                <Label htmlFor="s-current">{t("auth.currentPassword")}</Label>
                 <Input id="s-current" type="password" {...passwordForm.register("current_password")} disabled={changePassword.isPending} />
                 {passwordForm.formState.errors.current_password && (
                   <p className="text-sm text-destructive">{passwordForm.formState.errors.current_password.message}</p>
@@ -284,7 +284,7 @@ function SettingsContent() {
               </div>
               <Separator />
               <div className="space-y-2">
-                <Label htmlFor="s-new">{t("auth.password")}</Label>
+                <Label htmlFor="s-new">{t("auth.newPassword")}</Label>
                 <Input id="s-new" type="password" {...passwordForm.register("new_password")} disabled={changePassword.isPending} />
                 {passwordForm.formState.errors.new_password && (
                   <p className="text-sm text-destructive">{passwordForm.formState.errors.new_password.message}</p>

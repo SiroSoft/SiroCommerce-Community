@@ -52,6 +52,8 @@ const en = {
     signIn: 'Sign in to your account',
     email: 'Email',
     password: 'Password',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
     rememberMe: 'Remember me',
     forgotPassword: 'Forgot password?',
     noAccount: "Don't have an account?",

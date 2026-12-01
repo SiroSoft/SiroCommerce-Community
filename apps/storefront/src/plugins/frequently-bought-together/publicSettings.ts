@@ -11,14 +11,12 @@ export interface FbtPublicSettings {
   pdp_enabled: boolean;
   cart_enabled: boolean;
   max_items: number;
-  cart_fallback: "hide" | "bestsellers";
 }
 
 export const FBT_DEFAULT_SETTINGS: FbtPublicSettings = {
   pdp_enabled: true,
   cart_enabled: true,
   max_items: 4,
-  cart_fallback: "hide",
 };
 
 export function fbtPublicEndpoint(): string {
@@ -48,12 +46,10 @@ function readSettings(payload: unknown): FbtPublicSettings | null {
   const maxItems = typeof data.max_items === "number" && Number.isSafeInteger(data.max_items)
     ? Math.min(4, Math.max(1, data.max_items))
     : FBT_DEFAULT_SETTINGS.max_items;
-  const fallback = data.cart_fallback === "bestsellers" ? "bestsellers" : "hide";
   return {
     pdp_enabled: data.pdp_enabled,
     cart_enabled: data.cart_enabled,
     max_items: maxItems,
-    cart_fallback: fallback,
   };
 }
 

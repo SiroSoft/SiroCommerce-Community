@@ -95,6 +95,7 @@ final class AbandonedCartProDueScanTest extends TestCase
         self::assertSame(1, $result['abandoned_cart_pro_steps']['emitted'] ?? null);
         self::assertSame(1, $result['abandoned_cart_pro_steps']['processed'] ?? null);
         self::assertSame(0, $result['abandoned_cart_pro_steps']['failed'] ?? null);
+        self::assertTrue($result['abandoned_cart_pro_steps']['enabled'] ?? false);
         self::assertArrayHasKey('abandoned_carts', $result);
         self::assertArrayHasKey('review_requests', $result);
         self::assertArrayHasKey('preorders', $result);
@@ -121,6 +122,21 @@ final class AbandonedCartProDueScanTest extends TestCase
 
         self::assertSame(0, $result['abandoned_cart_pro_steps']['emitted'] ?? null);
         self::assertSame(0, $result['abandoned_cart_pro_steps']['processed'] ?? null);
+        self::assertSame([], $this->seenProDue);
+    }
+
+    public function testSchedulerReportsZeroWhenProExtensionDisabled(): void
+    {
+        // No listener for the Pro tick (extension disabled: boot() never
+        // registers one): the scheduler must report honest 0/0, not
+        // processed=1/emitted=1 for a tick nobody handled.
+        Event::flush();
+        $result = $this->runScheduler('--apply', '--limit=100');
+
+        self::assertSame(0, $result['abandoned_cart_pro_steps']['emitted'] ?? null);
+        self::assertSame(0, $result['abandoned_cart_pro_steps']['processed'] ?? null);
+        self::assertSame(0, $result['abandoned_cart_pro_steps']['failed'] ?? null);
+        self::assertFalse($result['abandoned_cart_pro_steps']['enabled'] ?? true);
         self::assertSame([], $this->seenProDue);
     }
 

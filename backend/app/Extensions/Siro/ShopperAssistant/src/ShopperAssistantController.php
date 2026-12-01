@@ -17,12 +17,24 @@ use Siro\Core\Response;
  */
 final class ShopperAssistantController extends Controller
 {
-    public function __construct(private readonly ShopperAssistantService $service = new ShopperAssistantService())
-    {
+    public function __construct(
+        private readonly ShopperAssistantService $service = new ShopperAssistantService(),
+        private readonly PublicAssistantGuard $guard = new PublicAssistantGuard(),
+    ) {
     }
 
     public function ask(Request $request): Response
     {
+        // L9: the public guard runs BEFORE validation or scope parsing, so a
+        // closed endpoint answers 503 even for an invalid body (which would
+        // otherwise fail validation with 422 first). The service still guards
+        // again before any lookup; this early check only moves the decision
+        // ahead of work that must not run while the surface is closed.
+        try {
+            $this->guard->assertAvailable();
+        } catch (AssistantUnavailableException $exception) {
+            return $this->error($exception->getMessage(), 503);
+        }
         $data = $request->validate([
             'question' => 'required|string|min:3|max:1000',
             'product_id' => 'nullable|string|max:64',

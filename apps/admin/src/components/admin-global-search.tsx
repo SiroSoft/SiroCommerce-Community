@@ -279,19 +279,19 @@ export function AdminGlobalSearch() {
   const hintClasses = (index: number) => cn("shrink-0 text-xs", index === active ? "text-primary-foreground/80" : "text-muted-foreground");
 
   return (
-    <div ref={containerRef} className="relative w-full sm:max-w-sm" data-tour="global-search">
+    <div ref={containerRef} className="relative w-full min-w-10 sm:min-w-40 sm:max-w-xs" data-tour="global-search">
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
+        className="flex w-full min-w-0 items-center justify-center gap-2 rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground hover:bg-muted sm:justify-start"
         aria-label="Open command palette"
       >
         <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="hidden flex-1 text-left sm:inline">Search pages, actions, orders…</span>
-        <kbd className="hidden rounded border px-1.5 py-0.5 text-[10px] sm:inline">Ctrl+K</kbd>
+        <span className="hidden min-w-0 flex-1 truncate whitespace-nowrap text-left sm:inline">Search pages, actions, orders…</span>
+        <kbd className="hidden shrink-0 rounded border px-1.5 py-0.5 text-[10px] 2xl:inline">Ctrl+K</kbd>
       </button>
       {open && (
-        <div className="absolute top-11 z-50 w-full rounded-md border bg-popover p-2 shadow-lg" role="dialog" aria-label="Command palette">
+        <div className="fixed left-4 right-4 top-14 z-50 rounded-md border bg-popover p-2 shadow-lg sm:absolute sm:left-0 sm:right-auto sm:top-11 sm:w-full" role="dialog" aria-label="Command palette">
           <Input
             ref={inputRef}
             aria-label="Command palette search"

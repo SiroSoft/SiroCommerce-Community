@@ -1,4 +1,4 @@
-import { PurchaseError, isValidMoney, sameCurrency, type Cart, type Checkout, type CheckoutInput, type CustomerAccount, type CustomerSession, type GiftTender, type Order, type Payment, type PaymentMethod, type PlaceOrderInput, type ProductHandoff, type PurchaseOperations, type Quote, type QuoteInput, type Subscription, type Voucher } from "./contracts";
+import { PurchaseError, isValidMoney, sameCurrency, type Cart, type Checkout, type CheckoutInput, type CustomerAccount, type CustomerSession, type FinancialDocuments, type GiftTender, type Order, type Payment, type PaymentMethod, type PlaceOrderInput, type ProductHandoff, type PurchaseOperations, type Quote, type QuoteInput, type Subscription, type Voucher } from "./contracts";
 import type { QuoteRequest, StorefrontCommerceContext } from "./b2b";
 
 export class PurchaseService {
@@ -115,6 +115,10 @@ export class PurchaseService {
   }
 
   login(email: string, password: string, turnstileToken?: string): Promise<CustomerSession> { return this.operations.login(email, password, turnstileToken); }
+  exchangeImpersonation(token: string): Promise<CustomerSession> {
+    if (!this.operations.exchangeImpersonation) return Promise.reject(new PurchaseError("forbidden", "Impersonation is unavailable for this store", { status: 403 }));
+    return this.operations.exchangeImpersonation(token);
+  }
   logout(accessToken: string): Promise<void> {
     if (!this.operations.logout) return Promise.resolve();
     return this.operations.logout(accessToken);
@@ -152,6 +156,14 @@ export class PurchaseService {
   }
   orderHistory(accessToken: string): Promise<Order[]> { return this.operations.getOrderHistory(accessToken); }
   order(accessToken: string, orderId: string): Promise<Order> { return this.operations.getOrder(accessToken, orderId); }
+  cancelOrder(accessToken: string, orderId: string): Promise<Order> {
+    if (!this.operations.cancelOrder) return Promise.reject(new PurchaseError("forbidden", "Order cancellation is unavailable for this store", { status: 403 }));
+    return this.operations.cancelOrder(accessToken, orderId);
+  }
+  financialDocuments(accessToken: string, orderId: string): Promise<FinancialDocuments> {
+    if (!this.operations.getFinancialDocuments) return Promise.reject(new PurchaseError("forbidden", "Financial documents are unavailable for this store", { status: 403 }));
+    return this.operations.getFinancialDocuments(accessToken, orderId);
+  }
   guestOrder(orderNumber: string, email?: string): Promise<Order> { return this.operations.getGuestOrder(orderNumber, email); }
   subscriptions(accessToken: string): Promise<Subscription[]> {
     if (!this.operations.getSubscriptions) return Promise.reject(new PurchaseError("forbidden", "Subscriptions are unavailable for this store", { status: 403 }));

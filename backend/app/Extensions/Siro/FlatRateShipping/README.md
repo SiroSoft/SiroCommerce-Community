@@ -11,7 +11,11 @@ Free flat-rate shipping with a free-shipping threshold. Follows
   `free_over_minor = 0` means "never free".
 - Rates are scoped by `store_id` + `channel_id` and editable in the admin
   (`PUT /api/ext/flat-rate/admin/settings`). With no saved settings the
-  built-in defaults (30000 / 500000) apply.
+  shipped manifest config defaults (30000 / 500000) apply — see
+  Config defaults below. These are explicit configured defaults defined
+  once in `Extension::configDefaults()` (manifest `config`), not hidden
+  hardcoded fallbacks: the settings service and the rate provider both
+  read the same constants, and the migration column defaults mirror them.
 - Wires into the PDP shipping estimate as a selectable provider: set
   `SHIPPING_PROVIDER=flat` and the estimate endpoint returns the flat
   method (`flat-std`, or `flat-free` at/above the threshold) instead of the
@@ -57,6 +61,13 @@ permission `flat-rate:manage` (owner/admin hold it while enabled).
 | `flat_minor` | `30000` | Flat fee in minor units |
 | `free_over_minor` | `500000` | Free-shipping threshold in minor units; `0` = never free |
 
+These are the shipped manifest config defaults, defined once in
+`Extension::configDefaults()` and exposed as manifest `config`. They are
+the fallback only when a scope has no saved settings; any scope with
+saved settings uses its own values. The migration's column defaults
+mirror the same two numbers, so a row created before any save carries
+them too.
+
 No secret, license key or remote endpoint is required (`license.required=false`).
 
 ## Service
@@ -64,9 +75,10 @@ No secret, license key or remote endpoint is required (`license.required=false`)
 `FlatRateSettingsService` exposes `settings`, `publicSettings` and `save`
 — all scoped. `Extension::getRates($shipment, $ctx)` resolves rates in
 this order: explicit `$ctx` overrides (`flat_minor` / `free_over_minor`)
-→ scoped settings (when `$ctx` carries `scope` metadata) → built-in
-defaults. Each returned rate row also carries the `free_over_minor` that
-produced it, so callers can report the threshold truthfully.
+→ scoped settings (when `$ctx` carries `scope` metadata) → shipped
+manifest config defaults. Each returned rate row also carries the
+`free_over_minor` that produced it, so callers can report the threshold
+truthfully.
 
 ## Uninstall behavior
 

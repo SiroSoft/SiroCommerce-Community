@@ -48,6 +48,8 @@ final class ProductTypeRuntimeTest extends TestCase
         $catalog = new class implements CatalogAdminPort {
             public function activePage(int $page, int $perPage): array { return ['data' => [], 'meta' => ['page' => 1, 'per_page' => $perPage, 'total' => 0, 'last_page' => 1]]; }
             public function bySlug(string $slug): ?array { return null; }
+            public function firstVariant(string $productId): ?array { return null; }
+            public function updateVariant(string $id, array $data): ?array { return null; }
             public function create(array $data): array { return $data; }
             public function update(string $id, array $data): ?array { return null; }
             public function delete(string $id): bool { return false; }
@@ -71,6 +73,8 @@ final class ProductTypeRuntimeTest extends TestCase
         $catalog = new class implements CatalogAdminPort {
             public function activePage(int $page, int $perPage): array { return ['data' => [], 'meta' => []]; }
             public function bySlug(string $slug): ?array { return null; }
+            public function firstVariant(string $productId): ?array { return null; }
+            public function updateVariant(string $id, array $data): ?array { return null; }
             public function create(array $data): array { return $data; }
             public function update(string $id, array $data): ?array { return null; }
             public function delete(string $id): bool { return false; }
@@ -94,6 +98,8 @@ final class ProductTypeRuntimeTest extends TestCase
         $catalog = new class implements CatalogAdminPort {
             public function activePage(int $page, int $perPage): array { return ['data' => [], 'meta' => []]; }
             public function bySlug(string $slug): ?array { return null; }
+            public function firstVariant(string $productId): ?array { return null; }
+            public function updateVariant(string $id, array $data): ?array { return null; }
             public function create(array $data): array { return $data; }
             public function update(string $id, array $data): ?array { return null; }
             public function delete(string $id): bool { return false; }
@@ -124,6 +130,8 @@ final class ProductTypeRuntimeTest extends TestCase
         $catalog = new class implements CatalogAdminPort {
             public function activePage(int $page, int $perPage): array { return ['data' => [], 'meta' => []]; }
             public function bySlug(string $slug): ?array { return null; }
+            public function firstVariant(string $productId): ?array { return null; }
+            public function updateVariant(string $id, array $data): ?array { return null; }
             public function create(array $data): array { return $data; }
             public function update(string $id, array $data): ?array { return null; }
             public function delete(string $id): bool { return false; }
@@ -149,6 +157,8 @@ final class ProductTypeRuntimeTest extends TestCase
         $catalog = new class implements CatalogAdminPort {
             public function activePage(int $page, int $perPage): array { return ['data' => [], 'meta' => []]; }
             public function bySlug(string $slug): ?array { return null; }
+            public function firstVariant(string $productId): ?array { return null; }
+            public function updateVariant(string $id, array $data): ?array { return null; }
             public function create(array $data): array { return $data; }
             public function update(string $id, array $data): ?array { return null; }
             public function delete(string $id): bool { return false; }
@@ -176,6 +186,8 @@ final class ProductTypeRuntimeTest extends TestCase
         $catalog = new class implements CatalogAdminPort {
             public function activePage(int $page, int $perPage): array { return ['data' => [], 'meta' => []]; }
             public function bySlug(string $slug): ?array { return null; }
+            public function firstVariant(string $productId): ?array { return null; }
+            public function updateVariant(string $id, array $data): ?array { return null; }
             public function create(array $data): array { return $data; }
             public function update(string $id, array $data): ?array { return null; }
             public function delete(string $id): bool { return false; }

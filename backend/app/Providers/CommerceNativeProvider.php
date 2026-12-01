@@ -136,6 +136,7 @@ final class CommerceNativeProvider
         $c->singleton(UserStoreAdapter::class);
         $c->singleton(UserStore::class, fn (Container $c): object => $c->make(UserStoreAdapter::class));
         $c->singleton(AuthService::class);
+        $c->singleton(\App\Modules\Auth\Application\ImpersonationService::class);
         $c->singleton(DevRuntimeAdapter::class);
         $c->singleton(DevOperations::class, fn (Container $c): object => $c->make(DevRuntimeAdapter::class));
         $c->singleton(DevService::class);

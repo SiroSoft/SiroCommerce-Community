@@ -930,14 +930,13 @@ final class ExtensionPreorderSalesTest extends TestCase
         $mail = $this->sent[2];
         self::assertSame('buyer@example.com', $mail['to'] ?? null);
         self::assertStringContainsString('2027-04-15', (string) ($mail['body'] ?? ''));
-        // The date-changed mail carries a FRESH guest token (minted via
-        // core recovery). Minting rotates the hash, so the token from the
-        // place response no longer validates — the latest mail always
-        // wins; the buyer re-recovers via the order lookup if needed.
+        // M1: the date-changed mail carries a guest token minted via core
+        // recovery, and minting NO LONGER rotates — the token from the
+        // place response keeps validating alongside the mailed token.
         $freshToken = $this->guestTokenFromMail($mail);
         self::assertNotSame('', $freshToken);
         $stale = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $a['order_id'] . '&guest_token=' . rawurlencode($a['guest_token']), [], $this->publicHeaders());
-        self::assertSame(404, $stale['status'], 'The rotated place-response token must stop validating');
+        self::assertSame(200, $stale['status'], 'M1: the place-response token must keep validating after a post-order mail');
         // My-account / order-status show the new date: the order-status
         // panel (fresh guest token) carries the live date, not the snapshot.
         $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $a['order_id'] . '&guest_token=' . rawurlencode($freshToken), [], $this->publicHeaders());
@@ -968,12 +967,10 @@ final class ExtensionPreorderSalesTest extends TestCase
         self::assertNotNull($queueT7);
         self::assertArrayHasKey('expected_date_current', $queueT7);
         self::assertNull($queueT7['expected_date_current']);
-        // The date-changed mail minted a fresh token, rotating the hash:
-        // the place-response token no longer validates (latest mail wins,
-        // same contract as T6) — the order-status panel is reached with
-        // the token from the mail.
+        // M1: the date-changed mail minted a fresh token WITHOUT rotating:
+        // the place-response token keeps validating (same contract as T6).
         $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=' . rawurlencode($placed['guest_token']), [], $this->publicHeaders());
-        self::assertSame(404, $status['status'], 'The rotated place-response token must stop validating');
+        self::assertSame(200, $status['status'], 'M1: the place-response token must keep validating after a post-order mail');
         $mail = $this->sent[1];
         $freshToken = $this->guestTokenFromMail($mail);
         self::assertNotSame('', $freshToken);
@@ -1616,5 +1613,114 @@ final class ExtensionPreorderSalesTest extends TestCase
         $result = $this->scan();
         self::assertSame(0, $result['allocated'], 'allocation must fail closed on an Extension lookup error (F-02)');
         self::assertSame('queued', $this->queueRowForOrder($placed['order_id'])['state'] ?? null);
+    }
+
+    // ------------------------------------------------------------ Audit tickets M1 + L8
+
+    public function testM1PostOrderMailsDoNotRotateGuestToken(): void
+    {
+        $this->enableFree();
+        $admin = $this->token('admin');
+        $this->seedProduct('p-m1', 'v-m1', 20000, true);
+        $window = $this->createWindow('p-m1', 'v-m1', '2027-03-01');
+        $placed = $this->placePreorder('v-m1', 1, 'm1-key-1');
+        self::assertNotSame('', $placed['guest_token']);
+        self::assertCount(1, $this->sent);
+
+        $changed1 = $this->call('POST', '/api/ext/siro/preorder-sales/admin/windows/' . $window['id'] . '/change-date', ['expected_date' => '2027-04-15'], $this->headers($admin['access']));
+        self::assertSame(200, $changed1['status'], (string) json_encode($changed1['json']));
+        $changed2 = $this->call('POST', '/api/ext/siro/preorder-sales/admin/windows/' . $window['id'] . '/change-date', ['expected_date' => '2027-05-01'], $this->headers($admin['access']));
+        self::assertSame(200, $changed2['status'], (string) json_encode($changed2['json']));
+        self::assertCount(3, $this->sent);
+
+        $token1 = $this->guestTokenFromMail($this->sent[1]);
+        $token2 = $this->guestTokenFromMail($this->sent[2]);
+        self::assertNotSame('', $token1);
+        self::assertNotSame('', $token2);
+        self::assertNotSame($token1, $token2);
+        // Every issued token still opens the order-status panel: the
+        // place-response token and both mailed tokens.
+        foreach ([$placed['guest_token'], $token1, $token2] as $token) {
+            $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=' . rawurlencode($token), [], $this->publicHeaders());
+            self::assertSame(200, $status['status'], 'token ' . substr($token, 0, 8) . '... must keep validating');
+        }
+        // Three live access rows (place + two mints); the latest minted
+        // token expires ~7 days out, not 24h.
+        $rows = $this->rows('SELECT * FROM guest_order_access WHERE order_id = ?', [$placed['order_id']]);
+        self::assertCount(3, $rows);
+        $expires = 0;
+        foreach ($rows as $row) {
+            if (hash_equals((string) ($row['token_hash'] ?? ''), hash('sha256', $token2))) {
+                $expires = strtotime((string) ($row['expires_at'] ?? ''));
+            }
+        }
+        self::assertGreaterThan(time() + 6 * 86400, $expires);
+        self::assertLessThanOrEqual(time() + 7 * 86400 + 120, $expires);
+    }
+
+    public function testM1ScopeMismatchMailNeverCarriesBareUrl(): void
+    {
+        $this->enableFree();
+        $this->seedProduct('p-m1b', 'v-m1b', 20000, true);
+        $window = $this->createWindow('p-m1b', 'v-m1b', '2027-03-01');
+        $placed = $this->placePreorder('v-m1b', 1, 'm1b-key-1');
+        self::assertCount(1, $this->sent);
+
+        // Admin scope carries a tenant the order does not have: the old
+        // mint (admin scope) returned null and the mail carried a bare
+        // token-less URL. The mint now runs in the order's own scope.
+        $tenantScope = new CommerceScope('default', 'web', 'en', 'VND', 'tenant-x');
+        $changed = $this->plugin()->changeDate($tenantScope, (string) $window['id'], '2027-04-15', 'test-merchant');
+        self::assertSame(1, (int) ($changed['notified_count'] ?? 0));
+        self::assertCount(2, $this->sent);
+        $mail = $this->sent[1];
+        $token = $this->guestTokenFromMail($mail);
+        self::assertNotSame('', $token, 'the scope-mismatched mail must carry a working guest token, never a bare URL');
+        $status = $this->call('GET', '/api/ext/siro/preorder-sales/order-status?order_id=' . $placed['order_id'] . '&guest_token=' . rawurlencode($token), [], $this->publicHeaders());
+        self::assertSame(200, $status['status'], (string) json_encode($status['json']));
+    }
+
+    public function testL8FailedAddLeavesNoEmptyCart(): void
+    {
+        $this->enableFree();
+        $this->seedProduct('p-l8a', 'v-l8a', 20000, true);
+        $this->createWindow('p-l8a', 'v-l8a', '2027-03-01');
+        $cartsBefore = count($this->rows('SELECT id FROM carts'));
+        $emptyBefore = count($this->rows('SELECT id FROM carts c WHERE NOT EXISTS (SELECT 1 FROM cart_lines l WHERE l.cart_id = c.id)'));
+
+        // qty 100 passes the preorder gates but CartService::addLine
+        // rejects it (> 99) inside the transaction, after the cart was
+        // opened — the failed add must not leave the empty cart behind.
+        try {
+            $this->plugin()->addToCart($this->scope(), ['variant_id' => 'v-l8a', 'qty' => 100]);
+            self::fail('addToCart with qty 100 must throw');
+        } catch (\InvalidArgumentException $exception) {
+            self::assertStringContainsString('99', $exception->getMessage());
+        }
+        self::assertSame($cartsBefore, count($this->rows('SELECT id FROM carts')));
+        self::assertSame($emptyBefore, count($this->rows('SELECT id FROM carts c WHERE NOT EXISTS (SELECT 1 FROM cart_lines l WHERE l.cart_id = c.id)')));
+    }
+
+    public function testL8MintFailureNeverYieldsBareUrl(): void
+    {
+        $service = $this->plugin();
+        $method = new \ReflectionMethod(PreorderSalesService::class, 'guestOrderUrl');
+        $method->setAccessible(true);
+
+        // Unknown order: the mint returns null — the old code fell back
+        // to a bare token-less URL; the mail must carry no link at all.
+        $ghost = ['id' => 'missing-order', 'customer_id' => null, 'guest_email' => 'ghost@example.com', 'number' => 'HD26-GHOST', 'store_id' => 'default', 'channel_id' => 'web'];
+        self::assertSame('', $method->invoke($service, $ghost));
+
+        // Guest order with no email/number on file: same — no bare URL.
+        $noContact = ['id' => 'missing-order-2', 'customer_id' => null, 'guest_email' => null, 'number' => null, 'store_id' => 'default', 'channel_id' => 'web'];
+        self::assertSame('', $method->invoke($service, $noContact));
+
+        // Member orders still get the plain URL (session auth, no token
+        // needed) — that bare URL is correct for members, not a fallback.
+        $member = ['id' => 'member-order', 'customer_id' => 'cust-1', 'guest_email' => null, 'number' => 'HD26-M1', 'store_id' => 'default', 'channel_id' => 'web'];
+        $memberUrl = $method->invoke($service, $member);
+        self::assertStringContainsString('/order-result?order=member-order', (string) $memberUrl);
+        self::assertStringNotContainsString('guest_token=', (string) $memberUrl);
     }
 }

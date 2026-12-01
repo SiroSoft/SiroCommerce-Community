@@ -93,7 +93,8 @@ export type PaymentMethod = "card" | "bank_transfer" | "cash_on_delivery";
 export type Payment = { id: string; status: "pending" | "authorized" | "captured" | "failed" | "unknown"; method: PaymentMethod; failure_reason?: string };
 export type OrderDelivery = { mode: "physical" | "virtual" | "downloadable" | "scheduled" | "unknown"; state: "pending" | "ready" | "shipped" | "delivered" | "unavailable" | "unknown"; warehouse?: string; scheduled_for?: string };
 export type OrderNotification = { state: "queued" | "sending" | "sent" | "failed" | "skipped" | "unavailable" | "unknown"; event: string; attempts?: number; last_error?: string; sent_at?: string; created_at?: string };
-export type Order = { id: string; number: string; status: "placed" | "pending_reconciliation" | "processing" | "ready_to_ship" | "shipped" | "delivered" | "cancelled" | "refunded" | "partially_refunded" | "failed"; total: Money; payment: Payment; guest_access_token?: string; pickup_point_code?: string; delivery?: OrderDelivery & { carrier?: string; tracking?: string }; notifications?: OrderNotification[]; returns?: Array<{ id: string; state: string; refund_state?: string }>; vendor?: { id: string; name: string }; site?: { id: string; name: string } };
+export type Order = { id: string; number: string; status: "placed" | "pending_reconciliation" | "processing" | "ready_to_ship" | "shipped" | "delivered" | "cancelled" | "refunded" | "partially_refunded" | "failed"; total: Money; payment: Payment; guest_access_token?: string; pickup_point_code?: string; delivery?: OrderDelivery & { carrier?: string; tracking?: string }; notifications?: OrderNotification[]; returns?: Array<{ id: string; state: string; refund_state?: string }>; vendor?: { id: string; name: string }; site?: { id: string; name: string }; /** F4: order lines (variant_id + qty) power Reorder. */ lines?: Array<{ variant_id: string; name: string; qty: number; unit_price_minor: number }> };
+export type FinancialDocuments = { order_id: string; currency: string; totals: { grand_total_minor: number; refunded_minor: number }; invoices: Array<{ id: string; number: string }>; receipts: Array<{ id: string; number: string }>; credit_memos: Array<{ id: string; number: string }>; refund_timeline: Array<Record<string, unknown>>; available: boolean };
 export type CustomerSession = { access_token: string; customer_id: string; refresh_token?: string };
 export type CustomerAccount = { id: string; email: string; name: string; email_verified?: boolean; birthdate?: string };
 export type Subscription = { id: string; status: "active" | "paused" | "cancelled" | "unknown"; product_name: string; interval: string; next_charge_at?: string; price: Money };
@@ -118,6 +119,8 @@ export interface PurchaseOperations {
   placeOrder(input: PlaceOrderInput): Promise<Order>;
   reconcileOrder(idempotencyKey: string): Promise<Order | null>;
   login(email: string, password: string, turnstileToken?: string): Promise<CustomerSession>;
+  /** F3: exchange a one-time staff-issued impersonation token for a shopper session. */
+  exchangeImpersonation?(token: string): Promise<CustomerSession>;
   register?(input: { name: string; email: string; password: string; turnstileToken?: string }): Promise<CustomerSession>;
   refreshSession?(refreshToken: string): Promise<CustomerSession>;
   logout?(accessToken: string): Promise<void>;
@@ -130,6 +133,10 @@ export interface PurchaseOperations {
   changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<void>;
   getOrderHistory(accessToken: string): Promise<Order[]>;
   getOrder(accessToken: string, orderId: string): Promise<Order>;
+  /** F4: cancel an order the shopper owns (pending / awaiting payment only — the backend state machine decides). */
+  cancelOrder?(accessToken: string, orderId: string): Promise<Order>;
+  /** F4: invoices / credit memos for an order (print view source). */
+  getFinancialDocuments?(accessToken: string, orderId: string): Promise<FinancialDocuments>;
   getGuestOrder(orderNumber: string, email?: string): Promise<Order>;
   getGuestOrderByToken?(orderId: string, token: string): Promise<Order>;
   getSubscriptions?(accessToken: string): Promise<Subscription[]>;

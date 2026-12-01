@@ -729,12 +729,12 @@ function ExtensionsContent() {
               <Button size="sm" disabled={!packageFile || !!busy || packageReport?.ok === false || qitReport?.ok === false} onClick={() => void installPackage()}>Install package</Button>
               <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={forcePackage} onChange={(event) => setForcePackage(event.target.checked)} /> replace existing</label>
             </div>
-            {packageReport && <div className="rounded-md border p-3 text-xs" role="status"><p className="font-medium">{packageReport.id} {packageReport.version} · signed: {packageReport.signed ? "yes" : "no"} · files: {packageReport.files ?? 0}</p>{packageReport.errors.length > 0 && <ul className="list-disc pl-4 text-destructive">{packageReport.errors.map((item) => <li key={item}>{item}</li>)}</ul>}{packageReport.warnings.length > 0 && <ul className="list-disc pl-4 text-muted-foreground">{packageReport.warnings.map((item) => <li key={item}>{item}</li>)}</ul>}</div>}
+            {packageReport && <div className="rounded-md border p-3 text-xs" role="status"><p className="font-medium">{packageReport.id} {packageReport.version} · signed: {packageReport.signed ? "yes" : "no"} · files: {packageReport.files ?? 0}</p>{(packageReport.errors ?? []).length > 0 && <ul className="list-disc pl-4 text-destructive">{(packageReport.errors ?? []).map((item) => <li key={item}>{item}</li>)}</ul>}{(packageReport.warnings ?? []).length > 0 && <ul className="list-disc pl-4 text-muted-foreground">{(packageReport.warnings ?? []).map((item) => <li key={item}>{item}</li>)}</ul>}</div>}
             {qitReport && <div className="rounded-md border p-3 text-xs" role="status" aria-label="QIT results">
               <p className="font-medium">QIT {qitReport.ok ? "passed" : "failed"}</p>
-              <ul className="mt-1 space-y-1">{qitReport.checks.map((check) => <li key={check.name}>
+              <ul className="mt-1 space-y-1">{(qitReport.checks ?? []).map((check) => <li key={check.name}>
                 <span className={check.ok ? "font-medium text-emerald-600" : "font-medium text-destructive"}>{check.ok ? "PASS" : "FAIL"} {check.name}</span>
-                {check.details.length > 0 && <ul className="list-disc pl-4 text-muted-foreground">{check.details.map((detail, index) => <li key={`${check.name}-${index}`}>{detail}</li>)}</ul>}
+                {(check.details ?? []).length > 0 && <ul className="list-disc pl-4 text-muted-foreground">{(check.details ?? []).map((detail, index) => <li key={`${check.name}-${index}`}>{detail}</li>)}</ul>}
               </li>)}</ul>
             </div>}
           </CardContent></Card>
@@ -758,7 +758,7 @@ function ExtensionsContent() {
             : visibleExtensions.length === 0 ? <p className="text-sm text-muted-foreground">No installed extensions match these filters.</p>
             : <div className="space-y-2">{visibleExtensions.map((item) => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4">
               <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-semibold text-primary">{pluginInitial({ name: item.id.split("/").pop()?.replace(/[-_]/g, " "), id: item.id })}</div>
-              <div className="min-w-52 flex-1"><p className="font-medium">{item.id}</p><p className="text-xs text-muted-foreground">manifest v{item.manifest_version} · installed v{item.version} · {item.routes.length} routes · {item.migrations.length} migrations{item.admin_ui ? ` · ${item.admin_ui.panels.length} panels` : ""}</p>{item.last_error && <p role="alert" className="text-xs text-destructive">Extension failed to load. Check server logs for details.</p>}{item.state === "enabled" && item.admin_ui && <p><Link className="text-xs underline" href={`/extensions/${encodeURIComponent(item.id)}`}>Open {item.admin_ui.label}</Link></p>}</div>
+              <div className="min-w-52 flex-1"><p className="font-medium">{item.id}</p><p className="text-xs text-muted-foreground">manifest v{item.manifest_version} · installed v{item.version} · {(item.routes ?? []).length} routes · {(item.migrations ?? []).length} migrations{item.admin_ui ? ` · ${(item.admin_ui.panels ?? []).length} panels` : ""}</p>{item.last_error && <p role="alert" className="text-xs text-destructive">Extension failed to load. Check server logs for details.</p>}{item.state === "enabled" && item.admin_ui && <p><Link className="text-xs underline" href={`/extensions/${encodeURIComponent(item.id)}`}>Open {item.admin_ui.label}</Link></p>}</div>
               <Badge variant={STATE_VARIANT[item.state] ?? "outline"}>{item.state}</Badge>
               <div className="flex flex-wrap items-center gap-1">
                 {(item.state === "enabled" || item.state === "disabled") && (

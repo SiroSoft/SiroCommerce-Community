@@ -90,11 +90,30 @@ describe("dashboard business pulse", () => {
     renderPulse();
     await screen.findByText(formatMinor(123400, "VND"));
 
-    expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "7d" } });
+    expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "7d", compare: "previous_period" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Last 30 days" }));
 
-    await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "30d" } }));
+    await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "30d", compare: "previous_period" } }));
+  });
+
+  it("applies a custom date range and compares against last year", async () => {
+    renderPulse();
+    await screen.findByText(formatMinor(123400, "VND"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Custom" }));
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-08-01" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-08-10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
+
+    await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", {
+      params: { range: "custom", compare: "previous_period", from: "2026-08-01", to: "2026-08-10" },
+    }));
+
+    fireEvent.change(screen.getByLabelText("Compare against"), { target: { value: "previous_year" } });
+    await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", {
+      params: { range: "custom", compare: "previous_year", from: "2026-08-01", to: "2026-08-10" },
+    }));
   });
 
   it("falls back to an error state instead of crashing", async () => {

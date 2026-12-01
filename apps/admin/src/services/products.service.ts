@@ -27,6 +27,21 @@ export interface ProductCsvImportInput {
   dryRun?: boolean;
 }
 
+export interface BulkProductPatch {
+  status?: string;
+  vendor_id?: string | null;
+  min_tier?: string;
+  is_preorder?: boolean;
+  price_minor?: number;
+  compare_price_minor?: number;
+  stock?: number;
+}
+
+export interface BulkProductResult {
+  succeeded: string[];
+  failed: { id: string; message: string }[];
+}
+
 export const productsService = {
   async list(params?: Record<string, unknown>) {
     const res = await api.get<ProductsResponse>("/api/admin/products", { params });
@@ -68,6 +83,12 @@ export const productsService = {
 
   async delete(id: number, idempotencyKey: string) {
     await api.delete(`/api/admin/products/${id}`, { idempotencyKey });
+  },
+
+  /** C3 bulk edit: one patch for many products (Woo-style Bulk Edit). */
+  async bulkUpdate(ids: (string | number)[], patch: BulkProductPatch, idempotencyKey: string): Promise<BulkProductResult> {
+    const res = await api.post<{ data: BulkProductResult }>("/api/admin/products/bulk", { ids: ids.map(String), patch }, { idempotencyKey });
+    return res.data.data;
   },
 
   async exportCsv(): Promise<ProductCsvExport> {

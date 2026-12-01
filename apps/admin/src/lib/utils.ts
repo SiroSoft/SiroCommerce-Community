@@ -44,6 +44,28 @@ export function formatMinor(minor: number, currency = "VND"): string {
   return formatCurrency(minor / 10 ** digits, currency);
 }
 
+/** Major-unit amount (what the merchant types) -> integer minor units for the API. */
+export function toMinor(amount: number, currency = "VND"): number {
+  let digits = 2;
+  try {
+    digits = new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    digits = 2;
+  }
+  return Math.round(amount * 10 ** digits);
+}
+
+/** Inverse of toMinor: integer minor units -> major-unit amount for an input field. */
+export function fromMinor(minor: number, currency = "VND"): number {
+  let digits = 2;
+  try {
+    digits = new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    digits = 2;
+  }
+  return minor / 10 ** digits;
+}
+
 export function formatRelativeTime(date?: string | Date | null): string {
   if (!date) return "";
   try {

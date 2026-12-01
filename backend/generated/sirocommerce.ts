@@ -162,6 +162,12 @@ export interface DashboardBiSalesBlock {
   aov_minor: number;
   refunds_minor: number;
   by_day: Array<DashboardBiSalesDay>;
+  previous_gross_minor?: number;
+  previous_orders?: number;
+  previous_aov_minor?: number;
+  gross_change_pct?: number;
+  orders_change_pct?: number;
+  aov_change_pct?: number;
 }
 export interface DashboardBiFunnel {
   sessions: number;
@@ -182,6 +188,7 @@ export interface DashboardBiLowStock {
   name: string;
   sku: string;
   available: number;
+  threshold?: number;
 }
 export interface DashboardBiOps {
   failed_payments: number;
@@ -189,13 +196,32 @@ export interface DashboardBiOps {
   queue_dead_letters: number;
   open_ops_alerts: number;
 }
+export interface DashboardBiTodayOrder {
+  id: string;
+  number: string;
+  state: string;
+  currency: string;
+  total_minor: number;
+  created_at: string;
+}
+export interface DashboardBiTopCustomer {
+  customer_id: string;
+  customer_ref: string;
+  name: string;
+  orders: number;
+  revenue_minor: number;
+}
 export interface DashboardBi {
   range: string;
+  compare?: string;
   window: Record<string, unknown>;
+  previous_window?: Record<string, unknown>;
   sales: DashboardBiSales;
   sales_by_currency?: Array<DashboardBiSalesBlock>;
   funnel: DashboardBiFunnel;
   top_products: Array<DashboardBiTopProduct>;
+  top_customers?: Array<DashboardBiTopCustomer>;
+  today_orders?: Array<DashboardBiTodayOrder>;
   low_stock: Array<DashboardBiLowStock>;
   ops: DashboardBiOps;
   generated_at: string;
@@ -359,6 +385,16 @@ export interface Request_post_api_v2_admin_workbench_bulk_orders {
   ids: Array<string>;
   to: string;
   reason?: string;
+}
+export interface Request_get_api_v2_admin_saved_filters {
+}
+export interface Request_post_api_v2_admin_saved_filters {
+  name: string;
+  resource: string;
+  filters: Record<string, unknown>;
+  columns?: Array<string>;
+}
+export interface Request_delete_api_v2_admin_saved_filters_id {
 }
 export interface Request_get_api_v2_admin_catalog_exports {
 }
@@ -604,6 +640,8 @@ export interface Request_post_api_admin_stores {
   name: string;
   status?: string;
 }
+export interface Request_post_api_admin_stores_store_default {
+}
 export interface Request_get_api_admin_stores_store_channels {
 }
 export interface Request_post_api_admin_channels {
@@ -611,6 +649,8 @@ export interface Request_post_api_admin_channels {
   code: string;
   name: string;
   status?: string;
+}
+export interface Request_post_api_admin_channels_id_default {
 }
 export interface Request_get_api_version {
 }
@@ -670,6 +710,8 @@ export interface Request_post_api_account_orders_id_returns {
   fulfillment_id: string;
   lines: Array<ReturnLineRequest>;
   reason?: string;
+}
+export interface Request_post_api_account_orders_id_cancel {
 }
 export interface Request_get_api_account_orders_id_notifications {
 }
@@ -1173,6 +1215,10 @@ export interface Request_post_api_admin_products {
   min_tier?: string;
   vendor_id?: string;
 }
+export interface Request_post_api_admin_products_bulk {
+  ids: Array<string>;
+  patch: Record<string, unknown>;
+}
 export interface Request_post_api_admin_products_id_lifecycle {
   state: string;
   publish_at?: string;
@@ -1249,6 +1295,13 @@ export interface Request_post_api_admin_catalog_import {
 export interface Request_get_api_admin_orders {
 }
 export interface Request_get_api_admin_orders_id {
+}
+export interface Request_put_api_admin_orders_id {
+  lines?: Array<Record<string, unknown>>;
+  shipping_minor?: number;
+  discount_minor?: number;
+  admin_note?: string;
+  reason?: string;
 }
 export interface Request_get_api_admin_orders_id_timeline {
 }
@@ -1611,7 +1664,30 @@ export interface Request_post_api_admin_media_library {
 }
 export interface Request_delete_api_admin_media_library_id {
 }
+export interface Request_get_api_admin_customers {
+}
 export interface Request_get_api_admin_customers_id {
+}
+export interface Request_post_api_admin_customers_id_group {
+  group_id?: string;
+}
+export interface Request_post_api_admin_customers_id_impersonate {
+}
+export interface Request_post_api_account_impersonate_exchange {
+  token: string;
+}
+export interface Request_get_api_admin_customer_groups {
+}
+export interface Request_post_api_admin_customer_groups {
+  code: string;
+  name: string;
+  state?: string;
+}
+export interface Request_put_api_admin_customer_groups_id {
+  name?: string;
+  state?: string;
+}
+export interface Request_post_api_admin_customer_groups_id_archive {
 }
 export interface Request_get_api_admin_customers_id_addresses {
 }
@@ -2412,6 +2488,7 @@ export class SiroCommerceClient {
   delete_api_products_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/products/{id}', options); }
   delete_api_tags_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/tags/{id}', options); }
   delete_api_users_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/users/{id}', options); }
+  delete_api_v2_admin_saved_filters_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/v2/admin/saved-filters/{id}', options); }
   delete_api_v2_admin_subscription_plans_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/v2/admin/subscription-plans/{id}', options); }
   delete_api_v2_admin_workbench_views_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/v2/admin/workbench/views/{id}', options); }
   delete_api_wishlist_product(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/wishlist/{product}', options); }
@@ -2449,6 +2526,8 @@ export class SiroCommerceClient {
   get_api_admin_coupons_id_versions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/coupons/{id}/versions', options); }
   get_api_admin_coupons_pnl(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/coupons/pnl', options); }
   get_api_admin_credit_memos_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/credit-memos/{id}', options); }
+  get_api_admin_customer_groups(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/customer-groups', options); }
+  get_api_admin_customers(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/customers', options); }
   get_api_admin_customers_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/customers/{id}', options); }
   get_api_admin_customers_id_addresses(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/customers/{id}/addresses', options); }
   get_api_admin_dev_doctor(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/dev/doctor', options); }
@@ -2668,6 +2747,7 @@ export class SiroCommerceClient {
   get_api_v2_admin_reports_contract(options: ApiRequestOptions = {}): Promise<ApiEnvelope<ReportingContractEnvelope>> { return this.request<ApiEnvelope<ReportingContractEnvelope>>('GET', '/api/v2/admin/reports/contract', options); }
   get_api_v2_admin_reports_failures(options: ApiRequestOptions = {}): Promise<PaginatedApiEnvelope<unknown>> { return this.request<PaginatedApiEnvelope<unknown>>('GET', '/api/v2/admin/reports/failures', options); }
   get_api_v2_admin_reports_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/v2/admin/reports/overview', options); }
+  get_api_v2_admin_saved_filters(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/v2/admin/saved-filters', options); }
   get_api_v2_admin_search(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/v2/admin/search', options); }
   get_api_v2_admin_search_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/v2/admin/search/status', options); }
   get_api_v2_admin_seller_orders(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/v2/admin/seller-orders', options); }
@@ -2707,9 +2787,11 @@ export class SiroCommerceClient {
   patch_api_v2_admin_vendors_id(options: ApiRequestOptions<Request_patch_api_v2_admin_vendors_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PATCH', '/api/v2/admin/vendors/{id}', options); }
   post_api_account_addresses(options: ApiRequestOptions<Request_post_api_account_addresses> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/addresses', options); }
   post_api_account_consents(options: ApiRequestOptions<Request_post_api_account_consents> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/consents', options); }
+  post_api_account_impersonate_exchange(options: ApiRequestOptions<Request_post_api_account_impersonate_exchange> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/impersonate/exchange', options); }
   post_api_account_loyalty_expire(options: ApiRequestOptions<Request_post_api_account_loyalty_expire> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/loyalty/expire', options); }
   post_api_account_loyalty_order_earn(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/loyalty/{order}/earn', options); }
   post_api_account_loyalty_redeem(options: ApiRequestOptions<Request_post_api_account_loyalty_redeem> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/loyalty/redeem', options); }
+  post_api_account_orders_id_cancel(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/orders/{id}/cancel', options); }
   post_api_account_orders_id_returns(options: ApiRequestOptions<Request_post_api_account_orders_id_returns> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/orders/{id}/returns', options); }
   post_api_account_privacy_anonymize(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/privacy/anonymize', options); }
   post_api_account_subscriptions(options: ApiRequestOptions<Request_post_api_account_subscriptions> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/account/subscriptions', options); }
@@ -2730,11 +2812,16 @@ export class SiroCommerceClient {
   post_api_admin_b2b_price_lists_id_tiers(options: ApiRequestOptions<Request_post_api_admin_b2b_price_lists_id_tiers> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/b2b/price-lists/{id}/tiers', options); }
   post_api_admin_catalog_import(options: ApiRequestOptions<Request_post_api_admin_catalog_import> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/catalog/import', options); }
   post_api_admin_channels(options: ApiRequestOptions<Request_post_api_admin_channels> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/channels', options); }
+  post_api_admin_channels_id_default(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/channels/{id}/default', options); }
   post_api_admin_coupons(options: ApiRequestOptions<Request_post_api_admin_coupons> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/coupons', options); }
   post_api_admin_coupons_bulk(options: ApiRequestOptions<Request_post_api_admin_coupons_bulk> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/coupons/bulk', options); }
   post_api_admin_coupons_id_disable(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/coupons/{id}/disable', options); }
   post_api_admin_coupons_id_enable(options: ApiRequestOptions<Request_post_api_admin_coupons_id_enable> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/coupons/{id}/enable', options); }
+  post_api_admin_customer_groups(options: ApiRequestOptions<Request_post_api_admin_customer_groups> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/customer-groups', options); }
+  post_api_admin_customer_groups_id_archive(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/customer-groups/{id}/archive', options); }
   post_api_admin_customers_id_addresses(options: ApiRequestOptions<Request_post_api_admin_customers_id_addresses> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/customers/{id}/addresses', options); }
+  post_api_admin_customers_id_group(options: ApiRequestOptions<Request_post_api_admin_customers_id_group> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/customers/{id}/group', options); }
+  post_api_admin_customers_id_impersonate(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/customers/{id}/impersonate', options); }
   post_api_admin_customers_id_privacy_legal_hold(options: ApiRequestOptions<Request_post_api_admin_customers_id_privacy_legal_hold> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/customers/{id}/privacy/legal-hold', options); }
   post_api_admin_dev_recover(options: ApiRequestOptions<Request_post_api_admin_dev_recover> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/dev/recover', options); }
   post_api_admin_digital_assets(options: ApiRequestOptions<Request_post_api_admin_digital_assets> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/digital-assets', options); }
@@ -2792,6 +2879,7 @@ export class SiroCommerceClient {
   post_api_admin_pickup_points(options: ApiRequestOptions<Request_post_api_admin_pickup_points> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/pickup-points', options); }
   post_api_admin_product_components(options: ApiRequestOptions<Request_post_api_admin_product_components> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/product-components', options); }
   post_api_admin_products(options: ApiRequestOptions<Request_post_api_admin_products> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/products', options); }
+  post_api_admin_products_bulk(options: ApiRequestOptions<Request_post_api_admin_products_bulk> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/products/bulk', options); }
   post_api_admin_products_id_booking_slots(options: ApiRequestOptions<Request_post_api_admin_products_id_booking_slots> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/products/{id}/booking-slots', options); }
   post_api_admin_products_id_lifecycle(options: ApiRequestOptions<Request_post_api_admin_products_id_lifecycle> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/products/{id}/lifecycle', options); }
   post_api_admin_products_id_media(options: ApiRequestOptions<Request_post_api_admin_products_id_media> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/products/{id}/media', options); }
@@ -2823,6 +2911,7 @@ export class SiroCommerceClient {
   post_api_admin_storefront_config_publish(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/storefront/config/publish', options); }
   post_api_admin_storefront_config_restore_revision(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/storefront/config/restore/{revision}', options); }
   post_api_admin_stores(options: ApiRequestOptions<Request_post_api_admin_stores> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/stores', options); }
+  post_api_admin_stores_store_default(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/stores/{store}/default', options); }
   post_api_admin_tax_rules(options: ApiRequestOptions<Request_post_api_admin_tax_rules> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/tax-rules', options); }
   post_api_admin_vendor_payouts_id_cancel(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/vendor-payouts/{id}/cancel', options); }
   post_api_admin_vendor_payouts_id_mark_paid(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/admin/vendor-payouts/{id}/mark-paid', options); }
@@ -2921,6 +3010,7 @@ export class SiroCommerceClient {
   post_api_v2_admin_payouts(options: ApiRequestOptions<Request_post_api_v2_admin_payouts> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/payouts', options); }
   post_api_v2_admin_payouts_id_transition(options: ApiRequestOptions<Request_post_api_v2_admin_payouts_id_transition> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/payouts/{id}/transition', options); }
   post_api_v2_admin_products_id_approval(options: ApiRequestOptions<Request_post_api_v2_admin_products_id_approval> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/products/{id}/approval', options); }
+  post_api_v2_admin_saved_filters(options: ApiRequestOptions<Request_post_api_v2_admin_saved_filters> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/saved-filters', options); }
   post_api_v2_admin_search_reindex(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/search/reindex', options); }
   post_api_v2_admin_subscription_plans(options: ApiRequestOptions<Request_post_api_v2_admin_subscription_plans> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/subscription-plans', options); }
   post_api_v2_admin_subscriptions_id_retry(options: ApiRequestOptions<Request_post_api_v2_admin_subscriptions_id_retry> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/subscriptions/{id}/retry', options); }
@@ -2972,10 +3062,12 @@ export class SiroCommerceClient {
   put_api_admin_blocks_id(options: ApiRequestOptions<Request_put_api_admin_blocks_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/blocks/{id}', options); }
   put_api_admin_configuration_group_section(options: ApiRequestOptions<Request_put_api_admin_configuration_group_section> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/configuration/{group}/{section}', options); }
   put_api_admin_coupons_id(options: ApiRequestOptions<Request_put_api_admin_coupons_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/coupons/{id}', options); }
+  put_api_admin_customer_groups_id(options: ApiRequestOptions<Request_put_api_admin_customer_groups_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/customer-groups/{id}', options); }
   put_api_admin_flash_sales_id(options: ApiRequestOptions<Request_put_api_admin_flash_sales_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/flash-sales/{id}', options); }
   put_api_admin_inventory_variant(options: ApiRequestOptions<Request_put_api_admin_inventory_variant> = {}): Promise<ApiEnvelope<InventoryItem>> { return this.request<ApiEnvelope<InventoryItem>>('PUT', '/api/admin/inventory/{variant}', options); }
   put_api_admin_inventory_variant_priorities(options: ApiRequestOptions<Request_put_api_admin_inventory_variant_priorities> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/inventory/{variant}/priorities', options); }
   put_api_admin_member_deals_id(options: ApiRequestOptions<Request_put_api_admin_member_deals_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/member-deals/{id}', options); }
+  put_api_admin_orders_id(options: ApiRequestOptions<Request_put_api_admin_orders_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/orders/{id}', options); }
   put_api_admin_pages_id(options: ApiRequestOptions<Request_put_api_admin_pages_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/pages/{id}', options); }
   put_api_admin_pickup_points_code(options: ApiRequestOptions<Request_put_api_admin_pickup_points_code> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/pickup-points/{code}', options); }
   put_api_admin_products_id(options: ApiRequestOptions<Request_put_api_admin_products_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/products/{id}', options); }

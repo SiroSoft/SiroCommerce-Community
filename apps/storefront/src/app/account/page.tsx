@@ -7,6 +7,7 @@ import { SubscriptionExperience } from "@/components/SubscriptionExperience";
 import { requestLocale } from "@/lib/request-locale";
 import { getCopy } from "@/lib/i18n";
 import { getConfiguredStorefrontConfig } from "@/services/storefront-config";
+import { getPreviewTheme } from "@/services/preview-theme";
 import { Slot } from "@/slots";
 export async function generateMetadata(): Promise<Metadata> {
   const copy = getCopy(await requestLocale()).account;
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AccountPage() {
   const locale = await requestLocale();
   const copy = getCopy(locale).account;
-  const config = await getConfiguredStorefrontConfig();
+  const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() });
   const quoteEnabled = config.purchase.quoteMode === "required";
   return <>
     <section className="page-intro account-intro">

@@ -123,6 +123,50 @@ describe("storefront theme/config foundation", () => {
       }
     }
   });
+  it("applies a preview theme's navigation (C1) and keeps the published nav otherwise", async () => {
+    const keys = ["NEXT_PUBLIC_STOREFRONT_STORE_ID", "NEXT_PUBLIC_STOREFRONT_CHANNEL_ID", "NEXT_PUBLIC_STOREFRONT_LOCALE", "NEXT_PUBLIC_STOREFRONT_CURRENCY"] as const;
+    const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID = "store-a";
+    process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID = "web";
+    process.env.NEXT_PUBLIC_STOREFRONT_LOCALE = "en";
+    process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY = "USD";
+    try {
+      const base = getDefaultStorefrontConfig();
+      const publishedNav = { menuKey: "primary", items: [{ label: "New in", href: "/search?tag=new" }] };
+      const presetWithNav = {
+        key: "atelier-noir",
+        name: "Atelier Noir",
+        description: "Preview",
+        preview: "/preview.png",
+        theme: { key: "atelier-noir", extends: "general", version: "1.0.0", schema_version: 1, tokens: defaultTheme.tokens },
+        brand: { name: "Atelier Noir", wordmark: "atelier/noir", logo_url: "/logo.svg" },
+        navigation: { menu_key: "primary", items: [{ label: "Ready to wear", href: "/category/ready-to-wear" }, { label: "Atelier", href: "/category/atelier" }] },
+        header: { announcement: true, layout: "split", sticky: false },
+        footer: { layout: "minimal", show_help: true, show_policies: true, columns: [] },
+        purchase: { quote_mode: "auto" },
+        policies: { shipping_url: "/shipping" },
+        presentation: { product_card_variant: "spotlight", product_detail_variant: "split-buybox", purchase_variant: "compact" },
+        sections: [{ id: "hero", type: "campaign_hero", enabled: true, order: 10, props: {} }],
+      };
+      const presetWithoutNav = { ...presetWithNav, key: "beauty", theme: { ...presetWithNav.theme, key: "beauty" } };
+      delete (presetWithoutNav as Record<string, unknown>).navigation;
+      const request = (presets: unknown[]) => async (input: string | URL | Request) => {
+        const url = String(input);
+        return url.includes("/api/storefront/theme-presets")
+          ? { ok: true, json: async () => ({ data: presets }) }
+          : { ok: true, json: async () => ({ data: { ...base, navigation: publishedNav } }) };
+      };
+      const withNav = await getConfiguredStorefrontConfig({ baseUrl: "https://api.example.test", previewTheme: "atelier-noir", fetch: request([presetWithNav]) as unknown as typeof fetch });
+      expect(withNav.navigation.items).toEqual([{ label: "Ready to wear", href: "/category/ready-to-wear" }, { label: "Atelier", href: "/category/atelier" }]);
+      const withoutNav = await getConfiguredStorefrontConfig({ baseUrl: "https://api.example.test", previewTheme: "beauty", fetch: request([presetWithoutNav]) as unknown as typeof fetch });
+      expect(withoutNav.navigation.items).toEqual(publishedNav.items);
+    } finally {
+      for (const key of keys) {
+        if (previous[key] === undefined) delete process.env[key];
+        else process.env[key] = previous[key];
+      }
+    }
+  });
   it("inherits missing tokens from parent via extends and keeps child overrides", () => {
     const child = resolveTheme({ key: "forest-child", extends: "forest", tokens: { colors: { ink: "#000000", muted: "#111111", paper: "#222222", surface: "#333333", accent: "#444444", accent_dark: "#555555" }, typography: { display: "editorial", body: "system", density: "compact" }, shape: { radius: "sharp", card: "bordered" } } }, themePresets);
     expect(child.extends).toBe("forest");

@@ -8,4 +8,6 @@ interface StoreChannelStore {
   * @return array<string,mixed> */ public function createChannel(array $data): array;
  /** @return array<int,array<string,mixed>> */ public function stores(): array;
  /** @return array<int,array<string,mixed>> */ public function channels(string $storeId): array;
+ /** @return array<string,mixed> */ public function setDefaultStore(string $id): array;
+ /** @return array<string,mixed> */ public function setDefaultChannel(string $id): array;
 }

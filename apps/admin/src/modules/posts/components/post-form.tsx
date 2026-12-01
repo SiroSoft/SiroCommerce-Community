@@ -87,7 +87,7 @@ export function PostForm({ post, onSubmit, isPending, onDirtyChange }: PostFormP
         <Label htmlFor="content">{t("posts.content")} *</Label>
         <RichTextEditor
           value={watch("content") ?? ""}
-          onChange={(html) => setValue("content", html, { shouldValidate: true, shouldDirty: true })}
+          onChange={(html) => { const normalized = html === "<p></p>" ? "" : html; if (normalized !== watch("content")) setValue("content", normalized, { shouldValidate: true, shouldDirty: true }); }}
           placeholder={t("forms.postContent")}
           disabled={isPending}
           error={errors.content?.message}

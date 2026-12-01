@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, PackageCheck, RotateCcw } from "lucide-react";
+import { FileText, PackageCheck, RotateCcw, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useRefundOrder, useRefundRemaining, useRefundToCredit } from "@/hooks/use-orders";
 import api from "@/services/api";
 import { idempotencyKey } from "@/services/merchant.service";
@@ -16,7 +15,9 @@ import type { components } from "@/types/api";
 import type { OrderId } from "@/types/api-compat";
 
 type Order = components["schemas"]["Order"];
-type Tab = "invoice" | "fulfillment" | "refund";
+type Tab = "invoice" | "fulfillment" | "shipment" | "refund";
+
+type AllocLine = { variant_id: string; qty: number };
 
 export function OrderActionDrawer({
   order,
@@ -41,8 +42,25 @@ export function OrderActionDrawer({
   const [error, setError] = useState("");
   const [invoicePaymentId, setInvoicePaymentId] = useState(paymentId);
   const [invoiceId, setInvoiceId] = useState("");
-  const [lines, setLines] = useState("");
+  // Fulfillment allocation is a composed per-line form, not raw JSON: the
+  // order payload never carries variant_id (the console row drops it), so
+  // the old Lines-JSON prefill was always empty and Allocate always failed
+  // with "lines required". The merchant types each line's variant ID here.
+  const [allocLines, setAllocLines] = useState<AllocLine[]>([]);
   const [refundMinor, setRefundMinor] = useState("");
+  // Shipment creation (POST /api/v2/shipments). The backend requires a
+  // non-empty destination, defaults origin to VN, and requires each package
+  // to have a positive weight_g; provider keys are dhl | ghn | viettelpost.
+  const [shipProvider, setShipProvider] = useState("dhl");
+  const [shipName, setShipName] = useState("");
+  const [shipPhone, setShipPhone] = useState("");
+  const [shipAddress, setShipAddress] = useState("");
+  const [shipCity, setShipCity] = useState("");
+  const [shipCountry, setShipCountry] = useState("VN");
+  const [shipPostal, setShipPostal] = useState("");
+  const [shipWeight, setShipWeight] = useState("500");
+  const [shipFulfillmentId, setShipFulfillmentId] = useState("");
+  const [shipmentId, setShipmentId] = useState("");
   const refund = useRefundOrder(order.id as OrderId);
   const refundRemaining = useRefundRemaining(order.id as OrderId);
   const refundCredit = useRefundToCredit(order.id as OrderId);
@@ -51,10 +69,7 @@ export function OrderActionDrawer({
   useEffect(() => {
     if (!open) return;
     setNotice(""); setError("");
-    setLines(JSON.stringify((order.items ?? []).map((item) => ({
-      variant_id: (item as { variant_id?: string }).variant_id ?? "",
-      qty: item.quantity ?? 1,
-    })).filter((line) => line.variant_id), null, 2));
+    setAllocLines((order.items ?? []).map((item) => ({ variant_id: "", qty: item.quantity ?? 1 })));
   }, [open, order.items]);
 
   const run = async (label: string, action: () => Promise<void>) => {
@@ -82,15 +97,42 @@ export function OrderActionDrawer({
   });
 
   const allocate = () => run("fulfillment", async () => {
-    const parsed = JSON.parse(lines) as unknown;
-    if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("lines required");
-    const normalized = parsed.map((line) => {
-      const row = line && typeof line === "object" ? line as Record<string, unknown> : {};
-      if (typeof row.variant_id !== "string" || !row.variant_id.trim() || !Number.isInteger(row.qty) || Number(row.qty) <= 0) throw new Error("invalid line");
-      return { variant_id: row.variant_id.trim(), qty: Number(row.qty) };
-    });
+    const normalized = allocLines
+      .map((line) => ({ variant_id: line.variant_id.trim(), qty: Number(line.qty) }))
+      .filter((line) => line.variant_id !== "");
+    if (normalized.length === 0) throw new Error("Enter a variant ID for at least one line");
+    for (const line of normalized) {
+      if (!Number.isInteger(line.qty) || line.qty <= 0) throw new Error("Line quantities must be positive whole numbers");
+    }
     await merchantService.allocate({ order_id: String(order.id), lines: normalized }, idempotencyKey());
-    setNotice("Fulfillment allocated. Continue carrier shipping from the fulfillment workspace.");
+    setNotice("Fulfillment allocated. Continue carrier shipping from the fulfillment workspace or the Shipment tab.");
+  });
+
+  const createShipment = () => run("shipment", async () => {
+    const weight = Number(shipWeight);
+    if (!shipCountry.trim() || !shipAddress.trim()) throw new Error("Destination country and address are required");
+    if (!Number.isInteger(weight) || weight <= 0) throw new Error("Package weight must be a positive whole number of grams");
+    const destination: Record<string, string> = { country: shipCountry.trim().toUpperCase(), address: shipAddress.trim() };
+    if (shipCity.trim()) destination.city = shipCity.trim();
+    if (shipPostal.trim()) destination.postal_code = shipPostal.trim();
+    if (shipName.trim()) destination.name = shipName.trim();
+    if (shipPhone.trim()) destination.phone = shipPhone.trim();
+    const shipment: Record<string, unknown> = {
+      provider: shipProvider,
+      order_id: String(order.id),
+      origin: { country: "VN" },
+      destination,
+      packages: [{ weight_g: weight }],
+    };
+    if (shipFulfillmentId.trim()) shipment.fulfillment_id = shipFulfillmentId.trim();
+    const created = await api.post<{ data: { shipment_id?: string; id?: string; tracking_number?: string | null } }>(
+      "/api/v2/shipments",
+      { shipment },
+      { idempotencyKey: idempotencyKey() },
+    );
+    const createdId = created.data?.data?.shipment_id ?? created.data?.data?.id ?? "";
+    setShipmentId(createdId);
+    setNotice(createdId ? `Shipment ${createdId} created.${created.data?.data?.tracking_number ? ` Tracking ${created.data.data.tracking_number}.` : ""}` : "Shipment created.");
   });
 
   const runRefund = (action: "refund" | "remaining" | "credit") => run(action, async () => {
@@ -115,10 +157,11 @@ export function OrderActionDrawer({
           <DialogTitle>Order actions</DialogTitle>
           <DialogDescription>Complete invoice, fulfillment and refund work without leaving order #{order.id}.</DialogDescription>
         </DialogHeader>
-        <div role="tablist" aria-label="Order action" className="flex gap-1 border-b pb-2">
+        <div role="tablist" aria-label="Order action" className="flex flex-wrap gap-1 border-b pb-2">
           {([
             ["invoice", "Invoice", FileText],
             ["fulfillment", "Fulfillment", PackageCheck],
+            ["shipment", "Shipment", Truck],
             ["refund", "Refund", RotateCcw],
           ] as const).map(([id, label, Icon]) => <Button key={id} type="button" size="sm" variant={tab === id ? "default" : "ghost"} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}><Icon className="mr-1 h-3.5 w-3.5" />{label}</Button>)}
         </div>
@@ -133,14 +176,96 @@ export function OrderActionDrawer({
           <Button asChild type="button" variant="outline"><Link href={`/orders/print?type=invoice&ids=${encodeURIComponent(String(order.id))}`}>Print order invoice</Link></Button>
         </section>}
         {tab === "fulfillment" && <section className="space-y-3" aria-label="Fulfillment actions">
-          <p className="text-sm text-muted-foreground">Allocate stock now; carrier shipment remains in the fulfillment workspace.</p>
-          <Label htmlFor="drawer-lines">Lines JSON</Label>
-          <Textarea id="drawer-lines" value={lines} onChange={(event) => setLines(event.target.value)} rows={8} className="font-mono text-xs" />
-          <Button type="button" onClick={() => void allocate()} disabled={!!busy || !canOperate}>{busy === "fulfillment" ? "Allocating..." : "Allocate fulfillment"}</Button>
+          <p className="text-sm text-muted-foreground">Allocate stock per line. Variant IDs are required — the order does not carry them, so enter each line&apos;s variant ID.</p>
+          {allocLines.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No line items on this order.</p>
+          ) : (
+            <div className="space-y-3">
+              {(order.items ?? []).map((item, index) => (
+                <div key={item.id ?? `${item.product_id}-${index}`} className="space-y-2 rounded-md border p-3">
+                  <p className="text-sm font-medium">{item.product_name || `Product #${item.product_id}`}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label htmlFor={`drawer-variant-${index}`}>Variant ID</Label>
+                      <Input
+                        id={`drawer-variant-${index}`}
+                        value={allocLines[index]?.variant_id ?? ""}
+                        onChange={(event) => setAllocLines((lines) => lines.map((line, i) => (i === index ? { ...line, variant_id: event.target.value } : line)))}
+                        placeholder="variant id"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`drawer-qty-${index}`}>Qty</Label>
+                      <Input
+                        id={`drawer-qty-${index}`}
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={allocLines[index]?.qty ?? 1}
+                        onChange={(event) => setAllocLines((lines) => lines.map((line, i) => (i === index ? { ...line, qty: Number(event.target.value) } : line)))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <Button type="button" onClick={() => void allocate()} disabled={!!busy || !canOperate || allocLines.length === 0}>{busy === "fulfillment" ? "Allocating..." : "Allocate fulfillment"}</Button>
           <Button asChild type="button" variant="outline"><Link href={`/fulfillment?order_id=${encodeURIComponent(String(order.id))}`}>Open fulfillment workspace</Link></Button>
         </section>}
+        {tab === "shipment" && <section className="space-y-3" aria-label="Shipment actions">
+          <p className="text-sm text-muted-foreground">Create a carrier shipment for order #{order.id}. Origin defaults to Vietnam.</p>
+          <div className="space-y-1">
+            <Label htmlFor="drawer-provider">Carrier</Label>
+            <select id="drawer-provider" aria-label="Carrier" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={shipProvider} onChange={(event) => setShipProvider(event.target.value)}>
+              <option value="dhl">DHL</option>
+              <option value="ghn">GHN</option>
+              <option value="viettelpost">Viettel Post</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <Label htmlFor="drawer-ship-name">Recipient name</Label>
+              <Input id="drawer-ship-name" value={shipName} onChange={(event) => setShipName(event.target.value)} placeholder="Nguyen Van A" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="drawer-ship-phone">Phone</Label>
+              <Input id="drawer-ship-phone" value={shipPhone} onChange={(event) => setShipPhone(event.target.value)} placeholder="090…" />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="drawer-ship-address">Destination address</Label>
+            <Input id="drawer-ship-address" value={shipAddress} onChange={(event) => setShipAddress(event.target.value)} placeholder="Street, ward, district" />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <Label htmlFor="drawer-ship-city">City</Label>
+              <Input id="drawer-ship-city" value={shipCity} onChange={(event) => setShipCity(event.target.value)} placeholder="Ho Chi Minh City" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="drawer-ship-postal">Postal code</Label>
+              <Input id="drawer-ship-postal" value={shipPostal} onChange={(event) => setShipPostal(event.target.value)} placeholder="700000" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <Label htmlFor="drawer-ship-country">Country</Label>
+              <Input id="drawer-ship-country" value={shipCountry} onChange={(event) => setShipCountry(event.target.value)} placeholder="VN" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="drawer-ship-weight">Weight (g)</Label>
+              <Input id="drawer-ship-weight" type="number" min="1" step="1" value={shipWeight} onChange={(event) => setShipWeight(event.target.value)} />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="drawer-ship-fulfillment">Fulfillment ID (optional)</Label>
+            <Input id="drawer-ship-fulfillment" value={shipFulfillmentId} onChange={(event) => setShipFulfillmentId(event.target.value)} placeholder="fulfillment id" />
+          </div>
+          <Button type="button" onClick={() => void createShipment()} disabled={!!busy || !canOperate}>{busy === "shipment" ? "Creating..." : "Create shipment"}</Button>
+          {shipmentId && <p className="text-xs text-muted-foreground">Created shipment: {shipmentId}</p>}
+        </section>}
         {tab === "refund" && <section className="space-y-3" aria-label="Refund actions">
-          <p className="text-sm text-muted-foreground">Refund in the order currency's minor units.</p>
+          <p className="text-sm text-muted-foreground">Refund in the order currency&apos;s minor units.</p>
           <Label htmlFor="drawer-refund">Refund amount (minor units)</Label>
           <Input id="drawer-refund" type="number" min="1" step="1" value={refundMinor} onChange={(event) => setRefundMinor(event.target.value)} />
           <Button type="button" onClick={() => void runRefund("refund")} disabled={!!busy || !canRefund || !/^[1-9]\d*$/.test(refundMinor)}>Refund amount</Button>

@@ -18,6 +18,7 @@ import { ReviewSummary, WishlistButton } from "@/components/BuyerEngagement";
 import { ProductViewTracker } from "@/components/ProductViewTracker";
 import { DeliveryEstimator } from "@/components/DeliveryEstimator";
 import { getConfiguredStorefrontConfig } from "@/services/storefront-config";
+import { getPreviewTheme } from "@/services/preview-theme";
 import { resolveRecommendations } from "@/services/recommendations";
 import { jsonLd, priceForSchema } from "@/lib/structured-data";
 import { SubscriptionExperience } from "@/components/SubscriptionExperience";
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductDetail({ params }: { params: Promise<{ slug: string }> }) {
   const locale = await requestLocale();
   const copy = getCopy(locale).product;
-  const storefrontConfig = await getConfiguredStorefrontConfig();
+  const storefrontConfig = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() });
   const presentation = storefrontConfig.presentation;
   const focused = presentation.productDetailVariant === "focused";
   const detailVariant = focused ? "focused" : presentation.productDetailVariant;

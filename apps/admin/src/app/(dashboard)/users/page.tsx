@@ -126,7 +126,7 @@ export default function UsersPage() {
   return (
     <CapabilityGate capability="users">
     <div className="space-y-4">
-      <PageHeader title={t("users.title")} description={t("users.title")}>
+      <PageHeader title={t("users.title")}>
         <Button variant="outline" onClick={() => void handleExport()} disabled={exporting}>
           <Download className="mr-2 h-4 w-4" />
           {exporting ? "Exporting..." : t("common.export")}

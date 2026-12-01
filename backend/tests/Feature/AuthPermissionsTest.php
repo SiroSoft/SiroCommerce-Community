@@ -85,7 +85,7 @@ final class AuthPermissionsTest extends TestCase
     {
         self::assertSame([
             'admin_workbench', 'ai_suggestions', 'analytics', 'campaigns', 'cms', 'coupons',
-            'customers', 'exports', 'inventory', 'operations', 'orders', 'products',
+            'customers', 'exports', 'finance', 'inventory', 'operations', 'orders', 'products',
             'reports', 'search', 'seo', 'subscriptions', 'users',
         ], $this->permissions($this->headersFor('admin', 'perm-admin@shop.test')));
     }

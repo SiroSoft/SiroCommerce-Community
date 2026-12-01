@@ -70,17 +70,25 @@ final class PreorderSalesService
     /**
      * Order URL for a LATER (post-placement) preorder mail
      * (`preorder.date_changed`, `preorder.ready`, `preorder.cancelled`).
-     * Guest orders get a FRESH guest token minted through core's
-     * recovery flow (OrderRepository::recoverGuestAccess): the raw token
-     * is never stored — core keeps only a sha256 hash in
-     * `guest_order_access` — so the token from the place response cannot
-     * be recovered later, and the `orders.guest_access_token` column is
-     * always NULL (core strips it on create). Minting rotates the hash,
-     * so the LATEST preorder mail always carries the working link; the
-     * buyer can always re-recover via the order lookup. The minted link
-     * is valid 24h (core recovery default). Member orders need no token
-     * (session auth) and never mint one. A mint failure falls back to
-     * the plain URL instead of dropping the mail.
+     * Guest orders get a token minted through core's recovery flow
+     * (OrderRepository::recoverGuestAccess): the raw token is never
+     * stored — core keeps only a sha256 hash in `guest_order_access`
+     * — so the token from the place response cannot be recovered
+     * later, and the `orders.guest_access_token` column is always NULL
+     * (core strips it on create). Minting APPENDS a row — it never
+     * rotates: the place-response token and every older mailed token
+     * keep working until they expire (7 days, same as the place
+     * token), so the link in an old mail no longer dies. Member orders
+     * need no token (session auth) and never mint one.
+     *
+     * The mint runs in the ORDER's own scope (store/channel/tenant/
+     * seller/site read off the order row): an admin-scope mint returns
+     * null whenever the admin scope differs from the order scope
+     * (multi-tenant), and that used to degrade to a bare token-less
+     * URL — a link that always 403s for a guest. A mint failure now
+     * retries once and then returns '' (the mail templates omit the
+     * link line entirely for an empty order_url), so a mail NEVER
+     * carries a bare URL. The failure is logged.
      *
      * Deliberately NOT used for `preorder.confirmed`: that mail is built
      * inside the synchronous `order.placed` listener, before the place
@@ -91,7 +99,7 @@ final class PreorderSalesService
      * the working token at that moment.
      * @param array<string, mixed> $order
      */
-    private function guestOrderUrl(array $order, ?CommerceScope $scope = null): string
+    private function guestOrderUrl(array $order): string
     {
         $orderId = Arr::str($order, 'id');
         if ($orderId === '') return '';
@@ -99,20 +107,32 @@ final class PreorderSalesService
         if ($customerId !== null && $customerId !== '') return self::orderUrl($orderId, null);
         $email = Arr::nullableStr($order, 'guest_email');
         $number = Arr::nullableStr($order, 'number');
-        if ($email === null || $email === '' || $number === null || $number === '') return self::orderUrl($orderId, null);
-        $mintScope = $scope ?? new CommerceScope(
+        if ($email === null || $email === '' || $number === null || $number === '') {
+            error_log('[preorder-sales] guest order link skipped for order ' . $orderId . ': guest email/number missing');
+            return '';
+        }
+        $mintScope = new CommerceScope(
             Arr::str($order, 'store_id', 'default') !== '' ? Arr::str($order, 'store_id', 'default') : 'default',
             Arr::str($order, 'channel_id', 'web') !== '' ? Arr::str($order, 'channel_id', 'web') : 'web',
             'en',
-            'VND'
+            'VND',
+            Arr::nullableStr($order, 'tenant_id'),
+            Arr::nullableStr($order, 'seller_id'),
+            Arr::nullableStr($order, 'site_id')
         );
-        try {
-            $access = (new OrderRepository())->recoverGuestAccess($number, $email, $mintScope);
-        } catch (\Throwable $exception) {
-            error_log('[preorder-sales] guest order link mint failed for order ' . $orderId . ': ' . $exception->getMessage());
-            return self::orderUrl($orderId, null);
+        $access = null;
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            try {
+                $access = (new OrderRepository())->recoverGuestAccess($number, $email, $mintScope);
+                break;
+            } catch (\Throwable $exception) {
+                error_log('[preorder-sales] guest order link mint failed for order ' . $orderId . ' (attempt ' . ($attempt + 1) . ' of 2): ' . $exception->getMessage());
+            }
         }
-        if ($access === null) return self::orderUrl($orderId, null);
+        if ($access === null) {
+            error_log('[preorder-sales] guest order link skipped for order ' . $orderId . ': token mint returned no access');
+            return '';
+        }
         return self::orderUrl($orderId, Arr::str($access, 'token'));
     }
 
@@ -452,6 +472,7 @@ final class PreorderSalesService
         $cartId = Arr::str($data, 'cart_id');
         $cartToken = Arr::nullableStr($data, 'cart_token');
         $accessToken = '';
+        $newCart = false;
         if ($cartId !== '') {
             if ($cartToken === null || $cartToken === '' || !$repo->accessTokenIsValid($cartId, $cartToken)) {
                 throw new \RuntimeException('Cart access is not authorized');
@@ -465,8 +486,36 @@ final class PreorderSalesService
             $cartId = Arr::str($opened, 'id');
             $accessToken = Arr::str($opened, 'access_token');
             if ($cartId === '' || $accessToken === '') throw new \RuntimeException('Cart could not be created');
+            $newCart = true;
         }
 
+        try {
+            $lineQty = $this->addLineWithIntent($repo, $scope, $cartId, $variantId, $qty, $storeId, $channelId, $window);
+        } catch (\Throwable $exception) {
+            // L8: a failed add must not leave behind the empty cart this
+            // call just opened. Only a cart created here is removed, and
+            // only while it is still empty — a pre-existing cart (or a
+            // cart that somehow gained a line) is left alone.
+            if ($newCart) $this->deleteCartIfEmpty($cartId);
+            throw $exception;
+        }
+        return [
+            'cart_id' => $cartId,
+            'access_token' => $accessToken,
+            'variant_id' => $variantId,
+            'qty' => $lineQty,
+            'expected_date' => Arr::nullableStr($window, 'expected_date'),
+        ];
+    }
+
+    /**
+     * The mixed-cart gate (D6) plus the line + intent write. Extracted
+     * from addToCart so the caller can clean up a just-opened cart when
+     * any of it fails.
+     * @param array<string, mixed> $window
+     */
+    private function addLineWithIntent(CartRepository $repo, CommerceScope $scope, string $cartId, string $variantId, int $qty, string $storeId, string $channelId, array $window): int
+    {
         // Mixed-cart setting (D6): when off, a preorder intent cannot join
         // a cart that already holds in-stock lines.
         $settings = $this->settings($scope);
@@ -516,13 +565,24 @@ final class PreorderSalesService
             }
             return $lineQty;
         });
-        return [
-            'cart_id' => $cartId,
-            'access_token' => $accessToken,
-            'variant_id' => $variantId,
-            'qty' => $lineQty,
-            'expected_date' => Arr::nullableStr($window, 'expected_date'),
-        ];
+        return $lineQty;
+    }
+
+    /**
+     * L8: remove a cart this call just opened when the add failed and the
+     * cart is still empty. Best-effort: a cleanup failure is logged,
+     * never thrown (the original add error is the one the caller must
+     * see).
+     */
+    private function deleteCartIfEmpty(string $cartId): void
+    {
+        try {
+            if ($cartId === '') return;
+            if ((new CartRepository())->lines($cartId) !== []) return;
+            Database::table('carts')->where('id', $cartId)->delete();
+        } catch (\Throwable $exception) {
+            error_log('[preorder-sales] failed to clean up empty cart ' . $cartId . ' after failed add: ' . $exception->getMessage());
+        }
     }
 
     private function cartService(): CartService
@@ -1175,7 +1235,7 @@ final class PreorderSalesService
         $notified = 0;
         if ($notify) {
             foreach ($affected as $row) {
-                if ($this->sendDateChangedMail($row, $old, $new, $scope)) $notified++;
+                if ($this->sendDateChangedMail($row, $old, $new)) $notified++;
             }
             Database::table('ext_preorder_date_history')->where('id', $historyId)->update(['notified_count' => $notified]);
         }
@@ -1186,7 +1246,7 @@ final class PreorderSalesService
     }
 
     /** @param array<string, mixed> $queueRow */
-    private function sendDateChangedMail(array $queueRow, ?string $oldDate, ?string $newDate, ?CommerceScope $scope = null): bool
+    private function sendDateChangedMail(array $queueRow, ?string $oldDate, ?string $newDate): bool
     {
         $order = $this->orderRow(Arr::str($queueRow, 'order_id'));
         $email = $this->buyerEmail($queueRow, $order);
@@ -1198,7 +1258,7 @@ final class PreorderSalesService
             'old_date' => $oldDate ?? 'to be confirmed',
             'new_date' => $newDate ?? 'to be confirmed',
             'order_number' => $order === null ? '' : Arr::str($order, 'number'),
-            'order_url' => $order === null ? '' : $this->guestOrderUrl($order, $scope),
+            'order_url' => $order === null ? '' : $this->guestOrderUrl($order),
         ]);
     }
 
@@ -1279,7 +1339,7 @@ final class PreorderSalesService
                 'customer_name' => $this->buyerName($row, $order),
                 'product_name' => $line === null ? 'your item' : Arr::str($line, 'name', 'your item'),
                 'order_number' => $order === null ? '' : Arr::str($order, 'number'),
-                'order_url' => $order === null ? '' : $this->guestOrderUrl($order, $scope),
+                'order_url' => $order === null ? '' : $this->guestOrderUrl($order),
             ]);
         }
         $updated_row = $this->queueRowById($queueId);
@@ -1331,7 +1391,7 @@ final class PreorderSalesService
                 'product_name' => $line === null ? 'your item' : Arr::str($line, 'name', 'your item'),
                 'cancel_reason' => $reason,
                 'order_number' => $order === null ? '' : Arr::str($order, 'number'),
-                'order_url' => $order === null ? '' : $this->guestOrderUrl($order, $scope),
+                'order_url' => $order === null ? '' : $this->guestOrderUrl($order),
             ]);
         }
         $updated = $this->queueRowById($queueId);

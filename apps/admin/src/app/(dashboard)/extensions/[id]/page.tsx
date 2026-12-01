@@ -38,7 +38,9 @@ export default function ExtensionDetailPage({ params }: { params: Promise<{ id: 
   return (
     <div className="space-y-5">
       <PageHeader title={view.label} description={`${view.id} · ${view.section}`} />
-      <p><Badge>enabled</Badge></p>
+      {/* Badge renders a <div>; a <p> wrapper is invalid HTML and React
+          logs a hydration error ("<div> cannot be a descendant of <p>"). */}
+      <div><Badge>enabled</Badge></div>
       {view.panels.length === 0 && <p className="text-sm text-muted-foreground">No panels declared.</p>}
       {view.panels.map((panel) => panel.type === "assistant"
         ? <StaffAssistantPanel key={panel.key} extensionId={view.id} panel={panel} />

@@ -63,6 +63,11 @@ abstract class TestCase extends BaseTestCase
         \Siro\Core\Gate::reset();
         \Siro\Core\Mail::reset();
         \App\Support\Mailer::reset();
+        // Static identity map must not leak between tests: Model::find()
+        // serves rows from it without hitting the DB, so a Model cached by
+        // one test (e.g. an Extension row discovered as 'discovered') would
+        // shadow a fresh database for the next test.
+        \Siro\Core\Model::clearIdentityMap();
         $driver = strtolower((string) (getenv('TEST_DB_DRIVER') ?: 'sqlite'));
         if ($driver === 'mysql') {
             $database = $this->mysqlTestDatabase();

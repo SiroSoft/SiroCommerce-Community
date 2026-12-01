@@ -86,9 +86,9 @@ export function ThemeCard({
         {item.changelog && (
           <p className="line-clamp-3 whitespace-pre-line text-xs text-muted-foreground">{item.changelog}</p>
         )}
-        {item.tags.length > 0 && (
+        {(item.tags ?? []).length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {item.tags.map((tag) => (
+            {(item.tags ?? []).map((tag) => (
               <Badge key={tag} variant="outline" className="font-normal">
                 {tag}
               </Badge>

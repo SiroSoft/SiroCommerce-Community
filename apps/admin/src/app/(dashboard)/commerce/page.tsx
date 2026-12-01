@@ -295,10 +295,24 @@ function SitesTab() {
   const [channels, setChannels] = useState<RecordValue[]>([]);
   const [error, setError] = useState<unknown>();
   const [loading, setLoading] = useState(true);
-  const load = () => { setLoading(true); void fe1Service.stores().then((value) => { setStores(value); setSelected((current) => current || String(value[0]?.id ?? "")); }).catch(setError).finally(() => setLoading(false)); };
+  const load = () => {
+    setLoading(true);
+    void fe1Service.stores().then((value) => {
+      setStores(value);
+      // P1: the server-side default store is the initial selection, so the
+      // pick survives across browsers and users; first store is the fallback.
+      setSelected((current) => current || String(value.find((store) => store.is_default === true)?.id ?? value[0]?.id ?? ""));
+    }).catch(setError).finally(() => setLoading(false));
+  };
   useEffect(load, []);
   useEffect(() => { if (!selected) return; void fe1Service.storeChannels(selected).then(setChannels).catch(setError); }, [selected]);
-  return <div className="grid gap-4 lg:grid-cols-2"><Card><CardHeader><CardTitle>Sites and stores</CardTitle></CardHeader><CardContent>{loading ? <p role="status">Loading sites...</p> : error ? <ApiState error={error} onRetry={load} /> : stores.length ? <div className="space-y-2">{stores.map((store, index) => { const id = String(store.id ?? index); return <button type="button" key={id} onClick={() => setSelected(id)} className={`block w-full rounded-md border p-3 text-left ${selected === id ? "border-primary bg-muted" : ""}`} aria-pressed={selected === id}><span className="font-medium">{String(store.name ?? store.code ?? id)}</span><span className="ml-2 text-xs text-muted-foreground">{String(store.status ?? "active")}</span></button>; })}</div> : <p className="text-sm text-muted-foreground">No stores found.</p>}</CardContent></Card><Card><CardHeader><CardTitle>Channels</CardTitle></CardHeader><CardContent>{selected ? channels.length ? <ul className="space-y-2">{channels.map((channel, index) => <li className="rounded-md border p-3" key={String(channel.id ?? index)}>{String(channel.name ?? channel.code ?? channel.id ?? index)}</li>)}</ul> : <p className="text-sm text-muted-foreground">No channels returned for this site.</p> : <p className="text-sm text-muted-foreground">Select a site to load channels.</p>}</CardContent></Card></div>;
+  const setDefaultStore = (id: string) => {
+    void fe1Service.setDefaultStore(id).then(() => load()).catch(setError);
+  };
+  const setDefaultChannel = (id: string) => {
+    void fe1Service.setDefaultChannel(id).then(() => fe1Service.storeChannels(selected).then(setChannels).catch(setError)).catch(setError);
+  };
+  return <div className="grid gap-4 lg:grid-cols-2"><Card><CardHeader><CardTitle>Sites and stores</CardTitle></CardHeader><CardContent>{loading ? <p role="status">Loading sites...</p> : error ? <ApiState error={error} onRetry={load} /> : stores.length ? <div className="space-y-2">{stores.map((store, index) => { const id = String(store.id ?? index); const isDefault = store.is_default === true; return <div key={id} className={`flex items-center justify-between gap-2 rounded-md border p-3 ${selected === id ? "border-primary bg-muted" : ""}`}><button type="button" onClick={() => setSelected(id)} className="min-w-0 flex-1 text-left" aria-pressed={selected === id}><span className="font-medium">{String(store.name ?? store.code ?? id)}</span><span className="ml-2 text-xs text-muted-foreground">{String(store.status ?? "active")}</span>{isDefault && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Default</span>}</button>{!isDefault && <Button type="button" size="sm" variant="outline" onClick={() => setDefaultStore(id)}>Set as default</Button>}</div>; })}</div> : <p className="text-sm text-muted-foreground">No stores found.</p>}</CardContent></Card><Card><CardHeader><CardTitle>Channels</CardTitle></CardHeader><CardContent>{selected ? channels.length ? <ul className="space-y-2">{channels.map((channel, index) => { const id = String(channel.id ?? index); const isDefault = channel.is_default === true; return <li className="flex items-center justify-between gap-2 rounded-md border p-3" key={id}><span>{String(channel.name ?? channel.code ?? channel.id ?? index)}{isDefault && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Default</span>}</span>{!isDefault && <Button type="button" size="sm" variant="outline" onClick={() => setDefaultChannel(id)}>Set as default</Button>}</li>; })}</ul> : <p className="text-sm text-muted-foreground\">No channels returned for this site.</p> : <p className="text-sm text-muted-foreground">Select a site to load channels.</p>}</CardContent></Card></div>;
 }
 
 function EventsTab() {

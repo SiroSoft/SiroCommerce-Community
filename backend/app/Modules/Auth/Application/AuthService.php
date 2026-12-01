@@ -34,6 +34,22 @@ final class AuthService
         $scopes = AuthScopeClaims::fromUser($user);
         return new AuthTokens($this->encodeAccess($id, $version, $scopes), $this->encodeRefresh($id, $version, $jti, $scopes), $this->publicUser($user));
     }
+
+    /**
+     * Mint a session for a user WITHOUT a password check. Only ever called
+     * after a one-time impersonation token has been validated (F3) — never
+     * expose this on a public route directly.
+     */
+    public function issueForUser(int $id): AuthTokens
+    {
+        $user = $this->users->find($id);
+        if ($user === null) throw new \RuntimeException('User not found');
+        if (Arr::str($user, 'status') !== 'active') throw new \RuntimeException('Account disabled');
+        $version = Arr::int($user, 'token_version', 1); $jti = bin2hex(random_bytes(16));
+        $this->users->storeRefresh(['user_id' => $id, 'jti' => $jti, 'revoked' => 0, 'expires_at' => date('Y-m-d H:i:s', time() + 604800)]);
+        $scopes = AuthScopeClaims::fromUser($user);
+        return new AuthTokens($this->encodeAccess($id, $version, $scopes), $this->encodeRefresh($id, $version, $jti, $scopes), $this->publicUser($user));
+    }
     public function refresh(string $token): AuthTokens
     {
         /** @var array<string, mixed> $claims */ $claims = JWT::decode($token);

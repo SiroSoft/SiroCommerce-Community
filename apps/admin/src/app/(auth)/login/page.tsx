@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/providers/i18n-provider";
-import { APP_NAME } from "@/lib/constants";
+import { APP_NAME, LOGO_SRC } from "@/lib/constants";
 
 const REMEMBER_EMAIL_KEY = "siro_remember_email";
 
@@ -23,6 +23,12 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [accessCode, setAccessCode] = useState("");
+  // The submit button stays disabled until hydration: a pre-hydration
+  // submit would fall back to a native form post (credentials leaving the
+  // page before React owns the form). method="post" below is the second
+  // layer — it can never degrade to a GET with credentials in the URL.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   // Built per-render so validation messages follow the active locale
   // without a page reload.
@@ -66,14 +72,16 @@ export default function LoginPage() {
 return (
     <Card className="shadow-lg">
       <CardHeader className="space-y-4 text-center">
-        <img src="/logo.svg" alt={t("a11y.appLogo")} className="mx-auto h-12 w-12" />
+        <img src={LOGO_SRC} alt={t("a11y.appLogo")} className="mx-auto h-12 w-12" />
         <div>
           <CardTitle className="text-2xl font-bold">{APP_NAME}</CardTitle>
           <CardDescription>{t("auth.signIn")}</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
-        <form key={locale} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* method="post": a submit before hydration must never fall back to a
+            native GET, which would put the email + password in the URL. */}
+        <form key={locale} method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">{t("auth.email")} <span className="text-destructive">*</span></Label>
             <Input
@@ -143,7 +151,7 @@ return (
               onError={() => setTurnstileToken("")}
             />
           )}
-          {demoEnabled && ( <Button type="button" variant="outline" className="w-full" onClick={onDemoLogin} disabled={isLoginPending}> {t("login.tryDemo")} </Button> )} <Button type="submit" className="w-full" disabled={isLoginPending}>
+          {demoEnabled && ( <Button type="button" variant="outline" className="w-full" onClick={onDemoLogin} disabled={isLoginPending}> {t("login.tryDemo")} </Button> )} <Button type="submit" className="w-full" disabled={isLoginPending || !mounted}>
             {isLoginPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("common.login")}
           </Button>

@@ -113,7 +113,8 @@ final class Extension implements ExtensionInterface, ShippingProviderInterface
      *
      * Rate resolution, in order: explicit $ctx overrides
      * (flat_minor / free_over_minor) -> scoped admin settings (when $ctx
-     * carries 'scope' metadata) -> built-in defaults (30000 / 500000).
+     * carries 'scope' metadata) -> shipped manifest config defaults
+     * (flat_minor 30000 / free_over_minor 500000, see configDefaults()).
      * Settings lookup is fail-soft: a missing table or row falls back to
      * the defaults instead of breaking the quote.
      *

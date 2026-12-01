@@ -25,8 +25,11 @@ final class AdminDashboardBiController extends Controller
         }
         $range = trim($request->queryString('range', '30d'));
         if ($range === '') $range = '30d';
+        $compare = trim($request->queryString('compare', 'previous_period'));
+        $from = trim($request->queryString('from', ''));
+        $to = trim($request->queryString('to', ''));
         try {
-            return $this->success($this->bi->bi($range, $scope), 'Business pulse');
+            return $this->success($this->bi->bi($range, $scope, $compare, $from === '' ? null : $from, $to === '' ? null : $to), 'Business pulse');
         } catch (\InvalidArgumentException $e) {
             return $this->error($e->getMessage(), 422, [], 'INVALID_RANGE');
         } catch (\Throwable) {

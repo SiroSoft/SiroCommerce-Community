@@ -11,21 +11,28 @@ import { SearchInput } from "@/components/search-input";
 import { VendorFormDialog } from "@/modules/vendors/components/vendor-form-dialog";
 import { VendorPayoutsDialog } from "@/modules/vendors/components/vendor-payouts-dialog";
 import { useCreateVendor, useDeleteVendor, useUpdateVendor, useVendors } from "@/hooks/use-vendors";
+import { QuickFilters } from "@/modules/quick-filters/quick-filters";
+import { ListPager } from "@/modules/list-controls/list-pager";
 import type { Vendor, VendorInput } from "@/services/vendors.service";
 
 export default function VendorsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(20);
   const [showCreate, setShowCreate] = useState(false);
   const [editVendor, setEditVendor] = useState<Vendor | null>(null);
   const [deleteVendor, setDeleteVendor] = useState<Vendor | null>(null);
   const [financeVendor, setFinanceVendor] = useState<Vendor | null>(null);
 
-  const { vendors, meta, isLoading, isError, error, refetch } = useVendors({ page, per_page: 20, q: search || undefined, status: status || undefined });
+  const { vendors, meta, isLoading, isError, error, refetch } = useVendors({ page, per_page: perPage, q: search || undefined, status: status || undefined });
   const createMutation = useCreateVendor();
   const updateMutation = useUpdateVendor();
   const deleteMutation = useDeleteVendor();
+
+  // Stable identity: SearchInput's effect depends on `onChange`, so an
+  // inline arrow would re-fire on every render and reset the page to 1.
+  const handleSearchChange = useCallback((value: string) => { setSearch(value); setPage(1); }, []);
 
   const handleCreate = useCallback((data: VendorInput) => {
     createMutation.mutate(data, { onSuccess: () => setShowCreate(false) });
@@ -51,7 +58,7 @@ export default function VendorsPage() {
         </PageHeader>
 
         <div className="flex flex-wrap items-end gap-2" aria-label="Vendor filters">
-          <SearchInput value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search vendors..." />
+          <SearchInput value={search} onChange={handleSearchChange} placeholder="Search vendors..." />
           <label className="grid gap-1 text-sm">Status
             <select className="h-10 rounded-md border bg-background px-3" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Filter vendors by status">
               <option value="">All statuses</option>
@@ -60,6 +67,16 @@ export default function VendorsPage() {
             </select>
           </label>
         </div>
+
+        <QuickFilters
+          resource="vendors"
+          filters={{ search, status }}
+          onApply={(filters) => {
+            setSearch(String(filters.search ?? ""));
+            setStatus(String(filters.status ?? ""));
+            setPage(1);
+          }}
+        />
 
         {isError ? (
           <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm">
@@ -127,6 +144,15 @@ export default function VendorsPage() {
             <span className="text-sm text-muted-foreground">Page {page} of {meta.last_page}</span>
             <Button variant="outline" size="sm" onClick={() => setPage((value) => Math.min(meta.last_page, value + 1))} disabled={page >= meta.last_page}>Next</Button>
           </div>
+        )}
+        {meta && (
+          <ListPager
+            page={page}
+            lastPage={Number(meta.last_page ?? 0)}
+            perPage={perPage}
+            onPerPageChange={(next) => { setPerPage(next); setPage(1); }}
+            onPageChange={setPage}
+          />
         )}
 
         <VendorFormDialog open={showCreate} onOpenChange={setShowCreate} onSubmit={handleCreate} isPending={createMutation.isPending} />

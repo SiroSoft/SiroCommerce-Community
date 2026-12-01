@@ -9,7 +9,7 @@ describe("dashboard widgets", () => {
 
   it("shows every widget by default", () => {
     const { result } = renderHook(() => useDashboardWidgets());
-    expect(DASHBOARD_WIDGETS.length).toBe(6);
+    expect(DASHBOARD_WIDGETS.length).toBe(8);
     for (const widget of DASHBOARD_WIDGETS) {
       expect(result.current.visible(widget.id)).toBe(true);
     }

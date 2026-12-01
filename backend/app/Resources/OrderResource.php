@@ -13,7 +13,7 @@ final class OrderResource extends Resource
         $result = $this->pick($this->data, [
             'id', 'number', 'currency', 'subtotal_minor', 'customer_ref',
             'discount_minor', 'shipping_minor', 'tax_minor', 'grand_total_minor', 'state', 'created_at', 'payment', 'delivery', 'notifications', 'returns',
-            'pickup_point_code',
+            'pickup_point_code', 'admin_note',
         ]);
         if (!isset($result['customer_ref'])) {
             $identity = (string) ($this->data['customer_id'] ?? $this->data['guest_email'] ?? '');

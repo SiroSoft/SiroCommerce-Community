@@ -7,7 +7,10 @@ declare(strict_types=1);
  * Rows: [method, relative path, [controller, action], middleware tokens].
  * All reads/writes are scoped by CommerceScope (store_id + channel_id) and
  * gated by the manifest permission; mutations also get Idempotency-Key
- * enforcement from the loader automatically.
+ * presence/format enforcement from the loader automatically. That is
+ * presence only: keyed replay (return the existing row) is implemented
+ * by POST create alone — PUT re-applies its payload, DELETE replays as
+ * 404 (see README).
  */
 
 use App\Extensions\Siro\ShippingFeeRules\ShippingFeeRuleController;

@@ -23,6 +23,15 @@ function internalHref(href: string): string {
   return href.startsWith("/") && !href.startsWith("//") ? href : "/";
 }
 
+function isProviderStatus(value: unknown): value is ProviderStatus {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return ["payment", "shipping", "mail", "search", "ai"].every((key) => {
+    const entry = record[key];
+    return !!entry && typeof entry === "object" && typeof (entry as Record<string, unknown>).provider === "string";
+  });
+}
+
 function LaunchContent() {
   const [status, setStatus] = useState<LaunchStatus | null>(null);
   const [providers, setProviders] = useState<ProviderStatus | null>(null);
@@ -41,7 +50,12 @@ function LaunchContent() {
     ])
       .then(([nextStatus, nextProviders]) => {
         setStatus(nextStatus);
-        setProviders(nextProviders);
+        // The providers payload must be an object with all five provider
+        // entries; a degraded envelope (e.g. `data: []`) is an array, and
+        // rendering `providers.payment.provider` on it used to crash the
+        // whole admin — same family as the `checks` guard below. A bad
+        // payload simply omits the Providers card (as a failed fetch does).
+        setProviders(isProviderStatus(nextProviders) ? nextProviders : null);
         setState("ready");
       })
       .catch((cause) => {
@@ -69,7 +83,11 @@ function LaunchContent() {
     }
   };
 
-  const catalog = status?.checks.find((check) => check.key === "catalog");
+  // `checks` is guarded: a status payload without the array (e.g. an
+  // empty-array envelope) used to crash the whole admin via `.find`.
+  const checks = Array.isArray(status?.checks) ? status.checks : [];
+  const score = typeof status?.score === "number" ? status.score : 0;
+  const catalog = checks.find((check) => check.key === "catalog");
   const canSeed = catalog !== undefined && catalog.state !== "ok";
 
   return (
@@ -100,12 +118,12 @@ function LaunchContent() {
                 aria-label="Launch readiness score"
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={status.score}
+                aria-valuenow={score}
                 className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full"
-                style={{ background: `conic-gradient(hsl(var(--primary)) ${status.score * 3.6}deg, hsl(var(--muted)) 0deg)` }}
+                style={{ background: `conic-gradient(hsl(var(--primary)) ${score * 3.6}deg, hsl(var(--muted)) 0deg)` }}
               >
                 <div className="absolute inset-2 flex flex-col items-center justify-center rounded-full bg-background">
-                  <span className="text-2xl font-bold">{status.score}</span>
+                  <span className="text-2xl font-bold">{score}</span>
                   <span className="text-xs text-muted-foreground">/ 100</span>
                 </div>
               </div>
@@ -134,11 +152,11 @@ function LaunchContent() {
             </Card>
           )}
 
-          {status.checks.length === 0 ? (
+          {checks.length === 0 ? (
             <EmptyState title="No launch checks" description="The server returned an empty checklist." action={<Button variant="outline" onClick={load}>Re-run checks</Button>} />
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {status.checks.map((check) => {
+              {checks.map((check) => {
                 const copy = STATE_COPY[check.state] ?? STATE_COPY.fail;
                 return (
                   <Card key={check.key}>

@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SiroCommerce API",
-        "version": "0.3.10.9",
+        "version": "0.3.10.10",
         "description": "Version-safe SiroCommerce API contract generated from routes/api.php and app/Extensions/Siro/*/routes.php (Pro extensions excluded). REST envelopes use contract version 1; /api/v2 routes are marked explicitly.",
         "x-be2-contract": {
             "scope": {
@@ -468,6 +468,96 @@
                     }
                 ],
                 "x-request-body": "not_applicable"
+            }
+        },
+        "/api/account/impersonate/exchange": {
+            "post": {
+                "operationId": "post_api_account_impersonate_exchange",
+                "summary": "Post /api/account/impersonate/exchange",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_account_impersonate_exchange",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "x-authentication": "public",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 10,
+                    "window_seconds": 1
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_post_api_account_impersonate_exchange"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
             }
         },
         "/api/account/loyalty": {
@@ -1282,6 +1372,102 @@
                 "x-rate-limit": {
                     "requests": 60,
                     "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-request-body": "not_applicable"
+            }
+        },
+        "/api/account/orders/{id}/cancel": {
+            "post": {
+                "operationId": "post_api_account_orders_id_cancel",
+                "summary": "Post /api/account/orders/{id}/cancel",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_account_orders_id_cancel",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 10,
+                    "window_seconds": 1
                 },
                 "parameters": [
                     {
@@ -4916,6 +5102,102 @@
                 "x-request-body": "application/json"
             }
         },
+        "/api/admin/channels/{id}/default": {
+            "post": {
+                "operationId": "post_api_admin_channels_id_default",
+                "summary": "Post /api/admin/channels/{id}/default",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_channels_id_default",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-request-body": "not_applicable"
+            }
+        },
         "/api/admin/cms-revisions/{type}/{id}": {
             "get": {
                 "operationId": "get_api_admin_cms_revisions_type_id",
@@ -6610,6 +6892,449 @@
                 "x-request-body": "not_applicable"
             }
         },
+        "/api/admin/customer-groups": {
+            "get": {
+                "operationId": "get_api_admin_customer_groups",
+                "summary": "Get /api/admin/customer-groups",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_admin_customer_groups",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "x-request-body": "not_applicable"
+            },
+            "post": {
+                "operationId": "post_api_admin_customer_groups",
+                "summary": "Post /api/admin/customer-groups",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_customer_groups",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_post_api_admin_customer_groups"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
+            }
+        },
+        "/api/admin/customer-groups/{id}": {
+            "put": {
+                "operationId": "put_api_admin_customer_groups_id",
+                "summary": "Put /api/admin/customer-groups/{id}",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_put_api_admin_customer_groups_id",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_put_api_admin_customer_groups_id"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
+            }
+        },
+        "/api/admin/customer-groups/{id}/archive": {
+            "post": {
+                "operationId": "post_api_admin_customer_groups_id_archive",
+                "summary": "Post /api/admin/customer-groups/{id}/archive",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_customer_groups_id_archive",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-request-body": "not_applicable"
+            }
+        },
+        "/api/admin/customers": {
+            "get": {
+                "operationId": "get_api_admin_customers",
+                "summary": "Get /api/admin/customers",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_admin_customers",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "x-request-body": "not_applicable"
+            }
+        },
         "/api/admin/customers/{id}": {
             "get": {
                 "operationId": "get_api_admin_customers_id",
@@ -6882,6 +7607,208 @@
                     }
                 },
                 "x-request-body": "application/json"
+            }
+        },
+        "/api/admin/customers/{id}/group": {
+            "post": {
+                "operationId": "post_api_admin_customers_id_group",
+                "summary": "Post /api/admin/customers/{id}/group",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_customers_id_group",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_post_api_admin_customers_id_group"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
+            }
+        },
+        "/api/admin/customers/{id}/impersonate": {
+            "post": {
+                "operationId": "post_api_admin_customers_id_impersonate",
+                "summary": "Post /api/admin/customers/{id}/impersonate",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_customers_id_impersonate",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-request-body": "not_applicable"
             }
         },
         "/api/admin/customers/{id}/privacy/legal-hold": {
@@ -13693,6 +14620,144 @@
                 ],
                 "x-scope": "CommerceScope headers are required; CMS records and revisions are isolated by store, channel, locale and currency.",
                 "x-request-body": "not_applicable"
+            },
+            "put": {
+                "operationId": "put_api_admin_orders_id",
+                "summary": "Put /api/admin/orders/{id}",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_put_api_admin_orders_id",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "X-Store-Id",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Explicit CommerceScope store_id."
+                    },
+                    {
+                        "name": "X-Channel-Id",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Explicit CommerceScope channel_id."
+                    },
+                    {
+                        "name": "X-Locale",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Explicit CommerceScope locale."
+                    },
+                    {
+                        "name": "X-Currency",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Explicit CommerceScope currency."
+                    }
+                ],
+                "x-scope": "CommerceScope headers are required; CMS records and revisions are isolated by store, channel, locale and currency.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_put_api_admin_orders_id"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
             }
         },
         "/api/admin/orders/{id}/cancel": {
@@ -16612,6 +17677,102 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/Request_post_api_admin_products"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
+            }
+        },
+        "/api/admin/products/bulk": {
+            "post": {
+                "operationId": "post_api_admin_products_bulk",
+                "summary": "Post /api/admin/products/bulk",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_products_bulk",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_post_api_admin_products_bulk"
                             }
                         }
                     }
@@ -24867,6 +26028,102 @@
                 "x-idempotency": {
                     "required": false,
                     "replay": "safe read"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-request-body": "not_applicable"
+            }
+        },
+        "/api/admin/stores/{store}/default": {
+            "post": {
+                "operationId": "post_api_admin_stores_store_default",
+                "summary": "Post /api/admin/stores/{store}/default",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_admin_stores_store_default",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
                 },
                 "x-rate-limit": {
                     "requests": 60,
@@ -50389,11 +51646,47 @@
                         "schema": {
                             "type": "string",
                             "enum": [
+                                "today",
+                                "week",
+                                "month",
+                                "year",
                                 "7d",
                                 "30d",
-                                "90d"
+                                "90d",
+                                "custom"
                             ],
                             "default": "30d"
+                        }
+                    },
+                    {
+                        "name": "compare",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "previous_period",
+                                "previous_year"
+                            ],
+                            "default": "previous_period"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
                         }
                     }
                 ],
@@ -52745,6 +54038,256 @@
                 ],
                 "x-date-window": "bounded server-side; invalid or oversized windows are rejected",
                 "x-scope": "store_id/channel_id; records are isolated by explicit scope",
+                "x-request-body": "not_applicable"
+            }
+        },
+        "/api/v2/admin/saved-filters": {
+            "get": {
+                "operationId": "get_api_v2_admin_saved_filters",
+                "summary": "Get /api/v2/admin/saved-filters",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v2",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_v2_admin_saved_filters",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-request-body": "not_applicable"
+            },
+            "post": {
+                "operationId": "post_api_v2_admin_saved_filters",
+                "summary": "Post /api/v2/admin/saved-filters",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v2",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_v2_admin_saved_filters",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_post_api_v2_admin_saved_filters"
+                            }
+                        }
+                    }
+                },
+                "x-request-body": "application/json"
+            }
+        },
+        "/api/v2/admin/saved-filters/{id}": {
+            "delete": {
+                "operationId": "delete_api_v2_admin_saved_filters_id",
+                "summary": "Delete /api/v2/admin/saved-filters/{id}",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v2",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_delete_api_v2_admin_saved_filters_id",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "x-request-body": "not_applicable"
             }
         },
@@ -61761,6 +63304,28 @@
                         "items": {
                             "$ref": "#/components/schemas/DashboardBiSalesDay"
                         }
+                    },
+                    "previous_gross_minor": {
+                        "type": "integer"
+                    },
+                    "previous_orders": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "previous_aov_minor": {
+                        "type": "integer"
+                    },
+                    "gross_change_pct": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "orders_change_pct": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "aov_change_pct": {
+                        "type": "number",
+                        "nullable": true
                     }
                 }
             },
@@ -61857,6 +63422,10 @@
                     },
                     "available": {
                         "type": "integer"
+                    },
+                    "threshold": {
+                        "type": "integer",
+                        "minimum": 0
                     }
                 }
             },
@@ -61887,6 +63456,65 @@
                     }
                 }
             },
+            "DashboardBiTodayOrder": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "number",
+                    "state",
+                    "currency",
+                    "total_minor",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "total_minor": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                }
+            },
+            "DashboardBiTopCustomer": {
+                "type": "object",
+                "required": [
+                    "customer_id",
+                    "customer_ref",
+                    "name",
+                    "orders",
+                    "revenue_minor"
+                ],
+                "properties": {
+                    "customer_id": {
+                        "type": "string"
+                    },
+                    "customer_ref": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "orders": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "revenue_minor": {
+                        "type": "integer"
+                    }
+                }
+            },
             "DashboardBi": {
                 "type": "object",
                 "required": [
@@ -61903,12 +63531,35 @@
                     "range": {
                         "type": "string",
                         "enum": [
+                            "today",
+                            "week",
+                            "month",
+                            "year",
                             "7d",
                             "30d",
-                            "90d"
+                            "90d",
+                            "custom"
+                        ]
+                    },
+                    "compare": {
+                        "type": "string",
+                        "enum": [
+                            "previous_period",
+                            "previous_year"
                         ]
                     },
                     "window": {
+                        "type": "object",
+                        "properties": {
+                            "from": {
+                                "type": "string"
+                            },
+                            "to": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "previous_window": {
                         "type": "object",
                         "properties": {
                             "from": {
@@ -61935,6 +63586,18 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/DashboardBiTopProduct"
+                        }
+                    },
+                    "top_customers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardBiTopCustomer"
+                        }
+                    },
+                    "today_orders": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardBiTodayOrder"
                         }
                     },
                     "low_stock": {
@@ -62866,6 +64529,49 @@
                     }
                 },
                 "description": "Fields accepted by the route request validator."
+            },
+            "Request_get_api_v2_admin_saved_filters": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_post_api_v2_admin_saved_filters": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "name",
+                    "resource",
+                    "filters"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 128
+                    },
+                    "resource": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "filters": {
+                        "type": "object"
+                    },
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
+            "Request_delete_api_v2_admin_saved_filters_id": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
             "Request_get_api_v2_admin_catalog_exports": {
                 "type": "object",
@@ -63870,6 +65576,13 @@
                 },
                 "description": "Fields accepted by the route request validator."
             },
+            "Request_post_api_admin_stores_store_default": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
             "Request_get_api_admin_stores_store_channels": {
                 "type": "object",
                 "additionalProperties": true,
@@ -63900,6 +65613,13 @@
                     }
                 },
                 "description": "Fields accepted by the route request validator."
+            },
+            "Request_post_api_admin_channels_id_default": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
             "Request_get_api_version": {
                 "type": "object",
@@ -64143,6 +65863,13 @@
                     }
                 },
                 "description": "Fields accepted by the route request validator."
+            },
+            "Request_post_api_account_orders_id_cancel": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
             "Request_get_api_account_orders_id_notifications": {
                 "type": "object",
@@ -66106,6 +67833,26 @@
                 },
                 "description": "Fields accepted by the route request validator."
             },
+            "Request_post_api_admin_products_bulk": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "ids",
+                    "patch"
+                ],
+                "properties": {
+                    "ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "patch": {
+                        "type": "object"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
             "Request_post_api_admin_products_id_lifecycle": {
                 "type": "object",
                 "additionalProperties": false,
@@ -66429,6 +68176,36 @@
                 "required": [],
                 "properties": [],
                 "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_put_api_admin_orders_id": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "shipping_minor": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "discount_minor": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "admin_note": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "nullable": true
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
             },
             "Request_get_api_admin_orders_id_timeline": {
                 "type": "object",
@@ -67912,7 +69689,105 @@
                 "properties": [],
                 "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
+            "Request_get_api_admin_customers": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
             "Request_get_api_admin_customers_id": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_post_api_admin_customers_id_group": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                    "group_id": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
+            "Request_post_api_admin_customers_id_impersonate": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_post_api_account_impersonate_exchange": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "token"
+                ],
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
+            "Request_get_api_admin_customer_groups": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_post_api_admin_customer_groups": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "code",
+                    "name"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 128
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
+            "Request_put_api_admin_customer_groups_id": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 128
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived"
+                        ]
+                    }
+                },
+                "description": "Fields accepted by the route request validator."
+            },
+            "Request_post_api_admin_customer_groups_id_archive": {
                 "type": "object",
                 "additionalProperties": true,
                 "required": [],

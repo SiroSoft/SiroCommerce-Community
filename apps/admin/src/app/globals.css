@@ -155,7 +155,12 @@
 }
 
 @media (max-width: 640px) {
-  button, [role="button"], a { min-height: 2.75rem; }
+  /* Small toggle controls are buttons too: Radix Checkbox / Radio / Switch
+   * render as <button role="checkbox|radio|switch"> with fixed h-4/h-6
+   * sizes. A 2.75rem min-height stretches them into pills on mobile, so
+   * they are excluded from the touch-target rule (shared fix; every list
+   * checkbox, radio and switch in admin goes through this rule). */
+  button:not([role="checkbox"]):not([role="radio"]):not([role="switch"]), [role="button"], a { min-height: 2.75rem; }
 }
 
 @media print {

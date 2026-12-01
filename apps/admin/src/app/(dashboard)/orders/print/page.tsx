@@ -30,7 +30,7 @@ function orderTitle(order: PrintOrder): string {
 
 function PackingSlip({ order }: { order: PrintOrder }) {
   return (
-    <section className="print-doc" aria-label={`Packing slip ${orderTitle(order)}`}>
+    <section className="print-doc rounded-lg border bg-card p-6 shadow-sm" aria-label={`Packing slip ${orderTitle(order)}`}>
       <header className="print-doc-head">
         <div>
           <h2>Packing slip</h2>
@@ -41,20 +41,20 @@ function PackingSlip({ order }: { order: PrintOrder }) {
           {order.shipping_address && <p>{order.shipping_address}</p>}
         </div>
       </header>
-      <table className="print-table">
+      <table className="print-table w-full text-sm">
         <thead>
           <tr>
-            <th scope="col">Item</th>
-            <th scope="col">Qty</th>
-            <th scope="col" aria-label="Packed">☐</th>
+            <th scope="col" className="border-b px-2 py-1 text-left">Item</th>
+            <th scope="col" className="border-b px-2 py-1 text-left">Qty</th>
+            <th scope="col" className="border-b px-2 py-1 text-left" aria-label="Packed">☐</th>
           </tr>
         </thead>
         <tbody>
           {(order.items ?? []).map((item, index) => (
             <tr key={String(item.id ?? `${item.product_id}-${index}`)}>
-              <td>{item.product_name || item.name || `Product #${item.product_id}`}</td>
-              <td>{item.quantity ?? 0}</td>
-              <td aria-hidden="true">☐</td>
+              <td className="border-b px-2 py-1">{item.product_name || item.name || `Product #${item.product_id}`}</td>
+              <td className="border-b px-2 py-1">{item.quantity ?? 0}</td>
+              <td className="border-b px-2 py-1" aria-hidden="true">☐</td>
             </tr>
           ))}
         </tbody>
@@ -66,7 +66,7 @@ function PackingSlip({ order }: { order: PrintOrder }) {
 function Invoice({ order }: { order: PrintOrder }) {
   const payment = order.payments?.[0];
   return (
-    <section className="print-doc" aria-label={`Invoice ${orderTitle(order)}`}>
+    <section className="print-doc rounded-lg border bg-card p-6 shadow-sm" aria-label={`Invoice ${orderTitle(order)}`}>
       <header className="print-doc-head">
         <div>
           <h2>Invoice</h2>
@@ -78,27 +78,27 @@ function Invoice({ order }: { order: PrintOrder }) {
           {payment && <p>Paid via {payment.provider ?? "unknown"}: {formatCurrency(payment.amount ?? 0)}</p>}
         </div>
       </header>
-      <table className="print-table">
+      <table className="print-table w-full text-sm">
         <thead>
           <tr>
-            <th scope="col">Item</th>
-            <th scope="col">Qty</th>
-            <th scope="col">Amount</th>
+            <th scope="col" className="border-b px-2 py-1 text-left">Item</th>
+            <th scope="col" className="border-b px-2 py-1 text-left">Qty</th>
+            <th scope="col" className="border-b px-2 py-1 text-left">Amount</th>
           </tr>
         </thead>
         <tbody>
           {(order.items ?? []).map((item, index) => (
             <tr key={String(item.id ?? `${item.product_id}-${index}`)}>
-              <td>{item.product_name || item.name || `Product #${item.product_id}`}</td>
-              <td>{item.quantity ?? 0}</td>
-              <td>{formatCurrency(item.subtotal ?? item.unit_price ?? 0)}</td>
+              <td className="border-b px-2 py-1">{item.product_name || item.name || `Product #${item.product_id}`}</td>
+              <td className="border-b px-2 py-1">{item.quantity ?? 0}</td>
+              <td className="border-b px-2 py-1">{formatCurrency(item.subtotal ?? item.unit_price ?? 0)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={2}>Total</td>
-            <td>{formatCurrency(order.total ?? 0)}</td>
+            <td colSpan={2} className="px-2 py-1 font-semibold">Total</td>
+            <td className="px-2 py-1 font-semibold">{formatCurrency(order.total ?? 0)}</td>
           </tr>
         </tfoot>
       </table>
@@ -108,8 +108,8 @@ function Invoice({ order }: { order: PrintOrder }) {
 
 function PrintView() {
   const params = useSearchParams();
-  const type = params.get("type") === "invoice" ? "invoice" : "packing";
-  const ids = (params.get("ids") ?? "").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 50);
+  const type = params?.get("type") === "invoice" ? "invoice" : "packing";
+  const ids = (params?.get("ids") ?? "").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 50);
   const [orders, setOrders] = useState<PrintOrder[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 

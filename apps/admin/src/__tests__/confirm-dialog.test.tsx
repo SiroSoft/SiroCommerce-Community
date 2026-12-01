@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 
-function Harness({ onConfirm = vi.fn() }: { onConfirm?: () => void }) {
+function Harness({ onConfirm = vi.fn(), isPending = false }: { onConfirm?: () => void; isPending?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div>
@@ -15,6 +15,7 @@ function Harness({ onConfirm = vi.fn() }: { onConfirm?: () => void }) {
         open={open}
         title="Archive product"
         description="This changes its lifecycle state and cannot be undone."
+        isPending={isPending}
         onCancel={() => setOpen(false)}
         onConfirm={() => {
           onConfirm();
@@ -99,5 +100,47 @@ describe("ConfirmDialog", () => {
   it("renders nothing while closed", () => {
     render(<Harness />);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  describe("F15b — confirm over an open Radix Dialog/Sheet (shared-layer trap)", () => {
+    afterEach(() => {
+      document.body.style.pointerEvents = "";
+    });
+
+    it("closes on Escape even when focus sits outside the dialog (focus trapped in the Radix dialog)", async () => {
+      render(<Harness />);
+      const trigger = screen.getByRole("button", { name: "Open confirmation" });
+      await openDialog();
+      // The user path: focus never reaches this portal — Radix keeps it in
+      // the underlying dialog. Escape must still cancel the confirm.
+      trigger.focus();
+      expect(screen.getByRole("button", { name: "Cancel" })).not.toHaveFocus();
+      fireEvent.keyDown(document, { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Archive product" })).toBeNull());
+    });
+
+    it("stays mouse-usable when body has pointer-events:none (Radix modal open)", async () => {
+      // Radix sets `pointer-events: none` on <body> while a modal is open;
+      // this portal is a child of body, so it must re-enable pointer events
+      // on its own root or every button in it is dead.
+      document.body.style.pointerEvents = "none";
+      render(<Harness />);
+      const dialog = await openDialog();
+      const overlay = dialog.closest("div.fixed");
+      expect(overlay?.className).toContain("pointer-events-auto");
+      const onConfirm = vi.fn();
+      cleanup();
+      render(<Harness onConfirm={onConfirm} />);
+      await openDialog();
+      fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+      await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+    });
+
+    it("does not close on Escape while pending", async () => {
+      render(<Harness isPending />);
+      await openDialog();
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.getByRole("dialog", { name: "Archive product" })).toBeInTheDocument();
+    });
   });
 });

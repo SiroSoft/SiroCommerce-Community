@@ -29,6 +29,80 @@ final class OrderAdminService
         $order = $scope === null ? $this->orders->find($id) : $this->orders->findInScope($id, $scope); if ($order === null) return null;
         $order['lines'] = $this->orders->lines($id); $order['payments'] = $this->orders->payments($id); $order['transitions'] = $this->orders->transitions($id); return $order;
     }
+
+    /**
+     * D2 order edit (admin, Bagisto/Woo parity): while an order is still
+     * pending (unpaid) an admin may change line quantities (0 removes the
+     * line), the shipping and discount amounts, and the admin note. Totals
+     * are recomputed server-side from the lines + shipping + discount; the
+     * tax amount is NOT recomputed (documented limitation — tax depends on
+     * the address/rate evidence captured at checkout).
+     *
+     * @param array<string, mixed> $patch
+     * @return array<string, mixed>
+     */
+    public function update(string $id, array $patch, string $actor, string $reason = ''): array
+    {
+        $order = $this->orders->find($id) ?? throw new \RuntimeException('Order not found');
+        if (Arr::str($order, 'state') !== 'pending') throw new \InvalidArgumentException('Only pending orders can be edited');
+        $lines = $this->orders->lines($id);
+        $byId = [];
+        foreach ($lines as $line) {
+            $lineId = Arr::str($line, 'id');
+            if ($lineId !== '') $byId[$lineId] = $line;
+        }
+        /** @var array<string, int> $linePatch */
+        $linePatch = [];
+        $lineRows = $patch['lines'] ?? [];
+        if (!is_array($lineRows)) throw new \InvalidArgumentException('Order lines must be an array');
+        foreach ($lineRows as $item) {
+            if (!is_array($item)) throw new \InvalidArgumentException('Each order line patch must be an object');
+            $lineId = is_string($item['id'] ?? null) ? $item['id'] : '';
+            if ($lineId === '' || !isset($byId[$lineId])) throw new \InvalidArgumentException("Unknown order line: {$lineId}");
+            $qty = $item['qty'] ?? null;
+            if (!is_int($qty) || $qty < 0) throw new \InvalidArgumentException('Line quantity must be a non-negative integer');
+            $linePatch[$lineId] = $qty;
+        }
+        $shipping = array_key_exists('shipping_minor', $patch) ? $patch['shipping_minor'] : Arr::int($order, 'shipping_minor');
+        $discount = array_key_exists('discount_minor', $patch) ? $patch['discount_minor'] : Arr::int($order, 'discount_minor');
+        if (!is_int($shipping) || $shipping < 0) throw new \InvalidArgumentException('Shipping must be a non-negative integer in minor units');
+        if (!is_int($discount) || $discount < 0) throw new \InvalidArgumentException('Discount must be a non-negative integer in minor units');
+        $note = array_key_exists('admin_note', $patch) ? $patch['admin_note'] : Arr::nullableStr($order, 'admin_note');
+        if ($note !== null && !is_string($note)) throw new \InvalidArgumentException('Admin note must be a string');
+        if (is_string($note) && mb_strlen($note) > 2000) throw new \InvalidArgumentException('Admin note must be at most 2000 characters');
+        $subtotal = 0;
+        foreach ($lines as $line) {
+            $lineId = Arr::str($line, 'id');
+            $qty = $linePatch[$lineId] ?? Arr::int($line, 'qty');
+            $subtotal += $qty * Arr::int($line, 'unit_price_minor');
+        }
+        if ($discount > $subtotal) throw new \InvalidArgumentException('Discount cannot exceed the order subtotal');
+        $grand = $subtotal - $discount + $shipping + Arr::int($order, 'tax_minor');
+        $changes = [
+            'lines' => $linePatch,
+            'shipping_minor' => $shipping,
+            'discount_minor' => $discount,
+            'subtotal_minor' => $subtotal,
+            'grand_total_minor' => $grand,
+            'admin_note' => $note,
+            'reason' => $reason,
+        ];
+        Database::transaction(function () use ($id, $linePatch, $subtotal, $discount, $shipping, $grand, $note): void {
+            foreach ($linePatch as $lineId => $qty) {
+                if ($qty === 0) $this->orders->deleteLine($lineId);
+                else $this->orders->updateLineQty($lineId, $qty);
+            }
+            $this->orders->updateOrderRow($id, [
+                'subtotal_minor' => $subtotal,
+                'discount_minor' => $discount,
+                'shipping_minor' => $shipping,
+                'grand_total_minor' => $grand,
+                'admin_note' => $note,
+            ]);
+        });
+        Audit::log('order.edited', ['order_id' => $id, 'actor' => $actor, 'changes' => $changes]);
+        return $this->show($id) ?? throw new \RuntimeException('Order not found');
+    }
     /** @return array<string, mixed> */
     public function transition(string $id, string $to, string $actor, string $reason = '', string $idempotencyKey = ''): array
     {

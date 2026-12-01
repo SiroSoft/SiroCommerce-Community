@@ -196,6 +196,12 @@ final class StorefrontConfigTest extends TestCase
         $bad = $config;
         $bad['homepage']['sections'][0]['props']['banners'][0]['href'] = 'javascript:alert(1)';
         self::assertNull($validator->writeConfig($bad));
+
+        // L11: a banner_grid section whose props carry no banners/items is
+        // not a grid at all — validBannerGrid(null) must reject it.
+        $bad = $config;
+        $bad['homepage']['sections'][0]['props'] = ['title' => 'No banners here'];
+        self::assertNull($validator->writeConfig($bad));
     }
 
     public function testBatchOneLayoutsPassAndUnknownKeysFail(): void
@@ -266,10 +272,36 @@ final class StorefrontConfigTest extends TestCase
         $response = $controller->publicPresets(new Request('GET', '/api/storefront/theme-presets', [], [], []));
         self::assertSame(200, $response->statusCode());
         $data = $response->payload()['data'] ?? [];
-        self::assertCount(18, $data);
+        self::assertCount(20, $data);
         self::assertSame('beauty', $data[0]['key'] ?? null);
         self::assertArrayHasKey('tokens', $data[0]['theme'] ?? []);
         self::assertArrayHasKey('sections', $data[0]);
         self::assertSame('public, max-age=300', $response->headers()['Cache-Control'] ?? null);
+
+        // C2: the two Pro themes are previewable. Their navigation travels with
+        // the preset (C1) and every emitted product image exists on disk (H4),
+        // so the preview gallery can never 404 on a Pro theme.
+        $byKey = [];
+        foreach ($data as $preset) $byKey[(string) ($preset['key'] ?? '')] = $preset;
+        foreach (['atelier-noir', 'apothecary-calm'] as $key) {
+            self::assertArrayHasKey($key, $byKey);
+            self::assertSame($key, $byKey[$key]['theme']['key'] ?? null);
+            $nav = $byKey[$key]['navigation']['items'] ?? [];
+            self::assertCount(4, $nav);
+            foreach ($byKey[$key]['product_images'] as $image) {
+                self::assertFileExists(__DIR__ . '/../../../apps/storefront/public' . $image, $key . ' product image ' . $image);
+            }
+        }
+        // C1: the theme-package presets carry navigation; the vertical presets
+        // intentionally do not (preview keeps the store's published nav).
+        foreach (['fashion', 'pharmacy', 'fnb'] as $key) {
+            self::assertCount(4, $byKey[$key]['navigation']['items'] ?? []);
+        }
+        self::assertArrayNotHasKey('navigation', $byKey['beauty'] ?? []);
+        foreach ($data as $preset) {
+            foreach ($preset['product_images'] as $image) {
+                self::assertFileExists(__DIR__ . '/../../../apps/storefront/public' . $image, ($preset['key'] ?? '?') . ' product image ' . $image);
+            }
+        }
     }
 }

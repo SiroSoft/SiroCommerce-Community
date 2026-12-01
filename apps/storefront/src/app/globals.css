@@ -395,6 +395,10 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 
 .account-heading, .account-section-heading { align-items: baseline; display: flex; justify-content: space-between; }
 .account-heading { align-items: start; gap: 1rem; }
+/* C10: the account overview title keeps the h2 look after the duplicate h2
+   was removed (the page h1 "Account" is the heading now). The margin-bottom
+   matches the UA h2 block-end margin the base reset leaves in place. */
+.account-heading-title { font-family: var(--serif); font-size: clamp(1.85rem, 3.5vw, 3rem); font-weight: 400; letter-spacing: -.03em; line-height: var(--leading-snug); margin-bottom: .83em; text-wrap: balance; }
 .account-stats div { display: flex; flex-direction: column; gap: .25rem; }
 .account-stats strong, .loyalty-balance strong { font: 400 2.2rem var(--serif); }
 .account-stats span, .order-row small { color: var(--muted); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; }
@@ -429,6 +433,7 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .account-unavailable { color: var(--muted); font-size: .82rem; letter-spacing: .01em; }
 .order-list { list-style: none; margin: 0; padding: 0; }
 .order-list li + li { border-top: 1px solid var(--line); }
+.order-actions { display: flex; gap: 1rem; padding: 0 0 1rem; }
 .order-row { align-items: center; background: none; border: 0; display: flex; justify-content: space-between; padding: 1rem 0; text-align: left; width: 100%; }
 .order-row span:first-child { display: flex; flex-direction: column; gap: .25rem; }
 .order-row:hover strong { color: var(--accent); }
@@ -1102,6 +1107,7 @@ details.filters[open] .facet-groups { animation: filter-expand .28s ease both; }
 .site-header.header-centered .brand-lockup { justify-self: center; }
 .site-header.header-centered .header-actions { justify-content: center; justify-self: center; }
 .site-footer.footer-minimal { display: block; margin-top: 3rem; padding: 1.4rem 1.5rem; }
+.site-footer.footer-minimal .footer-links { gap: 1rem; grid-template-columns: 1fr; margin-top: 1rem; }
 .site-footer.footer-minimal .footer-bottom { border-top: 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; padding-top: 0; }
 .product-card.card-minimal .product-meta { padding: .55rem 0 .4rem; }
 .product-card.card-minimal .product-actions { border-top: 0; padding: .45rem 0 .2rem; }

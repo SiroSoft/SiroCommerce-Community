@@ -14,6 +14,7 @@ import { FaqAccordion } from "@/components/merchandising/FaqAccordion";
 import { siteUrl } from "@/lib/locale";
 import { requestLocale, requestScope } from "@/lib/request-locale";
 import { getConfiguredStorefrontConfig } from "@/services/storefront-config";
+import { getPreviewTheme } from "@/services/preview-theme";
 import type { HomepageSectionType } from "@/homepage/types";
 import { CategoryShortcuts, FlashOfferStrip, resolveCategoryHref, TrustBand, type HomeCategoryLink } from "@/homepage/sections";
 import { hasSectionContent } from "@/homepage/section-data";
@@ -22,10 +23,10 @@ import { resolveFeaturedRecommendations } from "@/services/recommendations";
 import { jsonLd } from "@/lib/structured-data";
 import { ExperimentSlot } from "@/components/ExperimentSlot";
 
-export async function generateMetadata(): Promise<Metadata> { const config = await getConfiguredStorefrontConfig(); const locale = await requestLocale(); const copy = (await import("@/lib/i18n")).getCopy(locale); return { title: copy.home.title, description: copy.home.description, alternates: { canonical: "/" }, openGraph: { title: copy.home.title, description: copy.home.description, url: siteUrl(), locale, type: "website" }, other: { "content-language": locale, "x-commerce-currency": config.scope?.currency ?? process.env.STOREFRONT_CURRENCY ?? "USD" } }; }
+export async function generateMetadata(): Promise<Metadata> { const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() }); const locale = await requestLocale(); const copy = (await import("@/lib/i18n")).getCopy(locale); return { title: copy.home.title, description: copy.home.description, alternates: { canonical: "/" }, openGraph: { title: copy.home.title, description: copy.home.description, url: siteUrl(), locale, type: "website" }, other: { "content-language": locale, "x-commerce-currency": config.scope?.currency ?? process.env.STOREFRONT_CURRENCY ?? "USD" } }; }
 
 export default async function Home() {
-  const config = await getConfiguredStorefrontConfig();
+  const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() });
   const locale = await requestLocale();
   const copy = (await import("@/lib/i18n")).getCopy(locale);
   const apiScope = await requestScope();
@@ -49,7 +50,7 @@ export default async function Home() {
     return [...bySlug.values()];
   })();
   const homepageRenderers: Record<HomepageSectionType, (props: Record<string, unknown>) => ReactNode> = {
-    campaign_hero: () => campaignProduct ? <div className="sf-media-campaign"><div className="sf-media-hero-shell"><CampaignHero product={campaignProduct} locale={locale} /></div><FlashOfferStrip products={products} locale={locale} /></div> : null,
+    campaign_hero: (props) => campaignProduct ? <div className="sf-media-campaign"><div className="sf-media-hero-shell"><CampaignHero product={campaignProduct} locale={locale} hero={props} /></div><FlashOfferStrip products={products} locale={locale} /></div> : null,
     collection_directory: () => <CollectionDirectory products={products} locale={locale} />,
     editorial_story: () => storyProduct ? <EditorialStory product={storyProduct} locale={locale} /> : null,
     product_collection: (props) => {

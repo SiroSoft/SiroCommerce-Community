@@ -53,6 +53,62 @@ final class CatalogAdminService
     }
     public function delete(string $id): bool { return $this->catalog->delete($id); }
 
+    /**
+     * Bulk edit (C3, Woo-style Bulk Edit): apply one patch to many products.
+     * Product-level fields reuse update(); price / compare-at / stock apply
+     * to each product's first variant, exactly like the single-product
+     * Skeleton update (including the price-drop alert on a strictly lower
+     * price). Per-item failures are collected, never aborting the batch.
+     *
+     * @param array<int, string> $ids
+     * @param array<string, mixed> $patch
+     * @return array{succeeded: array<int, string>, failed: array<int, array{id: string, message: string}>}
+     */
+    public function bulkUpdate(array $ids, array $patch): array
+    {
+        $priceMinor = $patch['price_minor'] ?? null;
+        if ($priceMinor !== null && !is_int($priceMinor)) throw new \InvalidArgumentException('Price must be an integer in minor units');
+        $compareMinor = $patch['compare_price_minor'] ?? null;
+        if ($compareMinor !== null && !is_int($compareMinor)) throw new \InvalidArgumentException('Compare-at price must be an integer in minor units');
+        $stock = $patch['stock'] ?? null;
+        if ($stock !== null && !is_int($stock)) throw new \InvalidArgumentException('Stock must be an integer');
+        if (is_int($priceMinor) && $priceMinor < 0) throw new \InvalidArgumentException('Price cannot be negative');
+        if (is_int($compareMinor) && $compareMinor < 0) throw new \InvalidArgumentException('Compare-at price cannot be negative');
+        if (is_int($priceMinor) && is_int($compareMinor) && $compareMinor < $priceMinor) throw new \InvalidArgumentException('Compare-at price must be greater than or equal to price');
+        if (is_int($stock) && $stock < 0) throw new \InvalidArgumentException('Stock cannot be negative');
+        $productPatch = array_intersect_key($patch, array_flip(['status', 'vendor_id', 'min_tier', 'is_preorder']));
+        $succeeded = [];
+        $failed = [];
+        foreach ($ids as $id) {
+            try {
+                if ($productPatch !== []) {
+                    $updated = $this->update((string) $id, $productPatch);
+                    if ($updated === null) throw new \RuntimeException('Product not found');
+                }
+                if ($priceMinor !== null || $compareMinor !== null || $stock !== null) {
+                    $variant = $this->catalog->firstVariant((string) $id);
+                    if ($variant === null) throw new \RuntimeException('Product has no variant to update');
+                    $variantId = Arr::requiredStr($variant, 'id');
+                    if ($priceMinor !== null || $compareMinor !== null) {
+                        $variantPatch = [];
+                        if ($priceMinor !== null) $variantPatch['price_minor'] = $priceMinor;
+                        if ($compareMinor !== null) $variantPatch['compare_price_minor'] = $compareMinor;
+                        $oldPrice = Arr::int($variant, 'price_minor');
+                        $this->catalog->updateVariant($variantId, $variantPatch);
+                        if ($priceMinor !== null && $priceMinor < $oldPrice) {
+                            try { (new \App\Modules\Inventory\Application\StockAlertService())->checkPriceDrop($variantId, $priceMinor); } catch (\Throwable) { }
+                        }
+                    }
+                    if ($stock !== null) $this->inventory->setOnHand($variantId, $stock, 'admin-console');
+                }
+                $succeeded[] = (string) $id;
+            } catch (\Throwable $e) {
+                $failed[] = ['id' => (string) $id, 'message' => $e->getMessage()];
+            }
+        }
+        return ['succeeded' => $succeeded, 'failed' => $failed];
+    }
+
     private function normalizeVendorId(mixed $value): ?string
     {
         if ($value === null) return null;

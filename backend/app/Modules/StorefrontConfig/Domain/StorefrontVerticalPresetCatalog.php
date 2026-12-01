@@ -19,6 +19,7 @@ final class StorefrontVerticalPresetCatalog
      *   preview: string,
      *   theme: array{key: string, extends: string, version: string, schema_version: int, tokens: array<string, mixed>},
      *   brand: array{name: string, wordmark: string, logo_url: string, favicon_url: null},
+     *   navigation?: array{menu_key: string, items: list<array{label: string, href: string}>},
      *   header: array<string, mixed>,
      *   footer: array<string, mixed>,
      *   purchase: array{quote_mode: string},
@@ -87,6 +88,12 @@ final class StorefrontVerticalPresetCatalog
                     ['radius' => 'soft', 'card' => 'bordered'],
                 ),
                 'brand' => ['name' => 'Care Pharmacy', 'wordmark' => 'care/pharmacy', 'logo_url' => '/brand/care-pharmacy.svg', 'favicon_url' => null],
+                'navigation' => ['menu_key' => 'primary', 'items' => [
+                    ['label' => 'Medicines', 'href' => '/category/medicines'],
+                    ['label' => 'Health', 'href' => '/category/health'],
+                    ['label' => 'Advice', 'href' => '/pharmacist-advice'],
+                    ['label' => 'Refills', 'href' => '/refills'],
+                ]],
                 'header' => ['announcement' => true, 'layout' => 'minimal', 'sticky' => true],
                 'footer' => ['layout' => 'standard', 'show_help' => true, 'show_policies' => true, 'columns' => [
                     ['title' => 'Health services', 'links' => [['label' => 'Pharmacist advice', 'href' => '/pharmacist-advice'], ['label' => 'Refill reminders', 'href' => '/refills'], ['label' => 'Health guides', 'href' => '/health-guides']]],
@@ -130,6 +137,12 @@ final class StorefrontVerticalPresetCatalog
                     ['radius' => 'sharp', 'card' => 'flat'],
                 ),
                 'brand' => ['name' => 'Atelier Edit', 'wordmark' => 'atelier/edit', 'logo_url' => '/brand/atelier-edit.svg', 'favicon_url' => null],
+                'navigation' => ['menu_key' => 'primary', 'items' => [
+                    ['label' => 'New in', 'href' => '/search?tag=new'],
+                    ['label' => 'Clothing', 'href' => '/category/clothing'],
+                    ['label' => 'Accessories', 'href' => '/category/accessories'],
+                    ['label' => 'Collections', 'href' => '/collections'],
+                ]],
                 'header' => ['announcement' => true, 'layout' => 'centered', 'sticky' => true],
                 'footer' => ['layout' => 'mega', 'show_help' => true, 'show_policies' => true, 'columns' => [
                     ['title' => 'Shop', 'links' => [['label' => 'New in', 'href' => '/search?tag=new'], ['label' => 'Clothing', 'href' => '/category/clothing'], ['label' => 'Accessories', 'href' => '/category/accessories']]],
@@ -171,6 +184,12 @@ final class StorefrontVerticalPresetCatalog
                     ['radius' => 'round', 'card' => 'elevated'],
                 ),
                 'brand' => ['name' => 'Daily Table', 'wordmark' => 'daily/table', 'logo_url' => '/brand/daily-table.svg', 'favicon_url' => null],
+                'navigation' => ['menu_key' => 'primary', 'items' => [
+                    ['label' => 'Coffee', 'href' => '/category/coffee'],
+                    ['label' => 'Pantry', 'href' => '/category/pantry'],
+                    ['label' => 'Gifts', 'href' => '/category/gifts'],
+                    ['label' => 'Subscriptions', 'href' => '/collections/coffee-subscription'],
+                ]],
                 'header' => ['announcement' => true, 'layout' => 'standard', 'sticky' => false],
                 'footer' => ['layout' => 'minimal', 'show_help' => true, 'show_policies' => true, 'columns' => [
                     ['title' => 'Menu', 'links' => [['label' => 'Coffee', 'href' => '/category/coffee'], ['label' => 'Pantry', 'href' => '/category/pantry'], ['label' => 'Gifts', 'href' => '/category/gifts']]],
@@ -826,6 +845,109 @@ final class StorefrontVerticalPresetCatalog
                     ['id' => 'auto-proof', 'type' => 'service_proof', 'enabled' => true, 'order' => 90, 'props' => []],
                 ],
             ],
+            // Pro themes (C2): previewable like the free theme packages, but
+            // publishing stays license-gated — ThemeLicenseGate::assertEntitled
+            // runs at publish/import/install, never at preview. Their banner
+            // images are dedicated /media/storefront files (not the fashion /
+            // pharmacy files) so the Pro previews do not recycle free imagery.
+            'atelier-noir' => [
+                'name' => 'Atelier Noir',
+                'description' => 'Premium fashion editorial theme: monochrome lookbook, couture-scale typography, season-led collections and a refined size and returns service layer.',
+                'preview' => '/media/storefront/previews/atelier-noir.svg',
+                'theme' => self::theme(
+                    'atelier-noir',
+                    ['ink' => '#0B0B0C', 'muted' => '#6E6A65', 'paper' => '#F4F1EC', 'surface' => '#FFFFFF', 'accent' => '#B8894A', 'accent_dark' => '#8C6532', 'success' => '#2F5D46', 'danger' => '#9B3A34'],
+                    ['display' => 'editorial', 'density' => 'spacious', 'display_stack' => '"Bodoni 72", "Didot", "Times New Roman", serif', 'base_size' => 17],
+                    ['radius' => 'sharp', 'card' => 'flat'],
+                ),
+                'brand' => ['name' => 'Atelier Noir', 'wordmark' => 'atelier/noir', 'logo_url' => '/brand/atelier-noir.svg', 'favicon_url' => null],
+                'navigation' => ['menu_key' => 'primary', 'items' => [
+                    ['label' => 'New in', 'href' => '/search?tag=new'],
+                    ['label' => 'Ready to wear', 'href' => '/category/ready-to-wear'],
+                    ['label' => 'Atelier', 'href' => '/category/atelier'],
+                    ['label' => 'Editorial', 'href' => '/collections'],
+                ]],
+                'header' => ['announcement' => true, 'layout' => 'split', 'sticky' => false],
+                'footer' => ['layout' => 'minimal', 'show_help' => true, 'show_policies' => true, 'columns' => [
+                    ['title' => 'Shop', 'links' => [['label' => 'New in', 'href' => '/search?tag=new'], ['label' => 'Ready to wear', 'href' => '/category/ready-to-wear'], ['label' => 'Atelier', 'href' => '/category/atelier']]],
+                    ['title' => 'Client care', 'links' => [['label' => 'Size guide', 'href' => '/size-guide'], ['label' => 'Shipping', 'href' => '/shipping'], ['label' => 'Returns', 'href' => '/returns']]],
+                    ['title' => 'House', 'links' => [['label' => 'Our story', 'href' => '/about'], ['label' => 'Contact', 'href' => '/contact']]],
+                ]],
+                'policies' => ['shipping_url' => '/shipping', 'returns_url' => '/returns', 'support_url' => '/contact'],
+                'purchase' => ['quote_mode' => 'auto'],
+                'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
+                'preferred_sections' => ['campaign_hero', 'collection_directory', 'editorial_story', 'product_collection', 'banner_grid', 'usp_strip', 'faq'],
+                'sections' => [
+                    ['id' => 'atelier-noir-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'The noir collection', 'eyebrow' => 'Atelier Noir', 'cta' => ['label' => 'Explore the collection', 'href' => '/search?tag=new']]],
+                    ['id' => 'atelier-noir-collections', 'type' => 'collection_directory', 'enabled' => true, 'order' => 20, 'props' => ['title' => 'Curated collections']],
+                    ['id' => 'atelier-noir-story', 'type' => 'editorial_story', 'enabled' => true, 'order' => 30, 'props' => ['title' => 'Notes from the atelier', 'eyebrow' => 'Craft journal']],
+                    ['id' => 'atelier-noir-new', 'type' => 'product_collection', 'enabled' => true, 'order' => 40, 'props' => ['source' => 'tag:new', 'title' => 'Just arrived', 'eyebrow' => 'New in', 'limit' => 8, 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
+                    ['id' => 'atelier-noir-edits', 'type' => 'banner_grid', 'enabled' => true, 'order' => 50, 'props' => ['banners' => [
+                        ['title' => 'Tailoring, reimagined', 'subtitle' => 'Sculpted shoulders and quiet luxury for the season.', 'href' => '/category/tailoring', 'image' => '/media/storefront/atelier-noir-tailoring.jpg', 'cta' => ['label' => 'View tailoring', 'href' => '/category/tailoring']],
+                        ['title' => 'Evening noir', 'subtitle' => 'After-dark silhouettes in deep tone-on-tone colour.', 'href' => '/category/evening', 'image' => '/media/storefront/atelier-noir-evening.jpg', 'cta' => ['label' => 'Shop evening', 'href' => '/category/evening']],
+                    ]]],
+                    ['id' => 'atelier-noir-service', 'type' => 'usp_strip', 'enabled' => true, 'order' => 60, 'props' => ['items' => [
+                        ['icon' => 'ruler', 'title' => 'Atelier size guidance', 'copy' => 'Detailed measurements and fit notes on every piece.'],
+                        ['icon' => 'truck', 'title' => 'Tracked delivery', 'copy' => 'Orders are tracked from dispatch to doorstep.'],
+                        ['icon' => 'refresh', 'title' => '30-day returns', 'copy' => 'Return eligible unworn pieces within 30 days.'],
+                    ]]],
+                    ['id' => 'atelier-noir-faq', 'type' => 'faq', 'enabled' => true, 'order' => 70, 'props' => ['items' => [
+                        ['question' => 'How do I choose my size?', 'answer' => 'Each product page includes an atelier size guide with measurements and fit notes.'],
+                        ['question' => 'Can I exchange a piece?', 'answer' => 'Eligible unworn pieces can be exchanged within 30 days of delivery.'],
+                        ['question' => 'When are new pieces released?', 'answer' => 'New arrivals are released regularly. Check the new in collection for the latest drop.'],
+                    ]]],
+                ],
+            ],
+            'apothecary-calm' => [
+                'name' => 'Apothecary Calm',
+                'description' => 'Premium pharmacy theme: calm apothecary palette, pharmacist-led trust proof, health-need categories, refill guidance and clear clinical FAQ.',
+                'preview' => '/media/storefront/previews/apothecary-calm.svg',
+                'theme' => self::theme(
+                    'apothecary-calm',
+                    ['ink' => '#1B2A2A', 'muted' => '#566B68', 'paper' => '#EEF3F0', 'surface' => '#FFFFFF', 'accent' => '#557A63', 'accent_dark' => '#3C5B47', 'success' => '#2E7D4F', 'danger' => '#A94442'],
+                    ['display' => 'clean', 'density' => 'comfortable', 'display_stack' => '"Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif', 'base_size' => 16],
+                    ['radius' => 'soft', 'card' => 'bordered'],
+                ),
+                'brand' => ['name' => 'Apothecary Calm', 'wordmark' => 'apothecary/calm', 'logo_url' => '/brand/apothecary-calm.svg', 'favicon_url' => null],
+                'navigation' => ['menu_key' => 'primary', 'items' => [
+                    ['label' => 'Medicines', 'href' => '/category/medicines'],
+                    ['label' => 'Health', 'href' => '/category/health'],
+                    ['label' => 'Pharmacist advice', 'href' => '/pharmacist-advice'],
+                    ['label' => 'Refills', 'href' => '/refills'],
+                ]],
+                'header' => ['announcement' => true, 'layout' => 'standard', 'sticky' => false],
+                'footer' => ['layout' => 'mega', 'show_help' => true, 'show_policies' => true, 'columns' => [
+                    ['title' => 'Health services', 'links' => [['label' => 'Pharmacist advice', 'href' => '/pharmacist-advice'], ['label' => 'Refill reminders', 'href' => '/refills'], ['label' => 'Health guides', 'href' => '/health-guides']]],
+                    ['title' => 'Orders', 'links' => [['label' => 'Delivery information', 'href' => '/shipping'], ['label' => 'Returns', 'href' => '/returns'], ['label' => 'Contact', 'href' => '/contact']]],
+                ]],
+                'policies' => ['shipping_url' => '/shipping', 'returns_url' => '/returns', 'support_url' => '/contact'],
+                'purchase' => ['quote_mode' => 'auto'],
+                'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
+                'preferred_sections' => ['campaign_hero', 'usp_strip', 'category_links', 'banner_grid', 'product_collection', 'editorial_story', 'faq', 'service_proof'],
+                'sections' => [
+                    ['id' => 'apothecary-calm-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Calm care, clearly explained', 'eyebrow' => 'Apothecary Calm', 'cta' => ['label' => 'Shop health essentials', 'href' => '/category/health']]],
+                    ['id' => 'apothecary-calm-trust', 'type' => 'usp_strip', 'enabled' => true, 'order' => 20, 'props' => ['items' => [
+                        ['icon' => 'shield', 'title' => 'Registered pharmacists', 'copy' => 'Questions answered by registered pharmacy staff.'],
+                        ['icon' => 'check', 'title' => 'Genuine products', 'copy' => 'Sourced through authorised supply channels.'],
+                        ['icon' => 'truck', 'title' => 'Discreet delivery', 'copy' => 'Plain packaging and tracked delivery on every order.'],
+                        ['icon' => 'calendar', 'title' => 'Refill reminders', 'copy' => 'Optional reminders for repeat prescriptions.'],
+                    ]]],
+                    ['id' => 'apothecary-calm-categories', 'type' => 'category_links', 'enabled' => true, 'order' => 30, 'props' => ['title' => 'Shop by health need']],
+                    ['id' => 'apothecary-calm-guides', 'type' => 'banner_grid', 'enabled' => true, 'order' => 40, 'props' => ['banners' => [
+                        ['title' => 'Everyday wellbeing', 'subtitle' => 'Pharmacist-selected essentials for daily health.', 'href' => '/category/health', 'image' => '/media/storefront/apothecary-calm-wellbeing.jpg', 'cta' => ['label' => 'Shop wellbeing', 'href' => '/category/health']],
+                        ['title' => 'Refill with confidence', 'subtitle' => 'Repeat prescriptions and reminders in one place.', 'href' => '/refills', 'image' => '/media/storefront/apothecary-calm-refill.jpg', 'cta' => ['label' => 'Manage refills', 'href' => '/refills']],
+                    ]]],
+                    ['id' => 'apothecary-calm-essentials', 'type' => 'product_collection', 'enabled' => true, 'order' => 50, 'props' => ['source' => 'best_selling', 'title' => 'Everyday essentials', 'eyebrow' => 'Always useful', 'limit' => 8, 'cta' => ['label' => 'See all essentials', 'href' => '/search?sort=best_selling']]],
+                    ['id' => 'apothecary-calm-advice', 'type' => 'editorial_story', 'enabled' => true, 'order' => 60, 'props' => ['title' => 'Health notes from our pharmacists', 'eyebrow' => 'Advice']],
+                    ['id' => 'apothecary-calm-faq', 'type' => 'faq', 'enabled' => true, 'order' => 70, 'props' => ['items' => [
+                        ['question' => 'Can I ask a pharmacist a question?', 'answer' => 'Yes. Use the pharmacist advice page and a registered pharmacist will respond during service hours.'],
+                        ['question' => 'Are prescription items available online?', 'answer' => 'Prescription items are shown only where local rules allow. Availability is confirmed before dispatch.'],
+                        ['question' => 'How are sensitive items packaged?', 'answer' => 'Orders ship in plain packaging with no product names on the outside.'],
+                        ['question' => 'What if I need a refill?', 'answer' => 'Enable refill reminders from your account and we will notify you before you run out.'],
+                    ]]],
+                    ['id' => 'apothecary-calm-proof', 'type' => 'service_proof', 'enabled' => true, 'order' => 80, 'props' => []],
+                ],
+            ],
         ];
 
         foreach (self::archetypes() as $key => $archetype) {
@@ -868,6 +990,8 @@ final class StorefrontVerticalPresetCatalog
             'grocery' => 'lifestyle',
             'sports' => 'lifestyle',
             'footwear' => 'lifestyle',
+            'atelier-noir' => 'luxury',
+            'apothecary-calm' => 'clinical',
         ];
     }
 
@@ -885,13 +1009,16 @@ final class StorefrontVerticalPresetCatalog
             'technical' => ['campaign_hero' => 10, 'trust_strip' => 20, 'category_links' => 30, 'product_collection' => 40, 'banner_grid' => 50, 'usp_strip' => 60, 'editorial_story' => 70, 'faq' => 80, 'service_proof' => 90],
             'lifestyle' => ['campaign_hero' => 10, 'category_links' => 20, 'banner_grid' => 30, 'product_collection' => 40, 'editorial_story' => 50, 'usp_strip' => 60, 'trust_strip' => 55, 'faq' => 70, 'service_proof' => 80],
         ];
-        // Presets that ship a theme package (fashion/pharmacy/fnb) order their
-        // sections exactly like the package: the package is the single source
-        // of truth, so the archetype recipe must not reshuffle them.
+        // Presets that ship a theme package (fashion/pharmacy/fnb/atelier-noir/
+        // apothecary-calm) order their sections exactly like the package: the
+        // package is the single source of truth, so the archetype recipe must
+        // not reshuffle them.
         $packageRecipes = [
             'fashion' => ['campaign_hero' => 10, 'banner_grid' => 20, 'collection_directory' => 30, 'product_collection' => 40, 'usp_strip' => 50, 'editorial_story' => 60, 'category_links' => 65, 'trust_strip' => 55, 'faq' => 70, 'service_proof' => 80],
             'pharmacy' => ['campaign_hero' => 10, 'trust_strip' => 15, 'usp_strip' => 20, 'category_links' => 30, 'product_collection' => 40, 'editorial_story' => 50, 'faq' => 60, 'service_proof' => 70, 'banner_grid' => 80],
             'fnb' => ['campaign_hero' => 10, 'banner_grid' => 20, 'category_links' => 30, 'product_collection' => 40, 'usp_strip' => 50, 'editorial_story' => 60, 'faq' => 70, 'service_proof' => 80, 'trust_strip' => 55],
+            'atelier-noir' => ['campaign_hero' => 10, 'collection_directory' => 20, 'editorial_story' => 30, 'product_collection' => 40, 'banner_grid' => 50, 'usp_strip' => 60, 'faq' => 70, 'service_proof' => 80],
+            'apothecary-calm' => ['campaign_hero' => 10, 'usp_strip' => 20, 'category_links' => 30, 'banner_grid' => 40, 'product_collection' => 50, 'editorial_story' => 60, 'faq' => 70, 'service_proof' => 80],
         ];
         $priorities = ($presetKey !== null && isset($packageRecipes[$presetKey]))
             ? $packageRecipes[$presetKey]

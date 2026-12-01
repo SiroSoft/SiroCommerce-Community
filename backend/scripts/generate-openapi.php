@@ -47,6 +47,13 @@ $requestDefinitions = [
     'put:/api/admin/member-deals/{id}' => ['required' => [], 'properties' => ['name' => ['type' => 'string'], 'min_tier' => ['type' => 'string'], 'percent_off' => ['type' => 'integer'], 'starts_at' => ['type' => 'string'], 'ends_at' => ['type' => 'string'], 'state' => ['type' => 'string']]],
     'post:/api/orders/recover' => ['required' => ['order_number', 'email'], 'properties' => ['order_number' => ['type' => 'string', 'maxLength' => 32], 'email' => ['type' => 'string', 'format' => 'email']]],
     'post:/api/v2/checkout/quote' => ['required' => ['cart_id'], 'properties' => ['cart_id' => ['type' => 'string'], 'coupon' => ['type' => 'string']]],
+    'post:/api/account/impersonate/exchange' => ['required' => ['token'], 'properties' => ['token' => ['type' => 'string']]],
+    'post:/api/admin/customer-groups' => ['required' => ['code', 'name'], 'properties' => ['code' => ['type' => 'string', 'maxLength' => 64], 'name' => ['type' => 'string', 'maxLength' => 128], 'state' => ['type' => 'string', 'enum' => ['active', 'archived']]]],
+    'put:/api/admin/customer-groups/{id}' => ['required' => [], 'properties' => ['name' => ['type' => 'string', 'maxLength' => 128], 'state' => ['type' => 'string', 'enum' => ['active', 'archived']]]],
+    'post:/api/admin/customers/{id}/group' => ['required' => [], 'properties' => ['group_id' => ['type' => 'string', 'nullable' => true]]],
+    'post:/api/admin/products/bulk' => ['required' => ['ids', 'patch'], 'properties' => ['ids' => ['type' => 'array', 'items' => ['type' => 'string']], 'patch' => ['type' => 'object']]],
+    'post:/api/v2/admin/saved-filters' => ['required' => ['name', 'resource', 'filters'], 'properties' => ['name' => ['type' => 'string', 'maxLength' => 128], 'resource' => ['type' => 'string', 'maxLength' => 64], 'filters' => ['type' => 'object'], 'columns' => ['type' => 'array', 'items' => ['type' => 'string']]]],
+    'put:/api/admin/orders/{id}' => ['required' => [], 'properties' => ['lines' => ['type' => 'array', 'items' => ['type' => 'object']], 'shipping_minor' => ['type' => 'integer', 'minimum' => 0], 'discount_minor' => ['type' => 'integer', 'minimum' => 0], 'admin_note' => ['type' => 'string', 'maxLength' => 2000, 'nullable' => true], 'reason' => ['type' => 'string']]],
     'post:/api/v2/b2b/companies/{id}/purchase-orders' => ['required' => ['po_number', 'total_minor'], 'properties' => ['po_number' => ['type' => 'string'], 'currency' => ['type' => 'string'], 'total_minor' => ['type' => 'integer', 'minimum' => 0], 'contract_id' => ['type' => 'string']]],
     'post:/api/v2/b2b/purchase-orders/{id}/{action}' => ['required' => [], 'properties' => ['reason' => ['type' => 'string']]],
     'post:/api/storefront/shipping-estimate' => [
@@ -302,6 +309,9 @@ $bodylessWritePaths = [
      '/api/admin/ops-alerts/{kind}/ack',
      '/api/v2/admin/ai/copilot/queue/{id}/approve', '/api/v2/admin/ai/copilot/queue/{id}/reject',
      '/api/admin/launch/seed-demo',
+     '/api/account/orders/{id}/cancel', '/api/admin/channels/{id}/default',
+     '/api/admin/customer-groups/{id}/archive', '/api/admin/customers/{id}/impersonate',
+     '/api/admin/stores/{store}/default',
  ];
 $commerceScopePaths = [
      '/api/admin/storefront/config', '/api/admin/storefront/config/preview', '/api/admin/storefront/config/publish', '/api/admin/storefront/config/restore/{revision}', '/api/admin/storefront/config/revisions', '/api/admin/storefront/config/revisions/diff', '/api/admin/storefront/themes', '/api/admin/storefront/vertical-presets', '/api/admin/storefront/config/apply-preset',
@@ -540,7 +550,10 @@ foreach ($matches as $match) {
         $operation['x-scope'] = 'store_id/channel_id; records are isolated by explicit scope';
     }
     if ($path === '/api/v2/admin/dashboard/bi' && $method === 'get') {
-        $operation['parameters'][] = ['name' => 'range', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['7d', '30d', '90d'], 'default' => '30d']];
+        $operation['parameters'][] = ['name' => 'range', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['today', 'week', 'month', 'year', '7d', '30d', '90d', 'custom'], 'default' => '30d']];
+        $operation['parameters'][] = ['name' => 'compare', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['previous_period', 'previous_year'], 'default' => 'previous_period']];
+        $operation['parameters'][] = ['name' => 'from', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'format' => 'date']];
+        $operation['parameters'][] = ['name' => 'to', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'format' => 'date']];
         $operation['x-cache'] = 'shared read cache for 60s keyed by range and commerce scope; aggregate failures degrade to zeros instead of 500';
     }
     if ($path === '/api/admin/products/import' && $method === 'post') {
@@ -730,6 +743,42 @@ foreach ($extensionRoutesFiles as $extensionRoutesFile) {
     $extensionEvidence = substr($extensionRoutesFile, strlen($base) + 1);
     $extensionSource = (string) file_get_contents($extensionRoutesFile);
     preg_match_all("~\\[\\s*'(GET|POST|PUT|PATCH|DELETE)',\\s*'([^']+)',\\s*\\[\\s*([A-Za-z0-9_]+)::class\\s*,\\s*'([A-Za-z0-9_]+)'\\s*\\]\\s*,\\s*\\[([^\\]]*)\\]\\s*\\]~", $extensionSource, $extensionMatches, PREG_SET_ORDER);
+    // L10: fail loudly on malformed rows instead of silently skipping them.
+    // A row is malformed when it starts like a route row (a bracketed HTTP
+    // method literal, either quote style) but does not match the strict row
+    // regex above — e.g. a missing middleware array, a typo in the controller
+    // reference, or a double-quoted path. Any such row aborts the run with
+    // the offending row listed, before any spec file is written.
+    $malformedRows = [];
+    if (preg_match_all("~\\[\\s*['\"](GET|POST|PUT|PATCH|DELETE)['\"]~", $extensionSource, $rowStarts, PREG_OFFSET_CAPTURE) !== false) {
+        preg_match_all("~\\[\\s*'(GET|POST|PUT|PATCH|DELETE)',\\s*'([^']+)',\\s*\\[\\s*([A-Za-z0-9_]+)::class\\s*,\\s*'([A-Za-z0-9_]+)'\\s*\\]\\s*,\\s*\\[([^\\]]*)\\]\\s*\\]~", $extensionSource, $rowSpans, PREG_OFFSET_CAPTURE);
+        $spans = [];
+        foreach ($rowSpans[0] as $span) {
+            $spans[] = [$span[1], $span[1] + strlen($span[0])];
+        }
+        $sourceLines = explode("\n", $extensionSource);
+        foreach ($rowStarts[0] as $start) {
+            $offset = $start[1];
+            $covered = false;
+            foreach ($spans as [$spanStart, $spanEnd]) {
+                if ($offset >= $spanStart && $offset < $spanEnd) {
+                    $covered = true;
+                    break;
+                }
+            }
+            if (!$covered) {
+                $lineNo = substr_count(substr($extensionSource, 0, $offset), "\n") + 1;
+                $malformedRows[] = $extensionRoutesFile . ':' . $lineNo . ': ' . trim($sourceLines[$lineNo - 1] ?? '');
+            }
+        }
+    }
+    if ($malformedRows !== []) {
+        fwrite(STDERR, "openapi: malformed route row(s) in {$extensionRoutesFile} — fix the row(s) below, the generator does not skip rows:\n");
+        foreach ($malformedRows as $row) {
+            fwrite(STDERR, '  ' . $row . "\n");
+        }
+        exit(1);
+    }
     if ($extensionMatches === []) {
         fwrite(STDERR, "openapi: no routes parsed from {$extensionRoutesFile}\n");
         continue;
@@ -943,6 +992,10 @@ $document = [
                   'gross_minor' => ['type' => 'integer'], 'orders' => ['type' => 'integer', 'minimum' => 0],
                   'aov_minor' => ['type' => 'integer'], 'refunds_minor' => ['type' => 'integer'],
                   'by_day' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiSalesDay']],
+                  'previous_gross_minor' => ['type' => 'integer'], 'previous_orders' => ['type' => 'integer', 'minimum' => 0],
+                  'previous_aov_minor' => ['type' => 'integer'],
+                  'gross_change_pct' => ['type' => 'number', 'nullable' => true], 'orders_change_pct' => ['type' => 'number', 'nullable' => true],
+                  'aov_change_pct' => ['type' => 'number', 'nullable' => true],
               ]],
               'DashboardBiSales' => ['oneOf' => [['$ref' => '#/components/schemas/DashboardBiSalesBlock'], ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiSalesBlock']]]],
               'DashboardBiFunnel' => ['type' => 'object', 'required' => ['sessions', 'product_views', 'add_to_cart', 'checkout_started', 'orders'], 'properties' => [
@@ -956,18 +1009,31 @@ $document = [
               ]],
               'DashboardBiLowStock' => ['type' => 'object', 'required' => ['variant_id', 'name', 'sku', 'available'], 'properties' => [
                   'variant_id' => ['type' => 'string'], 'name' => ['type' => 'string'], 'sku' => ['type' => 'string'], 'available' => ['type' => 'integer'],
+                  'threshold' => ['type' => 'integer', 'minimum' => 0],
               ]],
               'DashboardBiOps' => ['type' => 'object', 'required' => ['failed_payments', 'pending_refunds', 'queue_dead_letters', 'open_ops_alerts'], 'properties' => [
                   'failed_payments' => ['type' => 'integer', 'minimum' => 0], 'pending_refunds' => ['type' => 'integer', 'minimum' => 0],
                   'queue_dead_letters' => ['type' => 'integer', 'minimum' => 0], 'open_ops_alerts' => ['type' => 'integer', 'minimum' => 0],
               ]],
+              'DashboardBiTodayOrder' => ['type' => 'object', 'required' => ['id', 'number', 'state', 'currency', 'total_minor', 'created_at'], 'properties' => [
+                  'id' => ['type' => 'string'], 'number' => ['type' => 'string'], 'state' => ['type' => 'string'],
+                  'currency' => ['type' => 'string'], 'total_minor' => ['type' => 'integer'], 'created_at' => ['type' => 'string'],
+              ]],
+              'DashboardBiTopCustomer' => ['type' => 'object', 'required' => ['customer_id', 'customer_ref', 'name', 'orders', 'revenue_minor'], 'properties' => [
+                  'customer_id' => ['type' => 'string'], 'customer_ref' => ['type' => 'string'], 'name' => ['type' => 'string'],
+                  'orders' => ['type' => 'integer', 'minimum' => 0], 'revenue_minor' => ['type' => 'integer'],
+              ]],
               'DashboardBi' => ['type' => 'object', 'required' => ['range', 'window', 'sales', 'funnel', 'top_products', 'low_stock', 'ops', 'generated_at'], 'properties' => [
-                  'range' => ['type' => 'string', 'enum' => ['7d', '30d', '90d']],
+                  'range' => ['type' => 'string', 'enum' => ['today', 'week', 'month', 'year', '7d', '30d', '90d', 'custom']],
+                  'compare' => ['type' => 'string', 'enum' => ['previous_period', 'previous_year']],
                   'window' => ['type' => 'object', 'properties' => ['from' => ['type' => 'string'], 'to' => ['type' => 'string']]],
+                  'previous_window' => ['type' => 'object', 'properties' => ['from' => ['type' => 'string'], 'to' => ['type' => 'string']]],
                   'sales' => ['$ref' => '#/components/schemas/DashboardBiSales'],
                   'sales_by_currency' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiSalesBlock']],
                   'funnel' => ['$ref' => '#/components/schemas/DashboardBiFunnel'],
                   'top_products' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiTopProduct']],
+                  'top_customers' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiTopCustomer']],
+                  'today_orders' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiTodayOrder']],
                   'low_stock' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/DashboardBiLowStock']],
                   'ops' => ['$ref' => '#/components/schemas/DashboardBiOps'],
                   'generated_at' => ['type' => 'string', 'format' => 'date-time'],

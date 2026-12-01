@@ -13,9 +13,14 @@ function StandardHeader(parts: ChromeParts) {
 }
 
 function MinimalHeader(parts: ChromeParts) {
-  const { text, activeLocale, currency, pathname, brandName, wordmark, logoUrl, cartCount, bagLabel, menuOpen, menuButtonRef, onToggleMenu } = parts;
+  const { text, activeLocale, currency, pathname, navigation, brandName, wordmark, logoUrl, cartCount, bagLabel, menuOpen, menuButtonRef, firstMenuLinkRef, onNavigate, onToggleMenu } = parts;
+  // H2: minimal used to drop the navigation entirely, so a theme on the
+  // minimal header (e.g. pharmacy) silently lost its nav items. The header
+  // stays minimal — no announcement bar, tighter padding (see
+  // .site-header.header-minimal in globals.css) — but the nav renders.
   return <div className="header-inner">
     <BrandLockup text={text} brandName={brandName} wordmark={wordmark} logoUrl={logoUrl} />
+    <PrimaryNav text={text} navigation={navigation} pathname={pathname} menuOpen={menuOpen} firstMenuLinkRef={firstMenuLinkRef} onNavigate={onNavigate} mega={parts.mega} />
     <HeaderActions text={text} locale={activeLocale} currency={currency} pathname={pathname} cartCount={cartCount} bagLabel={bagLabel} menuOpen={menuOpen} menuButtonRef={menuButtonRef} onToggleMenu={onToggleMenu} />
   </div>;
 }

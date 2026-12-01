@@ -17,6 +17,7 @@ export type PublicThemePreset = {
   layout_archetype?: string;
   theme: Record<string, unknown>;
   brand: Record<string, unknown>;
+  navigation?: { menuKey?: string; menu_key?: string; items?: Array<{ label: string; href: string }> };
   header: Record<string, unknown>;
   footer: Record<string, unknown>;
   purchase: Record<string, unknown>;
@@ -116,6 +117,11 @@ export async function getConfiguredStorefrontConfig(options: { fetch?: typeof fe
     theme: preset.theme,
     vertical: { key: preset.key },
     brand: preset.brand,
+    // C1: the preview merge must override navigation too — theme-package
+    // presets carry their own nav (fashion/pharmacy/fnb/atelier-noir/
+    // apothecary-calm). Vertical presets carry none, so the store's
+    // published navigation stays in that case.
+    ...(preset.navigation ? { navigation: preset.navigation } : {}),
     header: preset.header,
     footer: preset.footer,
     homepage: { sections: preset.sections },

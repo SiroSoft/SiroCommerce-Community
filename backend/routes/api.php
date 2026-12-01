@@ -49,6 +49,7 @@ use App\Controllers\UploadController;
 use App\Controllers\CatalogTaxonomyController;
 use App\Controllers\AdminStoreChannelController;
 use App\Controllers\AdminCatalogController;
+use App\Controllers\AdminCustomerGroupController;
 use App\Controllers\B2BController;
 use App\Controllers\HealthController;
 use App\Controllers\MetricsController;
@@ -90,6 +91,7 @@ use App\Controllers\AdminSubscriptionPlanController;
 use App\Controllers\StorefrontController;
 use App\Controllers\StorefrontConfigController;
 use App\Controllers\AdminWorkbenchController;
+use App\Controllers\AdminSavedFilterController;
 use App\Controllers\ProductLifecycleController;
 use App\Controllers\FeatureFlagController;
 use App\Controllers\LaunchController;
@@ -170,6 +172,11 @@ $app->router->post('/api/v2/admin/exports/{id}/retry', [BiExportController::clas
     $app->router->post('/api/v2/admin/workbench/approvals', [AdminWorkbenchController::class, 'requestApproval'])->middleware($workbenchWrite);
     $app->router->post('/api/v2/admin/workbench/approvals/{id}/decision', [AdminWorkbenchController::class, 'decideApproval'])->middleware($workbenchWrite);
     $app->router->post('/api/v2/admin/workbench/bulk-orders', [AdminWorkbenchController::class, 'bulkOrders'])->middleware($workbenchWrite);
+    // C1 per-list saved filters (first-class; personal presets, no cap needed).
+    $savedFilters = array_merge($fe, ['auth:admin,owner,support,marketer,finance,warehouse', DemoGuardMiddleware::class]);
+    $app->router->get('/api/v2/admin/saved-filters', [AdminSavedFilterController::class, 'index'])->middleware($savedFilters);
+    $app->router->post('/api/v2/admin/saved-filters', [AdminSavedFilterController::class, 'store'])->middleware($savedFilters);
+    $app->router->delete('/api/v2/admin/saved-filters/{id}', [AdminSavedFilterController::class, 'destroy'])->middleware($savedFilters);
 $app->router->get('/api/v2/admin/catalog/exports', [CatalogTransferController::class, 'export'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->post('/api/v2/admin/products/{id}/approval', [ProductLifecycleController::class, 'approve'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->get('/api/v2/admin/products/{id}/versions', [ProductLifecycleController::class, 'versions'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
@@ -258,8 +265,10 @@ $app->router->get('/api/v2/catalog/tags', [CatalogTaxonomyController::class, 'ta
 $app->router->get('/api/v2/catalog/product-types', [ProductController::class, 'types'])->middleware($fe);
 $app->router->get('/api/admin/stores', [AdminStoreChannelController::class, 'stores'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/stores', [AdminStoreChannelController::class, 'createStore'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/stores/{store}/default', [AdminStoreChannelController::class, 'setDefaultStore'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/stores/{store}/channels', [AdminStoreChannelController::class, 'channels'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/channels', [AdminStoreChannelController::class, 'createChannel'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/channels/{id}/default', [AdminStoreChannelController::class, 'setDefaultChannel'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
 $app->router->get('/api/version', function (): array {
     return ['success' => true, 'message' => 'OK', 'data' => ApiContract::metadata()];
 })->middleware($system);
@@ -284,6 +293,7 @@ $app->router->get('/api/account/financial-documents/{type}/{id}', [CustomerFinan
 $app->router->get('/api/account/returns', [CustomerController::class, 'returns'])->middleware(array_merge($fe, ['auth']));
 $app->router->get('/api/account/returns/{id}', [CustomerController::class, 'returnForAccount'])->middleware(array_merge($fe, ['auth']));
 $app->router->post('/api/account/orders/{id}/returns', [CustomerController::class, 'requestReturn'])->middleware(array_merge($writeThrottle, ['auth', 'throttle:10,1']));
+$app->router->post('/api/account/orders/{id}/cancel', [CustomerController::class, 'cancelOrder'])->middleware(array_merge($writeThrottle, ['auth', 'throttle:10,1']));
 $app->router->get('/api/account/orders/{id}/notifications', [CustomerController::class, 'orderNotifications'])->middleware(array_merge($fe, ['auth']));
 $app->router->get('/api/account/message-history', [CustomerController::class, 'messageHistory'])->middleware(array_merge($fe, ['auth']));
 $app->router->get('/api/account/addresses', [CustomerController::class, 'addressesSelf'])->middleware(array_merge($fe, ['auth']));
@@ -444,6 +454,7 @@ $app->router->get('/api/admin/vendor-payouts/{id}/export.csv', [AdminVendorPayou
 $app->router->get('/api/admin/products/export.csv', [CatalogTransferController::class, 'exportProducts'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/products/import', [CatalogTransferController::class, 'importProducts'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/products', [AdminProductController::class, 'store'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/products/bulk', [AdminProductController::class, 'bulkUpdate'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/products/{id}/lifecycle', [ProductLifecycleController::class, 'transition'])->middleware($staff);
 $app->router->post('/api/admin/products/{id}/voucher-codes', [ProductLifecycleController::class, 'voucher'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/products/{id}/voucher-codes', [ProductLifecycleController::class, 'vouchers'])->middleware($staff);
@@ -463,6 +474,7 @@ $app->router->post('/api/admin/digital-assets', [AdminProductController::class, 
 $app->router->post('/api/admin/catalog/import', [AdminCatalogController::class, 'import'])->middleware($staff);
 $app->router->get('/api/admin/orders', [AdminOrderController::class, 'index'])->middleware(array_merge($fe, ['auth:admin,owner,support,warehouse', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/orders/{id}', [AdminOrderController::class, 'show'])->middleware(array_merge($fe, ['auth:admin,owner,support,warehouse', DemoGuardMiddleware::class]));
+$app->router->put('/api/admin/orders/{id}', [AdminOrderController::class, 'update'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/orders/{id}/timeline', [AdminOrderController::class, 'timeline'])->middleware(array_merge($fe, ['auth:admin,owner,support,warehouse', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/orders/{id}/transition', [AdminOrderController::class, 'transition'])->middleware(array_merge($fe, ['auth:admin,owner,warehouse', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/orders/{id}/cancel', [AdminOrderController::class, 'cancel'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
@@ -565,7 +577,15 @@ $app->router->put('/api/admin/member-deals/{id}', [MemberDealController::class, 
 $app->router->get('/api/admin/media-library', [MediaLibraryController::class, 'index'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/media-library', [MediaLibraryController::class, 'store'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->delete('/api/admin/media-library/{id}', [MediaLibraryController::class, 'destroy'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
+$app->router->get('/api/admin/customers', [CustomerController::class, 'index'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/customers/{id}', [CustomerController::class, 'show'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/customers/{id}/group', [CustomerController::class, 'assignGroup'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/customers/{id}/impersonate', [CustomerController::class, 'impersonate'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
+$app->router->post('/api/account/impersonate/exchange', [CustomerController::class, 'exchangeImpersonation'])->middleware(array_merge($writeThrottle, ['throttle:10,1']));
+$app->router->get('/api/admin/customer-groups', [AdminCustomerGroupController::class, 'index'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/customer-groups', [AdminCustomerGroupController::class, 'store'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
+$app->router->put('/api/admin/customer-groups/{id}', [AdminCustomerGroupController::class, 'update'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
+$app->router->post('/api/admin/customer-groups/{id}/archive', [AdminCustomerGroupController::class, 'archive'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/customers/{id}/addresses', [CustomerController::class, 'addresses'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/customers/{id}/addresses', [CustomerController::class, 'addAddress'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->post('/api/admin/b2b/companies', [B2BController::class, 'createCompany'])->middleware($staff);

@@ -231,6 +231,36 @@ final class ExtensionShippingFeeRulesTest extends TestCase
         self::assertSame(404, $again['status']);
     }
 
+    public function testPutAndDeleteDoNotReplayByIdempotencyKey(): void
+    {
+        // L3: only POST create implements keyed replay. A PUT replayed with
+        // the same key but a different payload re-applies (no 409, no
+        // return-the-first-result); a DELETE replayed with the same key
+        // returns 404, not the original result.
+        $this->enableShippingFeeRules();
+        $admin = $this->token('admin');
+        $key = 'ship-replay-' . bin2hex(random_bytes(6));
+
+        $created = $this->call('POST', '/api/ext/siro/shipping-fee-rules/rules', $this->ruleBody(), $this->headers($admin['access'], 'default', 'web', $key));
+        self::assertSame(200, $created['status']);
+        $id = $created['json']['data']['id'];
+        self::assertIsString($id);
+
+        $firstPut = $this->call('PUT', '/api/ext/siro/shipping-fee-rules/rules/' . $id, ['fee_minor' => 45000], $this->headers($admin['access'], 'default', 'web', $key));
+        self::assertSame(200, $firstPut['status']);
+        self::assertSame(45000, (int) $firstPut['json']['data']['fee_minor']);
+
+        $replayedPut = $this->call('PUT', '/api/ext/siro/shipping-fee-rules/rules/' . $id, ['fee_minor' => 55000], $this->headers($admin['access'], 'default', 'web', $key));
+        self::assertSame(200, $replayedPut['status']);
+        self::assertSame(55000, (int) $replayedPut['json']['data']['fee_minor'], 'PUT replay must apply the new payload, not return the first result');
+
+        $deleted = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/' . $id, [], $this->headers($admin['access'], 'default', 'web', $key));
+        self::assertSame(200, $deleted['status']);
+        self::assertTrue((bool) $deleted['json']['data']['deleted']);
+        $replayedDelete = $this->call('DELETE', '/api/ext/siro/shipping-fee-rules/rules/' . $id, [], $this->headers($admin['access'], 'default', 'web', $key));
+        self::assertSame(404, $replayedDelete['status'], 'DELETE replay must be a 404, not the original result');
+    }
+
     public function testUpdateAndDeleteRequireManageCapability(): void
     {
         $this->enableShippingFeeRules();

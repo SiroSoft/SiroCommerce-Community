@@ -44,12 +44,11 @@ describe("header layout variants", () => {
     expect(header).toHaveStyle({ position: "sticky" });
     expect(screen.queryByText("Complimentary shipping on qualifying orders")).toBeNull();
     expect(screen.getByRole("link", { name: "Field Notes home" })).toHaveAttribute("href", "/");
-    if (layout === "minimal") {
-      expect(container.querySelector("#primary-navigation")).toBeNull();
-    } else {
-      expect(container.querySelector("#primary-navigation")).not.toBeNull();
-      expect(screen.getAllByRole("link", { name: "Apparel" })[0]).toHaveAttribute("href", "/category/apparel");
-    }
+    // H2: the minimal header used to drop the navigation entirely. It still
+    // renders its nav items now — minimal only means no announcement bar
+    // and tighter padding.
+    expect(container.querySelector("#primary-navigation")).not.toBeNull();
+    expect(screen.getAllByRole("link", { name: "Apparel" })[0]).toHaveAttribute("href", "/category/apparel");
   });
 
   it("falls back to the standard layout for an unknown key", () => {
@@ -87,10 +86,22 @@ describe("footer layout variants", () => {
     expect(screen.getByRole("button", { name: "Cookie settings" })).toBeInTheDocument();
   });
 
-  it("renders the minimal footer without nav columns", () => {
-    const { container } = render(<Footer config={footerConfig("minimal")} />);
+  it("renders the minimal footer with its columns but no intro block", () => {
+    // H2: the minimal footer used to drop every link. It still renders the
+    // theme columns, help and policy links now — minimal only means no intro
+    // block and stacked, single-column links.
+    const { container } = render(<Footer config={footerConfig("minimal", { columns: [
+      { title: "Client care", links: [{ label: "Size guide", href: "/size-guide" }, { label: "Shipping", href: "/shipping" }, { label: "Returns", href: "/returns" }] },
+    ] })} />);
     expect(container.querySelector("footer")).toHaveClass("footer-minimal");
+    expect(screen.getByRole("heading", { name: "Client care" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Size guide" })).toHaveAttribute("href", "/size-guide");
+    expect(screen.getByRole("link", { name: "Shipping" })).toHaveAttribute("href", "/shipping");
+    expect(screen.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/returns");
+    expect(screen.getByRole("heading", { name: "Help" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Shipping policy" })).toHaveAttribute("href", "/pages/shipping");
     expect(screen.queryByRole("heading", { name: "Shop" })).toBeNull();
+    expect(container.querySelector(".footer-intro")).toBeNull();
     expect(container.querySelector(".footer-bottom")).not.toBeNull();
   });
 

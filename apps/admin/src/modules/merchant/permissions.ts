@@ -9,7 +9,7 @@ type BackendRole = "owner" | "admin" | "marketer" | "warehouse" | "support" | "f
 
 export const ROLE_CAPABILITIES: Readonly<Record<BackendRole, readonly string[]>> = {
   owner: ["*"],
-  admin: ["products", "orders", "inventory", "customers", "coupons", "campaigns", "seo", "cms", "users", "reports", "search", "analytics", "exports", "operations", "subscriptions", "ai_suggestions", "admin_workbench"],
+  admin: ["products", "orders", "inventory", "customers", "coupons", "campaigns", "seo", "cms", "users", "reports", "search", "analytics", "exports", "operations", "subscriptions", "ai_suggestions", "admin_workbench", "finance"],
   marketer: ["products", "coupons", "campaigns", "seo", "cms", "analytics", "ai_suggestions"],
   warehouse: ["inventory", "orders", "operations"],
   support: ["orders", "customers", "operations", "subscriptions"],

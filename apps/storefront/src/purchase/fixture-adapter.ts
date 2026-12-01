@@ -6,6 +6,7 @@ import {
   type CheckoutInput,
   type CustomerAccount,
   type CustomerSession,
+  type FinancialDocuments,
   type GiftCoverage,
   type GiftTender,
   type PickupPoint,
@@ -243,6 +244,11 @@ export class FixturePurchaseAdapter implements PurchaseOperations {
     return { access_token: "customer-token-fixture", customer_id: "customer-fixture-1" };
   }
 
+  /** F3: the fixture store has no staff and no impersonation tokens. */
+  async exchangeImpersonation(): Promise<CustomerSession> {
+    throw new PurchaseError("unauthorized", "Impersonation is not available in the demo store", { status: 401 });
+  }
+
   async logout(accessToken: string): Promise<void> {
     this.requireCustomer(accessToken);
   }
@@ -298,6 +304,22 @@ export class FixturePurchaseAdapter implements PurchaseOperations {
     this.requireCustomer(accessToken);
     if (!this.order || this.order.id !== orderId) throw new PurchaseError("server_error", "Order not found", { status: 404 });
     return this.order;
+  }
+
+  /** F4: the fixture order is always cancellable while placed. */
+  async cancelOrder(accessToken: string, orderId: string): Promise<Order> {
+    this.requireCustomer(accessToken);
+    if (!this.order || this.order.id !== orderId) throw new PurchaseError("server_error", "Order not found", { status: 404 });
+    if (this.order.status !== "placed") throw new PurchaseError("validation", "This order can no longer be cancelled", { status: 422 });
+    this.order = { ...this.order, status: "cancelled" };
+    return this.order;
+  }
+
+  /** F4: the demo store issues no invoices. */
+  async getFinancialDocuments(accessToken: string, orderId: string): Promise<FinancialDocuments> {
+    this.requireCustomer(accessToken);
+    if (!this.order || this.order.id !== orderId) throw new PurchaseError("server_error", "Order not found", { status: 404 });
+    return { order_id: orderId, currency: this.order.total.currency, totals: { grand_total_minor: this.order.total.amount_minor, refunded_minor: 0 }, invoices: [], receipts: [], credit_memos: [], refund_timeline: [], available: false };
   }
 
   async getGuestOrder(token: string): Promise<Order> {

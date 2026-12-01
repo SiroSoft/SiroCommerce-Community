@@ -7,6 +7,7 @@ import {
   PurchaseError,
   type Address,
   type Cart,
+  type FinancialDocuments,
   type GiftTender,
   type Order,
   type PaymentMethod,
@@ -75,6 +76,8 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [notice, setNotice] = useState("");
   const [order, setOrder] = useState<Order>();
+  const [invoiceDocs, setInvoiceDocs] = useState<FinancialDocuments | null>(null);
+  const [invoiceLoading, setInvoiceLoading] = useState(false);
   const [authState, setAuthState] = useState("");
   const [fixtureStatus, setFixtureStatus] = useState("");
   const [history, setHistory] = useState<Order[]>([]);
@@ -141,6 +144,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
   const [refreshing, setRefreshing] = useState(false);
   const [apiError, setApiError] = useState("");
   const [sessionToken, setSessionToken] = useState("");
+  const [isImpersonating, setIsImpersonating] = useState(false);
   const [guestToken, setGuestToken] = useState("");
   const [guestEmail, setGuestEmail] = useState(fixtureMode ? "buyer@example.com" : "");
   const [submitting, setSubmitting] = useState(false);
@@ -197,7 +201,32 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     const hasScopedLinkParameters = ["store", "channel", "locale", "currency"].some((key) => new URLSearchParams(window.location.search).has(key));
     const deepLink = hasScopedLinkParameters ? parseDeepLink(window.location.href, scope) : {};
     if (deepLink.error === "scope_mismatch" || deepLink.error === "invalid") setHandoffError(copy.handoff.staleLink);
-    const token = authStorage.getAccessToken() ?? "";
+    // A reload mid-impersonation keeps the banner until sign-out.
+    if (sessionGet("impersonated") === "1") setIsImpersonating(true);
+    // F3 impersonation: a staff-issued one-time token (?impersonate=) signs
+    // this tab in as the shopper. The token is stripped from the URL the
+    // moment it is read so it never lingers in history or a shared link,
+    // and the normal session restore is skipped — the link is explicit.
+    const impersonateToken = new URLSearchParams(window.location.search).get("impersonate");
+    if (impersonateToken) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("impersonate");
+      window.history.replaceState(null, "", url.toString());
+      void service.exchangeImpersonation(impersonateToken).then((session) => {
+        if (flowGeneration.current !== generation) return;
+        sessionSet("impersonated", "1");
+        setIsImpersonating(true);
+        setCustomerAccessToken(session.access_token);
+        persistSession(authStorage, session);
+        setSessionToken(session.access_token);
+        void loadSession(session.access_token, flowGeneration.current);
+      }).catch((value) => {
+        if (flowGeneration.current !== generation) return;
+        setError(value instanceof Error ? value.message : copy.account.authFailedNotice);
+        setAuthState(copy.account.signInFailedNotice);
+      });
+    }
+    const token = impersonateToken ? "" : authStorage.getAccessToken() ?? "";
     setSessionToken(token);
     if (token) {
       setCustomerAccessToken(token);
@@ -211,7 +240,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       // refresh actually fails for the token presented — or when there is
       // no refresh token to restore from at all (e.g. signed out elsewhere).
       const refresh = authStorage.getRefreshToken();
-      if (refresh && service.refreshSession) {
+      if (refresh && service.refreshSession && !impersonateToken) {
         void service.refreshSession(refresh).then((session) => {
           // The exchange already rotated the token server-side, so the new
           // tokens must be persisted even if this flow unmounted mid-flight
@@ -572,6 +601,8 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       const session = await service.login(loginEmail, submittedPassword, turnstileToken || undefined);
       if (flowGeneration.current !== generation) return;
       setCustomerAccessToken(session.access_token); persistSession(authStorage, session); setSessionToken(session.access_token); setPassword(""); setTurnstileToken("");
+      // A real sign-in ends any impersonation in this tab.
+      sessionRemove("impersonated"); setIsImpersonating(false);
       await loadSession(session.access_token, generation);
     } catch (value) { setTurnstileKey((key) => key + 1); setTurnstileToken(""); fail(value, copy.account.authFailedNotice); setAuthState(copy.account.signInFailedNotice); }
   }
@@ -594,8 +625,9 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     const token = sessionToken;
     if (token) void service.logout(token).catch(() => undefined);
     flowGeneration.current += 1; authStorage.clear();
+    sessionRemove("impersonated"); setIsImpersonating(false);
     try { window.dispatchEvent(new Event("siro:session-updated")); } catch { /* Non-browser renderers have no session listeners. */ }
-    setCustomerAccessToken(undefined); setSessionToken(""); setHistory([]); setSubscriptions([]); setSubscription(undefined); setSubscriptionsState("idle"); setAuthState(copy.account.signedOutState); setOrder(undefined); setAccountName(""); setEditingName(false); setDisplayName(""); setBirthdate(""); setNameNotice(""); setTurnstileToken(""); setEmailVerified(true); setResendNotice(""); setEditingPw(false); setCurrentPw(""); setNewPw(""); setPwNotice("");
+    setCustomerAccessToken(undefined); setSessionToken(""); setHistory([]); setSubscriptions([]); setSubscription(undefined); setSubscriptionsState("idle"); setAuthState(copy.account.signedOutState); setOrder(undefined); setInvoiceDocs(null); setAccountName(""); setEditingName(false); setDisplayName(""); setBirthdate(""); setNameNotice(""); setTurnstileToken(""); setEmailVerified(true); setResendNotice(""); setEditingPw(false); setCurrentPw(""); setNewPw(""); setPwNotice("");
   }
 
   async function refreshOrder() {
@@ -641,6 +673,58 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     if (!order?.id || !sessionToken) return;
     const token = sessionToken;
     try { const next = await service.order(token, order.id); if (authStorage.getAccessToken() !== token) return; setOrder(next); setNotice(copy.account.orderRefreshed); } catch (value) { if (authStorage.getAccessToken() === token) fail(value, copy.account.refreshOrderFailed); }
+  }
+
+  /** F4: cancel an order the shopper owns. The backend state machine decides — paid+ orders get a 422. */
+  async function cancelOrder(orderId: string) {
+    if (!sessionToken) return;
+    if (!window.confirm(copy.purchase.cancelOrderConfirm)) return;
+    const generation = ++flowGeneration.current;
+    try {
+      const cancelled = await service.cancelOrder(sessionToken, orderId);
+      if (flowGeneration.current !== generation) return;
+      setHistory((current) => current.map((item) => item.id === orderId ? cancelled : item));
+      if (order?.id === orderId) setOrder(cancelled);
+      setNotice(copy.purchase.orderCancelled);
+    } catch (value) { fail(value, copy.purchase.cancelNotAllowed); }
+  }
+
+  /** F4: re-add an order's lines to the cart (by variant_id) and open the cart. */
+  async function reorder(orderToReorder: Order) {
+    const lines = (orderToReorder.lines ?? []).filter((line) => line.variant_id);
+    if (lines.length === 0) { setError(copy.purchase.reorderUnavailableLines); return; }
+    if (actionInFlight.current) return;
+    actionInFlight.current = true;
+    setCartSyncing(true);
+    try {
+      for (const line of lines) {
+        const next = await service.addProduct({ product_id: line.variant_id, slug: line.variant_id, name: line.name, unit_price: { amount_minor: line.unit_price_minor, currency: orderToReorder.total.currency }, quantity: line.qty });
+        setCart(next);
+      }
+      setNotice(copy.purchase.reordered);
+      navigate("cart");
+    } catch (value) { fail(value, copy.purchase.addFailed); }
+    finally { setCartSyncing(false); actionInFlight.current = false; }
+  }
+
+  /** F4: reorder from a history row (which carries no lines) — load the detail first, then reorder. */
+  async function reorderById(orderId: string) {
+    if (!sessionToken) return;
+    try {
+      const detail = await service.order(sessionToken, orderId);
+      await reorder(detail);
+    } catch (value) { fail(value, copy.purchase.addFailed); }
+  }
+
+  /** F4: load the order's invoices / credit memos for the print view. */
+  async function loadFinancialDocuments(orderId: string) {
+    if (!sessionToken) return;
+    setInvoiceLoading(true);
+    try {
+      const docs = await service.financialDocuments(sessionToken, orderId);
+      setInvoiceDocs(docs);
+    } catch (value) { fail(value, copy.account.sessionLoadFailed); }
+    finally { setInvoiceLoading(false); }
   }
 
   async function loadSubscriptionDetail(subscriptionId: string) {
@@ -743,13 +827,14 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     quoteRequest, requestB2BQuote, approveB2BQuote, createQuote, addToCart,
     email, setEmail,
     paymentMethod, setPaymentMethod, paymentState, placeOrder, submitting, showRetry,
-    authState, history, visibleHistory, sessionToken,
+    authState, history, visibleHistory, sessionToken, isImpersonating,
     commerceContext, purchaseVariant,
     fixtureStatus, setFixtureStatus, authenticateFixtureCustomer,
     accountName, editingName, setEditingName, displayName, setDisplayName, birthdate, setBirthdate, saveName, nameNotice, setNameNotice,
     emailVerified, resendVerification, resendNotice,
     editingPw, setEditingPw, currentPw, setCurrentPw, newPw, setNewPw, changePw, pwNotice, setPwNotice,
-    subscriptions, subscription, subscriptionsState, loadOrderDetail, loadSubscriptionDetail,
+    subscriptions, subscription, subscriptionsState, loadOrderDetail, loadSubscriptionDetail, cancelOrder, reorder, reorderById,
+    invoiceDocs, invoiceLoading, loadFinancialDocuments,
     guestToken, setGuestToken, guestEmail, setGuestEmail, loadGuestOrder,
     loginEmail, setLoginEmail, password, setPassword, turnstileKey, setTurnstileToken, login,
     logout, returnOrderId, setReturnOrderId,

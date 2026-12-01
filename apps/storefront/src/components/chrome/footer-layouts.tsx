@@ -87,11 +87,24 @@ function StandardFooter(parts: FooterParts) {
 }
 
 function MinimalFooter(parts: FooterParts) {
-  const { text, brandName } = parts;
-  return <div className="footer-bottom">
-    <p className="footer-support"><Link href="/" aria-label={fill(text.header.brandHome, { name: brandName })}>{brandName}</Link>{supportEmail ? <> · <a href={`mailto:${supportEmail}?subject=SiroCommerce%20support`}>{text.footer.emailSupport}</a></> : null}</p>
-    <small>© 2026 {brandName}. {text.footer.copyright}</small>
-  </div>;
+  const { text, brandName, showHelp, showPolicies } = parts;
+  // H2: minimal used to drop every footer link, so a theme on the minimal
+  // footer (e.g. fnb, atelier-noir) silently lost columns including service
+  // links (Size guide / Shipping / Returns). The footer stays minimal — no
+  // intro block, links stacked in a single column (see
+  // .site-footer.footer-minimal .footer-links in globals.css) — but the
+  // columns, help and policy links render.
+  return <>
+    <div className="footer-links footer-minimal-links">
+      <CustomColumns {...parts} />
+      {showHelp && <HelpNav {...parts} />}
+      {showPolicies && <PoliciesNav {...parts} />}
+    </div>
+    <div className="footer-bottom">
+      <p className="footer-support"><Link href="/" aria-label={fill(text.header.brandHome, { name: brandName })}>{brandName}</Link>{supportEmail ? <> · <a href={`mailto:${supportEmail}?subject=SiroCommerce%20support`}>{text.footer.emailSupport}</a></> : null}</p>
+      <small>© 2026 {brandName}. {text.footer.copyright}</small>
+    </div>
+  </>;
 }
 
 function MegaFooter(parts: FooterParts) {

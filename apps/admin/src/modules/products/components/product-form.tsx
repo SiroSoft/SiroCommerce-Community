@@ -30,9 +30,18 @@ interface ProductFormProps {
   onSubmit: (data: CreateProductFormData | UpdateProductFormData) => void;
   isPending: boolean;
   onDirtyChange?: (dirty: boolean) => void;
+  /** Constrain the form to a scrollable 60vh region (dialog use).
+   * Pass false on full pages so the whole form, including the save
+   * button, renders in the normal page flow. */
+  scrollable?: boolean;
 }
 
-export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: ProductFormProps) {
+// Empty number inputs report "" to react-hook-form while the form defaults are
+// `undefined`; without this the form reads as dirty on mount ("" !== undefined)
+// and the dialog shows "Discard unsaved changes?" for a pristine form.
+const emptyToUndefined = (value: string) => (value === "" ? undefined : Number(value));
+
+export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrollable = true }: ProductFormProps) {
   const { t } = useI18n();
   const isEdit = !!product;
   const { categories } = useCategories({ per_page: 100 });
@@ -75,7 +84,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: Pro
   useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange]);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+    <form onSubmit={handleSubmit(onSubmit)} className={scrollable ? "space-y-4 max-h-[60vh] overflow-y-auto pr-2" : "space-y-4"}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="name">{t("products.name")} *</Label>
@@ -91,7 +100,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: Pro
 
       <div className="space-y-2">
         <Label htmlFor="description">{t("products.description")}</Label>
-        <RichTextEditor value={watch("description") ?? ""} onChange={(html) => setValue("description", html, { shouldValidate: true, shouldDirty: true })} placeholder={t("forms.productDescription")} disabled={isPending} minHeight={200} />
+        <RichTextEditor value={watch("description") ?? ""} onChange={(html) => { const normalized = html === "<p></p>" ? "" : html; if (normalized !== watch("description")) setValue("description", normalized, { shouldValidate: true, shouldDirty: true }); }} placeholder={t("forms.productDescription")} disabled={isPending} minHeight={200} />
       </div>
 
       <div className="space-y-2">
@@ -112,7 +121,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: Pro
           <Label htmlFor="compare_price">Compare-at price</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-            <Input id="compare_price" type="number" step="0.01" className="pl-7" {...register("compare_price")} disabled={isPending} />
+            <Input id="compare_price" type="number" step="0.01" className="pl-7" {...register("compare_price", { setValueAs: emptyToUndefined })} disabled={isPending} />
           </div>
           {errors.compare_price && <p className="text-sm text-destructive">{errors.compare_price.message}</p>}
         </div>
@@ -120,7 +129,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: Pro
           <Label htmlFor="cost_price">Cost price</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-            <Input id="cost_price" type="number" step="0.01" className="pl-7" {...register("cost_price")} disabled={isPending} />
+            <Input id="cost_price" type="number" step="0.01" className="pl-7" {...register("cost_price", { setValueAs: emptyToUndefined })} disabled={isPending} />
           </div>
         </div>
       </div>
@@ -131,27 +140,27 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: Pro
           <Input id="stock" type="number" {...register("stock")} disabled={isPending} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="stock_min">{t("products.stock")}</Label>
-          <Input id="stock_min" type="number" {...register("stock_min")} disabled={isPending} />
+          <Label htmlFor="stock_min">Minimum stock</Label>
+          <Input id="stock_min" type="number" {...register("stock_min", { setValueAs: emptyToUndefined })} disabled={isPending} />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="space-y-2">
           <Label htmlFor="weight">Weight</Label>
-          <Input id="weight" type="number" step="0.01" {...register("weight")} disabled={isPending} />
+          <Input id="weight" type="number" step="0.01" {...register("weight", { setValueAs: emptyToUndefined })} disabled={isPending} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="width">Width</Label>
-          <Input id="width" type="number" step="0.01" {...register("width")} disabled={isPending} />
+          <Input id="width" type="number" step="0.01" {...register("width", { setValueAs: emptyToUndefined })} disabled={isPending} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="height">Height</Label>
-          <Input id="height" type="number" step="0.01" {...register("height")} disabled={isPending} />
+          <Input id="height" type="number" step="0.01" {...register("height", { setValueAs: emptyToUndefined })} disabled={isPending} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="length">Length</Label>
-          <Input id="length" type="number" step="0.01" {...register("length")} disabled={isPending} />
+          <Input id="length" type="number" step="0.01" {...register("length", { setValueAs: emptyToUndefined })} disabled={isPending} />
         </div>
       </div>
 
@@ -212,7 +221,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange }: Pro
         </div>}
       </fieldset>}
 
-      <div className="flex items-center gap-6">
+      <div className="flex flex-wrap items-center gap-6">
         <div className="flex items-center gap-2">
 <Switch id="is_active" checked={!!watch("is_active")} onCheckedChange={(v) => setValue("is_active", v, { shouldDirty: true })} disabled={isPending} />
           <Label htmlFor="is_active">{t("common.active")}</Label>

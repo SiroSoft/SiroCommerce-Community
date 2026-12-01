@@ -248,7 +248,7 @@ export default function ProfilePage() {
                 className="space-y-4"
               >
                 <div className="space-y-2">
-                  <Label htmlFor="current_password">{t("auth.password")}</Label>
+                  <Label htmlFor="current_password">{t("auth.currentPassword")}</Label>
                   <Input id="current_password" type="password" {...passwordForm.register("current_password")} disabled={changePasswordMutation.isPending} />
                   {passwordForm.formState.errors.current_password && (
                     <p className="text-sm text-destructive">{passwordForm.formState.errors.current_password.message}</p>
@@ -256,7 +256,7 @@ export default function ProfilePage() {
                 </div>
                 <Separator />
                 <div className="space-y-2">
-                  <Label htmlFor="new_password">{t("auth.password")}</Label>
+                  <Label htmlFor="new_password">{t("auth.newPassword")}</Label>
                   <Input id="new_password" type="password" {...passwordForm.register("new_password")} disabled={changePasswordMutation.isPending} />
                   {passwordForm.formState.errors.new_password && (
                     <p className="text-sm text-destructive">{passwordForm.formState.errors.new_password.message}</p>

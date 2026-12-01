@@ -16,6 +16,10 @@ type Field = { key: string; type: string; label: string; default?: unknown; requ
 type Section = { key: string; name: string; fields: Field[] };
 type Group = { key: string; name: string; sections: Section[] };
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export default function ConfigurationPage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [values, setValues] = useState<Record<string, unknown>>({});
@@ -30,8 +34,11 @@ export default function ConfigurationPage() {
     api.get<{ data?: { groups?: Group[]; values?: Record<string, unknown> } }>("/api/admin/configuration")
       .then((res) => {
         const data = (res.data as { data?: { groups?: Group[]; values?: Record<string, unknown> } }).data;
-        setGroups(data?.groups ?? []);
-        setValues(data?.values ?? {});
+        // Guard the envelope shape: when `data` is an array, `data.values`
+        // resolves to Array.prototype.values (a function), which React then
+        // treats as a state updater and crashes the whole admin on render.
+        setGroups(Array.isArray(data?.groups) ? data.groups : []);
+        setValues(isPlainRecord(data?.values) ? data.values : {});
       })
       .catch(setError)
       .finally(() => setLoading(false));

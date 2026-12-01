@@ -10,7 +10,7 @@ const tracked = vi.mocked(trackStorefrontEvent);
 
 const API_BASE = "https://api.example.test";
 
-const SETTINGS_ENABLED = { pdp_enabled: true, cart_enabled: true, max_items: 4, cart_fallback: "hide" };
+const SETTINGS_ENABLED = { pdp_enabled: true, cart_enabled: true, max_items: 4 };
 
 function item(variantId: string, productId: string, name: string, slug: string, score: number, orders = score) {
   return {

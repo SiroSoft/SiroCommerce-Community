@@ -262,6 +262,54 @@ final class ExtensionFlatRateShippingTest extends TestCase
         }
     }
 
+    public function testSecondSaveOverwritesInsteadOfReturningStaleWinnerRow(): void
+    {
+        // M3: the loser of a concurrent insert race must retry as an UPDATE
+        // with its own values (last-write-wins), never silently return the
+        // winner's row. The retry delegates to the same update path a
+        // second save takes, so this pins that contract: the caller's
+        // values win, the row id is unchanged, and there is still exactly
+        // one row for the scope.
+        $this->enableFlatRate();
+        $scope = new CommerceScope('default', 'web', 'en', 'VND');
+        $service = new FlatRateSettingsService();
+
+        $first = $service->save($scope, ['flat_minor' => 45000, 'free_over_minor' => 700000]);
+        self::assertSame(45000, $first['flat_minor']);
+
+        $second = $service->save($scope, ['flat_minor' => 12000, 'free_over_minor' => 100000]);
+        self::assertSame(12000, $second['flat_minor']);
+        self::assertSame(100000, $second['free_over_minor']);
+        self::assertSame($first['id'], $second['id']);
+        $rows = \Siro\Core\Database::select('SELECT * FROM ext_flat_rate_settings WHERE store_id = ? AND channel_id = ?', ['default', 'web']);
+        self::assertCount(1, $rows);
+        self::assertSame(12000, (int) ($rows[0]['flat_minor'] ?? 0));
+    }
+
+    public function testFindSurfacesReadErrorInsteadOfSilentDefault(): void
+    {
+        // M3: a read error (here: the table is gone) must throw, not
+        // silently fall back to the 30000/500000 defaults.
+        $this->enableFlatRate();
+        $scope = new CommerceScope('default', 'web', 'en', 'VND');
+        $service = new FlatRateSettingsService();
+        \Siro\Core\Database::connection()->exec('DROP TABLE ext_flat_rate_settings');
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('could not be read');
+        $service->settings($scope);
+    }
+
+    public function testDefaultsAreSingleSourcedFromManifestConfig(): void
+    {
+        // L6: 30000/500000 are explicit configured defaults, defined once
+        // in the manifest config — the service must not restate the
+        // literals.
+        self::assertSame(FlatRateShippingExtension::configDefaults()['flat_minor'], FlatRateSettingsService::DEFAULT_FLAT_MINOR);
+        self::assertSame(FlatRateShippingExtension::configDefaults()['free_over_minor'], FlatRateSettingsService::DEFAULT_FREE_OVER_MINOR);
+        self::assertSame(30000, FlatRateSettingsService::DEFAULT_FLAT_MINOR);
+        self::assertSame(500000, FlatRateSettingsService::DEFAULT_FREE_OVER_MINOR);
+    }
+
     public function testEstimateUsesFlatProviderWhenSelected(): void
     {
         $this->enableFlatRate();
@@ -283,8 +331,9 @@ final class ExtensionFlatRateShippingTest extends TestCase
         ], $scope);
         self::assertSame(200, $result['status']);
         $data = $result['json']['data'];
-        // Flat is a configured PDP-only estimate, not a live carrier rate:
-        // checkout quotes never honor it, so it must not claim 'live'.
+        // Flat is a configured estimate, not a live carrier rate: it must
+        // not claim 'live'. The checkout quote honors the same flat rate
+        // (H1), so quote and estimate agree on the amount shown.
         self::assertTrue($data['estimated']);
         self::assertSame('flat', $data['provider']);
         self::assertSame('estimated', $data['disclaimer']);

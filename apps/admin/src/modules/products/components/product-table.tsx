@@ -11,6 +11,7 @@ import { useServerSorting } from "@/hooks/use-server-sorting";
 import { Edit, Trash2, Archive, RotateCcw } from "lucide-react";
 import { DataTable } from "@/components/data-table";
 import { Pagination } from "@/components/pagination";
+import { ListPager } from "@/modules/list-controls/list-pager";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -100,7 +101,7 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
       columnHelper.accessor("name", {
         header: t("products.name"),
         cell: (info) => (
-          <div className="font-medium max-w-[200px] truncate">{info.getValue()}</div>
+          <div className="font-medium max-w-[176px] truncate">{info.getValue()}</div>
         ),
       }),
       columnHelper.accessor("sku", {
@@ -122,7 +123,7 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
           const stock = info.getValue() ?? 0;
           const min = info.row.original.stock_min;
           return (
-            <Badge variant={min && stock <= min ? "destructive" : stock === 0 ? "secondary" : "success"}>
+            <Badge variant={stock === 0 || (min != null && stock <= min) ? "destructive" : "success"}>
               {stock}
             </Badge>
           );
@@ -133,6 +134,18 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
         cell: (info) => (
           <StatusBadge status={info.getValue() ? "active" : "inactive"} />
         ),
+      }),
+      columnHelper.accessor("status", {
+        header: "Lifecycle",
+        enableSorting: false,
+        cell: (info) => {
+          const status = info.getValue() ?? "draft";
+          return (
+            <Badge variant={status === "published" ? "success" : status === "scheduled" ? "warning" : status === "archived" ? "outline" : "secondary"}>
+              {status}
+            </Badge>
+          );
+        },
       }),
       columnHelper.accessor("created_at", {
         header: t("users.createdAt"),
@@ -185,7 +198,7 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
       {!isLoading && products.length === 0 ? (
         <EmptyState
           title={t("common.noData")}
-          description={t("products.title")}
+          description="No products match the current filters."
           action={<Button onClick={onCreate}>{t("products.create")}</Button>}
         />
       ) : (
@@ -194,6 +207,13 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
           <DataTable table={table} isLoading={isLoading} />
           <Pagination
             meta={meta as PaginationMeta}
+            onPageChange={(page) => onParamsChange({ ...params, page })}
+          />
+          <ListPager
+            page={Number(params.page ?? 1)}
+            lastPage={Number((meta as PaginationMeta | undefined)?.last_page ?? 0)}
+            perPage={Number(params.per_page ?? 10)}
+            onPerPageChange={(perPage) => onParamsChange({ ...params, per_page: perPage, page: 1 })}
             onPageChange={(page) => onParamsChange({ ...params, page })}
           />
           </div>

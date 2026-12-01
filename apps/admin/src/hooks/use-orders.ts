@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ordersService } from "@/services/orders.service";
+import { ordersService, type OrderEditPatch } from "@/services/orders.service";
 import type { components } from "@/types/api";
 import { toast } from "@/hooks/use-toast";
 import { idempotencyKey } from "@/services/merchant.service";
@@ -38,6 +38,17 @@ export function useOrder(id: OrderId) {
   });
 }
 
+/** D2: admin order detail (line ids + minor-unit totals) for the edit dialog. */
+export function useAdminOrder(id: OrderId) {
+  return useQuery({
+    queryKey: scopedQueryKey("orders", ["admin", id]),
+    queryFn: () => ordersService.getAdmin(id),
+    enabled: !!id,
+    retry: isRetryableQueryError,
+    retryDelay,
+  });
+}
+
 export function useCreateOrder() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -56,7 +67,7 @@ export function useCreateOrder() {
 export function useUpdateOrder(id: OrderId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: components["schemas"]["UpdateOrderRequest"]) => ordersService.update(id, data),
+    mutationFn: (data: OrderEditPatch) => ordersService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       toast({ title: "Order updated", description: "Order has been updated successfully." });

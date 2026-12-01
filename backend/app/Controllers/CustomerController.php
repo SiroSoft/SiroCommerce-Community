@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Modules\Auth\Application\ImpersonationService;
 use App\Modules\Customer\Application\CustomerService;
 use App\Modules\Customer\Application\CustomerCommerceService;
+use App\Modules\Order\Application\OrderManager;
 use App\Modules\Platform\Infrastructure\CustomerEngagementService;
 use App\Modules\Fulfillment\Contracts\ReturnService;
 use App\Resources\AddressResource;
@@ -24,7 +26,7 @@ use App\Support\CommerceScopeException;
 
 final class CustomerController extends Controller
 {
-    public function __construct(private readonly CustomerService $customers, private readonly CustomerCommerceService $commerce, private readonly CustomerEngagementService $engagement, private readonly ReturnService $returnService) {}
+    public function __construct(private readonly CustomerService $customers, private readonly CustomerCommerceService $commerce, private readonly CustomerEngagementService $engagement, private readonly ReturnService $returnService, private readonly ImpersonationService $impersonation, private readonly OrderManager $orderManager) {}
 
     public function orders(Request $request): Response
     {
@@ -146,6 +148,30 @@ final class CustomerController extends Controller
         return $this->paginated($result['data'], $result['meta'], 'Message history');
     }
 
+    /**
+     * F4 customer self-service cancel. Only the shopper's own orders, and
+     * only while the state machine allows it (pending / awaiting_payment →
+     * cancelled; paid and later states must use returns/refunds instead).
+     * The state machine is the source of truth — an illegal transition is a
+     * 422, never a silent no-op.
+     */
+    public function cancelOrder(Request $request): Response
+    {
+        $customer = $this->accountCustomer($request);
+        if ($customer === null) return $this->error('Not found', 404);
+        $orderId = Arr::requiredParam($request, 'id');
+        [$profileId, $aliasIds] = $this->orderScope($request, $customer);
+        if (!$this->commerce->ownsOrder($profileId, $orderId, $aliasIds)) return $this->error('Not found', 404);
+        try {
+            $order = $this->orderManager->transition($orderId, 'cancelled', 'customer:' . $profileId, 'Cancelled by customer');
+            return $this->success(OrderResource::make($order), 'Order cancelled');
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
+
     public function requestReturn(Request $request): Response
     {
         $customer = $this->accountCustomer($request);
@@ -177,7 +203,80 @@ final class CustomerController extends Controller
         $fields = in_array($role, ['admin', 'owner'], true)
             ? ['id', 'name', 'email', 'phone', 'status', 'created_at', 'updated_at']
             : ['id', 'name', 'status', 'created_at', 'updated_at'];
-        return $this->success(CustomerResource::make($customer, $fields), 'Customer detail');
+        $detail = CustomerResource::make($customer, $fields);
+        $detail['group_id'] = Arr::nullableStr($customer, 'group_id');
+        $detail['group'] = $this->customers->groupFor(Arr::nullableStr($customer, 'group_id'));
+        return $this->success($detail, 'Customer detail');
+    }
+
+    /** F1 admin customers list (scoped, searchable, filterable by group). */
+    public function index(Request $request): Response
+    {
+        try {
+            $scope = CommerceScope::fromRequest($request);
+        } catch (CommerceScopeException $e) {
+            return $this->error($e->getMessage(), 422, [], 'INVALID_SCOPE');
+        }
+        $filters = [
+            'q' => $request->queryString('q', ''),
+            'group_id' => $request->queryString('group_id', ''),
+        ];
+        $result = $this->customers->list($scope, $this->page($request), $this->perPage($request), $filters);
+        $data = array_map(function (array $row): array {
+            $row['group'] = $this->customers->groupFor(Arr::nullableStr($row, 'group_id'));
+            return $row;
+        }, $result['data']);
+        return $this->paginated($data, $result['meta'], 'Customers list');
+    }
+
+    /** F1: assign a customer to a group (group_id null removes them). */
+    public function assignGroup(Request $request): Response
+    {
+        /** @var array<string, mixed> $data */
+        $data = $request->validate(['group_id' => 'nullable|string']);
+        try {
+            $groupId = $data['group_id'] ?? null;
+            $customer = $this->customers->assignGroup(Arr::requiredParam($request, 'id'), is_string($groupId) ? $groupId : null);
+            $customer['group'] = $this->customers->groupFor(Arr::nullableStr($customer, 'group_id'));
+            return $this->success($customer, 'Customer group updated');
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422);
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
+
+    /**
+     * F3 issue a one-time impersonation token for a shopper. Owner/admin only
+     * (route middleware). The raw token is returned once — only its SHA-256
+     * hash is stored — and expires after 15 minutes.
+     */
+    public function impersonate(Request $request): Response
+    {
+        $user = $request->user();
+        $staffUserId = is_array($user) ? Arr::int($user, 'id') : 0;
+        try {
+            $issued = $this->impersonation->issue(Arr::requiredParam($request, 'id'), $staffUserId);
+            return $this->success($issued, 'Impersonation token issued — valid for 15 minutes, single use');
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
+
+    /**
+     * F3 exchange a one-time impersonation token for a shopper session.
+     * Public route (throttled): the token itself is the credential, and it
+     * is single-use + 15-minute expiry. Returns AuthTokens + impersonated.
+     */
+    public function exchangeImpersonation(Request $request): Response
+    {
+        /** @var array<string, mixed> $data */
+        $data = $request->validate(['token' => 'required|string']);
+        try {
+            return $this->success($this->impersonation->exchange(Arr::requiredStr($data, 'token')), 'Signed in as customer (impersonated)');
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage(), 422);
+        }
     }
 
     public function addresses(Request $request): Response
@@ -217,6 +316,10 @@ final class CustomerController extends Controller
     }
 
     /** @param array<string, mixed> $customer @return array{0: string, 1: list<string>} profile id + alias owner ids */
+    /**
+     * @param array<string, mixed> $customer
+     * @return array{0: string, 1: list<string>}
+     */
     private function orderScope(Request $request, array $customer): array
     {
         $ids = \App\Modules\Customer\Application\CustomerCommerceService::orderIdentities($customer, $request->user());

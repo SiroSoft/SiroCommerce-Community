@@ -119,6 +119,15 @@ export const fe1Service = {
     const response = await api.get<{ data?: ApiList }>(`/api/admin/stores/${encodeURIComponent(store)}/channels`);
     return envelope(response.data) ?? [];
   },
+  /** P1: server-side default store/channel (survives across browsers/users). */
+  async setDefaultStore(store: string) {
+    const response = await api.post<{ data?: RecordValue }>(`/api/admin/stores/${encodeURIComponent(store)}/default`, {});
+    return envelope(response.data);
+  },
+  async setDefaultChannel(channel: string) {
+    const response = await api.post<{ data?: RecordValue }>(`/api/admin/channels/${encodeURIComponent(channel)}/default`, {});
+    return envelope(response.data);
+  },
   async exportStatus(id: string) {
     const response = await api.get<{ data?: RecordValue }>(`/api/v2/admin/exports/${encodeURIComponent(id)}`);
     return envelope(response.data);

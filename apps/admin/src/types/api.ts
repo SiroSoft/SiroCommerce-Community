@@ -73,6 +73,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/impersonate/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/account/impersonate/exchange */
+        post: operations["post_api_account_impersonate_exchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/account/loyalty": {
         parameters: {
             query?: never;
@@ -204,6 +221,23 @@ export interface paths {
         get: operations["get_api_account_orders_id"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/account/orders/{id}/cancel */
+        post: operations["post_api_account_orders_id_cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -500,6 +534,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/auth/login */
+        post: operations["post_api_admin_auth_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/b2b/companies": {
         parameters: {
             query?: never;
@@ -789,6 +840,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/channels/{id}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/channels/{id}/default */
+        post: operations["post_api_admin_channels_id_default"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cms-revisions/{type}/{id}": {
         parameters: {
             query?: never;
@@ -1063,6 +1131,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/customer-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/customer-groups */
+        get: operations["get_api_admin_customer_groups"];
+        put?: never;
+        /** Post /api/admin/customer-groups */
+        post: operations["post_api_admin_customer_groups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customer-groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/admin/customer-groups/{id} */
+        put: operations["put_api_admin_customer_groups_id"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customer-groups/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/customer-groups/{id}/archive */
+        post: operations["post_api_admin_customer_groups_id_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/customers */
+        get: operations["get_api_admin_customers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/customers/{id}": {
         parameters: {
             query?: never;
@@ -1092,6 +1229,40 @@ export interface paths {
         put?: never;
         /** Post /api/admin/customers/{id}/addresses */
         post: operations["post_api_admin_customers_id_addresses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customers/{id}/group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/customers/{id}/group */
+        post: operations["post_api_admin_customers_id_group"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customers/{id}/impersonate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/customers/{id}/impersonate */
+        post: operations["post_api_admin_customers_id_impersonate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1183,6 +1354,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/ecosystem/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/ecosystem/catalog */
+        get: operations["get_api_admin_ecosystem_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/ecosystem/install */
+        post: operations["post_api_admin_ecosystem_install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/pro-artifacts/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/ecosystem/pro-artifacts/download */
+        post: operations["post_api_admin_ecosystem_pro_artifacts_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/pro-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/ecosystem/pro-feed */
+        get: operations["get_api_admin_ecosystem_pro_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/pro/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/ecosystem/pro/install */
+        post: operations["post_api_admin_ecosystem_pro_install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/pro/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/ecosystem/pro/update */
+        post: operations["post_api_admin_ecosystem_pro_update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/ecosystem/update */
+        post: operations["post_api_admin_ecosystem_update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ecosystem/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/ecosystem/updates */
+        get: operations["get_api_admin_ecosystem_updates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/extensions": {
         parameters: {
             query?: never;
@@ -1194,6 +1501,23 @@ export interface paths {
         get: operations["get_api_admin_extensions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/extensions/auto-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/extensions/auto-update */
+        post: operations["post_api_admin_extensions_auto_update"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1262,6 +1586,92 @@ export interface paths {
         put?: never;
         /** Post /api/admin/extensions/install */
         post: operations["post_api_admin_extensions_install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/extensions/license": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/extensions/license */
+        get: operations["get_api_admin_extensions_license"];
+        put?: never;
+        post?: never;
+        /** Delete /api/admin/extensions/license */
+        delete: operations["delete_api_admin_extensions_license"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/extensions/license/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/extensions/license/import */
+        post: operations["post_api_admin_extensions_license_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/extensions/package/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/extensions/package/install */
+        post: operations["post_api_admin_extensions_package_install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/extensions/package/qit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/extensions/package/qit */
+        post: operations["post_api_admin_extensions_package_qit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/extensions/package/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/extensions/package/verify */
+        post: operations["post_api_admin_extensions_package_verify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1998,7 +2408,8 @@ export interface paths {
         };
         /** Get /api/admin/orders/{id} */
         get: operations["get_api_admin_orders_id"];
-        put?: never;
+        /** Put /api/admin/orders/{id} */
+        put: operations["put_api_admin_orders_id"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2376,6 +2787,23 @@ export interface paths {
         put?: never;
         /** Post /api/admin/products */
         post: operations["post_api_admin_products"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/products/bulk */
+        post: operations["post_api_admin_products_bulk"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3247,6 +3675,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/storefront/config/export-theme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/storefront/config/export-theme */
+        get: operations["get_api_admin_storefront_config_export_theme"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/storefront/config/export-theme-archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/admin/storefront/config/export-theme-archive */
+        get: operations["get_api_admin_storefront_config_export_theme_archive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/storefront/config/import": {
         parameters: {
             query?: never;
@@ -3258,6 +3720,40 @@ export interface paths {
         put?: never;
         /** Post /api/admin/storefront/config/import */
         post: operations["post_api_admin_storefront_config_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/storefront/config/import-theme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/storefront/config/import-theme */
+        post: operations["post_api_admin_storefront_config_import_theme"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/storefront/config/import-theme-archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/storefront/config/import-theme-archive */
+        post: operations["post_api_admin_storefront_config_import_theme_archive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3418,6 +3914,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/stores/{store}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/stores/{store}/default */
+        post: operations["post_api_admin_stores_store_default"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/tax-rules": {
         parameters: {
             query?: never;
@@ -3449,6 +3962,23 @@ export interface paths {
         post?: never;
         /** Delete /api/admin/tax-rules/{id} */
         delete: operations["delete_api_admin_tax_rules_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/vendor-payouts/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/admin/vendor-payouts/reconcile */
+        post: operations["post_api_admin_vendor_payouts_reconcile"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3921,6 +4451,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/consent/marketing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/consent/marketing */
+        post: operations["post_api_consent_marketing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/consent/policy": {
         parameters: {
             query?: never;
@@ -3949,6 +4496,2330 @@ export interface paths {
         get: operations["get_api_dashboard_stats"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/flat-rate/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/flat-rate/admin/settings */
+        get: operations["get_api_ext_flat_rate_admin_settings"];
+        /** Put /api/ext/flat-rate/admin/settings */
+        put: operations["put_api_ext_flat_rate_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/flat-rate/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/flat-rate/public */
+        get: operations["get_api_ext_flat_rate_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/abandoned-cart/admin/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/abandoned-cart/admin/deliveries */
+        get: operations["get_api_ext_siro_abandoned_cart_admin_deliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/abandoned-cart/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/abandoned-cart/admin/overview */
+        get: operations["get_api_ext_siro_abandoned_cart_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/abandoned-cart/admin/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/abandoned-cart/admin/snapshots */
+        get: operations["get_api_ext_siro_abandoned_cart_admin_snapshots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/abandoned-cart/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/abandoned-cart/coupons */
+        post: operations["post_api_ext_siro_abandoned_cart_coupons"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/cart-estimator/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/cart-estimator/admin/settings */
+        get: operations["get_api_ext_siro_cart_estimator_admin_settings"];
+        /** Put /api/ext/siro/cart-estimator/admin/settings */
+        put: operations["put_api_ext_siro_cart_estimator_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/cart-estimator/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/cart-estimator/public */
+        get: operations["get_api_ext_siro_cart_estimator_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/contact-widget/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/contact-widget/admin/settings */
+        get: operations["get_api_ext_siro_contact_widget_admin_settings"];
+        /** Put /api/ext/siro/contact-widget/admin/settings */
+        put: operations["put_api_ext_siro_contact_widget_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/contact-widget/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/contact-widget/public */
+        get: operations["get_api_ext_siro_contact_widget_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/email-capture-popup/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/email-capture-popup/admin/stats */
+        get: operations["get_api_ext_siro_email_capture_popup_admin_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/email-capture-popup/admin/subscribers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/email-capture-popup/admin/subscribers */
+        get: operations["get_api_ext_siro_email_capture_popup_admin_subscribers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/email-capture-popup/admin/subscribers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete /api/ext/siro/email-capture-popup/admin/subscribers/{id} */
+        delete: operations["delete_api_ext_siro_email_capture_popup_admin_subscribers_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/email-capture-popup/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/email-capture-popup/coupons */
+        post: operations["post_api_ext_siro_email_capture_popup_coupons"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/email-capture-popup/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/email-capture-popup/public */
+        get: operations["get_api_ext_siro_email_capture_popup_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/email-capture-popup/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/email-capture-popup/subscribe */
+        post: operations["post_api_ext_siro_email_capture_popup_subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/free-shipping-banner/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/free-shipping-banner/admin/settings */
+        get: operations["get_api_ext_siro_free_shipping_banner_admin_settings"];
+        /** Put /api/ext/siro/free-shipping-banner/admin/settings */
+        put: operations["put_api_ext_siro_free_shipping_banner_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/free-shipping-banner/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/free-shipping-banner/public */
+        get: operations["get_api_ext_siro_free_shipping_banner_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/frequently-bought-together/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/frequently-bought-together/admin/settings */
+        get: operations["get_api_ext_siro_frequently_bought_together_admin_settings"];
+        /** Put /api/ext/siro/frequently-bought-together/admin/settings */
+        put: operations["put_api_ext_siro_frequently_bought_together_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/frequently-bought-together/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/frequently-bought-together/admin/stats */
+        get: operations["get_api_ext_siro_frequently_bought_together_admin_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/frequently-bought-together/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/frequently-bought-together/public */
+        get: operations["get_api_ext_siro_frequently_bought_together_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/direct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/admin/direct */
+        get: operations["get_api_ext_siro_gdpr_requests_admin_direct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/admin/overview */
+        get: operations["get_api_ext_siro_gdpr_requests_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/admin/requests */
+        get: operations["get_api_ext_siro_gdpr_requests_admin_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/admin/requests/{id} */
+        get: operations["get_api_ext_siro_gdpr_requests_admin_requests_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/admin/requests/{id}/approve */
+        post: operations["post_api_ext_siro_gdpr_requests_admin_requests_id_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/admin/requests/{id}/block */
+        post: operations["post_api_ext_siro_gdpr_requests_admin_requests_id_block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/admin/requests/{id}/close */
+        post: operations["post_api_ext_siro_gdpr_requests_admin_requests_id_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/admin/requests/{id}/dry-run */
+        get: operations["get_api_ext_siro_gdpr_requests_admin_requests_id_dry_run"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}/fulfil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/admin/requests/{id}/fulfil */
+        post: operations["post_api_ext_siro_gdpr_requests_admin_requests_id_fulfil"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/admin/requests/{id}/reject */
+        post: operations["post_api_ext_siro_gdpr_requests_admin_requests_id_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/admin/settings */
+        get: operations["get_api_ext_siro_gdpr_requests_admin_settings"];
+        /** Put /api/ext/siro/gdpr-requests/admin/settings */
+        put: operations["put_api_ext_siro_gdpr_requests_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/public/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/public/download */
+        get: operations["get_api_ext_siro_gdpr_requests_public_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/public/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/public/requests */
+        post: operations["post_api_ext_siro_gdpr_requests_public_requests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/public/requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/public/requests/{id}/cancel */
+        post: operations["post_api_ext_siro_gdpr_requests_public_requests_id_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/public/resend-verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/public/resend-verify */
+        post: operations["post_api_ext_siro_gdpr_requests_public_resend_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/public/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/public/verify */
+        get: operations["get_api_ext_siro_gdpr_requests_public_verify"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/requests */
+        get: operations["get_api_ext_siro_gdpr_requests_requests"];
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/requests */
+        post: operations["post_api_ext_siro_gdpr_requests_requests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/requests/{id}/cancel */
+        post: operations["post_api_ext_siro_gdpr_requests_requests_id_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/requests/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gdpr-requests/requests/{id}/confirm */
+        post: operations["post_api_ext_siro_gdpr_requests_requests_id_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gdpr-requests/requests/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gdpr-requests/requests/{id}/download */
+        get: operations["get_api_ext_siro_gdpr_requests_requests_id_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/admin/cards */
+        get: operations["get_api_ext_siro_gift_cards_admin_cards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/cards/{id}/reissue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gift-cards/admin/cards/{id}/reissue */
+        post: operations["post_api_ext_siro_gift_cards_admin_cards_id_reissue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/cards/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gift-cards/admin/cards/{id}/void */
+        post: operations["post_api_ext_siro_gift_cards_admin_cards_id_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/admin/deliveries */
+        get: operations["get_api_ext_siro_gift_cards_admin_deliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/deliveries/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gift-cards/admin/deliveries/{id}/resend */
+        post: operations["post_api_ext_siro_gift_cards_admin_deliveries_id_resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/admin/overview */
+        get: operations["get_api_ext_siro_gift_cards_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/admin/settings */
+        get: operations["get_api_ext_siro_gift_cards_admin_settings"];
+        /** Put /api/ext/siro/gift-cards/admin/settings */
+        put: operations["put_api_ext_siro_gift_cards_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/cart/{cart_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/cart/{cart_id} */
+        get: operations["get_api_ext_siro_gift_cards_cart_cart_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/gift-cards/intents */
+        put: operations["put_api_ext_siro_gift_cards_intents"];
+        /** Post /api/ext/siro/gift-cards/intents */
+        post: operations["post_api_ext_siro_gift_cards_intents"];
+        /** Delete /api/ext/siro/gift-cards/intents */
+        delete: operations["delete_api_ext_siro_gift_cards_intents"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/my-gift-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/my-gift-cards */
+        get: operations["get_api_ext_siro_gift_cards_my_gift_cards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/my-gift-cards/{id}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/my-gift-cards/{id}/balance */
+        get: operations["get_api_ext_siro_gift_cards_my_gift_cards_id_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/my-gift-cards/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/gift-cards/my-gift-cards/{id}/resend */
+        post: operations["post_api_ext_siro_gift_cards_my_gift_cards_id_resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/order-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/order-status */
+        get: operations["get_api_ext_siro_gift_cards_order_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/gift-cards/product-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/gift-cards/product-status */
+        get: operations["get_api_ext_siro_gift_cards_product_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/license-portal/admin/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/license-portal/admin/deliveries */
+        get: operations["get_api_ext_siro_license_portal_admin_deliveries"];
+        put?: never;
+        /** Post /api/ext/siro/license-portal/admin/deliveries */
+        post: operations["post_api_ext_siro_license_portal_admin_deliveries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/license-portal/admin/deliveries/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/license-portal/admin/deliveries/{id}/revoke */
+        post: operations["post_api_ext_siro_license_portal_admin_deliveries_id_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/license-portal/admin/deliveries/{id}/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/license-portal/admin/deliveries/{id}/rotate */
+        post: operations["post_api_ext_siro_license_portal_admin_deliveries_id_rotate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/license-portal/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/license-portal/admin/overview */
+        get: operations["get_api_ext_siro_license_portal_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/license-portal/download/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/license-portal/download/{token} */
+        get: operations["get_api_ext_siro_license_portal_download_token"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/loyalty-points/admin/overview */
+        get: operations["get_api_ext_siro_loyalty_points_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/admin/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/loyalty-points/admin/redemptions */
+        get: operations["get_api_ext_siro_loyalty_points_admin_redemptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/loyalty-points/admin/settings */
+        get: operations["get_api_ext_siro_loyalty_points_admin_settings"];
+        /** Put /api/ext/siro/loyalty-points/admin/settings */
+        put: operations["put_api_ext_siro_loyalty_points_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/burn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/loyalty-points/burn */
+        post: operations["post_api_ext_siro_loyalty_points_burn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/burn/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/loyalty-points/burn/void */
+        post: operations["post_api_ext_siro_loyalty_points_burn_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/consume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/loyalty-points/consume */
+        post: operations["post_api_ext_siro_loyalty_points_consume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/loyalty-points/history */
+        get: operations["get_api_ext_siro_loyalty_points_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/loyalty-points/settings/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/loyalty-points/settings/public */
+        get: operations["get_api_ext_siro_loyalty_points_settings_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/allocation-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/admin/allocation-log */
+        get: operations["get_api_ext_siro_preorder_sales_admin_allocation_log"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/date-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/admin/date-history */
+        get: operations["get_api_ext_siro_preorder_sales_admin_date_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/admin/overview */
+        get: operations["get_api_ext_siro_preorder_sales_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/admin/queue */
+        get: operations["get_api_ext_siro_preorder_sales_admin_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/queue/{id}/allocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/queue/{id}/allocate */
+        post: operations["post_api_ext_siro_preorder_sales_admin_queue_id_allocate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/queue/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/queue/{id}/cancel */
+        post: operations["post_api_ext_siro_preorder_sales_admin_queue_id_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/run-allocation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/run-allocation */
+        post: operations["post_api_ext_siro_preorder_sales_admin_run_allocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/admin/settings */
+        get: operations["get_api_ext_siro_preorder_sales_admin_settings"];
+        /** Put /api/ext/siro/preorder-sales/admin/settings */
+        put: operations["put_api_ext_siro_preorder_sales_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/admin/windows */
+        get: operations["get_api_ext_siro_preorder_sales_admin_windows"];
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/windows */
+        post: operations["post_api_ext_siro_preorder_sales_admin_windows"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/windows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/preorder-sales/admin/windows/{id} */
+        put: operations["put_api_ext_siro_preorder_sales_admin_windows_id"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/windows/{id}/change-date": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/windows/{id}/change-date */
+        post: operations["post_api_ext_siro_preorder_sales_admin_windows_id_change_date"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/windows/{id}/change-date-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/windows/{id}/change-date-preview */
+        post: operations["post_api_ext_siro_preorder_sales_admin_windows_id_change_date_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/windows/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/windows/{id}/close */
+        post: operations["post_api_ext_siro_preorder_sales_admin_windows_id_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/admin/windows/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/admin/windows/{id}/reopen */
+        post: operations["post_api_ext_siro_preorder_sales_admin_windows_id_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/preorder-sales/cart */
+        post: operations["post_api_ext_siro_preorder_sales_cart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/cart/{cart_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/cart/{cart_id} */
+        get: operations["get_api_ext_siro_preorder_sales_cart_cart_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/my-preorders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/my-preorders */
+        get: operations["get_api_ext_siro_preorder_sales_my_preorders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/order-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/order-status */
+        get: operations["get_api_ext_siro_preorder_sales_order_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/preorder-sales/windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/preorder-sales/windows */
+        get: operations["get_api_ext_siro_preorder_sales_windows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-compare/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-compare/admin/settings */
+        get: operations["get_api_ext_siro_product_compare_admin_settings"];
+        /** Put /api/ext/siro/product-compare/admin/settings */
+        put: operations["put_api_ext_siro_product_compare_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-compare/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-compare/admin/stats */
+        get: operations["get_api_ext_siro_product_compare_admin_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-compare/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-compare/public */
+        get: operations["get_api_ext_siro_product_compare_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-labels/admin/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-labels/admin/rules */
+        get: operations["get_api_ext_siro_product_labels_admin_rules"];
+        put?: never;
+        /** Post /api/ext/siro/product-labels/admin/rules */
+        post: operations["post_api_ext_siro_product_labels_admin_rules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-labels/admin/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-labels/admin/rules/{id} */
+        get: operations["get_api_ext_siro_product_labels_admin_rules_id"];
+        /** Put /api/ext/siro/product-labels/admin/rules/{id} */
+        put: operations["put_api_ext_siro_product_labels_admin_rules_id"];
+        post?: never;
+        /** Delete /api/ext/siro/product-labels/admin/rules/{id} */
+        delete: operations["delete_api_ext_siro_product_labels_admin_rules_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-labels/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-labels/admin/stats */
+        get: operations["get_api_ext_siro_product_labels_admin_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-labels/public/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-labels/public/labels */
+        get: operations["get_api_ext_siro_product_labels_public_labels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-photo-reviews/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-photo-reviews/admin */
+        get: operations["get_api_ext_siro_product_photo_reviews_admin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-photo-reviews/admin/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/product-photo-reviews/admin/media/{id} */
+        put: operations["put_api_ext_siro_product_photo_reviews_admin_media_id"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-photo-reviews/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-photo-reviews/admin/overview */
+        get: operations["get_api_ext_siro_product_photo_reviews_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-photo-reviews/admin/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/product-photo-reviews/admin/reviews/{id} */
+        put: operations["put_api_ext_siro_product_photo_reviews_admin_reviews_id"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-photo-reviews/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-photo-reviews/public */
+        get: operations["get_api_ext_siro_product_photo_reviews_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-qa/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-qa/admin */
+        get: operations["get_api_ext_siro_product_qa_admin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-qa/admin/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/product-qa/admin/{id} */
+        put: operations["put_api_ext_siro_product_qa_admin_id"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/product-qa/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/product-qa/public */
+        get: operations["get_api_ext_siro_product_qa_public"];
+        put?: never;
+        /** Post /api/ext/siro/product-qa/public */
+        post: operations["post_api_ext_siro_product_qa_public"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/recently-viewed/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/recently-viewed/admin/settings */
+        get: operations["get_api_ext_siro_recently_viewed_admin_settings"];
+        /** Put /api/ext/siro/recently-viewed/admin/settings */
+        put: operations["put_api_ext_siro_recently_viewed_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/recently-viewed/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/recently-viewed/admin/stats */
+        get: operations["get_api_ext_siro_recently_viewed_admin_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/recently-viewed/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/recently-viewed/public */
+        get: operations["get_api_ext_siro_recently_viewed_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/review-requests/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/review-requests/admin/overview */
+        get: operations["get_api_ext_siro_review_requests_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/review-requests/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/review-requests/admin/requests */
+        get: operations["get_api_ext_siro_review_requests_admin_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/review-requests/admin/requests/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/review-requests/admin/requests/{id}/resend */
+        post: operations["post_api_ext_siro_review_requests_admin_requests_id_resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/review-requests/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/review-requests/admin/settings */
+        get: operations["get_api_ext_siro_review_requests_admin_settings"];
+        /** Put /api/ext/siro/review-requests/admin/settings */
+        put: operations["put_api_ext_siro_review_requests_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/shipping-fee-rules/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/shipping-fee-rules/admin/overview */
+        get: operations["get_api_ext_siro_shipping_fee_rules_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/shipping-fee-rules/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/shipping-fee-rules/rules */
+        get: operations["get_api_ext_siro_shipping_fee_rules_rules"];
+        put?: never;
+        /** Post /api/ext/siro/shipping-fee-rules/rules */
+        post: operations["post_api_ext_siro_shipping_fee_rules_rules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/shipping-fee-rules/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/shipping-fee-rules/rules/{id} */
+        put: operations["put_api_ext_siro_shipping_fee_rules_rules_id"];
+        post?: never;
+        /** Delete /api/ext/siro/shipping-fee-rules/rules/{id} */
+        delete: operations["delete_api_ext_siro_shipping_fee_rules_rules_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/shopper-assistant/public/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/shopper-assistant/public/ask */
+        post: operations["post_api_ext_siro_shopper_assistant_public_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/size-guide/admin/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/size-guide/admin/charts */
+        get: operations["get_api_ext_siro_size_guide_admin_charts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/size-guide/admin/charts/{category}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/size-guide/admin/charts/{category} */
+        put: operations["put_api_ext_siro_size_guide_admin_charts_category"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/size-guide/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/size-guide/public */
+        get: operations["get_api_ext_siro_size_guide_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/social-share/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/social-share/admin/settings */
+        get: operations["get_api_ext_siro_social_share_admin_settings"];
+        /** Put /api/ext/siro/social-share/admin/settings */
+        put: operations["put_api_ext_siro_social_share_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/social-share/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/social-share/public */
+        get: operations["get_api_ext_siro_social_share_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/staff-assistant/admin/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/staff-assistant/admin/ask */
+        post: operations["post_api_ext_siro_staff_assistant_admin_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/staff-assistant/admin/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/staff-assistant/admin/status */
+        get: operations["get_api_ext_siro_staff_assistant_admin_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/sticky-add-to-cart/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/sticky-add-to-cart/admin/settings */
+        get: operations["get_api_ext_siro_sticky_add_to_cart_admin_settings"];
+        /** Put /api/ext/siro/sticky-add-to-cart/admin/settings */
+        put: operations["put_api_ext_siro_sticky_add_to_cart_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/sticky-add-to-cart/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/sticky-add-to-cart/admin/stats */
+        get: operations["get_api_ext_siro_sticky_add_to_cart_admin_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/sticky-add-to-cart/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/sticky-add-to-cart/public */
+        get: operations["get_api_ext_siro_sticky_add_to_cart_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/store-locator/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/store-locator/admin */
+        get: operations["get_api_ext_siro_store_locator_admin"];
+        put?: never;
+        /** Post /api/ext/siro/store-locator/admin */
+        post: operations["post_api_ext_siro_store_locator_admin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/store-locator/admin/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put /api/ext/siro/store-locator/admin/{id} */
+        put: operations["put_api_ext_siro_store_locator_admin_id"];
+        post?: never;
+        /** Delete /api/ext/siro/store-locator/admin/{id} */
+        delete: operations["delete_api_ext_siro_store_locator_admin_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/store-locator/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/store-locator/public */
+        get: operations["get_api_ext_siro_store_locator_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/wishlist-sharing/admin/overview */
+        get: operations["get_api_ext_siro_wishlist_sharing_admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/wishlist-sharing/admin/settings */
+        get: operations["get_api_ext_siro_wishlist_sharing_admin_settings"];
+        /** Put /api/ext/siro/wishlist-sharing/admin/settings */
+        put: operations["put_api_ext_siro_wishlist_sharing_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/admin/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/wishlist-sharing/admin/shares */
+        get: operations["get_api_ext_siro_wishlist_sharing_admin_shares"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/admin/shares/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/wishlist-sharing/admin/shares/{id}/revoke */
+        post: operations["post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/wishlist-sharing/mine */
+        get: operations["get_api_ext_siro_wishlist_sharing_mine"];
+        /** Put /api/ext/siro/wishlist-sharing/mine */
+        put: operations["put_api_ext_siro_wishlist_sharing_mine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/mine/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/wishlist-sharing/mine/regenerate */
+        post: operations["post_api_ext_siro_wishlist_sharing_mine_regenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/mine/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/wishlist-sharing/mine/revoke */
+        post: operations["post_api_ext_siro_wishlist_sharing_mine_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/shared/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/wishlist-sharing/shared/{token} */
+        get: operations["get_api_ext_siro_wishlist_sharing_shared_token"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/wishlist-sharing/shared/{token}/converted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post /api/ext/siro/wishlist-sharing/shared/{token}/converted */
+        post: operations["post_api_ext_siro_wishlist_sharing_shared_token_converted"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4484,6 +7355,23 @@ export interface paths {
         put?: never;
         /** Post /api/storefront/shipping-estimate */
         post: operations["post_api_storefront_shipping_estimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/storefront/theme-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/storefront/theme-presets */
+        get: operations["get_api_storefront_theme_presets"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5224,6 +8112,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/admin/saved-filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/v2/admin/saved-filters */
+        get: operations["get_api_v2_admin_saved_filters"];
+        put?: never;
+        /** Post /api/v2/admin/saved-filters */
+        post: operations["post_api_v2_admin_saved_filters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/admin/saved-filters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete /api/v2/admin/saved-filters/{id} */
+        delete: operations["delete_api_v2_admin_saved_filters_id"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6889,13 +9812,13 @@ export interface components {
             orders: number;
             aov_minor: number;
             refunds_minor: number;
+            by_day: components["schemas"]["DashboardBiSalesDay"][];
             previous_gross_minor?: number;
             previous_orders?: number;
             previous_aov_minor?: number;
             gross_change_pct?: number | null;
             orders_change_pct?: number | null;
             aov_change_pct?: number | null;
-            by_day: components["schemas"]["DashboardBiSalesDay"][];
         };
         DashboardBiSales: components["schemas"]["DashboardBiSalesBlock"] | components["schemas"]["DashboardBiSalesBlock"][];
         DashboardBiFunnel: {
@@ -6919,12 +9842,11 @@ export interface components {
             available: number;
             threshold?: number;
         };
-        DashboardBiTopCustomer: {
-            customer_id: string;
-            customer_ref: string;
-            name: string;
-            orders: number;
-            revenue_minor: number;
+        DashboardBiOps: {
+            failed_payments: number;
+            pending_refunds: number;
+            queue_dead_letters: number;
+            open_ops_alerts: number;
         };
         DashboardBiTodayOrder: {
             id: string;
@@ -6934,16 +9856,23 @@ export interface components {
             total_minor: number;
             created_at: string;
         };
-        DashboardBiOps: {
-            failed_payments: number;
-            pending_refunds: number;
-            queue_dead_letters: number;
-            open_ops_alerts: number;
+        DashboardBiTopCustomer: {
+            customer_id: string;
+            customer_ref: string;
+            name: string;
+            orders: number;
+            revenue_minor: number;
         };
         DashboardBi: {
             /** @enum {string} */
-            range: "7d" | "30d" | "90d";
+            range: "today" | "week" | "month" | "year" | "7d" | "30d" | "90d" | "custom";
+            /** @enum {string} */
+            compare?: "previous_period" | "previous_year";
             window: {
+                from?: string;
+                to?: string;
+            };
+            previous_window?: {
                 from?: string;
                 to?: string;
             };
@@ -7261,6 +10190,21 @@ export interface components {
             reason?: string;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_v2_admin_saved_filters: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_v2_admin_saved_filters: {
+            name: string;
+            resource: string;
+            filters: Record<string, never>;
+            columns?: string[];
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_delete_api_v2_admin_saved_filters_id: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_v2_admin_catalog_exports: {
             [key: string]: unknown;
         };
@@ -7329,6 +10273,10 @@ export interface components {
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_storefront_config: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_storefront_theme_presets: {
             [key: string]: unknown;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
@@ -7663,6 +10611,10 @@ export interface components {
             status?: string;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_post_api_admin_stores_store_default: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_admin_stores_store_channels: {
             [key: string]: unknown;
         };
@@ -7672,6 +10624,10 @@ export interface components {
             code: string;
             name: string;
             status?: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_post_api_admin_channels_id_default: {
+            [key: string]: unknown;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_version: {
@@ -7709,6 +10665,13 @@ export interface components {
             email: string;
             /** Format: password */
             password: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_auth_login: {
+            /** Format: email */
+            email: string;
+            password: string;
+            code: string;
         };
         /** @description Fields accepted by the route request validator. */
         Request_post_api_auth_refresh: {
@@ -7761,6 +10724,10 @@ export interface components {
             fulfillment_id: string;
             lines: components["schemas"]["ReturnLineRequest"][];
             reason?: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_post_api_account_orders_id_cancel: {
+            [key: string]: unknown;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_account_orders_id_notifications: {
@@ -7847,6 +10814,13 @@ export interface components {
             marketing: boolean;
             policy_version: string;
             session_id?: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_consent_marketing: {
+            marketing?: boolean;
+            session_id?: string;
+            /** Format: email */
+            email?: string;
         };
         /** @description Fields accepted by the route request validator. */
         Request_post_api_admin_customers_id_privacy_legal_hold: {
@@ -8139,6 +11113,7 @@ export interface components {
             navigation?: Record<string, never>;
             homepage?: Record<string, never>;
             presentation?: Record<string, never>;
+            purchase?: Record<string, never>;
             policies?: Record<string, never>;
         };
         /** @description Fields accepted by the route request validator. */
@@ -8151,6 +11126,7 @@ export interface components {
             navigation?: Record<string, never>;
             homepage?: Record<string, never>;
             presentation?: Record<string, never>;
+            purchase?: Record<string, never>;
             policies?: Record<string, never>;
         };
         /** @description Fields accepted by the route request validator. */
@@ -8192,6 +11168,25 @@ export interface components {
             expected_version?: number;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_storefront_config_export_theme: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_storefront_config_export_theme_archive: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_storefront_config_import_theme: {
+            theme: Record<string, never>;
+            expected_version?: number;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_storefront_config_import_theme_archive: {
+            /** Format: binary */
+            package: string;
+            expected_version?: number;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_admin_extensions: {
             [key: string]: unknown;
         };
@@ -8199,9 +11194,73 @@ export interface components {
         Request_get_api_admin_extensions_ui: {
             [key: string]: unknown;
         };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_extensions_license: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_extensions_license_import: {
+            license: {
+                [key: string]: unknown;
+            };
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_delete_api_admin_extensions_license: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_ecosystem_pro_feed: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_ecosystem_pro_artifacts_download: {
+            token: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_ecosystem_pro_install: {
+            id: string;
+            version?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_ecosystem_pro_update: {
+            id: string;
+            version?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_ecosystem_catalog: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_ecosystem_updates: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_ecosystem_install: {
+            id: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_ecosystem_update: {
+            id: string;
+        };
         /** @description Fields accepted by the route request validator. */
         Request_post_api_admin_extensions_install: {
             id: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_extensions_package_verify: {
+            /** Format: binary */
+            package: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_extensions_package_qit: {
+            /** Format: binary */
+            package: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_extensions_package_install: {
+            /** Format: binary */
+            package: string;
+            force?: boolean;
         };
         /** @description Fields accepted by the route request validator. */
         Request_post_api_admin_extensions_enable: {
@@ -8210,6 +11269,11 @@ export interface components {
         /** @description Fields accepted by the route request validator. */
         Request_post_api_admin_extensions_disable: {
             id: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_extensions_auto_update: {
+            id: string;
+            enabled: boolean;
         };
         /** @description Fields accepted by the route request validator. */
         Request_post_api_admin_extensions_uninstall: {
@@ -8386,6 +11450,11 @@ export interface components {
         Request_post_api_admin_vendor_payouts_id_mark_paid: {
             [key: string]: unknown;
         };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_vendor_payouts_reconcile: {
+            csv: string;
+            dry_run?: boolean;
+        };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_post_api_admin_vendor_payouts_id_cancel: {
             [key: string]: unknown;
@@ -8427,6 +11496,11 @@ export interface components {
             min_tier?: string;
             /** @description Vendor id, or null for the house brand. */
             vendor_id?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_products_bulk: {
+            ids: string[];
+            patch: Record<string, never>;
         };
         /** @description Fields accepted by the route request validator. */
         Request_post_api_admin_products_id_lifecycle: {
@@ -8541,6 +11615,14 @@ export interface components {
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_admin_orders_id: {
             [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_admin_orders_id: {
+            lines?: Record<string, never>[];
+            shipping_minor?: number;
+            discount_minor?: number;
+            admin_note?: string | null;
+            reason?: string;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_admin_orders_id_timeline: {
@@ -9079,7 +12161,44 @@ export interface components {
             [key: string]: unknown;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_customers: {
+            [key: string]: unknown;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
         Request_get_api_admin_customers_id: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_customers_id_group: {
+            group_id?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_post_api_admin_customers_id_impersonate: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_account_impersonate_exchange: {
+            token: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_get_api_admin_customer_groups: {
+            [key: string]: unknown;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_admin_customer_groups: {
+            code: string;
+            name: string;
+            /** @enum {string} */
+            state?: "active" | "archived";
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_admin_customer_groups_id: {
+            name?: string;
+            /** @enum {string} */
+            state?: "active" | "archived";
+        };
+        /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
+        Request_post_api_admin_customer_groups_id_archive: {
             [key: string]: unknown;
         };
         /** @description Request fields are validated by the route controller; this generator does not introspect that validator. */
@@ -9430,6 +12549,587 @@ export interface components {
             amount_minor?: number;
             currency?: string;
         };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_abandoned_cart_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_abandoned_cart_admin_snapshots: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_abandoned_cart_admin_deliveries: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_abandoned_cart_coupons: {
+            code?: string | null;
+            cart_id?: string | null;
+            rules?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_cart_estimator_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_cart_estimator_admin_settings: {
+            enabled: string;
+            default_country: string;
+            cache_ttl_seconds: number;
+            show_tax_line: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_cart_estimator_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_contact_widget_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_contact_widget_admin_settings: {
+            enabled?: string | null;
+            zalo_url?: string | null;
+            whatsapp_url?: string | null;
+            email?: string | null;
+            label?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_contact_widget_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_email_capture_popup_public: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_email_capture_popup_subscribe: {
+            email: string;
+            source?: string | null;
+            session_id?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_email_capture_popup_admin_stats: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_email_capture_popup_admin_subscribers: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_delete_api_ext_siro_email_capture_popup_admin_subscribers_id: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_email_capture_popup_coupons: {
+            code: string;
+            rules?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_flat_rate_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_flat_rate_admin_settings: {
+            flat_minor: number;
+            free_over_minor: number;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_flat_rate_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_free_shipping_banner_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_free_shipping_banner_admin_settings: {
+            threshold_minor: number;
+            message: string;
+            currency: string;
+            active: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_free_shipping_banner_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_frequently_bought_together_admin_settings: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_frequently_bought_together_admin_stats: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_frequently_bought_together_admin_settings: {
+            pdp_enabled: string;
+            cart_enabled: string;
+            max_items: number;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_frequently_bought_together_public: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_requests: {
+            type: string;
+            note?: string | null;
+            field?: string | null;
+            value?: string | null;
+            address_id?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_requests: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gdpr_requests_requests_id_cancel: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gdpr_requests_requests_id_confirm: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_requests_id_download: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_public_requests: {
+            order_number: string;
+            email: string;
+            type: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_public_verify: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_public_resend_verify: {
+            request_id: string;
+            email: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_public_requests_id_cancel: {
+            email: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_public_download: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_admin_requests: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_admin_requests_id: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_admin_direct: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_gdpr_requests_admin_settings: {
+            sla_days?: number | null;
+            verify_expiry_days?: number | null;
+            export_download_days?: number | null;
+            request_retention_months?: number | null;
+            enabled?: string | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gdpr_requests_admin_requests_id_approve: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_admin_requests_id_reject: {
+            reason: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_admin_requests_id_block: {
+            note: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gdpr_requests_admin_requests_id_dry_run: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gdpr_requests_admin_requests_id_fulfil: {
+            dry_run_confirmed?: boolean | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gdpr_requests_admin_requests_id_close: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_product_status: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_gift_cards_intents: {
+            variant_id: string;
+            recipient_name?: string | null;
+            recipient_email: string;
+            message?: string | null;
+            deliver_at?: string | null;
+            cart_id?: string | null;
+            cart_token?: string | null;
+            buyer_email?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_gift_cards_intents: {
+            variant_id: string;
+            recipient_name?: string | null;
+            recipient_email: string;
+            message?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_delete_api_ext_siro_gift_cards_intents: {
+            variant_id: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_cart_cart_id: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_my_gift_cards: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_my_gift_cards_id_balance: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gift_cards_my_gift_cards_id_resend: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_order_status: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_admin_cards: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_admin_deliveries: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_gift_cards_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_gift_cards_admin_settings: {
+            enabled?: string | null;
+            product_ids?: string | null;
+            min_amount_minor?: string | null;
+            max_amount_minor?: string | null;
+            max_units_per_line?: string | null;
+            default_expiry_months?: string | null;
+            max_purchases_per_buyer_per_day?: string | null;
+            max_purchases_per_session_per_hour?: string | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gift_cards_admin_cards_id_void: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gift_cards_admin_cards_id_reissue: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_gift_cards_admin_deliveries_id_resend: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_license_portal_download_token: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_license_portal_admin_deliveries: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_license_portal_admin_overview: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_license_portal_admin_deliveries: {
+            customer_id?: string | null;
+            order_id?: string | null;
+            order_line_id?: string | null;
+            sku?: string | null;
+            source_sku?: string | null;
+            license_reference?: string | null;
+            email?: string | null;
+            send_email?: string | null;
+            token_ttl_hours?: number | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_license_portal_admin_deliveries_id_revoke: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_license_portal_admin_deliveries_id_rotate: {
+            token_ttl_hours?: number | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_loyalty_points_history: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_loyalty_points_settings_public: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_loyalty_points_burn: {
+            cart_id: string;
+            points: number;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_loyalty_points_burn_void: {
+            coupon_code: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_loyalty_points_consume: {
+            order_id: string;
+            coupon_code: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_loyalty_points_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_loyalty_points_admin_redemptions: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_loyalty_points_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_loyalty_points_admin_settings: {
+            points_value_minor?: number | null;
+            min_burn_points?: number | null;
+            max_burn_points_per_order?: number | null;
+            burn_coupon_valid_days?: number | null;
+            auto_accrual_enabled?: number | null;
+            burn_enabled?: number | null;
+            active?: number | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_windows: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_preorder_sales_cart: {
+            variant_id: string;
+            qty?: number | null;
+            cart_id?: string | null;
+            cart_token?: string | null;
+            customer_id?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_cart_cart_id: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_my_preorders: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_order_status: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_admin_queue: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_admin_windows: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_admin_date_history: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_admin_allocation_log: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_preorder_sales_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_preorder_sales_admin_settings: {
+            enabled?: string | null;
+            allow_mixed_cart?: string | null;
+            notify_on_date_change?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_preorder_sales_admin_windows: {
+            product_id: string;
+            variant_id: string;
+            expected_date?: string | null;
+            expected_note?: string | null;
+            max_qty?: number | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_preorder_sales_admin_windows_id: {
+            expected_note?: string | null;
+            max_qty?: number | null;
+            expected_date?: string | null;
+            status?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_preorder_sales_admin_windows_id_change_date_preview: {
+            expected_date?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_preorder_sales_admin_windows_id_change_date: {
+            expected_date?: string | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_preorder_sales_admin_windows_id_close: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_preorder_sales_admin_windows_id_reopen: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_preorder_sales_admin_queue_id_allocate: {
+            reason: string;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_preorder_sales_admin_queue_id_cancel: {
+            reason: string;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_preorder_sales_admin_run_allocation: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_compare_admin_settings: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_compare_admin_stats: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_product_compare_admin_settings: {
+            enabled: string;
+            max_items: number;
+            highlight_differences: string;
+            show_on_cards: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_compare_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_labels_admin_stats: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_labels_admin_rules: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_product_labels_admin_rules: {
+            rule_key: string;
+            text: string;
+            kind: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_labels_admin_rules_id: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_product_labels_admin_rules_id: {
+            rule_key?: string | null;
+            text?: string | null;
+            kind?: string | null;
+            conditions?: {
+                [key: string]: unknown;
+            } | null;
+            priority?: number | null;
+            active?: boolean | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_delete_api_ext_siro_product_labels_admin_rules_id: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_labels_public_labels: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_photo_reviews_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_photo_reviews_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_photo_reviews_admin: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_product_photo_reviews_admin_media_id: {
+            status: string;
+            moderation_note?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_product_photo_reviews_admin_reviews_id: {
+            status: string;
+            moderation_note?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_qa_public: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_product_qa_public: {
+            product_id: string;
+            product_slug?: string | null;
+            customer_name: string;
+            question: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_product_qa_admin: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_product_qa_admin_id: {
+            state?: string | null;
+            action?: string | null;
+            answer?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_recently_viewed_admin_settings: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_recently_viewed_admin_stats: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_recently_viewed_admin_settings: {
+            active: string;
+            max_items: number;
+            placement_scope: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_recently_viewed_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_review_requests_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_review_requests_admin_requests: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_review_requests_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_review_requests_admin_settings: {
+            delay_days?: number | null;
+            enabled?: string | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_review_requests_admin_requests_id_resend: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_shipping_fee_rules_rules: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_shipping_fee_rules_rules: {
+            name: string;
+            method: string;
+            min_subtotal_minor?: number | null;
+            fee_minor: number;
+            free_over_minor?: number | null;
+            active?: string | null;
+            priority?: number | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_shipping_fee_rules_rules_id: {
+            name?: string | null;
+            method?: string | null;
+            min_subtotal_minor?: number | null;
+            fee_minor?: number | null;
+            free_over_minor?: number | null;
+            active?: string | null;
+            priority?: number | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_delete_api_ext_siro_shipping_fee_rules_rules_id: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_shipping_fee_rules_admin_overview: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_shopper_assistant_public_ask: {
+            question: string;
+            product_id?: string | null;
+            product_slug?: string | null;
+            order_id?: string | null;
+            order_token?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_size_guide_admin_charts: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_size_guide_admin_charts_category: {
+            title: string;
+            columns: string[];
+            rows: string[];
+            note?: string | null;
+            active?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_size_guide_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_social_share_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_social_share_admin_settings: {
+            enabled?: string | null;
+            networks?: string[] | null;
+            label?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_social_share_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_staff_assistant_admin_status: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_staff_assistant_admin_ask: {
+            question: string;
+            order_id?: string | null;
+            product_id?: string | null;
+            customer_id?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_sticky_add_to_cart_admin_settings: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_sticky_add_to_cart_admin_stats: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_sticky_add_to_cart_admin_settings: {
+            button_label: string;
+            show_price: string;
+            active: string;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_sticky_add_to_cart_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_store_locator_admin: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_store_locator_admin: {
+            name: string;
+            address: string;
+            city: string;
+            phone?: string | null;
+            hours?: string | null;
+            latitude?: number | null;
+            longitude?: number | null;
+            active?: string | null;
+        };
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_store_locator_admin_id: {
+            name?: string | null;
+            address?: string | null;
+            city?: string | null;
+            phone?: string | null;
+            hours?: string | null;
+            latitude?: number | null;
+            longitude?: number | null;
+            active?: string | null;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_delete_api_ext_siro_store_locator_admin_id: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_store_locator_public: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_wishlist_sharing_mine: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_wishlist_sharing_mine: {
+            visibility?: string | null;
+            message?: string | null;
+            expiry_days?: number | null;
+        };
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_wishlist_sharing_mine_regenerate: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_wishlist_sharing_mine_revoke: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_wishlist_sharing_shared_token: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_post_api_ext_siro_wishlist_sharing_shared_token_converted: {
+            added: number;
+            skipped: number;
+        };
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_wishlist_sharing_admin_overview: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_wishlist_sharing_admin_shares: Record<string, never>;
+        /** @description This operation has no request body. */
+        Request_post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke: Record<string, never>;
+        /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
+        Request_get_api_ext_siro_wishlist_sharing_admin_settings: Record<string, never>;
+        /** @description Fields accepted by the route request validator. */
+        Request_put_api_ext_siro_wishlist_sharing_admin_settings: {
+            enabled?: string | null;
+            default_expiry_days?: number | null;
+            message_max_length?: number | null;
+        };
     };
     responses: {
         /** @description Successful response */
@@ -9661,6 +13361,39 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_account_impersonate_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_account_impersonate_exchange"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -9909,6 +13642,37 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_account_orders_id_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -10381,6 +14145,39 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_auth_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_auth_login"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -10985,6 +14782,37 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    post_api_admin_channels_id_default: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     get_api_admin_cms_revisions_type_id: {
         parameters: {
             query?: never;
@@ -11466,6 +15294,144 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    get_api_admin_customer_groups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_customer_groups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_customer_groups"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_admin_customer_groups_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_admin_customer_groups_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_customer_groups_id_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_admin_customers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     get_api_admin_customers_id: {
         parameters: {
             query?: never;
@@ -11524,6 +15490,72 @@ export interface operations {
                 "application/json": components["schemas"]["Request_post_api_admin_customers_id_addresses"];
             };
         };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_customers_id_group: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_customers_id_group"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_customers_id_impersonate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful response */
             200: {
@@ -11697,6 +15729,231 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    get_api_admin_ecosystem_catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_ecosystem_install: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_ecosystem_install"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_ecosystem_pro_artifacts_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_ecosystem_pro_artifacts_download"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_admin_ecosystem_pro_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_ecosystem_pro_install: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_ecosystem_pro_install"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_ecosystem_pro_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_ecosystem_pro_update"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_ecosystem_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_ecosystem_update"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_admin_ecosystem_updates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     get_api_admin_extensions: {
         parameters: {
             query?: never;
@@ -11707,6 +15964,39 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_extensions_auto_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_extensions_auto_update"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -11826,6 +16116,186 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Request_post_api_admin_extensions_install"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_admin_extensions_license: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_admin_extensions_license: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_extensions_license_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_extensions_license_import"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_extensions_package_install: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_extensions_package_install"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_extensions_package_qit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_extensions_package_qit"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_extensions_package_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_extensions_package_verify"];
             };
         };
         responses: {
@@ -13282,6 +17752,49 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    put_api_admin_orders_id: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Explicit CommerceScope store_id. */
+                "X-Store-Id": string;
+                /** @description Explicit CommerceScope channel_id. */
+                "X-Channel-Id": string;
+                /** @description Explicit CommerceScope locale. */
+                "X-Locale": string;
+                /** @description Explicit CommerceScope currency. */
+                "X-Currency": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_admin_orders_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     post_api_admin_orders_id_cancel: {
         parameters: {
             query?: never;
@@ -14148,6 +18661,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Request_post_api_admin_products"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_products_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_products_bulk"];
             };
         };
         responses: {
@@ -16197,6 +20743,46 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    get_api_admin_storefront_config_export_theme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_admin_storefront_config_export_theme_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     post_api_admin_storefront_config_import: {
         parameters: {
             query?: never;
@@ -16207,6 +20793,72 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Request_post_api_admin_storefront_config_import"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_storefront_config_import_theme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_storefront_config_import_theme"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_storefront_config_import_theme_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_storefront_config_import_theme_archive"];
             };
         };
         responses: {
@@ -16543,6 +21195,37 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    post_api_admin_stores_store_default: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     get_api_admin_tax_rules: {
         parameters: {
             query?: never;
@@ -16650,6 +21333,39 @@ export interface operations {
                     "application/json": components["schemas"]["WriteResultEnvelope"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_admin_vendor_payouts_reconcile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_admin_vendor_payouts_reconcile"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -17707,6 +22423,39 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    post_api_consent_marketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_consent_marketing"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     get_api_consent_policy: {
         parameters: {
             query?: never;
@@ -17737,6 +22486,4385 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_flat_rate_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_flat_rate_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_flat_rate_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_flat_rate_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_abandoned_cart_admin_deliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_abandoned_cart_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_abandoned_cart_admin_snapshots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_abandoned_cart_coupons: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_abandoned_cart_coupons"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_cart_estimator_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_cart_estimator_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_cart_estimator_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_cart_estimator_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_contact_widget_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_contact_widget_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_contact_widget_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_contact_widget_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_email_capture_popup_admin_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_email_capture_popup_admin_subscribers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_ext_siro_email_capture_popup_admin_subscribers_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_email_capture_popup_coupons: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_email_capture_popup_coupons"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_email_capture_popup_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_email_capture_popup_subscribe: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_email_capture_popup_subscribe"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_free_shipping_banner_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_free_shipping_banner_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_free_shipping_banner_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_free_shipping_banner_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_frequently_bought_together_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_frequently_bought_together_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_frequently_bought_together_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_frequently_bought_together_admin_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_frequently_bought_together_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_admin_direct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_admin_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_admin_requests_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_admin_requests_id_approve: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_admin_requests_id_block: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_admin_requests_id_block"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_admin_requests_id_close: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_admin_requests_id_dry_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_admin_requests_id_fulfil: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_admin_requests_id_fulfil"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_admin_requests_id_reject: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_admin_requests_id_reject"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_gdpr_requests_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_gdpr_requests_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_public_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_public_requests: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_public_requests"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_public_requests_id_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_public_requests_id_cancel"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_public_resend_verify: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_public_resend_verify"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_public_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_requests: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gdpr_requests_requests"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_requests_id_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gdpr_requests_requests_id_confirm: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gdpr_requests_requests_id_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_admin_cards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gift_cards_admin_cards_id_reissue: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gift_cards_admin_cards_id_void: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_admin_deliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gift_cards_admin_deliveries_id_resend: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_gift_cards_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_gift_cards_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_cart_cart_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cart_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_gift_cards_intents: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_gift_cards_intents"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gift_cards_intents: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_gift_cards_intents"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_ext_siro_gift_cards_intents: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_my_gift_cards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_my_gift_cards_id_balance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_gift_cards_my_gift_cards_id_resend: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_order_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_gift_cards_product_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_license_portal_admin_deliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_license_portal_admin_deliveries: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_license_portal_admin_deliveries"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_license_portal_admin_deliveries_id_revoke: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_license_portal_admin_deliveries_id_rotate: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_license_portal_admin_deliveries_id_rotate"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_license_portal_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_license_portal_download_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_loyalty_points_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_loyalty_points_admin_redemptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_loyalty_points_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_loyalty_points_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_loyalty_points_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_loyalty_points_burn: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_loyalty_points_burn"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_loyalty_points_burn_void: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_loyalty_points_burn_void"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_loyalty_points_consume: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_loyalty_points_consume"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_loyalty_points_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_loyalty_points_settings_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_admin_allocation_log: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_admin_date_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_admin_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_queue_id_allocate: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_preorder_sales_admin_queue_id_allocate"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_queue_id_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_preorder_sales_admin_queue_id_cancel"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_run_allocation: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_preorder_sales_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_preorder_sales_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_admin_windows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_windows: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_preorder_sales_admin_windows"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_preorder_sales_admin_windows_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_preorder_sales_admin_windows_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_windows_id_change_date: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_preorder_sales_admin_windows_id_change_date"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_windows_id_change_date_preview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_preorder_sales_admin_windows_id_change_date_preview"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_windows_id_close: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_admin_windows_id_reopen: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_preorder_sales_cart: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_preorder_sales_cart"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_cart_cart_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cart_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_my_preorders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_order_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_preorder_sales_windows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_compare_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_product_compare_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_product_compare_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_compare_admin_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_compare_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_labels_admin_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_product_labels_admin_rules: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_product_labels_admin_rules"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_labels_admin_rules_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_product_labels_admin_rules_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_product_labels_admin_rules_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_ext_siro_product_labels_admin_rules_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_labels_admin_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_labels_public_labels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_photo_reviews_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_product_photo_reviews_admin_media_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_product_photo_reviews_admin_media_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_photo_reviews_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_product_photo_reviews_admin_reviews_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_product_photo_reviews_admin_reviews_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_photo_reviews_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_qa_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_product_qa_admin_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_product_qa_admin_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_product_qa_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_product_qa_public: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_product_qa_public"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_recently_viewed_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_recently_viewed_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_recently_viewed_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_recently_viewed_admin_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_recently_viewed_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_review_requests_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_review_requests_admin_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_review_requests_admin_requests_id_resend: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_review_requests_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_review_requests_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_review_requests_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_shipping_fee_rules_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_shipping_fee_rules_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_shipping_fee_rules_rules: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_shipping_fee_rules_rules"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_shipping_fee_rules_rules_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_shipping_fee_rules_rules_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_ext_siro_shipping_fee_rules_rules_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_shopper_assistant_public_ask: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_shopper_assistant_public_ask"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_size_guide_admin_charts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_size_guide_admin_charts_category: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                category: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_size_guide_admin_charts_category"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_size_guide_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_social_share_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_social_share_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_social_share_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_social_share_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_staff_assistant_admin_ask: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_staff_assistant_admin_ask"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_staff_assistant_admin_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_sticky_add_to_cart_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_sticky_add_to_cart_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_sticky_add_to_cart_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_sticky_add_to_cart_admin_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_sticky_add_to_cart_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_store_locator_admin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_store_locator_admin: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_store_locator_admin"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_store_locator_admin_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_store_locator_admin_id"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_ext_siro_store_locator_admin_id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_store_locator_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_wishlist_sharing_admin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_wishlist_sharing_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_wishlist_sharing_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_wishlist_sharing_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_wishlist_sharing_admin_shares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_wishlist_sharing_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_wishlist_sharing_mine: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_wishlist_sharing_mine"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_wishlist_sharing_mine_regenerate: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_wishlist_sharing_mine_revoke: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_wishlist_sharing_shared_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_ext_siro_wishlist_sharing_shared_token_converted: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_ext_siro_wishlist_sharing_shared_token_converted"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -18857,6 +27985,26 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    get_api_storefront_theme_presets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     get_api_tags: {
         parameters: {
             query?: never;
@@ -19584,7 +28732,10 @@ export interface operations {
     get_api_v2_admin_dashboard_bi: {
         parameters: {
             query?: {
-                range?: "7d" | "30d" | "90d";
+                range?: "today" | "week" | "month" | "year" | "7d" | "30d" | "90d" | "custom";
+                compare?: "previous_period" | "previous_year";
+                from?: string;
+                to?: string;
             };
             header: {
                 /** @description Explicit CommerceScope store_id. */
@@ -20315,6 +29466,89 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_v2_admin_saved_filters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    post_api_v2_admin_saved_filters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_post_api_v2_admin_saved_filters"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    delete_api_v2_admin_saved_filters_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

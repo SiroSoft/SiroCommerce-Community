@@ -21,7 +21,7 @@ final class StorefrontConfigValidator
         if ($theme === null || $vertical === null || !is_string($theme['key'] ?? null) || !is_string($vertical['key'] ?? null)) return null;
         $allowedThemes = ['editorial', 'general', 'noir', 'forest', 'seasonal', 'beauty', 'pharmacy', 'fashion', 'fnb', 'electronics', 'b2b'];
         $isValidTheme = in_array($theme['key'], $allowedThemes, true) || preg_match('/^[a-z][a-z0-9_-]{2,39}$/', $theme['key']) === 1;
-        $allowedVerticals = ['general','apparel','home','food_beverage','digital','marketplace','b2b','beauty','pharmacy','fashion','fnb','electronics','grocery','cosmetics','footwear','jewelry','furniture','sports','pets','baby','books','flowers','supplements','auto'];
+        $allowedVerticals = ['general','apparel','home','food_beverage','digital','marketplace','b2b','beauty','pharmacy','fashion','fnb','electronics','grocery','cosmetics','footwear','jewelry','furniture','sports','pets','baby','books','flowers','supplements','auto','atelier-noir','apothecary-calm'];
         if (!$isValidTheme || !in_array($vertical['key'], $allowedVerticals, true)) return null;
         return $this->publicConfig($value);
     }
@@ -129,10 +129,10 @@ final class StorefrontConfigValidator
     /** @param mixed $value */
     private function validBannerGrid(mixed $value): bool
     {
-        if ($value === null) return true;
+        if ($value === null) return false;
         // A grid of one banner is valid: the pharmacy theme package ships a
         // single-banner grid, the package installer accepts it, and the
-        // storefront BannerGrid renders any count (data-count clamps to 2..4).
+        // storefront BannerGrid renders any count (data-count clamps to 1..4).
         if (!is_array($value) || count($value) < 1 || count($value) > 4) return false;
         foreach ($value as $banner) {
             if (!is_array($banner)) return false;

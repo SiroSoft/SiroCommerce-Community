@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PromoBanner } from "@/components/PromoBanner";
@@ -7,8 +6,10 @@ import "./globals.css";
 import "./site-extras.css";
 import { storefrontLocale } from "@/lib/locale";
 import { getConfiguredStorefrontConfig } from "@/services/storefront-config";
+import { getPreviewTheme } from "@/services/preview-theme";
 import { requestCurrency, requestLocale } from "@/lib/request-locale";
 import { ThemeProvider } from "@/theme/ThemeProvider";
+import { storefrontFontVariables } from "@/theme/fonts";
 import { ThemeMediaProvider } from "@/theme/ThemeMediaContext";
 import { PresentationVariantProvider } from "@/presentation/variant-context";
 import { siteUrl } from "@/lib/locale";
@@ -21,13 +22,8 @@ import { Slot, SlotProvider, defaultSlotRegistry } from "@/slots";
 import { SlotPluginBootstrap } from "@/plugins/SlotPluginBootstrap";
 
 export const viewport = { themeColor: "#1e2420", width: "device-width", initialScale: 1 };
-const PREVIEW_COOKIE = "siro_theme_preview";
 async function previewTheme(): Promise<string | undefined> {
-  try {
-    return (await cookies()).get(PREVIEW_COOKIE)?.value;
-  } catch {
-    return undefined;
-  }
+  return getPreviewTheme();
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,5 +40,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const currency = await requestCurrency();
   const copy = getCopy(locale);
   const scope = config.scope;
-  return <html lang={locale} data-scroll-behavior="smooth" data-store-id={scope?.store_id} data-channel-id={scope?.channel_id} data-locale={scope?.locale} data-currency={scope?.currency}><body><ThemeMediaProvider images={config.productImages}><ThemeProvider theme={config.theme}><PresentationVariantProvider card={config.presentation.productCardVariant} detail={config.presentation.productDetailVariant} list={config.presentation.productListVariant} purchase={config.presentation.purchaseVariant}><LocaleProvider locale={locale}><ConsentProvider><StorefrontShell><SlotProvider registry={defaultSlotRegistry}><SlotPluginBootstrap />{preview ? <div className="theme-preview-bar" role="status">Preview theme: <strong>{config.brand.name}</strong> · <a href="/preview">Theme gallery</a> · <a href="/preview/exit">Exit preview</a></div> : null}<PwaRuntime /><a className="skip-link" href="#main-content">{copy.header.skipToContent}</a><Header config={config} locale={locale} currency={currency} /><Slot name="header" /><PromoBanner /><main id="main-content" className="main">{children}</main><Slot name="footer" /><Footer config={config} locale={locale} /></SlotProvider></StorefrontShell></ConsentProvider></LocaleProvider></PresentationVariantProvider></ThemeProvider></ThemeMediaProvider></body></html>;
+  return <html lang={locale} className={storefrontFontVariables} data-scroll-behavior="smooth" data-store-id={scope?.store_id} data-channel-id={scope?.channel_id} data-locale={scope?.locale} data-currency={scope?.currency}><body><ThemeMediaProvider images={config.productImages}><ThemeProvider theme={config.theme}><PresentationVariantProvider card={config.presentation.productCardVariant} detail={config.presentation.productDetailVariant} list={config.presentation.productListVariant} purchase={config.presentation.purchaseVariant}><LocaleProvider locale={locale}><ConsentProvider><StorefrontShell><SlotProvider registry={defaultSlotRegistry}><SlotPluginBootstrap />{preview ? <div className="theme-preview-bar" role="status">Preview theme: <strong>{config.brand.name}</strong> · <a href="/preview">Theme gallery</a> · <a href="/preview/exit">Exit preview</a></div> : null}<PwaRuntime /><a className="skip-link" href="#main-content">{copy.header.skipToContent}</a><Header config={config} locale={locale} currency={currency} /><Slot name="header" /><PromoBanner /><main id="main-content" className="main">{children}</main><Slot name="footer" /><Footer config={config} locale={locale} /></SlotProvider></StorefrontShell></ConsentProvider></LocaleProvider></PresentationVariantProvider></ThemeProvider></ThemeMediaProvider></body></html>;
 }

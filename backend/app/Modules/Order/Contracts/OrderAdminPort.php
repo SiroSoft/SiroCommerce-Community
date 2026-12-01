@@ -19,4 +19,7 @@ interface OrderAdminPort
     /** @return array<string, mixed>|null */ public function findRefundByIdempotency(string $key): ?array;
     /** @return array<string, mixed>|null */ public function findTransitionByIdempotency(string $orderId, string $key): ?array;
     /** @param array<string, mixed> $data */ public function logTransition(array $data): void;
+    /** @param array<string, mixed> $data */ public function updateOrderRow(string $id, array $data): void;
+    public function updateLineQty(string $lineId, int $qty): void;
+    public function deleteLine(string $lineId): void;
 }

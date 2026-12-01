@@ -20,24 +20,25 @@ final class DashboardBiService
     public function __construct(private readonly DashboardBiReader $reader) {}
 
     /** @return array<string, mixed> */
-    public function bi(string $range, CommerceScope $scope): array
+    public function bi(string $range, CommerceScope $scope, string $compare = 'previous_period', ?string $from = null, ?string $to = null): array
     {
-        [$from, $to] = self::windowForRange($range);
-        [$previousFrom, $previousTo] = self::previousWindowForRange($range);
-        $key = 'admin:dashboard:bi:v2:' . $range . ':' . $scope->key();
+        [$windowFrom, $windowTo] = self::windowForRange($range, null, $from, $to);
+        [$previousFrom, $previousTo] = self::previousWindowForRange($range, null, $compare, $from, $to);
+        $key = 'admin:dashboard:bi:v2:' . $range . ':' . $compare . ':' . ($from ?? '') . ':' . ($to ?? '') . ':' . $scope->key();
         /** @var array<string, mixed> $payload */
-        $payload = Cache::remember($key, self::CACHE_TTL_SECONDS, function () use ($range, $from, $to, $previousFrom, $previousTo, $scope): array {
-            $blocks = $this->attempt(fn (): array => $this->reader->sales($from, $to, $scope), []);
+        $payload = Cache::remember($key, self::CACHE_TTL_SECONDS, function () use ($range, $compare, $windowFrom, $windowTo, $previousFrom, $previousTo, $scope): array {
+            $blocks = $this->attempt(fn (): array => $this->reader->sales($windowFrom, $windowTo, $scope), []);
             $previousBlocks = $this->attempt(fn (): array => $this->reader->sales($previousFrom, $previousTo, $scope), []);
             return [
                 'range' => $range,
-                'window' => ['from' => $from, 'to' => $to],
+                'compare' => $compare,
+                'window' => ['from' => $windowFrom, 'to' => $windowTo],
                 'previous_window' => ['from' => $previousFrom, 'to' => $previousTo],
                 'sales' => count($blocks) === 1 ? $this->withComparison($blocks[0], $previousBlocks) : ($blocks === [] ? $this->zeroSalesBlock($scope->currency) : $this->compareSales($blocks, $previousBlocks)),
                 'sales_by_currency' => $this->compareSales($blocks, $previousBlocks),
-                'funnel' => $this->normalizeFunnel($this->attempt(fn (): array => $this->reader->funnel($from, $to, $scope), [])),
-                'top_products' => $this->attempt(fn (): array => $this->reader->topProducts($from, $to, $scope), []),
-                'top_customers' => $this->attempt(fn (): array => $this->reader->topCustomers($from, $to, $scope), []),
+                'funnel' => $this->normalizeFunnel($this->attempt(fn (): array => $this->reader->funnel($windowFrom, $windowTo, $scope), [])),
+                'top_products' => $this->attempt(fn (): array => $this->reader->topProducts($windowFrom, $windowTo, $scope), []),
+                'top_customers' => $this->attempt(fn (): array => $this->reader->topCustomers($windowFrom, $windowTo, $scope), []),
                 'today_orders' => $this->attempt(fn (): array => $this->reader->todayOrders($scope), []),
                 'low_stock' => $this->attempt(fn (): array => $this->reader->lowStock($scope), []),
                 'ops' => $this->normalizeOps($this->attempt(fn (): array => $this->reader->ops($scope), [])),
@@ -48,35 +49,71 @@ final class DashboardBiService
     }
 
     /**
-     * Calendar-day window used by the range selector. 7d/30d/90d include today.
+     * Calendar-day window used by the range selector. 7d/30d/90d include
+     * today; today/week/month/year are calendar-anchored; custom takes
+     * explicit YYYY-MM-DD from/to (at most 365 days).
      *
      * @return array{0: string, 1: string}
      */
-    public static function windowForRange(string $range, ?int $now = null): array
+    public static function windowForRange(string $range, ?int $now = null, ?string $from = null, ?string $to = null): array
     {
-        $days = self::RANGES[$range] ?? null;
-        if ($days === null) throw new \InvalidArgumentException('Range must be one of 7d, 30d, 90d');
-        $now ??= time();
-        return [
-            date('Y-m-d 00:00:00', strtotime('-' . ($days - 1) . ' days', $now)),
-            date('Y-m-d 23:59:59', $now),
-        ];
+        [$fromDate, $toDate] = self::dateWindowForRange($range, $now, $from, $to);
+        return [$fromDate . ' 00:00:00', $toDate . ' 23:59:59'];
     }
 
     /**
-     * The equal-length window immediately before the selected range.
+     * The comparison window: previous_period is the equal-length window
+     * immediately before the selected range; previous_year is the same
+     * window shifted back one year.
      *
      * @return array{0: string, 1: string}
      */
-    public static function previousWindowForRange(string $range, ?int $now = null): array
+    public static function previousWindowForRange(string $range, ?int $now = null, string $compare = 'previous_period', ?string $from = null, ?string $to = null): array
     {
-        $days = self::RANGES[$range] ?? null;
-        if ($days === null) throw new \InvalidArgumentException('Range must be one of 7d, 30d, 90d');
+        if ($compare !== 'previous_period' && $compare !== 'previous_year') throw new \InvalidArgumentException('Compare must be previous_period or previous_year');
+        [$fromDate, $toDate] = self::dateWindowForRange($range, $now, $from, $to);
+        if ($compare === 'previous_year') {
+            return [
+                date('Y-m-d', (int) strtotime('-1 year', (int) strtotime($fromDate))) . ' 00:00:00',
+                date('Y-m-d', (int) strtotime('-1 year', (int) strtotime($toDate))) . ' 23:59:59',
+            ];
+        }
+        $days = (int) (((int) strtotime($toDate) - (int) strtotime($fromDate)) / 86400) + 1;
+        $previousTo = date('Y-m-d', (int) strtotime('-1 day', (int) strtotime($fromDate)));
+        $previousFrom = date('Y-m-d', (int) strtotime('-' . ($days - 1) . ' days', (int) strtotime($previousTo)));
+        return [$previousFrom . ' 00:00:00', $previousTo . ' 23:59:59'];
+    }
+
+    /** @return array{0: string, 1: string} */
+    private static function dateWindowForRange(string $range, ?int $now, ?string $from, ?string $to): array
+    {
         $now ??= time();
-        return [
-            date('Y-m-d 00:00:00', strtotime('-' . (($days * 2) - 1) . ' days', $now)),
-            date('Y-m-d 23:59:59', strtotime('-' . $days . ' days', $now)),
-        ];
+        $today = date('Y-m-d', $now);
+        $days = self::RANGES[$range] ?? null;
+        if ($days !== null) {
+            return [date('Y-m-d', (int) strtotime('-' . ($days - 1) . ' days', $now)), $today];
+        }
+        return match ($range) {
+            'today' => [$today, $today],
+            'week' => [date('Y-m-d', (int) strtotime('monday this week', $now)), $today],
+            'month' => [date('Y-m-01', $now), $today],
+            'year' => [date('Y-01-01', $now), $today],
+            'custom' => self::customDates($from, $to),
+            default => throw new \InvalidArgumentException('Range must be one of today, week, month, year, 7d, 30d, 90d, custom'),
+        };
+    }
+
+    /** @return array{0: string, 1: string} */
+    private static function customDates(?string $from, ?string $to): array
+    {
+        if ($from === null || $to === null || preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) !== 1 || preg_match('/^\d{4}-\d{2}-\d{2}$/', $to) !== 1) {
+            throw new \InvalidArgumentException('Custom range needs from and to as YYYY-MM-DD dates');
+        }
+        $fromTs = (int) strtotime($from);
+        $toTs = (int) strtotime($to);
+        if ($fromTs > $toTs) throw new \InvalidArgumentException('Custom range from must be on or before to');
+        if (($toTs - $fromTs) / 86400 + 1 > 365) throw new \InvalidArgumentException('Custom range must be at most 365 days');
+        return [$from, $to];
     }
 
     /**

@@ -61,7 +61,7 @@ describe("role fallback matches backend/app/Role.php", () => {
   it("exports the exact backend capability map", () => {
     expect(ROLE_CAPABILITIES).toEqual({
       owner: ["*"],
-      admin: ["products", "orders", "inventory", "customers", "coupons", "campaigns", "seo", "cms", "users", "reports", "search", "analytics", "exports", "operations", "subscriptions", "ai_suggestions", "admin_workbench"],
+      admin: ["products", "orders", "inventory", "customers", "coupons", "campaigns", "seo", "cms", "users", "reports", "search", "analytics", "exports", "operations", "subscriptions", "ai_suggestions", "admin_workbench", "finance"],
       marketer: ["products", "coupons", "campaigns", "seo", "cms", "analytics", "ai_suggestions"],
       warehouse: ["inventory", "orders", "operations"],
       support: ["orders", "customers", "operations", "subscriptions"],
@@ -74,6 +74,11 @@ describe("role fallback matches backend/app/Role.php", () => {
     expect(canOperateMerchant({ role: "finance" }, "reports")).toBe(true);
     expect(canOperateMerchant({ role: "finance" }, "search")).toBe(true);
     expect(canOperateMerchant({ role: "finance" }, "orders")).toBe(false);
+  });
+
+  it("grants the admin role finance so the tax page renders (F12)", () => {
+    expect(canOperateMerchant({ role: "admin" }, "finance")).toBe(true);
+    expect(canOperateMerchant({ role: "admin" }, "invoices")).toBe(false);
   });
 
   it("does not grant capabilities the backend does not define", () => {

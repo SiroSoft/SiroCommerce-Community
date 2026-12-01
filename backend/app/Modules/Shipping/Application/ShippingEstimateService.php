@@ -65,9 +65,10 @@ final class ShippingEstimateService
         // registered 'flat' provider from ExtensionRegistry. Native stays
         // the default, and a missing/unconfigured provider falls back to
         // native with provider_unavailable, like the live carriers above.
-        // The rate is reported as an estimate, never 'live': checkout quotes
-        // never honor flat (PDP estimate only), so the PDP must not present
-        // it as a live carrier rate.
+        // The rate is reported as an estimate, never 'live': flat has no
+        // carrier integration, so the PDP must not present it as a live
+        // carrier rate. The checkout quote honors the same flat rate (H1),
+        // so quote and estimate agree on the amount shown.
         if ($provider === 'flat') {
             try {
                 $flat = $this->flatRateMethods($scope, $currency, $variant, $qty);

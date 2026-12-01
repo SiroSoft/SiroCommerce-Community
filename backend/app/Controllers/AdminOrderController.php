@@ -70,6 +70,45 @@ final class AdminOrderController extends Controller
         } catch (CommerceScopeException $e) { return $this->error($e->getMessage(), 403); }
     }
 
+    /**
+     * D2 order edit (admin): line quantities, shipping/discount, admin note —
+     * pending orders only. Totals are recomputed server-side.
+     */
+    public function update(Request $request): Response
+    {
+        /** @var array<string, mixed> $data */
+        $data = $request->validate([
+            'lines' => 'nullable|array',
+            'lines.*.id' => 'required|string',
+            'lines.*.qty' => 'required|integer|min:0',
+            'shipping_minor' => 'nullable|integer|min:0',
+            'discount_minor' => 'nullable|integer|min:0',
+            'admin_note' => 'nullable|string|max:2000',
+            'reason' => 'nullable|string',
+        ]);
+        $user = $request->user();
+        /** @var array<string, mixed>|null $user */
+        $actor = is_array($user) ? Arr::str($user, 'email', 'admin') : 'admin';
+        try {
+            $scope = CommerceScope::fromRequest($request);
+            $orderId = Arr::requiredParam($request, 'id');
+            $order = $this->orderRows->findInScope($orderId, $scope);
+            if ($order === null) return $this->error('Order not found', 404);
+            $updated = $this->orders->update($orderId, $data, $actor, Arr::str($data, 'reason'));
+            $this->orderRows->addTimelineEvent([
+                'id' => \App\Support\Ids::new(), 'order_id' => $orderId, 'event_type' => 'order.edited',
+                'state' => Arr::str($updated, 'state'), 'actor' => $actor,
+                'payload_json' => json_encode(['reason' => Arr::str($data, 'reason')], JSON_THROW_ON_ERROR),
+                'store_id' => Arr::nullableStr($updated, 'store_id'), 'channel_id' => Arr::nullableStr($updated, 'channel_id'), 'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422, ['lines' => [$e->getMessage()]]);
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+        return $this->success(OrderResource::make($updated), 'Order updated');
+    }
+
     public function transition(Request $request): Response
     {
         /** @var array<string, mixed> $data */

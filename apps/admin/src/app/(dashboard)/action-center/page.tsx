@@ -171,9 +171,6 @@ function ActionCenterContent() {
           </CardContent>
         </Card>
       </div>
-      <Link className="text-sm text-primary underline-offset-4 hover:underline" href="/orders">
-        Open orders
-      </Link>
       <ConfirmDialog
         open={confirmation !== null}
         title={confirmation?.title ?? ""}

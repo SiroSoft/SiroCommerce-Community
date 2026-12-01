@@ -5,6 +5,8 @@ import { useState } from "react";
 export const DASHBOARD_WIDGETS = [
   { id: "stats", label: "Stat cards" },
   { id: "ranges", label: "Today & week" },
+  { id: "pulse", label: "Business pulse" },
+  { id: "inbox", label: "Needs attention" },
   { id: "recent", label: "Recent orders" },
   { id: "status", label: "Orders by status" },
   { id: "revenue", label: "Revenue chart" },

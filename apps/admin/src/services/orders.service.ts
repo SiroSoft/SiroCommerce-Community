@@ -6,6 +6,27 @@ import type { OrderTransitionRequest } from "@sirocommerce/api-client/generated"
 
 export interface OrderCancelRequest { reason?: string; }
 export interface OrderRefundRequest { amount_minor: number; reason?: string; }
+/** D2 edit patch — line qty 0 removes the line; totals recompute server-side. */
+export interface OrderEditPatch {
+  lines?: { id: string; qty: number }[];
+  shipping_minor?: number;
+  discount_minor?: number;
+  admin_note?: string | null;
+  reason?: string;
+}
+export interface OrderAdminLine { id: string; sku?: string; name?: string; qty: number; unit_price_minor: number; }
+export interface OrderAdminDetail {
+  id: string | number;
+  state?: string;
+  currency?: string;
+  lines?: OrderAdminLine[];
+  subtotal_minor?: number;
+  discount_minor?: number;
+  shipping_minor?: number;
+  tax_minor?: number;
+  grand_total_minor?: number;
+  admin_note?: string | null;
+}
 export interface BulkOrderFailure { id: string; message: string; }
 export interface BulkOrderResult { succeeded: unknown[]; failed: BulkOrderFailure[]; }
 
@@ -37,8 +58,19 @@ export const ordersService = {
     return res.data.data;
   },
 
-  async update(id: OrderId, data: components["schemas"]["UpdateOrderRequest"]) {
-    const res = await api.put<components["schemas"]["SuccessResponse_Order"]>(`/api/orders/${encodeURIComponent(String(id))}`, data);
+  /** D2: admin order detail (line ids + minor-unit totals + admin note). */
+  async getAdmin(id: OrderId) {
+    const res = await api.get<{ data: OrderAdminDetail }>(`/api/admin/orders/${encodeURIComponent(String(id))}`);
+    return res.data.data;
+  },
+
+  /**
+   * D2: edit a pending order (line quantities, shipping/discount, admin
+   * note). PUT is idempotent by method semantics, so no Idempotency-Key:
+   * re-sending the same patch recomputes the same totals server-side.
+   */
+  async update(id: OrderId, data: OrderEditPatch) {
+    const res = await api.put<components["schemas"]["SuccessResponse_Order"]>(`/api/admin/orders/${encodeURIComponent(String(id))}`, data);
     return res.data.data;
   },
 

@@ -217,17 +217,29 @@ final class ScheduledCommerceOperationsCommand implements CommandInterface
      * lock held by run(). Result key `abandoned_cart_pro_steps` is
      * distinct from `abandoned_carts` (the free step-1 scan) and from
      * `review_requests`, `preorders`, `gift_cards` and `gdpr_requests`.
+     *
+     * Honest counts: when the Pro extension is disabled its boot() never
+     * registers the `abandoned-cart-pro.due` listener, so there is nothing
+     * to emit — the scan reports processed=0/emitted=0 (enabled=false)
+     * instead of claiming a tick happened. processed/emitted count the
+     * tick emission only; the plugin reports its own per-scope counts.
      * @return array<string, mixed>
      */
     private function scanAbandonedCartProSteps(string $now, int $limit, bool $dryRun): array
     {
-        if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0];
+        // Listener presence is the enabled signal (boot() registers it
+        // only while the extension is enabled); checking it never emits.
+        $enabled = Event::hasListeners('abandoned-cart-pro.due');
+        if ($dryRun) return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0, 'enabled' => $enabled];
+        if (!$enabled) {
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'emitted' => 0, 'enabled' => false];
+        }
         try {
             Event::emit('abandoned-cart-pro.due', ['at' => $now, 'limit' => $limit]);
         } catch (\Throwable) {
-            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0];
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 1, 'emitted' => 0, 'enabled' => true];
         }
-        return ['processed' => 1, 'skipped' => 0, 'failed' => 0, 'emitted' => 1];
+        return ['processed' => 1, 'skipped' => 0, 'failed' => 0, 'emitted' => 1, 'enabled' => true];
     }
 
     /**

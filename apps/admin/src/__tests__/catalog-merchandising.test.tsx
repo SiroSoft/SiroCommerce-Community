@@ -63,7 +63,7 @@ describe("catalog merchandising: tags and categories lists", () => {
   it("resets tag pagination for a new search", async () => {
     renderWithProviders(<TagsPage />);
     expect(await screen.findByText("Summer")).toBeVisible();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "sum" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /search/i }), { target: { value: "sum" } });
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/tags", expect.objectContaining({ params: expect.objectContaining({ search: "sum", page: 1 }) })));
   });
 

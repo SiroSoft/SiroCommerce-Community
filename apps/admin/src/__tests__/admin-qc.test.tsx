@@ -29,7 +29,7 @@ vi.mock("@/services/api", () => ({
   scopeCoordinator: { value: null },
 }));
 vi.mock("next/link", () => ({ default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => <a href={href} {...props}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/login" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/login", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: { role: "admin" }, login: vi.fn(), isLoginPending: false, loginError: null, isLoading: false }) }));
 
 const order = {
@@ -215,7 +215,7 @@ describe("Admin QC boundary contracts and regressions", () => {
     expect(await screen.findByText("Desk lamp")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ page: 2 }) })));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "lamp" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /search/i }), { target: { value: "lamp" } });
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ search: "lamp", page: 1 }) })));
   });
 

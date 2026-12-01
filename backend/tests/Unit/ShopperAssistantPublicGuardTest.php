@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Extensions\Siro\ShopperAssistant\AssistantUnavailableException;
 use App\Extensions\Siro\ShopperAssistant\PublicAssistantGuard;
+use App\Extensions\Siro\ShopperAssistant\ShopperAssistantController;
 use App\Extensions\Siro\ShopperAssistant\ShopperAssistantService;
 use App\Modules\Ai\Application\AiSuggestionService;
 use App\Modules\Ai\Application\AssistantService;
@@ -16,6 +17,8 @@ use App\Modules\Ai\Contracts\AiSuggestionRequest;
 use App\Modules\Ai\Contracts\AiSuggestionResult;
 use App\Support\CommerceScope;
 use PHPUnit\Framework\TestCase;
+use Siro\Core\Request;
+use Siro\Core\ValidationException;
 
 require_once dirname(__DIR__, 2) . '/app/Extensions/Siro/ShopperAssistant/Extension.php';
 
@@ -69,6 +72,32 @@ final class ShopperAssistantPublicGuardTest extends TestCase
             'AI_API_KEY' => 'test-key-not-real',
             'AI_BUDGET_MINOR' => '100000',
         ];
+    }
+
+    /** @return list<string> */
+    private function guardEnvKeys(): array
+    {
+        return [
+            'SHOPPER_ASSISTANT_PUBLIC_ENABLED',
+            'AI_PROVIDER',
+            'AI_BASE_URL',
+            'AI_API_KEY',
+            'AI_BUDGET_MINOR',
+        ];
+    }
+
+    /** Close the public surface regardless of what earlier tests left in env. */
+    private function clearGuardEnv(): void
+    {
+        foreach ($this->guardEnvKeys() as $key) {
+            if (!array_key_exists($key, $this->savedEnv)) {
+                $fromServer = $_ENV[$key] ?? null;
+                $fromGetenv = getenv($key);
+                $this->savedEnv[$key] = $fromServer ?? ($fromGetenv !== false ? $fromGetenv : null);
+            }
+            putenv($key);
+            unset($_ENV[$key]);
+        }
     }
 
     public function testClosedByDefault(): void
@@ -193,6 +222,37 @@ final class ShopperAssistantPublicGuardTest extends TestCase
 
         self::assertSame('available', $result['status']);
         self::assertSame('Grounded answer', $result['answer']);
+    }
+
+    public function testClosedEndpointReturns503BeforeValidation(): void
+    {
+        $this->clearGuardEnv();
+        // L9: an invalid body (question below min:3) must NOT surface as 422
+        // while the endpoint is closed — the guard runs before validation.
+        $request = new Request('POST', '/api/ext/siro/shopper-assistant/public/ask', [], [], ['question' => 'x']);
+        $response = (new ShopperAssistantController())->ask($request);
+
+        self::assertSame(503, $response->statusCode());
+    }
+
+    public function testClosedEndpointReturns503BeforeScopeParsing(): void
+    {
+        $this->clearGuardEnv();
+        // L9: a valid body but no CommerceScope headers — scope parsing would
+        // fail with 400 if it ran first; the closed endpoint must answer 503.
+        $request = new Request('POST', '/api/ext/siro/shopper-assistant/public/ask', [], [], ['question' => 'What is the price?']);
+        $response = (new ShopperAssistantController())->ask($request);
+
+        self::assertSame(503, $response->statusCode());
+    }
+
+    public function testOpenEndpointStillValidatesInvalidBody(): void
+    {
+        $this->setEnv($this->openEnv());
+        $request = new Request('POST', '/api/ext/siro/shopper-assistant/public/ask', [], [], ['question' => 'x']);
+
+        $this->expectException(ValidationException::class);
+        (new ShopperAssistantController())->ask($request);
     }
 
     private function ledger(): AiCostLedger

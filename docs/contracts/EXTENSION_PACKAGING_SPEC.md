@@ -193,7 +193,7 @@ b2b.order.submitted / approved / rejected
 | 2 | Install → enable → disable → uninstall(keep data) → reinstall reuses data | Feature |
 | 3 | Uninstall(removeData=true) drops `ext_*` tables, keeps core intact | Feature |
 | 4 | Routes mounted under `/api/ext/<id>`, 401 without auth, 403 without capability | Feature |
-| 5 | Mutations require Idempotency-Key; replay is safe | Feature |
+| 5 | Mutations require Idempotency-Key; replay returns the prior result where the endpoint implements keyed replay (POST create) — PUT re-applies its payload, DELETE replays as 404 | Feature |
 | 6 | Listener failure does not break core flow (order still places) | Feature |
 | 7 | Upgrade runs new migrations, state ends `enabled` | Feature |
 | 8 | Version mismatch blocks enable with message | Unit |

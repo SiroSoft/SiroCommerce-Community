@@ -154,4 +154,54 @@ final class AdminProductController extends Controller
         }
         return $this->noContent();
     }
+
+    /**
+     * Bulk edit (C3): one patch for 1-100 products. Patch fields are the
+     * Woo Bulk Edit set Siro can apply server-side: status, vendor_id,
+     * min_tier, is_preorder, price_minor, compare_price_minor, stock.
+     * Unknown or mistyped patch keys are rejected; per-product failures
+     * (missing product, unknown vendor) are reported per id, never
+     * aborting the batch. Money stays in minor units end to end.
+     */
+    public function bulkUpdate(Request $request): Response
+    {
+        /** @var array<string, mixed> $data */
+        $data = $request->validate([
+            'ids' => 'required|array',
+            'patch' => 'required|array',
+        ]);
+        $key = $request->header('Idempotency-Key', '');
+        if (!is_string($key) || preg_match('/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/', $key) !== 1) return $this->error('A valid Idempotency-Key is required', 422);
+        $ids = array_values(array_unique(array_filter(array_map(static fn (mixed $id): string => is_scalar($id) ? trim((string) $id) : '', is_array($data['ids'] ?? null) ? $data['ids'] : []), static fn (string $id): bool => $id !== '')));
+        if (count($ids) < 1 || count($ids) > 100) return $this->error('Bulk actions support 1-100 products', 422, ['ids' => ['Provide between 1 and 100 product ids.']]);
+        /** @var array<string, mixed> $patch */
+        $patch = is_array($data['patch'] ?? null) ? $data['patch'] : [];
+        $allowed = ['status', 'vendor_id', 'min_tier', 'is_preorder', 'price_minor', 'compare_price_minor', 'stock'];
+        foreach (array_keys($patch) as $field) {
+            if (!in_array($field, $allowed, true)) return $this->error("Unknown bulk patch field: {$field}", 422, ['patch' => ["Unknown field: {$field}"]]);
+        }
+        if ($patch === []) return $this->error('Bulk patch must change at least one field', 422, ['patch' => ['Provide at least one field to update.']]);
+        foreach (['price_minor', 'compare_price_minor', 'stock'] as $intField) {
+            if (array_key_exists($intField, $patch) && !is_int($patch[$intField])) return $this->error("{$intField} must be an integer in minor units", 422, ['patch' => ["{$intField} must be an integer."]]);
+        }
+        if (array_key_exists('is_preorder', $patch) && !is_bool($patch['is_preorder'])) return $this->error('is_preorder must be a boolean', 422, ['patch' => ['is_preorder must be a boolean.']]);
+        foreach (['status', 'vendor_id', 'min_tier'] as $strField) {
+            if (array_key_exists($strField, $patch) && $patch[$strField] !== null && !is_string($patch[$strField])) return $this->error("{$strField} must be a string", 422, ['patch' => ["{$strField} must be a string."]]);
+        }
+        try { $scope = CommerceScope::fromRequest($request); } catch (CommerceScopeException $e) { return $this->error($e->getMessage(), 400); }
+        $inScope = [];
+        /** @var array<int, array{id: string, message: string}> $failed */
+        $failed = [];
+        foreach ($ids as $id) {
+            if ($this->productRows->findInScope($id, $scope) === null) $failed[] = ['id' => $id, 'message' => 'Product not found'];
+            else $inScope[] = $id;
+        }
+        try {
+            $result = $this->products->bulkUpdate($inScope, $patch);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error($e->getMessage(), 422, ['patch' => [$e->getMessage()]]);
+        }
+        $result['failed'] = array_merge($failed, $result['failed']);
+        return $this->success($result, 'Bulk product update completed');
+    }
 }

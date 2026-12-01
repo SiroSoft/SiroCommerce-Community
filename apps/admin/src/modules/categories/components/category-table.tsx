@@ -11,6 +11,7 @@ import { useServerSorting } from "@/hooks/use-server-sorting";
 import { Edit, Trash2 } from "lucide-react";
 import { DataTable } from "@/components/data-table";
 import { Pagination } from "@/components/pagination";
+import { ListPager } from "@/modules/list-controls/list-pager";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -130,6 +131,13 @@ export function CategoryTable({ onEdit, onCreate, params, onParamsChange }: Cate
           <DataTable table={table} isLoading={isLoading} />
           <Pagination
             meta={meta as PaginationMeta}
+            onPageChange={(page) => onParamsChange({ ...params, page })}
+          />
+          <ListPager
+            page={Number(params.page ?? 1)}
+            lastPage={Number((meta as PaginationMeta | undefined)?.last_page ?? 0)}
+            perPage={Number(params.per_page ?? 10)}
+            onPerPageChange={(perPage) => onParamsChange({ ...params, per_page: perPage, page: 1 })}
             onPageChange={(page) => onParamsChange({ ...params, page })}
           />
           </div>

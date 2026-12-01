@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/providers/i18n-provider";
+import { LOGO_SRC } from "@/lib/constants";
 import { toast } from "@/hooks/use-toast";
 import { authService } from "@/services/auth.service";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -68,14 +69,16 @@ export default function RegisterPage() {
   return (
     <Card className="shadow-lg">
       <CardHeader className="space-y-4 text-center">
-        <img src="/logo.svg" alt={t("a11y.appLogo")} className="mx-auto h-12 w-12" />
+        <img src={LOGO_SRC} alt={t("a11y.appLogo")} className="mx-auto h-12 w-12" />
         <div>
           <CardTitle className="text-2xl font-bold">{t("register.title")}</CardTitle>
           <CardDescription>{t("auth.signUp")}</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
-        <form key={locale} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* method="post": a submit before hydration must never fall back to a
+            native GET, which would put the email + password in the URL. */}
+        <form key={locale} method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">{t("register.name")} <span className="text-destructive">*</span></Label>
             <Input id="name" placeholder={t("register.namePlaceholder")} {...register("name")} autoComplete="name" autoFocus />

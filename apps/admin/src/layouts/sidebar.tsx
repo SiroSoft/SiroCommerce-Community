@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/providers/i18n-provider";
-import { APP_NAME } from "@/lib/constants";
+import { APP_NAME, LOGO_SRC } from "@/lib/constants";
 import { AdminNav } from "@/components/admin-nav";
 
 interface SidebarProps {
@@ -29,7 +29,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     >
       <div className={cn("flex h-14 items-center border-b border-sidebar-border px-4 gap-2", collapsed && "justify-center")}>
         <Link href="/" className="flex items-center gap-2 truncate">
-          <img src="/logo.svg" alt={t("a11y.appLogo")} className="h-7 w-7 shrink-0" />
+          <img src={LOGO_SRC} alt={t("a11y.appLogo")} className="h-7 w-7 shrink-0" />
           {!collapsed && <span className="text-sm font-bold text-sidebar-foreground">{APP_NAME}</span>}
         </Link>
         <Button

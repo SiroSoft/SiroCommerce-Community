@@ -47,7 +47,7 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit, isPen
           <DialogHeader>
             <DialogTitle>{product ? t("products.edit") : t("products.create")}</DialogTitle>
             <DialogDescription>
-              {product ? t("products.edit") : t("products.create")}
+              {product ? "Update the product's details, pricing and stock." : "Add a new product to the catalog."}
             </DialogDescription>
           </DialogHeader>
           <ProductForm product={product} onSubmit={onSubmit} isPending={isPending} onDirtyChange={setDirty} />

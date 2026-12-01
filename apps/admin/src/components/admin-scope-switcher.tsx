@@ -44,7 +44,7 @@ export function AdminScopeSwitcher() {
     <div className="hidden items-center gap-1.5 lg:flex" aria-label="Commerce scope">
       <Globe2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       <Select value={scope} onValueChange={change}>
-        <SelectTrigger className="h-8 w-56 text-xs" aria-label="Admin commerce scope">
+        <SelectTrigger className="h-8 w-48 text-xs" aria-label="Admin commerce scope">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

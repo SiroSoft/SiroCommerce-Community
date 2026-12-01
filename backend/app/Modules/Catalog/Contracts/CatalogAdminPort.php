@@ -7,6 +7,18 @@ interface CatalogAdminPort
     public function activePage(int $page, int $perPage): array;
     /** @return array<string, mixed>|null */ public function bySlug(string $slug): ?array;
     /**
+     * First variant of a product (by id order), for single-variant edits
+     * such as the bulk editor, which patches the same fields the
+     * single-product update applies to its first variant.
+     * @return array<string, mixed>|null
+     */
+    public function firstVariant(string $productId): ?array;
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>|null
+     */
+    public function updateVariant(string $id, array $data): ?array;
+    /**
      * @param array<string, mixed> $data
      * @return array<string, mixed>
      */

@@ -247,7 +247,12 @@ final class CartService
             $pricingLines[] = $pricingLine;
         }
         $cartCurrency = Arr::str($cart, 'currency', 'VND');
-        $pricingContext = ['scope' => ['currency' => $cartCurrency]];
+        // H1: the pricing context must carry the request scope (store /
+        // channel / locale), not just the currency — the flat-rate provider
+        // resolves its scoped settings from it, so the cart quote, the
+        // checkout quote and the PDP estimate all price the same scoped
+        // rate. Non-flat providers only read the currency, unchanged here.
+        $pricingContext = ['scope' => $this->shippingScope($scope, $cart, $cartCurrency)];
         if (is_array($destination) && $destination !== []) $pricingContext['destination'] = $destination;
         $snapshot = $this->pricing->quote(Ids::new(), $cartCurrency, $pricingLines, $pricingContext);
         // Native member pricing first; coupons evaluate on the member-reduced base.

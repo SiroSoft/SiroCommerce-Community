@@ -90,24 +90,30 @@ final class OrderRepository
     public function guestTokenIsValid(string $orderId, string $token, ?CommerceScope $scope = null): bool
     {
         if ($token === '') return false;
-        $access = GuestOrderAccess::query()->where('order_id', $orderId)->first();
-        if ($access === null) return false;
         if ($scope !== null && $this->findInScope($orderId, $scope) === null) return false;
-        $row = $access->toArray();
-        $hash = is_string($row['token_hash'] ?? null) ? $row['token_hash'] : '';
-        $expiresAt = is_string($row['expires_at'] ?? null) ? $row['expires_at'] : null;
-        return $hash !== '' && hash_equals($hash, hash('sha256', $token))
-            && ($row['revoked_at'] ?? null) === null
-            && ($expiresAt === null || strtotime($expiresAt) > time());
+        // M1: an order may hold several live access rows (one per mint —
+        // place + each recovery / post-order mail). A token is valid when
+        // ANY live row matches; the old single-row read broke as soon as
+        // a second token was minted for the order.
+        foreach (GuestOrderAccess::query()->where('order_id', $orderId)->get() as $access) {
+            $row = $access->toArray();
+            $hash = is_string($row['token_hash'] ?? null) ? $row['token_hash'] : '';
+            $expiresAt = is_string($row['expires_at'] ?? null) ? $row['expires_at'] : null;
+            if ($hash !== '' && hash_equals($hash, hash('sha256', $token))
+                && ($row['revoked_at'] ?? null) === null
+                && ($expiresAt === null || strtotime($expiresAt) > time())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function revokeGuestToken(string $orderId): void
     {
-        $access = GuestOrderAccess::query()->where('order_id', $orderId)->first();
-        if ($access !== null) {
-            $access->setAttribute('revoked_at', date('Y-m-d H:i:s'));
-            $access->save();
-        }
+        // M1: revoke EVERY row for the order, not just the first —
+        // minting appends rows now, so a single-row revoke would leave
+        // other mailed tokens working.
+        GuestOrderAccess::query()->where('order_id', $orderId)->update(['revoked_at' => date('Y-m-d H:i:s')]);
     }
 
     /** @return array{order_id: string, token: string, expires_at: string}|null */
@@ -120,15 +126,19 @@ final class OrderRepository
             $order = $query->first();
             $orderId = Arr::str(Arr::row($order), 'id');
             if ($orderId === '') return null;
-            $access = GuestOrderAccess::query()->where('order_id', $orderId)->lockForUpdate()->first();
             $token = bin2hex(random_bytes(32));
-            $expires = date('Y-m-d H:i:s', time() + 86400);
-            if ($access !== null) {
-                GuestOrderAccess::query()->where('order_id', $orderId)->update(['token_hash' => hash('sha256', $token), 'expires_at' => $expires, 'revoked_at' => null]);
-            } else {
-                self::createRow(GuestOrderAccess::class, ['id' => Ids::new(), 'order_id' => $orderId, 'token_hash' => hash('sha256', $token), 'expires_at' => $expires, 'revoked_at' => null]);
-            }
-            return ['order_id' => $orderId, 'token' => $token, 'expires_at' => date('c', time() + 86400)];
+            // M1: minting APPENDS a row instead of rotating the order's
+            // single row — previously issued tokens (place response,
+            // older mails) keep working until they expire. The minted
+            // token lives 7 days, matching createOrder (recovery used
+            // to mint 24h tokens, so a mailed link died a day after the
+            // mail even when nothing else rotated it). Expired rows are
+            // pruned on mint so the table does not grow without bound.
+            $now = date('Y-m-d H:i:s');
+            Database::table('guest_order_access')->where('order_id', $orderId)->where('expires_at', '<', $now)->delete();
+            $expires = date('Y-m-d H:i:s', time() + 7 * 86400);
+            self::createRow(GuestOrderAccess::class, ['id' => Ids::new(), 'order_id' => $orderId, 'token_hash' => hash('sha256', $token), 'expires_at' => $expires, 'revoked_at' => null]);
+            return ['order_id' => $orderId, 'token' => $token, 'expires_at' => date('c', time() + 7 * 86400)];
         });
         return $result;
     }
@@ -187,6 +197,31 @@ final class OrderRepository
             $row->setAttribute('state', $state);
             $row->save();
         }
+    }
+
+    /** @param array<string, mixed> $data */
+    public function updateOrderRow(string $id, array $data): void
+    {
+        $row = Order::find($id);
+        if ($row !== null) {
+            $row->fill($data);
+            $row->save();
+        }
+    }
+
+    public function updateLineQty(string $lineId, int $qty): void
+    {
+        $line = OrderLine::find($lineId);
+        if ($line !== null) {
+            $line->setAttribute('qty', $qty);
+            $line->save();
+        }
+    }
+
+    public function deleteLine(string $lineId): void
+    {
+        $line = OrderLine::find($lineId);
+        if ($line !== null) $line->delete();
     }
 
     public function logTransition(string $orderId, string $from, string $to, string $actor, string $reason = ''): void

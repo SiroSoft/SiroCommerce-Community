@@ -5,6 +5,7 @@ import { BannerGrid } from "@/components/merchandising/BannerGrid";
 import { UspStrip } from "@/components/merchandising/UspStrip";
 import { FaqAccordion } from "@/components/merchandising/FaqAccordion";
 import { hasSectionContent, readBannerItems } from "@/homepage/section-data";
+import { resolveHomepageSections } from "@/homepage/resolve-homepage";
 
 vi.mock("next/link", () => ({ default: ({ children, ...props }: React.PropsWithChildren<{ href: string }>) => <a {...props} href={props.href}>{children}</a> }));
 
@@ -84,5 +85,21 @@ describe("homepage FAQ accordion", () => {
     const { container } = render(<FaqAccordion locale="en" props={{ items: [{ question: "", answer: "" }] }} />);
     expect(container.firstChild).toBeNull();
     expect(container.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
+});
+
+describe("homepage section sanitization", () => {
+  it("keeps a campaign_hero cta object so the hero can render it (H1)", () => {
+    const [hero] = resolveHomepageSections([
+      { id: "noir-hero", type: "campaign_hero", enabled: true, order: 10, props: { title: "The noir collection", eyebrow: "Atelier Noir", cta: { label: "Explore the collection", href: "/search?tag=new" } } },
+    ]);
+    expect(hero?.props).toEqual({ title: "The noir collection", eyebrow: "Atelier Noir", cta: { label: "Explore the collection", href: "/search?tag=new" } });
+  });
+
+  it("drops non-string children from single-object props", () => {
+    const [hero] = resolveHomepageSections([
+      { id: "hero", type: "campaign_hero", enabled: true, order: 10, props: { cta: { label: "Shop", href: "/search", weight: 3, nested: { x: "y" } } } },
+    ]);
+    expect(hero?.props.cta).toEqual({ label: "Shop", href: "/search" });
   });
 });

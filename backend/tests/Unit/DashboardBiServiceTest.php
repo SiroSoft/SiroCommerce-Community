@@ -31,6 +31,44 @@ final class DashboardBiServiceTest extends TestCase
         DashboardBiService::windowForRange('14d', $now);
     }
 
+    public function testCalendarAnchoredAndCustomWindows(): void
+    {
+        $now = (int) strtotime('2026-09-20 12:00:00'); // a Sunday
+
+        self::assertSame(['2026-09-20 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('today', $now));
+        self::assertSame(['2026-09-19 00:00:00', '2026-09-19 23:59:59'], DashboardBiService::previousWindowForRange('today', $now));
+        self::assertSame(['2026-09-14 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('week', $now));
+        self::assertSame(['2026-09-01 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('month', $now));
+        self::assertSame(['2026-01-01 00:00:00', '2026-09-20 23:59:59'], DashboardBiService::windowForRange('year', $now));
+        self::assertSame(['2026-08-01 00:00:00', '2026-08-10 23:59:59'], DashboardBiService::windowForRange('custom', $now, '2026-08-01', '2026-08-10'));
+        self::assertSame(['2026-07-22 00:00:00', '2026-07-31 23:59:59'], DashboardBiService::previousWindowForRange('custom', $now, 'previous_period', '2026-08-01', '2026-08-10'));
+        self::assertSame(['2025-09-14 00:00:00', '2025-09-20 23:59:59'], DashboardBiService::previousWindowForRange('7d', $now, 'previous_year'));
+        self::assertSame(['2025-08-01 00:00:00', '2025-08-10 23:59:59'], DashboardBiService::previousWindowForRange('custom', $now, 'previous_year', '2026-08-01', '2026-08-10'));
+
+        $this->expectException(\InvalidArgumentException::class);
+        DashboardBiService::windowForRange('custom', $now, '2026-08-10', '2026-08-01');
+    }
+
+    public function testCustomRangeValidation(): void
+    {
+        $now = (int) strtotime('2026-09-20 12:00:00');
+        foreach ([
+            [null, null],
+            ['2026-08-01', null],
+            ['08/01/2026', '2026-08-10'],
+            ['2025-01-01', '2026-01-02'],
+        ] as [$from, $to]) {
+            try {
+                DashboardBiService::windowForRange('custom', $now, $from, $to);
+                self::fail('custom range ' . json_encode([$from, $to]) . ' must be rejected');
+            } catch (\InvalidArgumentException) {
+                // expected
+            }
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        DashboardBiService::previousWindowForRange('7d', $now, 'last_year');
+    }
+
     public function testCacheIsKeyedByRangeAndScope(): void
     {
         $reader = $this->reader();
@@ -48,6 +86,15 @@ final class DashboardBiServiceTest extends TestCase
 
         $service->bi('30d', new CommerceScope('store-b', 'channel-a', 'en', 'VND'));
         self::assertSame(24, $reader->calls, 'scope is part of the cache key');
+
+        $service->bi('7d', $scope, 'previous_year');
+        self::assertSame(32, $reader->calls, 'compare mode is part of the cache key');
+
+        $service->bi('custom', $scope, 'previous_period', '2026-08-01', '2026-08-10');
+        self::assertSame(40, $reader->calls, 'custom from/to are part of the cache key');
+
+        $service->bi('custom', $scope, 'previous_period', '2026-08-01', '2026-08-10');
+        self::assertSame(40, $reader->calls, 'the same custom window reuses the cache entry');
     }
 
     public function testFailureFallsBackToZerosInsteadOfThrowing(): void

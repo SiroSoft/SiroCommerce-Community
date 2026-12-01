@@ -17,7 +17,7 @@ use Tests\TestCase;
 final class StorefrontVerticalPresetsTest extends TestCase
 {
     /** @var list<string> */
-    private const VERTICAL_PRESETS = ['beauty', 'pharmacy', 'fashion', 'fnb', 'electronics', 'b2b', 'grocery', 'cosmetics', 'footwear', 'jewelry', 'furniture', 'sports', 'pets', 'baby', 'books', 'flowers', 'supplements', 'auto'];
+    private const VERTICAL_PRESETS = ['beauty', 'pharmacy', 'fashion', 'fnb', 'electronics', 'b2b', 'grocery', 'cosmetics', 'footwear', 'jewelry', 'furniture', 'sports', 'pets', 'baby', 'books', 'flowers', 'supplements', 'auto', 'atelier-noir', 'apothecary-calm'];
 
     /** @var list<string> */
     private const NEW_PRESETS = ['grocery', 'cosmetics', 'footwear', 'jewelry', 'furniture', 'sports', 'pets', 'baby', 'books', 'flowers', 'supplements', 'auto'];
@@ -31,7 +31,7 @@ final class StorefrontVerticalPresetsTest extends TestCase
     public function testPresetListExposesNewVerticalsWithMetadata(): void
     {
         self::assertSame(self::VERTICAL_PRESETS, array_keys(StorefrontVerticalPresetCatalog::all()));
-        self::assertCount(18, StorefrontVerticalPresetCatalog::all());
+        self::assertCount(20, StorefrontVerticalPresetCatalog::all());
 
         $presets = (new StorefrontConfigStoreAdapter())->presets();
         $byKey = [];

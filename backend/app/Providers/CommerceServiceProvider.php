@@ -17,7 +17,7 @@ use App\Modules\Payment\Application\PaymentReconciliationService;
 use App\Modules\Payment\Infrastructure\PaymentProviderRegistry;
 use App\Modules\Payment\Infrastructure\StreamPaymentTransport;
 use App\Modules\Payment\Contracts\PaymentTransport;
-use App\Modules\Platform\Infrastructure\DefaultRateProvider;
+use App\Modules\Platform\Infrastructure\ConfiguredRateProvider;
 use App\Modules\Platform\Infrastructure\NativeTaxProvider;
 use App\Modules\Platform\Infrastructure\V2SideEffectRepository;
 use App\Modules\Platform\Infrastructure\ProductCatalogReader;
@@ -151,7 +151,12 @@ final class CommerceServiceProvider
         });
         $container->singleton(PaymentReconciliationService::class);
         $container->singleton(TaxProvider::class, NativeTaxProvider::class);
-        $container->singleton(RateProvider::class, DefaultRateProvider::class);
+        // H1: the RateProvider PricingEngine quotes through must honor the
+        // configured shipping provider. SHIPPING_PROVIDER=flat routes the
+        // quote to the registered flat extension provider, so checkout
+        // charges the same rate the PDP estimate shows; any other value
+        // keeps the previous default (0 base) behaviour exactly.
+        $container->singleton(RateProvider::class, ConfiguredRateProvider::class);
         $container->singleton(PaymentOperationService::class);
         $container->singleton(PaymentStoreAdapter::class);
          $container->singleton(PaymentStore::class, fn (Container $c): object => $c->make(PaymentStoreAdapter::class));

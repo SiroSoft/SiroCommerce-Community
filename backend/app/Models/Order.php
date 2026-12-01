@@ -64,5 +64,6 @@ final class Order extends Model
         'seller_id',
         'site_id',
         'pickup_point_code',
+        'admin_note',
     ];
 }

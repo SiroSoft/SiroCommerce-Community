@@ -51,7 +51,7 @@ describe("purchase recovery UX", () => {
   it("shows buyer dashboard states without inventing unsupported operations", () => {
     window.history.replaceState({}, "", "/account");
     render(<PurchaseFlow />);
-    expect(screen.getByRole("heading", { name: "Account dashboard" })).toBeInTheDocument();
+    expect(screen.getByText("Account dashboard")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wishlist" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Reviews" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Loyalty" })).toBeInTheDocument();

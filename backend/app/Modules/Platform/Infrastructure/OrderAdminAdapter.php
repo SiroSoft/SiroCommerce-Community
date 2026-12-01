@@ -23,4 +23,8 @@ final class OrderAdminAdapter implements OrderAdminPort
     public function findRefundByIdempotency(string $key): ?array { return $this->orders->findRefundByIdempotency($key); }
     public function findTransitionByIdempotency(string $orderId, string $key): ?array { return $this->orders->findTransitionByIdempotency($orderId, $key); }
     public function logTransition(array $data): void { $this->orders->logTransitionRecord($data); }
+    /** @param array<string, mixed> $data */
+    public function updateOrderRow(string $id, array $data): void { $this->orders->updateOrderRow($id, $data); }
+    public function updateLineQty(string $lineId, int $qty): void { $this->orders->updateLineQty($lineId, $qty); }
+    public function deleteLine(string $lineId): void { $this->orders->deleteLine($lineId); }
 }

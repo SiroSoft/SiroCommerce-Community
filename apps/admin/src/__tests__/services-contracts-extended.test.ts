@@ -236,9 +236,13 @@ describe("dashboard services contract", () => {
     await expect(dashboardService.getStats()).resolves.toMatchObject({ total_orders: 3 });
     expect(apiMock.get).toHaveBeenCalledWith("/api/dashboard/stats");
 
-    apiMock.get.mockResolvedValueOnce({ data: { success: true, data: { range: "30d" } } });
-    await expect(dashboardBiService.getBi("30d")).resolves.toMatchObject({ range: "30d" });
-    expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "30d" } });
+    apiMock.get.mockResolvedValueOnce({ data: { success: true, data: { range: "30d", funnel: {}, ops: {} } } });
+    await expect(dashboardBiService.getBi({ range: "30d", compare: "previous_period" })).resolves.toMatchObject({ range: "30d" });
+    expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "30d", compare: "previous_period" } });
+
+    apiMock.get.mockResolvedValueOnce({ data: { success: true, data: { range: "custom", funnel: {}, ops: {} } } });
+    await expect(dashboardBiService.getBi({ range: "custom", compare: "previous_year", from: "2026-08-01", to: "2026-08-10" })).resolves.toMatchObject({ range: "custom" });
+    expect(apiMock.get).toHaveBeenCalledWith("/api/v2/admin/dashboard/bi", { params: { range: "custom", compare: "previous_year", from: "2026-08-01", to: "2026-08-10" } });
   });
 
   it("normalizes single and multi-currency sales blocks", () => {

@@ -2,6 +2,8 @@ import type { components } from "@/types/api";
 
 export type OrderStatus = components["schemas"]["Order"]["status"];
 
+export const transitionLabels: Record<string, string> = { confirmed: "Confirm", processing: "Start processing", shipped: "Mark shipped", delivered: "Mark delivered", cancelled: "Cancel", ready_to_ship: "Mark ready to ship", ready_for_pickup: "Mark ready for pickup", picked_up: "Mark collected" };
+
 export const orderTransitions: Readonly<Record<string, readonly string[]>> = {
   pending: ["confirmed", "cancelled"],
   confirmed: ["processing", "cancelled"],

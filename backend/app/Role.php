@@ -21,7 +21,7 @@ final class Role
     /** @var array<string, array<int, string>> */
     private const CAPABILITIES = [
         self::OWNER => ['*'],
-        self::ADMIN => ['products', 'orders', 'inventory', 'customers', 'coupons', 'campaigns', 'seo', 'cms', 'users', 'reports', 'search', 'analytics', 'exports', 'operations', 'subscriptions', 'ai_suggestions', 'admin_workbench'],
+        self::ADMIN => ['products', 'orders', 'inventory', 'customers', 'coupons', 'campaigns', 'seo', 'cms', 'users', 'reports', 'search', 'analytics', 'exports', 'operations', 'subscriptions', 'ai_suggestions', 'admin_workbench', 'finance'],
         self::MARKETER => ['products', 'coupons', 'campaigns', 'seo', 'cms', 'analytics', 'ai_suggestions'],
         self::WAREHOUSE => ['inventory', 'orders', 'operations'],
         self::SUPPORT => ['orders', 'customers', 'operations', 'subscriptions'],

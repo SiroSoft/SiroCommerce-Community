@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { giftCreditService, type GiftCredit } from "@/services/gift-credit.service";
+import { formatDate } from "@/lib/utils";
 
 type GiftConfirmation = { title: string; description: string; run: () => void };
 
@@ -90,7 +91,7 @@ export default function GiftCardsPage() {
                 <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div>
                     <p className="font-medium">{item.code} <Badge variant={item.state === "active" ? "default" : item.state === "exhausted" ? "outline" : "destructive"}>{item.state}</Badge> <span className="text-xs text-muted-foreground">{item.type}</span></p>
-                    <p className="text-sm text-muted-foreground">{item.owner_customer_id ? `owner ${item.owner_customer_id}` : "bearer"} · balance {item.balance_minor.toLocaleString()} / {item.amount_minor.toLocaleString()} {item.currency}{item.expires_at ? ` · expires ${item.expires_at}` : ""}</p>
+                    <p className="text-sm text-muted-foreground">{item.owner_customer_id ? `owner ${item.owner_customer_id}` : "bearer"} · balance {item.balance_minor.toLocaleString()} / {item.amount_minor.toLocaleString()} {item.currency}{item.expires_at ? ` · expires ${formatDate(item.expires_at)}` : ""}</p>
                   </div>
                   {item.state === "active" && <Button variant="outline" size="sm" disabled={busy} onClick={() => { if (busy) return; setConfirmation({ title: "Void gift card", description: `Void ${item.code}? Remaining balance is frozen and the code stops working.`, run: () => void voidCredit(item.id, item.code) }); }}>Void</Button>}
                 </div>

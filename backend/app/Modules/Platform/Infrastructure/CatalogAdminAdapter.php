@@ -20,6 +20,8 @@ final class CatalogAdminAdapter implements CatalogAdminPort, CatalogTaxonomyPort
      * @return array<string, mixed>|null
      */
     public function update(string $id, array $data): ?array { return $this->products->updateProduct($id, $data); }
+    public function firstVariant(string $productId): ?array { $variants = array_values($this->products->variants($productId)); return $variants[0] ?? null; }
+    public function updateVariant(string $id, array $data): ?array { return $this->products->updateVariant($id, $data); }
     public function delete(string $id): bool { return $this->products->deleteProduct($id); }
     /**
      * @param array<string, mixed> $data

@@ -399,6 +399,41 @@ describe("generated API purchase adapter contract", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("cancels an order and loads its financial documents (F4)", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      if (calls.length === 1) return envelope({ id: "order-1", number: "SO-1", state: "cancelled", total: { amount_minor: 28000, currency: "VND" }, payment: { id: "pay-1", status: "pending", method: "card" }, lines: [{ variant_id: "v-1", name: "Line One", qty: 2, unit_price_minor: 10000 }] });
+      return envelope({ order_id: "order-1", currency: "VND", totals: { grand_total_minor: 28000, refunded_minor: 0 }, invoices: [{ id: "inv-1", number: "INV-1" }], receipts: [], credit_memos: [], refund_timeline: [], available: true });
+    });
+    const api = adapter(fetch as typeof globalThis.fetch);
+    const cancelled = await api.cancelOrder("session-token", "order-1");
+    expect(new URL(calls[0]!.url).pathname).toBe("/api/account/orders/order-1/cancel");
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(new Headers(calls[0]!.init.headers).get("Authorization")).toBe("Bearer session-token");
+    expect(cancelled.status).toBe("cancelled");
+    expect(cancelled.lines).toEqual([{ variant_id: "v-1", name: "Line One", qty: 2, unit_price_minor: 10000 }]);
+    const docs = await api.getFinancialDocuments("session-token", "order-1");
+    expect(new URL(calls[1]!.url).pathname).toBe("/api/account/orders/order-1/financial-documents");
+    expect(docs.available).toBe(true);
+    expect(docs.invoices).toEqual([{ id: "inv-1", number: "INV-1" }]);
+    expect(docs.totals.grand_total_minor).toBe(28000);
+  });
+
+  it("exchanges a one-time impersonation token for a shopper session (F3)", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      return envelope({ access_token: "imp-access", refresh_token: "imp-refresh", token: "imp-access", user: { id: 42, email: "buyer@example.com", role: "customer" }, impersonated: true });
+    });
+    const purchase = new PurchaseService(adapter(fetch as typeof globalThis.fetch));
+    const session = await purchase.exchangeImpersonation("one-time-token");
+    expect(new URL(calls[0]!.url).pathname).toBe("/api/account/impersonate/exchange");
+    expect(calls[0]!.init.method).toBe("POST");
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ token: "one-time-token" });
+    expect(session).toEqual({ access_token: "imp-access", customer_id: "42", refresh_token: "imp-refresh" });
+  });
+
   it("maps generated order totals and cart line minor-unit fields", async () => {
     const boundary = apiBoundary([
       { data: { id: "cart-1", access_token: "a".repeat(64) } },

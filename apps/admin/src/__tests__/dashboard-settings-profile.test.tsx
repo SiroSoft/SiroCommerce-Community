@@ -101,8 +101,8 @@ describe("settings page", () => {
       expect.objectContaining({ name: "Owner Two", email: "owner@example.test" }),
       expect.objectContaining({ idempotencyKey: expect.any(String) }),
     ));
-    fireEvent.change(screen.getByLabelText("Password", { selector: "#s-current" }), { target: { value: "old-password" } });
-    fireEvent.change(screen.getByLabelText("Password", { selector: "#s-new" }), { target: { value: "new-password-123" } });
+    fireEvent.change(screen.getByLabelText("Current password", { selector: "#s-current" }), { target: { value: "old-password" } });
+    fireEvent.change(screen.getByLabelText("New password", { selector: "#s-new" }), { target: { value: "new-password-123" } });
     fireEvent.change(screen.getByLabelText("Confirm"), { target: { value: "new-password-123" } });
     fireEvent.submit(screen.getByLabelText("Confirm").closest("form") as HTMLFormElement);
     await waitFor(() => expect(apiMock.put).toHaveBeenCalledWith(
@@ -146,8 +146,8 @@ describe("profile page", () => {
   it("validates password mismatch and submits a valid password change", async () => {
     renderWithProviders(<ProfilePage />);
     await screen.findByText("Owner One");
-    fireEvent.change(screen.getByLabelText("Password", { selector: "#current_password" }), { target: { value: "old" } });
-    fireEvent.change(screen.getByLabelText("Password", { selector: "#new_password" }), { target: { value: "long-enough-1" } });
+    fireEvent.change(screen.getByLabelText("Current password", { selector: "#current_password" }), { target: { value: "old" } });
+    fireEvent.change(screen.getByLabelText("New password", { selector: "#new_password" }), { target: { value: "long-enough-1" } });
     fireEvent.change(screen.getByLabelText("Confirm"), { target: { value: "different-1" } });
     fireEvent.submit(screen.getByLabelText("Confirm").closest("form") as HTMLFormElement);
     expect(await screen.findByText(/match/i)).toBeVisible();

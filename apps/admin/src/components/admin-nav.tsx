@@ -78,11 +78,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     id: "customers",
-    href: "/users",
+    href: "/customers",
     label: "Customers",
     icon: Users,
     capability: "users",
     items: [
+      { href: "/users", label: "Staff users", icon: Users, capability: "users" },
       { href: "/b2b", label: "B2B operations", icon: Building2, capability: "b2b" },
     ],
   },
@@ -135,6 +136,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/settings", label: "Settings", icon: Settings, roles: ["owner", "admin"] },
       { href: "/operations", label: "Operations", icon: Activity, capability: "operations" },
       { href: "/admin-workbench", label: "Admin workbench", icon: Workflow, capability: "admin_workbench" },
+      { href: "/gdpr-requests", label: "GDPR requests", icon: ShieldCheck, roles: ["owner", "admin"] },
       { href: "/parity", label: "Parity diagnostics", icon: ShieldCheck },
     ],
   },
@@ -150,9 +152,9 @@ function isActive(pathname: string, href: string): boolean {
 
 export function AdminNav({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname() || "/";
-  const { user } = useAuth();
-  const visible = NAV_GROUPS.filter((group) => allowed(group, user));
+  const { user, isLoading } = useAuth();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const visible = NAV_GROUPS.filter((group) => allowed(group, user));
 
   useEffect(() => {
     const active = visible.filter((group) => isActive(pathname, group.href) || group.items.some((item) => isActive(pathname, item.href)));
@@ -174,6 +176,16 @@ export function AdminNav({ collapsed = false, onNavigate }: { collapsed?: boolea
       return next;
     });
   };
+
+  // The access token is memory-only: after a full reload `user` is null
+  // until the refresh + me exchange completes, and filtering the nav on a
+  // null user would briefly show a Dashboard-only sidebar. Render nothing
+  // until auth resolves instead of flashing the wrong nav. (Only the
+  // null-user window waits: once a user is set, the nav renders on that
+  // user immediately. This return must stay AFTER every hook above — an
+  // early return before useState / useEffect breaks the Rules of Hooks
+  // once isLoading flips.)
+  if (!user && isLoading) return null;
 
   return (
     <div className="space-y-1">

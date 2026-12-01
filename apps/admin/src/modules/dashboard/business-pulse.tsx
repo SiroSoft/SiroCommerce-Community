@@ -1,16 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, AlertTriangle, ArrowRight, PackageSearch, RefreshCw, RotateCcw, ShoppingCart, TrendingDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardBi } from "@/hooks/use-dashboard-bi";
-import { DASHBOARD_BI_RANGES, normalizeSalesBlocks } from "@/services/dashboard-bi.service";
+import { DASHBOARD_BI_COMPARES, DASHBOARD_BI_RANGES, normalizeSalesBlocks } from "@/services/dashboard-bi.service";
 import { cn, formatMinor, formatNumber, formatRelativeTime } from "@/lib/utils";
-import type { DashboardBi, DashboardBiRange, DashboardBiSalesBlock } from "@/types/dashboard";
+import type { DashboardBi, DashboardBiCompare, DashboardBiRange, DashboardBiSalesBlock, DashboardBiSelection } from "@/types/dashboard";
+
+const BI_SELECTION_KEY = "siro_bi_selection";
+
+const RANGE_VALUES = new Set(DASHBOARD_BI_RANGES.map((option) => option.value));
+
+function isRange(value: string): value is DashboardBiRange {
+  return RANGE_VALUES.has(value as DashboardBiRange);
+}
+
+function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+/**
+ * B1 period picker selection. The URL (?range=&compare=&from=&to=) wins
+ * on first load so a range can be deep-linked; afterwards the selection
+ * persists in localStorage. The URL is not rewritten on change: this
+ * widget mounts on the dashboard home without a Suspense boundary, and
+ * raw history writes remount the route (see the products page comment).
+ */
+function readInitialSelection(): DashboardBiSelection {
+  const fallback: DashboardBiSelection = { range: "7d", compare: "previous_period" };
+  try {
+    const url = new URLSearchParams(window.location.search);
+    const stored = JSON.parse(localStorage.getItem(BI_SELECTION_KEY) ?? "null") as DashboardBiSelection | null;
+    const range = url.get("range") ?? stored?.range ?? fallback.range;
+    const compare = url.get("compare") ?? stored?.compare ?? fallback.compare;
+    const from = url.get("from") ?? stored?.from;
+    const to = url.get("to") ?? stored?.to;
+    return {
+      range: isRange(range) ? range : fallback.range,
+      compare: compare === "previous_year" ? "previous_year" : "previous_period",
+      ...(isRange(range) && range === "custom" && from && to && isDate(from) && isDate(to) && from <= to ? { from, to } : {}),
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 const FUNNEL_STAGES = [
   { key: "sessions", label: "Sessions" },
@@ -237,8 +277,29 @@ function OpsRow({ ops }: { ops: DashboardBi["ops"] }) {
 }
 
 export function BusinessPulse() {
-  const [range, setRange] = useState<DashboardBiRange>("7d");
-  const { data, isLoading, isError, refetch, isRefetching } = useDashboardBi(range);
+  const [selection, setSelection] = useState<DashboardBiSelection>(() => readInitialSelection());
+  const [customFrom, setCustomFrom] = useState(selection.from ?? "");
+  const [customTo, setCustomTo] = useState(selection.to ?? "");
+  useEffect(() => {
+    try {
+      localStorage.setItem(BI_SELECTION_KEY, JSON.stringify(selection));
+    } catch {
+      // storage unavailable (private mode) — the picker still works in-memory
+    }
+  }, [selection]);
+  const { data, isLoading, isError, refetch, isRefetching } = useDashboardBi(selection);
+  const range = selection.range;
+  const customError =
+    range === "custom" && customFrom !== "" && customTo !== "" && customFrom > customTo
+      ? "Start date must be on or before the end date."
+      : undefined;
+  const applyCustom = () => {
+    if (!isDate(customFrom) || !isDate(customTo) || customFrom > customTo) return;
+    setSelection((prev) => ({ ...prev, range: "custom", from: customFrom, to: customTo }));
+  };
+  const windowLabel = data?.window?.from && data?.window?.to
+    ? `${String(data.window.from).slice(0, 10)} – ${String(data.window.to).slice(0, 10)}`
+    : undefined;
   const blocks = normalizeSalesBlocks(data?.sales);
   const currency = blocks[0]?.currency ?? "VND";
 
@@ -251,8 +312,8 @@ export function BusinessPulse() {
             <CardTitle className="text-sm font-medium">Business pulse</CardTitle>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <div className="flex rounded-md border p-0.5" role="group" aria-label="Business pulse range">
-              {DASHBOARD_BI_RANGES.map((option) => (
+            <div className="flex flex-wrap rounded-md border p-0.5" role="group" aria-label="Business pulse range">
+              {DASHBOARD_BI_RANGES.filter((option) => option.value !== "custom").map((option) => (
                 <Button
                   key={option.value}
                   type="button"
@@ -261,18 +322,56 @@ export function BusinessPulse() {
                   className="h-7 px-2 text-xs"
                   aria-label={option.label}
                   aria-pressed={range === option.value}
-                  onClick={() => setRange(option.value)}
+                  onClick={() => setSelection((prev) => ({ ...prev, range: option.value }))}
                 >
-                  {option.value}
+                  {option.value === "7d" || option.value === "30d" || option.value === "90d" ? option.value : option.label}
                 </Button>
               ))}
+              <Button
+                type="button"
+                size="sm"
+                variant={range === "custom" ? "default" : "ghost"}
+                className="h-7 px-2 text-xs"
+                aria-label="Custom"
+                aria-pressed={range === "custom"}
+                onClick={() => setSelection((prev) => ({ ...prev, range: "custom" }))}
+              >
+                Custom
+              </Button>
             </div>
+            <select
+              aria-label="Compare against"
+              className="h-7 rounded-md border bg-background px-2 text-xs"
+              value={selection.compare}
+              onChange={(event) => setSelection((prev) => ({ ...prev, compare: event.target.value as DashboardBiCompare }))}
+            >
+              {DASHBOARD_BI_COMPARES.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
             <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => refetch()} disabled={isRefetching}>
               <RefreshCw className={`mr-1 h-3.5 w-3.5 ${isRefetching ? "animate-spin" : ""}`} />
               Refresh
             </Button>
           </div>
         </div>
+        {range === "custom" && (
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="grid gap-1">
+              <Label htmlFor="bi-custom-from">From</Label>
+              <Input id="bi-custom-from" type="date" className="h-8 w-40" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} />
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor="bi-custom-to">To</Label>
+              <Input id="bi-custom-to" type="date" className="h-8 w-40" value={customTo} onChange={(event) => setCustomTo(event.target.value)} />
+            </div>
+            <Button size="sm" onClick={applyCustom} disabled={!isDate(customFrom) || !isDate(customTo) || !!customError}>
+              Apply range
+            </Button>
+            {customError && <p role="alert" className="text-xs text-destructive">{customError}</p>}
+          </div>
+        )}
+        {windowLabel && <p className="text-xs text-muted-foreground">{windowLabel} · {selection.compare === "previous_year" ? "vs last year" : "vs previous period"}</p>}
       </CardHeader>
       <CardContent>
         {isLoading ? (

@@ -90,7 +90,9 @@ function ResetPasswordFormInner() {
       </CardHeader>
       <CardContent>
         <input type="hidden" value={token} readOnly />
-        <form key={locale} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* method="post": a submit before hydration must never fall back to a
+            native GET, which would put the email + password/code in the URL. */}
+        <form key={locale} method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="password">{t("auth.password")} <span className="text-destructive">*</span></Label>
             <Input id="password" type="password" {...register("password")} autoComplete="new-password" />

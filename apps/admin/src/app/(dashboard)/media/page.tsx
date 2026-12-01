@@ -31,6 +31,7 @@ function MediaContent() {
   const [busy, setBusy] = useState(false);
   const [title, setTitle] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<MediaAsset | null>(null);
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = () => {
@@ -84,12 +85,16 @@ function MediaContent() {
         {loading ? <p role="status" className="text-sm text-muted-foreground">{t("media.loading")}</p> : items.length === 0 ? <p className="text-sm text-muted-foreground">{t("media.empty")}</p> : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{items.map((a) => {
             const derivatives = derivativesOf(a);
-            return <li key={String(a.id)} className="rounded-md border p-2 text-sm">
+            return <li key={String(a.id)} className="min-w-0 rounded-md border p-2 text-sm">
               {String(a.type) === "image" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={previewUrl(a, a.url)} alt={String(a.alt ?? "")} className="h-28 w-full rounded object-cover" loading="lazy" />
+                failedImages.has(String(a.id)) ? (
+                  <p className="flex h-28 items-center justify-center rounded bg-muted text-xs">image unavailable · {String(a.mime_type ?? "image")}</p>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={previewUrl(a, a.url)} alt={String(a.alt ?? "")} className="h-28 w-full rounded object-cover" loading="lazy" onError={() => setFailedImages((current) => new Set(current).add(String(a.id)))} />
+                )
               ) : String(a.type) === "video" ? (
-                <video src={String(a.url)} className="h-28 w-full rounded bg-muted" preload="none" />
+                <video src={String(a.url)} className="h-28 w-full rounded bg-muted" preload="none" controls />
               ) : <p className="flex h-28 items-center justify-center rounded bg-muted text-xs">file · {String(a.mime_type ?? "")}</p>}
               <p className="mt-1 truncate font-medium">{String(a.title || a.url)}</p>
               <p className="truncate text-xs text-muted-foreground">{String(a.type)} · {String(a.size_bytes ?? 0)} B</p>

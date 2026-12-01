@@ -52,6 +52,8 @@ const de = {
     signIn: 'Melden Sie sich mit Ihrem Konto an',
     email: 'E-Mail',
     password: 'Passwort',
+    currentPassword: 'Aktuelles Passwort',
+    newPassword: 'Neues Passwort',
     rememberMe: 'Angemeldet bleiben',
     forgotPassword: 'Passwort vergessen?',
     noAccount: 'Kein Konto?',

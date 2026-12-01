@@ -9,7 +9,7 @@ const ordersServiceMock = vi.hoisted(() => ({
 }));
 const productsServiceMock = vi.hoisted(() => ({
   list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(),
-  importCsv: vi.fn(), transition: vi.fn(),
+  importCsv: vi.fn(), transition: vi.fn(), bulkUpdate: vi.fn(),
 }));
 const merchantServiceMock = vi.hoisted(() => ({
   actionCenter: vi.fn(), inventory: vi.fn(), inventorySources: vi.fn(), track: vi.fn(),
@@ -26,7 +26,7 @@ import {
   useOrders, useRefundOrder, useRefundRemaining, useRefundToCredit, useUpdateOrder,
 } from "@/hooks/use-orders";
 import {
-  useCreateProduct, useDeleteProduct, useImportProducts, useProduct, useProducts,
+  useBulkUpdateProducts, useCreateProduct, useDeleteProduct, useImportProducts, useProduct, useProducts,
   useTransitionProduct, useUpdateProduct,
 } from "@/hooks/use-products";
 import {
@@ -86,8 +86,8 @@ describe("order hooks", () => {
     expect(ordersServiceMock.create).toHaveBeenCalledWith({ items: [] });
 
     const update = renderHook(() => useUpdateOrder(1), { wrapper });
-    await act(async () => { await update.result.current.mutateAsync({ status: "paid" } as never); });
-    expect(ordersServiceMock.update).toHaveBeenCalledWith(1, { status: "paid" });
+    await act(async () => { await update.result.current.mutateAsync({ lines: [{ id: "l1", qty: 2 }], shipping_minor: 500 } as never); });
+    expect(ordersServiceMock.update).toHaveBeenCalledWith(1, { lines: [{ id: "l1", qty: 2 }], shipping_minor: 500 });
 
     const remove = renderHook(() => useDeleteOrder(), { wrapper });
     await act(async () => { await remove.result.current.mutateAsync(1); });
@@ -225,6 +225,18 @@ describe("product hooks", () => {
     expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ["products"] });
 
     await act(async () => { await importProducts.result.current.mutateAsync({ csv: "sku,name" }); });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["products"] });
+  });
+
+  it("bulk edits products through the bulk endpoint and invalidates the list", async () => {
+    productsServiceMock.bulkUpdate.mockResolvedValueOnce({ succeeded: ["1", "2"], failed: [] });
+    const { client, wrapper } = setup();
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    const bulk = renderHook(() => useBulkUpdateProducts(), { wrapper });
+    await act(async () => {
+      await bulk.result.current.mutateAsync({ ids: [1, 2], patch: { status: "active", price_minor: 25000 } });
+    });
+    expect(productsServiceMock.bulkUpdate).toHaveBeenCalledWith([1, 2], { status: "active", price_minor: 25000 }, "idem-key");
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["products"] });
   });
 });

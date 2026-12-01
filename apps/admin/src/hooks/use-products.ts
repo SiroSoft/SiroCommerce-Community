@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { productsService } from "@/services/products.service";
+import type { BulkProductPatch } from "@/services/products.service";
 import type { components } from "@/types/api";
 import { toast } from "@/hooks/use-toast";
 import { reconcileMutationError } from "@/services/api-errors";
@@ -78,6 +79,29 @@ export function useDeleteProduct() {
     onError: (error) => {
       reconcileMutationError(queryClient, "products", error);
       toast({ title: "Error", description: "Failed to delete product.", variant: "destructive" });
+    },
+  });
+}
+
+export function useBulkUpdateProducts() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { ids: (string | number)[]; patch: BulkProductPatch }) =>
+      productsService.bulkUpdate(input.ids, input.patch, idempotencyKey()),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      const failed = result.failed ?? [];
+      toast({
+        title: failed.length ? "Bulk edit partially applied" : "Bulk edit applied",
+        description: failed.length
+          ? `${result.succeeded.length} updated, ${failed.length} failed: ${failed.map((item) => `${item.id} (${item.message})`).join("; ")}`
+          : `${result.succeeded.length} product(s) updated.`,
+        variant: failed.length ? "destructive" : "default",
+      });
+    },
+    onError: (error) => {
+      reconcileMutationError(queryClient, "products", error);
+      toast({ title: "Error", description: "Failed to bulk edit products.", variant: "destructive" });
     },
   });
 }

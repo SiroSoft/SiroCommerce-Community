@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-01] v0.3.10.10 Admin gaps, checkout flat rate and theme audit
+
+### Added
+- Admin customer groups/saved filters/impersonation/bulk-edit/defaults/GDPR UI,
+  checkout Flat Rate, self-hosted theme webfonts and theme audit fixes.
+
 ## [2026-11-30] v0.3.10.9 Storefront UI audit
 
 ### Fixed

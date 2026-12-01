@@ -54,6 +54,8 @@ const vi: Locale = {
     signIn: 'Đăng nhập vào tài khoản của bạn',
     email: 'Email',
     password: 'Mật khẩu',
+    currentPassword: 'Mật khẩu hiện tại',
+    newPassword: 'Mật khẩu mới',
     rememberMe: 'Ghi nhớ đăng nhập',
     forgotPassword: 'Quên mật khẩu?',
     noAccount: 'Chưa có tài khoản?',

@@ -14,7 +14,40 @@ use App\Support\CommerceScope;
 
 final class CustomerService
 {
-    public function __construct(private readonly CustomerStore $store) {}
+    public function __construct(private readonly CustomerStore $store, private readonly CustomerGroupService $groups = new CustomerGroupService()) {}
+
+    /**
+     * @param array<string, string> $filters
+     * @return array{data: array<int, array<string, mixed>>, meta: array{page: int, per_page: int, total: int, last_page: int}}
+     */
+    public function list(CommerceScope $scope, int $page, int $perPage, array $filters = []): array
+    {
+        return $this->store->list($scope, $page, $perPage, $filters);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function groupFor(?string $groupId): ?array
+    {
+        if ($groupId === null || $groupId === '') return null;
+        return $this->groups->find($groupId);
+    }
+
+    /**
+     * F1: assign a customer to a group (null removes them). Only active
+     * groups can be assigned — archived groups are retired.
+     *
+     * @return array<string, mixed>
+     */
+    public function assignGroup(string $customerId, ?string $groupId): array
+    {
+        $this->store->find($customerId) ?? throw new \RuntimeException('Customer not found');
+        if ($groupId !== null) {
+            $group = $this->groups->find($groupId) ?? throw new \InvalidArgumentException('Customer group not found');
+            if (Arr::str($group, 'state') !== 'active') throw new \InvalidArgumentException('Only active customer groups can be assigned');
+        }
+        $this->store->setGroupId($customerId, $groupId);
+        return $this->store->find($customerId) ?? throw new \RuntimeException('Customer not found');
+    }
 
     /** @return array<string, mixed> */
     public function register(string $email, string $name = '', ?CommerceScope $scope = null): array

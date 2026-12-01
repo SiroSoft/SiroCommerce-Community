@@ -9,6 +9,7 @@ import { getCopy } from "@/lib/i18n";
 import { toDisplayCart, type CartSnapshot } from "@/lib/cart-session";
 import { catalog } from "@/services/catalog";
 import { getConfiguredStorefrontConfig } from "@/services/storefront-config";
+import { getPreviewTheme } from "@/services/preview-theme";
 import { Slot } from "@/slots";
 import type { Product } from "@/types";
 export async function generateMetadata(): Promise<Metadata> { const copy = getCopy(await requestLocale()).purchase; return { title: copy.cartPageTitle, description: copy.cartPageDesc, robots: { index: false, follow: false } }; }
@@ -80,7 +81,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
   const locale = await requestLocale();
   const copy = getCopy(locale).purchase;
   const snapshot: CartSnapshot | undefined = await loadCartSnapshot();
-  const config = await getConfiguredStorefrontConfig();
+  const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() });
   const params = (await searchParams) ?? {};
   const flag = (name: string) => {
     const value = params[name];

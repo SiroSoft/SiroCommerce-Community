@@ -102,7 +102,7 @@ function AccountsTab() {
     <Card><CardHeader><CardTitle>Catalog ownership</CardTitle></CardHeader><CardContent className="space-y-3">
       <label htmlFor="catalog-code" className="text-sm font-medium">Catalog code</label><Input id="catalog-code" value={catalog} onChange={(event) => setCatalog(event.target.value)} disabled={!canWrite || busy} />
       <Button disabled={!canWrite || busy || !companyId.trim() || !catalog.trim()} onClick={() => run(() => b2bService.createCatalog(companyId.trim(), { code: catalog.trim(), name: catalog.trim() }))}>Assign catalog</Button>
-      <label htmlFor="catalog-variant" className="text-sm font-medium">Catalog item variant ID</label><Input id="catalog-variant" value={variantId} onChange={(event) => setVariantId(event.target.value)} disabled={!canWrite || busy} />
+      <label htmlFor="catalog-variant" className="block text-sm font-medium">Catalog item variant ID</label><Input id="catalog-variant" value={variantId} onChange={(event) => setVariantId(event.target.value)} disabled={!canWrite || busy} />
       <Button variant="outline" disabled={!canWrite || busy || !companyId.trim() || !catalog.trim() || !variantId.trim()} onClick={() => run(() => b2bService.addCatalogItem(companyId.trim(), catalog.trim(), { variant_id: variantId.trim() }))}>Add catalog item</Button>
     </CardContent></Card>
     <Card><CardHeader><CardTitle>Credit read</CardTitle></CardHeader><CardContent className="space-y-3">

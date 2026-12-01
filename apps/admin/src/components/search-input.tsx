@@ -3,7 +3,7 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/providers/i18n-provider";
 
 interface SearchInputProps {
@@ -18,9 +18,21 @@ export function SearchInput({ value, onChange, placeholder }: SearchInputProps) 
   const [local, setLocal] = useState(value);
   const debounced = useDebounce(local);
 
+  // Hold onChange in a ref: parents usually pass an inline arrow, so its
+  // identity changes on every render. Listing it in the effect deps below
+  // re-fires onChange after every parent render (and, when the parent stores
+  // the value in state, loops render -> onChange -> setState -> render).
+  // The ref keeps the effect firing only when the debounced value changes,
+  // while still calling the latest callback. The sync effect is declared
+  // first so it runs before the notify effect on every commit.
+  const onChangeRef = useRef(onChange);
   useEffect(() => {
-    onChange(debounced);
-  }, [debounced, onChange]);
+    onChangeRef.current = onChange;
+  });
+
+  useEffect(() => {
+    onChangeRef.current(debounced);
+  }, [debounced]);
 
   useEffect(() => {
     setLocal(value);

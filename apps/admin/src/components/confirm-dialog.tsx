@@ -55,12 +55,6 @@ export function ConfirmDialog({
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!isPending) onCancel();
-        return;
-      }
       if (event.key !== "Tab") return;
 
       const node = dialogRef.current;
@@ -85,13 +79,35 @@ export function ConfirmDialog({
         first.focus();
       }
     },
-    [isPending, onCancel],
+    [],
   );
+
+  // Escape is handled on the document (capture phase), not on the dialog
+  // element: this confirm often opens on top of a Radix Dialog/Sheet, whose
+  // focus trap keeps focus outside this portal — a div-level keydown handler
+  // then never fires and Escape is dead (F15b). The capture listener runs
+  // before the underlying dialog's own Escape handling, so Escape reaches
+  // this confirm first.
+  useEffect(() => {
+    if (!open) return;
+    const onDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!isPending) onCancel();
+    };
+    document.addEventListener("keydown", onDocumentKeyDown, true);
+    return () => document.removeEventListener("keydown", onDocumentKeyDown, true);
+  }, [open, isPending, onCancel]);
 
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    // pointer-events-auto: Radix modals set `pointer-events: none` on
+    // <body> while open, and this portal is a child of body — without it
+    // the confirm is mouse-dead whenever it opens over a Radix Dialog or
+    // Sheet (the "Discard unsaved changes?" trap, F15b).
+    <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         aria-hidden="true"

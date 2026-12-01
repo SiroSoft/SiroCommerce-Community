@@ -19,8 +19,15 @@ use Siro\Core\Database;
  */
 final class FlatRateSettingsService
 {
-    public const DEFAULT_FLAT_MINOR = 30000;
-    public const DEFAULT_FREE_OVER_MINOR = 500000;
+    /**
+     * Shipped manifest config defaults — the single source is
+     * Extension::configDefaults() (manifest `config`). These aliases exist
+     * so the service never restates the literals: 30000 / 500000 are
+     * explicit, documented, merchant-overridable defaults, not hidden
+     * magic numbers. The migration column defaults mirror the same values.
+     */
+    public const DEFAULT_FLAT_MINOR = Extension::DEFAULT_FLAT_MINOR;
+    public const DEFAULT_FREE_OVER_MINOR = Extension::DEFAULT_FREE_OVER_MINOR;
 
     private const COLUMNS = 'id, store_id, channel_id, flat_minor, free_over_minor, created_at, updated_at';
 
@@ -59,8 +66,9 @@ final class FlatRateSettingsService
 
     /**
      * Upsert the rates for the scope. Replays with the same payload return
-     * the same canonical row; a concurrent insert race falls back to an
-     * update.
+     * the same canonical row; a concurrent insert race retries as an
+     * UPDATE with this caller's values (last-write-wins) instead of
+     * silently returning the winner's row.
      *
      * @param array<string, mixed> $data
      * @return array<string, mixed>
@@ -72,25 +80,7 @@ final class FlatRateSettingsService
         $now = date('Y-m-d H:i:s');
 
         if ($existing !== null) {
-            $stmt = Database::connection()->prepare(
-                'UPDATE ext_flat_rate_settings SET flat_minor = ?, free_over_minor = ?, updated_at = ? WHERE store_id = ? AND channel_id = ? AND id = ?'
-            );
-            if (!$stmt instanceof \PDOStatement) {
-                throw new \RuntimeException('Flat rate settings could not be saved');
-            }
-            $stmt->execute([
-                $normalized['flat_minor'],
-                $normalized['free_over_minor'],
-                $now,
-                $scope->storeId,
-                $scope->channelId,
-                $this->stringValue($existing['id'] ?? ''),
-            ]);
-            $saved = $this->find($scope);
-            if ($saved === null) {
-                throw new \RuntimeException('Flat rate settings could not be saved');
-            }
-            return $this->present($saved);
+            return $this->updateRow($scope, $existing, $normalized, $now);
         }
 
         $id = Ids::new();
@@ -105,9 +95,12 @@ final class FlatRateSettingsService
                 'updated_at' => $now,
             ]);
         } catch (\Throwable $exception) {
+            // Concurrent insert race: the other writer's row won. Retry as
+            // an UPDATE with this caller's values (last-write-wins) instead
+            // of silently returning the winner's stale row with 200.
             $winner = $this->find($scope);
             if ($winner !== null) {
-                return $this->present($winner);
+                return $this->updateRow($scope, $winner, $normalized, $now);
             }
             throw new \RuntimeException('Flat rate settings could not be saved', 0, $exception);
         }
@@ -119,16 +112,58 @@ final class FlatRateSettingsService
         return $this->present($saved);
     }
 
-    /** @return array<string, mixed>|null */
-    public function find(CommerceScope $scope): ?array
+    /**
+     * @param array<string, mixed> $existing
+     * @param array{flat_minor: int, free_over_minor: int} $normalized
+     * @return array<string, mixed>
+     */
+    private function updateRow(CommerceScope $scope, array $existing, array $normalized, string $now): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT ' . self::COLUMNS . ' FROM ext_flat_rate_settings WHERE store_id = ? AND channel_id = ? LIMIT 1'
+            'UPDATE ext_flat_rate_settings SET flat_minor = ?, free_over_minor = ?, updated_at = ? WHERE store_id = ? AND channel_id = ? AND id = ?'
         );
         if (!$stmt instanceof \PDOStatement) {
-            return null;
+            throw new \RuntimeException('Flat rate settings could not be saved');
         }
-        $stmt->execute([$scope->storeId, $scope->channelId]);
+        $stmt->execute([
+            $normalized['flat_minor'],
+            $normalized['free_over_minor'],
+            $now,
+            $scope->storeId,
+            $scope->channelId,
+            $this->stringValue($existing['id'] ?? ''),
+        ]);
+        $saved = $this->find($scope);
+        if ($saved === null) {
+            throw new \RuntimeException('Flat rate settings could not be saved');
+        }
+        return $this->present($saved);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     * @throws \RuntimeException when the row cannot be read (e.g. the
+     * statement cannot be prepared or executed). Only "no row for this
+     * scope" returns null — a read error must surface, never silently
+     * fall back to the defaults.
+     */
+    public function find(CommerceScope $scope): ?array
+    {
+        try {
+            $stmt = Database::connection()->prepare(
+                'SELECT ' . self::COLUMNS . ' FROM ext_flat_rate_settings WHERE store_id = ? AND channel_id = ? LIMIT 1'
+            );
+        } catch (\Throwable $exception) {
+            throw new \RuntimeException('Flat rate settings could not be read', 0, $exception);
+        }
+        if (!$stmt instanceof \PDOStatement) {
+            throw new \RuntimeException('Flat rate settings could not be read');
+        }
+        try {
+            $stmt->execute([$scope->storeId, $scope->channelId]);
+        } catch (\Throwable $exception) {
+            throw new \RuntimeException('Flat rate settings could not be read', 0, $exception);
+        }
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         if (!is_array($row)) {
             return null;

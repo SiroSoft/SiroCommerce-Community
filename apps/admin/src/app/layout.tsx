@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/providers/providers";
 import { Toaster } from "@/components/ui/toast";
+import { FAVICON_SRC } from "@/lib/constants";
 
 const inter = Inter({ subsets: ["latin"] });
 const SUPPORTED_LOCALES = ["en", "vi", "de", "zh", "ja"] as const;
@@ -15,7 +16,7 @@ function resolveLocale(value: string | undefined): string {
 export const metadata: Metadata = {
   title: "Siro Admin",
   description: "Siro Admin Starter - Modern admin panel for SiroPHP APIs",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: FAVICON_SRC },
   openGraph: {
     title: "Siro Admin - SiroPHP Demo",
     description: "Try the live demo, then grab the open-source admin template and SiroPHP skeleton.",

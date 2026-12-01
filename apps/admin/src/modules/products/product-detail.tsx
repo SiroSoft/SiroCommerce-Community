@@ -56,6 +56,7 @@ export function ProductDetail({ id }: { id: number }) {
             product={product}
             isPending={mutation.isPending}
             onDirtyChange={setDirty}
+            scrollable={false}
             onSubmit={(data) => mutation.mutate(data as UpdateProductFormData, { onSuccess: () => setDirty(false) })}
           />
         </CardContent>

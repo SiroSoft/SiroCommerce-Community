@@ -38,7 +38,7 @@ function InventoryContent() {
   const { user } = useAuth();
   const canOperate = canOperateMerchant(user, "inventory");
   const item = query.data;
-  const belowReserved = !!item && Number.isInteger(Number(onHand)) && Number(onHand) < item.reserved;
+  const belowReserved = !!item && onHand !== "" && Number.isInteger(Number(onHand)) && Number(onHand) < item.reserved;
   const adjustmentValid = !!item && inventoryAvailable(item.on_hand, item.reserved, item.available) !== null && onHand !== "" && Number.isInteger(Number(onHand)) && Number(onHand) >= item.reserved;
   const currentAvailable = item ? inventoryAvailable(item.on_hand, item.reserved, item.available) : null;
   const transferValid = !!variant.trim() && !!fromSource.trim() && !!toSource.trim() && fromSource.trim() !== toSource.trim() && Number.isInteger(Number(transferQty)) && Number(transferQty) > 0;

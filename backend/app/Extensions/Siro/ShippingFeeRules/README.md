@@ -25,8 +25,8 @@ permission `shipping-fee:manage` (owner/admin hold it while enabled).
 |---|---|---|
 | `GET` | `rules` | List scoped rules, highest priority first |
 | `POST` | `rules` | Create a scoped rule (requires `Idempotency-Key`) |
-| `PUT` | `rules/{id}` | Partially update a scoped rule (only present fields change; requires `Idempotency-Key`) |
-| `DELETE` | `rules/{id}` | Delete a scoped rule (requires `Idempotency-Key`) |
+| `PUT` | `rules/{id}` | Partially update a scoped rule (only present fields change; `Idempotency-Key` header required, replays are NOT deduplicated) |
+| `DELETE` | `rules/{id}` | Delete a scoped rule (`Idempotency-Key` header required; a replayed DELETE returns 404, not the original result) |
 | `GET` | `admin/overview` | Admin panel stats + table payload |
 
 `POST rules` accepts:
@@ -43,8 +43,16 @@ permission `shipping-fee:manage` (owner/admin hold it while enabled).
 }
 ```
 
-Replaying the same `Idempotency-Key` returns the existing row. Creating the same
-`name` + `method` in the same scope also returns the canonical row.
+`Idempotency-Key` is required on all three mutations — the route-loader
+middleware rejects a missing or malformed key with 422 — but only `POST
+rules` implements keyed replay: replaying the same key returns the
+existing row, and creating the same `name` + `method` in the same scope
+also returns the canonical row. `PUT rules/{id}` does NOT deduplicate by
+key: every call re-applies its payload (the same payload converges to the
+same state; a different payload overwrites — there is no 409 conflict
+check). `DELETE rules/{id}` is NOT replay-safe either: the first call
+deletes and returns `{"deleted": true}`; a replayed DELETE finds no row
+and returns 404.
 
 ## Config defaults
 

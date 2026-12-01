@@ -78,6 +78,9 @@ export default function PickupPointsPage() {
     <div className="space-y-5">
       <PageHeader title="Pickup points" description="Click & Collect counters. Each point draws from one inventory source; quotes fail closed when the source cannot cover the cart." />
       {notice && <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">{notice}</p>}
+      {/* Failures from create/toggle set `error` while `state` stays "ready";
+          without this banner they were silently invisible to the user. */}
+      {error !== undefined && <ApiState error={error} onRetry={load} />}
       <Card>
         <CardHeader><CardTitle>Add point</CardTitle></CardHeader>
         <CardContent className="flex flex-wrap items-end gap-3">
@@ -86,14 +89,13 @@ export default function PickupPointsPage() {
           <label className="text-sm">Source (optional)<Input aria-label="Inventory source" value={source} onChange={(event) => setSource(event.target.value)} placeholder="default" className="mt-1 w-40" /></label>
           <label className="text-sm">Address<Input aria-label="Address" value={address} onChange={(event) => setAddress(event.target.value)} className="mt-1 w-56" /></label>
           <label className="text-sm">City<Input aria-label="City" value={city} onChange={(event) => setCity(event.target.value)} className="mt-1 w-40" /></label>
-          <Button disabled={busy} onClick={() => void create()}>{busy ? "Saving…" : "Add point"}</Button>
+          <Button disabled={busy || code.trim() === "" || name.trim() === ""} onClick={() => void create()}>{busy ? "Saving…" : "Add point"}</Button>
         </CardContent>
       </Card>
       <Card>
         <CardHeader><CardTitle>Active points</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {state === "loading" && <p role="status" className="text-sm text-muted-foreground">Loading…</p>}
-          {state === "error" && <ApiState error={error} onRetry={load} />}
           {state === "ready" && (items.length === 0 ? <p className="text-sm text-muted-foreground">No pickup points yet.</p> : (
             <div className="divide-y rounded-md border">
               {items.map((item) => (

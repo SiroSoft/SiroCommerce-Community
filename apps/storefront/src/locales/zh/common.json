@@ -101,6 +101,23 @@
     "quickAddLabel": "快速加入 {name}",
     "sizeGuide": "尺码指南",
     "sizeGuideDetails": "详情",
+    "qa": {
+      "eyebrow": "产品问答",
+      "title": "问题与答案",
+      "loading": "正在加载问题...",
+      "unavailable": "目前无法查看问题，请稍后再试。",
+      "empty": "还没有问题。在下方提出第一个问题吧。",
+      "intro": "对这件产品有疑问吗？请告诉我们，我们会在审核后回复。",
+      "nameLabel": "您的姓名",
+      "questionLabel": "您的问题",
+      "submit": "提问",
+      "submitting": "发送中...",
+      "nameError": "请输入您的姓名（2-80个字符）。",
+      "questionError": "请输入问题（5-1000个字符）。",
+      "htmlError": "问题中不允许使用 HTML。",
+      "submitError": "无法提交您的问题。",
+      "submitted": "谢谢！您的问题已提交，正在等待审核。"
+    },
     "galleryOpen": "{label}：放大查看第 {index} 张图片",
     "galleryClose": "关闭图片查看器",
     "galleryPrev": "上一张图片",
@@ -209,7 +226,11 @@
     "helpfulNegative": "差评最多",
     "alertFailed": "保存失败，请重试。",
     "alertSaved": "已保存，到货后会邮件通知。",
+    "alertSavedDrop": "Saved. We will email you when the price drops.",
+    "alertSavedPreorder": "Saved. We will email you when preorders open.",
     "alertEmail": "到货通知邮箱",
+    "alertEmailDrop": "Email for the price-drop note",
+    "alertEmailPreorder": "Email for the preorder note",
     "alertSaving": "保存中...",
     "notifyMe": "到货通知我",
     "alertKind": "通知事项",
@@ -613,7 +634,8 @@
     "recentBrowsing": "来自你最近的浏览",
     "continueExploring": "继续探索",
     "forLater": "为了你的下一个仪式",
-    "fewThings": "几件值得考虑的好物"
+    "fewThings": "几件值得考虑的好物",
+    "clear": "清除"
   },
   "search": {
     "eyebrow": "找到下一个心头好",
@@ -1162,5 +1184,21 @@
     "save": "保存偏好",
     "cancel": "取消",
     "close": "关闭"
+  },
+  "emailCapture": {
+    "title": "首单立享{percent}%优惠",
+    "description": "加入我们的邮件列表，我们会将迎新优惠券直接发送到您的邮箱。",
+    "doneTitle": "欢迎加入！",
+    "doneDescription": "感谢您的订阅。请查收邮箱中的迎新优惠。",
+    "subscribedWithCoupon": "您已订阅。您的迎新优惠券是{coupon}。",
+    "subscribedNoCoupon": "您已订阅。请查收邮箱中的迎新优惠。",
+    "couponLabel": "您的迎新优惠券：",
+    "emailLabel": "电子邮箱地址",
+    "claim": "领取我的优惠",
+    "subscribing": "订阅中…",
+    "continueShopping": "继续购物",
+    "consentNote": "我们仅在您同意的情况下发送营销邮件。随时可以退订。",
+    "invalidEmail": "请输入有效的电子邮箱地址。",
+    "submitError": "出错了，请重试。"
   }
 }

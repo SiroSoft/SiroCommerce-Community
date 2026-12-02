@@ -8,6 +8,7 @@ import { resolveFbtVariantIds } from "@/lib/fbt-variant-ids";
 import { siteUrl } from "@/lib/locale";
 import { requestLocale, requestScope } from "@/lib/request-locale";
 import { fill, getCopy } from "@/lib/i18n";
+import { localizeCategoryName } from "@/lib/navigation";
 import { ProductDecisionPanel } from "@/components/ProductDecisionPanel";
 import { ProductGallery } from "@/components/ProductGallery";
 import { LazyBuyerAssistant as BuyerAssistant } from "@/components/lazy/LazyBuyerAssistant";
@@ -69,7 +70,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
     const fbtVariantIds = resolveFbtVariantIds(product);
     const recentProduct = { slug: product.slug, name: product.name, image: product.image, imageAlt: product.imageAlt, priceMinor: Math.round(product.price), currency: product.currency };
     return <article className="detail" data-detail-variant={detailVariant}><ProductViewTracker productId={product.id} category={product.category} />
-      <Breadcrumbs current={product.name} locale={locale} category={{ label: product.categoryName, href: categoryHref(product.category) }} />
+      <Breadcrumbs current={product.name} locale={locale} category={{ label: localizeCategoryName(product.category, product.categoryName, getCopy(locale)), href: categoryHref(product.category) }} />
       <div className="detail-main">
       <div className="detail-gallery">
         <figure>

@@ -45,7 +45,17 @@ export function StockAlertSignup({ productId, variantId, isPreorder, priceMinor,
       setMessage(copy.alertFailed ?? "Could not save the alert. Try again.");
     }
   };
-  if (state === "done") return <p className="form-notice" role="status">{copy.alertSaved ?? "Saved. We will email you when it triggers."}</p>;
+  const emailLabel = kind === "price_drop"
+    ? (copy.alertEmailDrop ?? copy.alertEmail ?? "Email for the note")
+    : kind === "preorder"
+      ? (copy.alertEmailPreorder ?? copy.alertEmail ?? "Email for the note")
+      : (copy.alertEmail ?? "Email for the note");
+  const savedMessage = kind === "price_drop"
+    ? (copy.alertSavedDrop ?? copy.alertSaved ?? "Saved. We will email you when it triggers.")
+    : kind === "preorder"
+      ? (copy.alertSavedPreorder ?? copy.alertSaved ?? "Saved. We will email you when it triggers.")
+      : (copy.alertSaved ?? "Saved. We will email you when it triggers.");
+  if (state === "done") return <p className="form-notice" role="status">{savedMessage}</p>;
   const units = unitsFor(currency);
   const targetPlaceholder = priceMinor !== undefined
     ? (currency && isSupportedCurrency(currency) ? fromMinorUnits(priceMinor, currency) : priceMinor / 100).toFixed(units)
@@ -62,7 +72,7 @@ export function StockAlertSignup({ productId, variantId, isPreorder, priceMinor,
     {kind === "price_drop" ? <label className="muted" htmlFor={`stock-alert-target-${productId}`}>{copy.alertTarget ?? "Target price"}
       <input id={`stock-alert-target-${productId}`} type="number" min={10 ** -units} step={10 ** -units} value={target} onChange={(event) => setTarget(event.target.value)} placeholder={targetPlaceholder} />
     </label> : null}
-    <label className="muted" htmlFor={`stock-alert-${productId}`}>{copy.alertEmail ?? "Email for the note"}
+    <label className="muted" htmlFor={`stock-alert-${productId}`}>{emailLabel}
       <input id={`stock-alert-${productId}`} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" maxLength={160} />
     </label>
     <button className="button" type="submit" disabled={state === "busy"}>{state === "busy" ? copy.alertSaving ?? "Saving..." : copy.notifyMe ?? "Notify me"}</button>

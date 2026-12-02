@@ -23,6 +23,20 @@ describe("product decision panel", () => {
     expect(buyNow.getAttribute("formaction")).toBe("/cart/add?redirect=checkout");
   });
 
+  it("shows an inline error state after a failed add-to-cart return", () => {
+    window.history.pushState({}, "", "/product/p-1?add=failed");
+    render(<ProductDecisionPanel product={products[0]!} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Unable to add this item.");
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("shows no error state without a failed add-to-cart return", () => {
+    render(<ProductDecisionPanel product={products[0]!} />);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("keeps unsupported options and fulfillment provider-neutral", () => {
     const product = { ...products[0]!, capability: "unavailable" as const, options: [{ name: "Size", values: ["Small", "Large"] }], bundleComponents: [{ id: "component-1", name: "Inner layer", quantity: 1, required: true }] };
     render(<ProductDecisionPanel product={product} />);

@@ -39,8 +39,13 @@ final class AuthService
      * Mint a session for a user WITHOUT a password check. Only ever called
      * after a one-time impersonation token has been validated (F3) — never
      * expose this on a public route directly.
+     *
+     * When $impersonated is true the session carries a signed
+     * `impersonated` claim on BOTH tokens, so a refresh cannot launder it
+     * into a normal session — the password-change endpoint (and any other
+     * impersonation-sensitive check) can trust the claim.
      */
-    public function issueForUser(int $id): AuthTokens
+    public function issueForUser(int $id, bool $impersonated = false): AuthTokens
     {
         $user = $this->users->find($id);
         if ($user === null) throw new \RuntimeException('User not found');
@@ -48,7 +53,7 @@ final class AuthService
         $version = Arr::int($user, 'token_version', 1); $jti = bin2hex(random_bytes(16));
         $this->users->storeRefresh(['user_id' => $id, 'jti' => $jti, 'revoked' => 0, 'expires_at' => date('Y-m-d H:i:s', time() + 604800)]);
         $scopes = AuthScopeClaims::fromUser($user);
-        return new AuthTokens($this->encodeAccess($id, $version, $scopes), $this->encodeRefresh($id, $version, $jti, $scopes), $this->publicUser($user));
+        return new AuthTokens($this->encodeAccess($id, $version, $scopes, $impersonated), $this->encodeRefresh($id, $version, $jti, $scopes, $impersonated), $this->publicUser($user));
     }
     public function refresh(string $token): AuthTokens
     {
@@ -62,7 +67,9 @@ final class AuthService
         $this->users->revokeRefresh($jti); $newJti = bin2hex(random_bytes(16)); $version = Arr::int($user, 'token_version', 1);
         $this->users->storeRefresh(['user_id' => $id, 'jti' => $newJti, 'revoked' => 0, 'expires_at' => date('Y-m-d H:i:s', time() + 604800)]);
         $scopes = AuthScopeClaims::fromUser($user);
-        return new AuthTokens($this->encodeAccess($id, $version, $scopes), $this->encodeRefresh($id, $version, $newJti, $scopes));
+        // An impersonated session stays impersonated across refreshes.
+        $impersonated = ($claims['impersonated'] ?? false) === true;
+        return new AuthTokens($this->encodeAccess($id, $version, $scopes, $impersonated), $this->encodeRefresh($id, $version, $newJti, $scopes, $impersonated));
     }
     public function logout(int $id): void { $this->users->revokeAllForUser($id); $this->users->bumpTokenVersion($id); }
 
@@ -157,24 +164,26 @@ final class AuthService
     public function publicUser(array $user): array { $role = Arr::str($user, 'role'); return ['id' => Arr::int($user, 'id'), 'name' => Arr::str($user, 'name'), 'email' => Arr::str($user, 'email'), 'role' => $role, 'capabilities' => Role::capabilities($role), 'status' => Arr::str($user, 'status'), 'birthdate' => Arr::nullableStr($user, 'birthdate')]; }
 
     /** @param array<string, list<string>> $scopes */
-    private function encodeAccess(int $id, int $version, array $scopes): string
+    private function encodeAccess(int $id, int $version, array $scopes, bool $impersonated = false): string
     {
-        return JWT::encode($this->payload($id, $version, JWT::TYPE_ACCESS, 3600, null, $scopes));
+        return JWT::encode($this->payload($id, $version, JWT::TYPE_ACCESS, 3600, null, $scopes, $impersonated));
     }
 
     /** @param array<string, list<string>> $scopes */
-    private function encodeRefresh(int $id, int $version, string $jti, array $scopes): string
+    private function encodeRefresh(int $id, int $version, string $jti, array $scopes, bool $impersonated = false): string
     {
-        return JWT::encode($this->payload($id, $version, JWT::TYPE_REFRESH, 604800, $jti, $scopes));
+        return JWT::encode($this->payload($id, $version, JWT::TYPE_REFRESH, 604800, $jti, $scopes, $impersonated));
     }
 
     /**
      * @param array<string, list<string>> $scopes
      * @return array<string, mixed>
      */
-    private function payload(int $id, int $version, string $type, int $ttl, ?string $jti, array $scopes): array
+    private function payload(int $id, int $version, string $type, int $ttl, ?string $jti, array $scopes, bool $impersonated = false): array
     {
         $now = time();
-        return ['sub' => $id, 'ver' => max(1, $version), 'iat' => $now, 'exp' => $now + $ttl, 'type' => $type, 'jti' => $jti ?? bin2hex(random_bytes(16)), 'iss' => rtrim((string) \Siro\Core\Env::get('APP_URL', ''), '/') ?: 'siro-api'] + $scopes;
+        $payload = ['sub' => $id, 'ver' => max(1, $version), 'iat' => $now, 'exp' => $now + $ttl, 'type' => $type, 'jti' => $jti ?? bin2hex(random_bytes(16)), 'iss' => rtrim((string) \Siro\Core\Env::get('APP_URL', ''), '/') ?: 'siro-api'] + $scopes;
+        if ($impersonated) $payload['impersonated'] = true;
+        return $payload;
     }
 }

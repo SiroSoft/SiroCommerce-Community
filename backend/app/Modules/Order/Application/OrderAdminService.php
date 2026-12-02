@@ -6,7 +6,9 @@ use App\Modules\Order\Contracts\OrderAdminPort;
 use App\Modules\Payment\Application\PaymentOperationService;
 use App\Modules\Payment\Contracts\PaymentProvider;
 use App\Modules\Payment\Domain\PaymentOperation;
+use App\Modules\Platform\Infrastructure\NativeTaxProvider;
 use App\Modules\Shared\Domain\Money;
+use App\Modules\Tax\Contracts\TaxProvider;
 use App\Support\Arr;
 use App\Support\Ids;
 use Siro\Core\Audit;
@@ -18,7 +20,7 @@ use App\Modules\Vendor\Application\VendorPayoutService;
 
 final class OrderAdminService
 {
-    public function __construct(private readonly OrderAdminPort $orders, private readonly OrderManager $state, private readonly PaymentOperationService $payments, private readonly PaymentProvider $provider, private readonly CustomerEngagementService $engagement, private readonly ?VendorPayoutService $vendorPayouts = null) {}
+    public function __construct(private readonly OrderAdminPort $orders, private readonly OrderManager $state, private readonly PaymentOperationService $payments, private readonly PaymentProvider $provider, private readonly CustomerEngagementService $engagement, private readonly ?VendorPayoutService $vendorPayouts = null, private readonly ?TaxProvider $tax = null) {}
     /** @param array<string, string> $filters
      * @return array{data: array<int, array<string, mixed>>, meta: array{page: int, per_page: int, total: int, last_page: int}}
      */
@@ -35,8 +37,12 @@ final class OrderAdminService
      * pending (unpaid) an admin may change line quantities (0 removes the
      * line), the shipping and discount amounts, and the admin note. Totals
      * are recomputed server-side from the lines + shipping + discount; the
-     * tax amount is NOT recomputed (documented limitation — tax depends on
-     * the address/rate evidence captured at checkout).
+     * tax amount is RECOMPUTED from the same rate evidence captured at
+     * checkout (destination + per-line tax class stored in
+     * `tax_evidence_json`, same TaxProvider + tax-inclusive handling as the
+     * pricing engine), and the stored evidence is refreshed. Orders placed
+     * without tax evidence (legacy / seeded rows) keep their stored tax
+     * amount — there is no rate evidence to recompute from.
      *
      * @param array<string, mixed> $patch
      * @return array<string, mixed>
@@ -77,28 +83,51 @@ final class OrderAdminService
             $subtotal += $qty * Arr::int($line, 'unit_price_minor');
         }
         if ($discount > $subtotal) throw new \InvalidArgumentException('Discount cannot exceed the order subtotal');
-        $grand = $subtotal - $discount + $shipping + Arr::int($order, 'tax_minor');
+        $currency = Arr::str($order, 'currency', 'VND');
+        $taxInclusive = (bool) Arr::int($order, 'tax_inclusive');
+        // Tax is recomputed from the checkout evidence (destination +
+        // per-line tax class); checkout taxes line totals before discount,
+        // so only the edited quantities change the result. Without evidence
+        // the stored tax is kept (legacy / seeded rows).
+        $tax = Arr::int($order, 'tax_minor');
+        $taxEvidence = $this->decodeTaxEvidence($order);
+        $taxRecomputed = false;
+        $newEvidenceJson = null;
+        if ($taxEvidence !== []) {
+            $recomputed = $this->recomputeTax($taxEvidence, $lines, $linePatch, $currency, $taxInclusive);
+            $tax = $recomputed['total_minor'];
+            $newEvidenceJson = json_encode($recomputed['lines'], JSON_THROW_ON_ERROR);
+            $taxRecomputed = true;
+        }
+        // Checkout parity (PlaceOrderService): tax-inclusive totals already
+        // contain the tax, so it is not added again to the grand total.
+        $grand = $subtotal - $discount + $shipping + ($taxInclusive ? 0 : $tax);
         $changes = [
             'lines' => $linePatch,
             'shipping_minor' => $shipping,
             'discount_minor' => $discount,
             'subtotal_minor' => $subtotal,
+            'tax_minor' => $tax,
+            'tax_recomputed' => $taxRecomputed,
             'grand_total_minor' => $grand,
             'admin_note' => $note,
             'reason' => $reason,
         ];
-        Database::transaction(function () use ($id, $linePatch, $subtotal, $discount, $shipping, $grand, $note): void {
+        Database::transaction(function () use ($id, $linePatch, $subtotal, $discount, $shipping, $tax, $grand, $note, $newEvidenceJson): void {
             foreach ($linePatch as $lineId => $qty) {
                 if ($qty === 0) $this->orders->deleteLine($lineId);
                 else $this->orders->updateLineQty($lineId, $qty);
             }
-            $this->orders->updateOrderRow($id, [
+            $row = [
                 'subtotal_minor' => $subtotal,
                 'discount_minor' => $discount,
                 'shipping_minor' => $shipping,
+                'tax_minor' => $tax,
                 'grand_total_minor' => $grand,
                 'admin_note' => $note,
-            ]);
+            ];
+            if ($newEvidenceJson !== null) $row['tax_evidence_json'] = $newEvidenceJson;
+            $this->orders->updateOrderRow($id, $row);
         });
         Audit::log('order.edited', ['order_id' => $id, 'actor' => $actor, 'changes' => $changes]);
         return $this->show($id) ?? throw new \RuntimeException('Order not found');
@@ -230,6 +259,119 @@ final class OrderAdminService
             $amount += $qty * Arr::requiredInt($orderLines[$lineId], 'unit_price_minor');
         }
         return $this->refund($id, $amount, $actor, $reason, $key, $allocation);
+    }
+
+    /**
+     * Stored checkout tax evidence (`taxes_json`: one entry per priced line
+     * with `variant_id`, `tax_class` and `evidence.destination`). Returns
+     * [] when the order carries no usable evidence.
+     *
+     * @param array<string, mixed> $order
+     * @return array<int, array<string, mixed>>
+     */
+    private function decodeTaxEvidence(array $order): array
+    {
+        $raw = $order['tax_evidence_json'] ?? null;
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            if (!is_array($decoded)) return [];
+            $raw = $decoded;
+        }
+        if (!is_array($raw)) return [];
+        $out = [];
+        foreach (array_values($raw) as $entry) {
+            if (is_array($entry)) $out[] = self::stringKeyed($entry);
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<mixed, mixed> $value
+     * @return array<string, mixed>
+     */
+    private static function stringKeyed(array $value): array
+    {
+        $out = [];
+        foreach ($value as $key => $item) {
+            if (is_string($key)) $out[$key] = $item;
+        }
+        return $out;
+    }
+
+    /**
+     * Re-run the bound TaxProvider over the edited lines, reusing the
+     * checkout destination + per-line tax class from the stored evidence.
+     * Same call shape as PricingEngine::quote().
+     *
+     * @param array<int, array<string, mixed>> $evidence
+     * @param array<int, array<string, mixed>> $lines
+     * @param array<string, int> $linePatch
+     * @return array{total_minor: int, lines: array<int, array<string, mixed>>}
+     */
+    private function recomputeTax(array $evidence, array $lines, array $linePatch, string $currency, bool $taxInclusive): array
+    {
+        $destination = [];
+        $taxClassByVariant = [];
+        foreach ($evidence as $entry) {
+            $variant = Arr::str($entry, 'variant_id');
+            $class = Arr::str($entry, 'tax_class');
+            if ($variant !== '' && $class !== '') $taxClassByVariant[$variant] = $class;
+            if ($destination === []) $destination = $this->evidenceDestination($entry);
+        }
+        $taxLines = [];
+        foreach ($lines as $line) {
+            $lineId = Arr::str($line, 'id');
+            $qty = $linePatch[$lineId] ?? Arr::int($line, 'qty');
+            if ($qty <= 0) continue;
+            $unit = Arr::int($line, 'unit_price_minor');
+            $variant = Arr::str($line, 'variant_id');
+            $taxLines[] = [
+                'variant_id' => $variant,
+                'sku' => Arr::str($line, 'sku'),
+                'name' => Arr::str($line, 'name'),
+                'qty' => $qty,
+                'unit_price_minor' => $unit,
+                'line_total_minor' => $qty * $unit,
+                'tax_class' => $taxClassByVariant[$variant] ?? 'standard',
+            ];
+        }
+        if ($taxLines === []) return ['total_minor' => 0, 'lines' => []];
+        $provider = $this->tax ?? new NativeTaxProvider();
+        try {
+            $result = $provider->calculate(
+                ['currency' => $currency, 'context' => ['destination' => $destination, 'tax_inclusive' => $taxInclusive], 'tax_inclusive' => $taxInclusive],
+                $taxLines,
+            );
+        } catch (\Throwable $e) {
+            throw new \InvalidArgumentException('Tax could not be recomputed: ' . $e->getMessage(), 0, $e);
+        }
+        $total = $result['total_minor'];
+        if ($total < 0 || $total > Money::MAX_MINOR) {
+            throw new \InvalidArgumentException('Tax provider returned an invalid total');
+        }
+        return ['total_minor' => $total, 'lines' => array_values($result['lines'])];
+    }
+
+    /**
+     * Destination captured at checkout: `evidence.destination` on a plain
+     * tax line, or the first rule destination on a compound line.
+     *
+     * @param array<string, mixed> $entry
+     * @return array<string, mixed>
+     */
+    private function evidenceDestination(array $entry): array
+    {
+        $nested = $entry['evidence'] ?? null;
+        if (is_array($nested)) {
+            if (is_array($nested['destination'] ?? null)) return self::stringKeyed($nested['destination']);
+            $rules = $nested['rules'] ?? null;
+            if (is_array($rules)) {
+                foreach ($rules as $rule) {
+                    if (is_array($rule) && is_array($rule['destination'] ?? null)) return self::stringKeyed($rule['destination']);
+                }
+            }
+        }
+        return is_array($entry['destination'] ?? null) ? self::stringKeyed($entry['destination']) : [];
     }
 
     private function vendorLedger(): VendorPayoutService

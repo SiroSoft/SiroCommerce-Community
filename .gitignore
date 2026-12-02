@@ -36,3 +36,6 @@ Thumbs.db
 /storage/
 
 apps/*/out/
+
+# local dev only — never commit
+apps/storefront/.env.local

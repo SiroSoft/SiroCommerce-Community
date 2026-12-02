@@ -4,6 +4,17 @@ These edits are recorded here for the parent to apply once; `catalog.json`
 itself was NOT modified in the lane branches (per lane instructions).
 Sections below are concatenated from the lane CATALOG-CHANGES.md files.
 
+## Manifest id rename (2 Dec 2026): `flat-rate` → `siro/flat-rate-shipping`
+
+The Extension QIT pack gate (`ExtensionPackageInstaller`) requires a
+lowercase `vendor/name` manifest id and rejected the bare `flat-rate`.
+Renamed in `backend/app/Extensions/Siro/FlatRateShipping/manifest.json`
+(id + license sku `siro-flat-rate-shipping`), `Extension::EXTENSION_ID`, routes
+(now `/api/ext/siro/flat-rate-shipping/…`), and the catalog overlay item id in
+`backend/resources/ecosystem/catalog.json` (public feed regenerated).
+Permissions (`flat-rate:manage`), the shipping provider key (`flat`,
+`SHIPPING_PROVIDER=flat`) and settings storage are unchanged.
+
 ---
 
 # Catalog changes — raise-8 batch 1 (NOT applied to catalog.json)

@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { formatMinor } from "@/lib/money";
 import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
+import { localizeCategoryName } from "@/lib/navigation";
 import { StockAlertSignup } from "@/components/StockAlertSignup";
 import { Slot } from "@/slots";
 import { ProductInfoAccordion } from "@/components/merchandising/ProductInfoAccordion";
@@ -38,6 +39,25 @@ export function FlashCountdown({ endsAt, locale, endedLabel, endsInTemplate }: {
   const pad = (n: number) => String(n).padStart(2, "0");
   const label = (endsInTemplate ?? "Deal ends in {h} hours {m} minutes").split("{h}").join(String(h)).split("{m}").join(String(m));
   return <span role="timer" aria-label={label} aria-live="off">{pad(h)}:{pad(m)}:{pad(s)}</span>;
+}
+
+/**
+ * Inline error state for a failed add-to-cart: the /cart/add route handler
+ * redirects a failed mutation back to this page with `?add=failed` instead
+ * of navigating away to the cart. Reads the same `purchase.addFailed` copy
+ * as the cart flash. Reads `window.location` on mount rather than
+ * `useSearchParams` so the panel stays renderable without an App Router
+ * context (unit tests, slots).
+ */
+function AddFailedNotice() {
+  const [failed, setFailed] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const copy = useCopy();
+  useEffect(() => {
+    setFailed(new URLSearchParams(window.location.search).get("add") === "failed");
+  }, []);
+  if (!failed || dismissed) return null;
+  return <p className="form-error" role="alert">{copy.purchase.addFailed} <button className="text-button" type="button" onClick={() => setDismissed(true)} aria-label={copy.purchase.dismissNotice}>×</button></p>;
 }
 
 export function resolveVariantOption(product: Product, options: Record<string, string>): Product["variantOptions"] extends (infer Item)[] | undefined ? Item | undefined : undefined {
@@ -155,12 +175,12 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
   const showSizeGuide = Boolean(sizeOption) && sizeAttributes.length > 0;
 
   return <div className="detail-info">
-    <p className="eyebrow">{product.categoryName}</p>
+    <p className="eyebrow">{localizeCategoryName(product.category, product.categoryName, full)}</p>
     <h1>{product.name}</h1>
     <Slot name="pdp.title" locale={locale} data={{ productId: product.id, productSlug: product.slug, category: product.category }} />
 
     <ul className="detail-meta">
-      <li><span>{copy.range}</span>{product.categoryName}</li>
+      <li><span>{copy.range}</span>{localizeCategoryName(product.category, product.categoryName, full)}</li>
       <li><span>{copy.sku}</span>{product.id}</li>
       {product.vendor && <li><span>{copy.madeBy}</span>{product.vendor.name}</li>}
     </ul>
@@ -254,6 +274,7 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
     </section>}
 
     {canPurchase && product.productType !== "grouped" && <section className="purchase-controls" aria-labelledby="purchase-heading">
+      <AddFailedNotice />
       <h2 id="purchase-heading">{copy.quantityTitle}</h2>
       <div className="quantity-control"><button type="button" aria-label={copy.decreaseQty} onClick={() => setQuantity((value) => Math.max(1, value - 1))} disabled={quantity <= 1}>−</button><input id="product-quantity" aria-label={copy.quantity} type="number" min="1" max={maxQuantity} value={quantity} onChange={(event) => setQuantity(Math.min(maxQuantity, Math.max(1, Number(event.target.value) || 1)))} /><button type="button" aria-label={copy.increaseQty} onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))} disabled={quantity >= maxQuantity}>+</button></div>
       {product.quantityPricing && product.quantityPricing.length > 0 && <ul className="tier-prices" aria-label={copy.tierTitle}>{product.quantityPricing.map((tierPrice) => <li key={tierPrice.minimum} aria-current={tier?.minimum === tierPrice.minimum ? "true" : undefined}>{formatMinor(tierPrice.price, tierPrice.currency, locale)} {fill(copy.perItem, { minimum: tierPrice.minimum })}</li>)}</ul>}

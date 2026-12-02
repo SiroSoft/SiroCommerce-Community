@@ -10,7 +10,7 @@ use Siro\Core\Controller;
 use Siro\Core\Request;
 use Siro\Core\Response;
 
-/** Thin HTTP layer: validate -> service. Served under /api/ext/flat-rate/. */
+/** Thin HTTP layer: validate -> service. Served under /api/ext/siro/flat-rate-shipping/. */
 final class FlatRateSettingsController extends Controller
 {
     public function __construct(private readonly FlatRateSettingsService $service = new FlatRateSettingsService())

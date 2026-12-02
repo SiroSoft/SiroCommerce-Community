@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { SlotProps } from "@/slots";
+import { useCopy } from "@/lib/i18n-client";
 
 interface SizeChart {
   category: string;
@@ -80,6 +81,7 @@ function parseChart(payload: unknown): SizeChart | null {
  * and notes render as text; no raw HTML injection.
  */
 export function SizeGuideSlot({ locale, data }: SlotProps) {
+  const copy = useCopy();
   const headingId = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const category = readString(data, "category");
@@ -133,7 +135,7 @@ export function SizeGuideSlot({ locale, data }: SlotProps) {
   return (
     <section className="size-guide" data-testid="size-guide">
       <button className="button" type="button" onClick={() => setOpen(true)}>
-        Size guide
+        {copy.product.sizeGuide}
       </button>
       <dialog
         ref={dialogRef}
@@ -145,8 +147,8 @@ export function SizeGuideSlot({ locale, data }: SlotProps) {
         <div className="size-guide-body">
           <div className="section-heading">
             <h2 id={`${headingId}-title`}>{chart.title}</h2>
-            <button className="button" type="button" onClick={() => setOpen(false)} aria-label="Close size guide">
-              Close
+            <button className="button" type="button" onClick={() => setOpen(false)} aria-label={copy.header.close}>
+              {copy.header.close}
             </button>
           </div>
           <table>

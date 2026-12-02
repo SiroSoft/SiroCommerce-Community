@@ -152,7 +152,7 @@ export const PLUGIN_SLOT_REGISTRY: readonly PluginSlotEntry[] = [
   },
   {
     extensionId: "siro/size-guide",
-    slot: "pdp",
+    slot: "pdp.below-atc",
     priority: 130,
     register: registerSizeGuide,
   },

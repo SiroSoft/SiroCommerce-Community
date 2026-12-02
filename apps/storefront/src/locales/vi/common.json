@@ -101,6 +101,23 @@
     "quickAddLabel": "Thêm nhanh {name}",
     "sizeGuide": "Hướng dẫn chọn cỡ",
     "sizeGuideDetails": "Chi tiết",
+    "qa": {
+      "eyebrow": "Câu hỏi về sản phẩm",
+      "title": "Hỏi & đáp",
+      "loading": "Đang tải câu hỏi...",
+      "unavailable": "Câu hỏi hiện không khả dụng. Vui lòng thử lại sau.",
+      "empty": "Chưa có câu hỏi nào. Hãy hỏi đầu tiên bên dưới.",
+      "intro": "Có câu hỏi về sản phẩm này? Hãy hỏi chúng tôi, chúng tôi sẽ trả lời sau khi xem xét.",
+      "nameLabel": "Tên của bạn",
+      "questionLabel": "Câu hỏi của bạn",
+      "submit": "Đặt câu hỏi",
+      "submitting": "Đang gửi...",
+      "nameError": "Vui lòng nhập tên của bạn (2–80 ký tự).",
+      "questionError": "Vui lòng nhập câu hỏi (5–1000 ký tự).",
+      "htmlError": "Không được dùng HTML trong câu hỏi.",
+      "submitError": "Không thể gửi câu hỏi của bạn.",
+      "submitted": "Cảm ơn! Câu hỏi của bạn đã được gửi và đang chờ xem xét."
+    },
     "galleryOpen": "{label}: mở ảnh {index} lớn hơn",
     "galleryClose": "Đóng trình xem ảnh",
     "galleryPrev": "Ảnh trước",
@@ -209,7 +226,11 @@
     "helpfulNegative": "Bị chê nhiều",
     "alertFailed": "Không lưu được. Thử lại nhé.",
     "alertSaved": "Đã lưu. Có hàng lại sẽ email ngay.",
+    "alertSavedDrop": "Đã lưu. Giảm giá sẽ email ngay.",
+    "alertSavedPreorder": "Đã lưu. Mở đặt trước sẽ email ngay.",
     "alertEmail": "Email nhận tin có hàng",
+    "alertEmailDrop": "Email nhận tin khi giảm giá",
+    "alertEmailPreorder": "Email nhận tin khi mở đặt trước",
     "alertSaving": "Đang lưu...",
     "notifyMe": "Báo khi có hàng",
     "alertKind": "Nhận tin khi",
@@ -613,7 +634,8 @@
     "recentBrowsing": "Từ lượt xem gần đây của bạn",
     "continueExploring": "Tiếp tục khám phá",
     "forLater": "Cho nghi thức tiếp theo của bạn",
-    "fewThings": "Vài món đáng cân nhắc"
+    "fewThings": "Vài món đáng cân nhắc",
+    "clear": "Xóa"
   },
   "search": {
     "eyebrow": "Tìm món yêu thích tiếp theo",
@@ -1162,5 +1184,21 @@
     "save": "Lưu tùy chọn",
     "cancel": "Hủy",
     "close": "Đóng"
+  },
+  "emailCapture": {
+    "title": "Nhận ưu đãi {percent}% cho đơn hàng đầu tiên",
+    "description": "Tham gia danh sách của chúng tôi, chúng tôi sẽ gửi mã giảm giá chào mừng đến hộp thư của bạn.",
+    "doneTitle": "Bạn đã tham gia!",
+    "doneDescription": "Cảm ơn bạn đã đăng ký. Hãy kiểm tra hộp thư để nhận ưu đãi chào mừng.",
+    "subscribedWithCoupon": "Bạn đã đăng ký. Mã giảm giá chào mừng của bạn là {coupon}.",
+    "subscribedNoCoupon": "Bạn đã đăng ký. Hãy kiểm tra hộp thư để nhận ưu đãi chào mừng.",
+    "couponLabel": "Mã giảm giá chào mừng của bạn:",
+    "emailLabel": "Địa chỉ email",
+    "claim": "Nhận ưu đãi của tôi",
+    "subscribing": "Đang đăng ký…",
+    "continueShopping": "Tiếp tục mua sắm",
+    "consentNote": "Chúng tôi chỉ gửi email marketing khi bạn đồng ý. Hủy đăng ký bất cứ lúc nào.",
+    "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
+    "submitError": "Đã xảy ra lỗi. Vui lòng thử lại."
   }
 }

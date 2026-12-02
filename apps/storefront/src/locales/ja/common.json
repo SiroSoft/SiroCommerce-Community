@@ -101,6 +101,23 @@
     "quickAddLabel": "{name} をクイック追加",
     "sizeGuide": "サイズガイド",
     "sizeGuideDetails": "詳細",
+    "qa": {
+      "eyebrow": "商品についての質問",
+      "title": "質問と回答",
+      "loading": "質問を読み込んでいます...",
+      "unavailable": "現在質問をご利用いただけません。後でもう一度お試しください。",
+      "empty": "まだ質問はありません。下から最初の質問をどうぞ。",
+      "intro": "この商品について質問がありますか？お気軽にどうぞ。確認後に回答いたします。",
+      "nameLabel": "お名前",
+      "questionLabel": "ご質問",
+      "submit": "質問する",
+      "submitting": "送信中...",
+      "nameError": "お名前を入力してください（2〜80文字）。",
+      "questionError": "質問を入力してください（5〜1000文字）。",
+      "htmlError": "質問にHTMLは使用できません。",
+      "submitError": "質問を送信できませんでした。",
+      "submitted": "ありがとうございます！ご質問を送信しました。確認後に回答いたします。"
+    },
     "galleryOpen": "{label}: 画像 {index} を拡大表示",
     "galleryClose": "画像ビューアを閉じる",
     "galleryPrev": "前の画像",
@@ -209,7 +226,11 @@
     "helpfulNegative": "低評価ポイント",
     "alertFailed": "保存できませんでした。",
     "alertSaved": "保存しました。再入荷時にお知らせします。",
+    "alertSavedDrop": "Saved. We will email you when the price drops.",
+    "alertSavedPreorder": "Saved. We will email you when preorders open.",
     "alertEmail": "再入荷通知メール",
+    "alertEmailDrop": "Email for the price-drop note",
+    "alertEmailPreorder": "Email for the preorder note",
     "alertSaving": "保存中...",
     "notifyMe": "通知を受け取る",
     "alertKind": "通知を受け取る",
@@ -613,7 +634,8 @@
     "recentBrowsing": "最近の閲覧から",
     "continueExploring": "探索を続ける",
     "forLater": "次の儀式のために",
-    "fewThings": "検討したい商品"
+    "fewThings": "検討したい商品",
+    "clear": "クリア"
   },
   "search": {
     "eyebrow": "次のお気に入りを見つける",
@@ -1162,5 +1184,21 @@
     "save": "設定を保存",
     "cancel": "キャンセル",
     "close": "閉じる"
+  },
+  "emailCapture": {
+    "title": "初回注文が{percent}%オフ",
+    "description": "メーリングリストに登録すると、ウェルカムクーポンをメールでお届けします。",
+    "doneTitle": "登録完了！",
+    "doneDescription": "ご登録ありがとうございます。ウェルカムオファーをメールでご確認ください。",
+    "subscribedWithCoupon": "登録が完了しました。ウェルカムクーポンは{coupon}です。",
+    "subscribedNoCoupon": "登録が完了しました。ウェルカムオファーをメールでご確認ください。",
+    "couponLabel": "ウェルカムクーポン：",
+    "emailLabel": "メールアドレス",
+    "claim": "割引を受け取る",
+    "subscribing": "登録中…",
+    "continueShopping": "買い物を続ける",
+    "consentNote": "マーケティングメールは同意いただいた場合のみお送りします。いつでも配信停止できます。",
+    "invalidEmail": "有効なメールアドレスを入力してください。",
+    "submitError": "問題が発生しました。もう一度お試しください。"
   }
 }

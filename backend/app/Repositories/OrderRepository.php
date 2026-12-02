@@ -123,7 +123,13 @@ final class OrderRepository
         $result = Database::transaction(function () use ($number, $email, $scope): ?array {
             $query = Order::query()->where('number', strtoupper(trim($number)))->where('guest_email', strtolower(trim($email)))->whereNull('customer_id');
             if ($scope !== null) $this->applyScope($query, $scope);
-            $order = $query->first();
+            // Lock the order row for the transaction so concurrent
+            // recoveries for the same order serialize instead of
+            // interleaving their prune-and-mint sequences. This restores
+            // the row lock the M1 append rework dropped (it used to lock
+            // the single access row before rotating it). No-op on
+            // SQLite, FOR UPDATE on MySQL.
+            $order = $query->lockForUpdate()->first();
             $orderId = Arr::str(Arr::row($order), 'id');
             if ($orderId === '') return null;
             $token = bin2hex(random_bytes(32));

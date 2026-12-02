@@ -46,6 +46,9 @@ final class AuthMiddleware implements MiddlewareInterface
             }
             /** @var array<string, mixed> $principal */
             $principal = $userData + AuthScopeClaims::fromUser($claims);
+            // Signed impersonation flag (F3): an impersonated session must
+            // stay distinguishable all the way to the endpoint.
+            $principal['impersonated'] = ($claims['impersonated'] ?? false) === true;
             $request->setUser($principal);
             if ($roles !== []) {
                 $allowed = false;

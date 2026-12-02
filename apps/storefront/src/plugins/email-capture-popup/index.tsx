@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LiveRegion, Modal } from "@/components/ui-primitives";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 
 export const EMAIL_CAPTURE_POPUP_ID = "siro/email-capture-popup";
 export const EMAIL_CAPTURE_POPUP_SLOT = "footer" as const;
@@ -46,8 +48,7 @@ function scopeHeaders(): HeadersInit {
   };
 }
 
-function sessionId(): string {
-  try {
+function sessionId(): string {  try {
     const existing = window.sessionStorage.getItem(SESSION_KEY);
     if (existing) return existing;
     const next = `sess-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
@@ -78,7 +79,49 @@ function randomKey(prefix: string): string {
  * then to the extension subscribe endpoint; the welcome coupon is issued
  * server-side only when consent is verified.
  */
+/**
+ * Module-level config cache + show deadline.
+ *
+ * The footer slot can remount (layout re-render, navigation) while the
+ * visitor is still on the page. A per-mount fetch + timer restarts the
+ * 8 s delay from scratch on every remount, so the popup may never open in a
+ * long session even though the config says it is active. The promise is
+ * shared across mounts (never aborted on unmount) and the deadline is fixed
+ * the first time the config resolves, so a remount only waits out the
+ * remainder of the original delay.
+ */
+let configPromise: Promise<PopupConfig | null> | null = null;
+let popupDeadline: number | null = null;
+
+function loadConfig(): Promise<PopupConfig | null> {
+  if (!configPromise) {
+    const base = apiBase();
+    configPromise =
+      base === ""
+        ? Promise.resolve(null)
+        : fetch(`${base}/api/ext/siro/email-capture-popup/public`, { cache: "no-store", headers: scopeHeaders() })
+            .then(async (response) => {
+              if (!response.ok) return null;
+              const parsed = readConfig(await response.json());
+              if (parsed?.active) popupDeadline = Date.now() + parsed.delay_ms;
+              return parsed?.active ? parsed : null;
+            })
+            .catch(() => null);
+  }
+  return configPromise;
+}
+
+/** Test-only reset (same pattern as resetSlotRegistry): drop the cached config. */
+export function resetEmailCapturePopupConfig(): void {
+  configPromise = null;
+  popupDeadline = null;
+}
+
 export function EmailCapturePopup() {
+  // Localized copy (same pattern as product-qa): the popup used to render
+  // hardcoded English on every locale, so a VI/JA/DE/ZH visitor saw an
+  // English modal on a translated page.
+  const copy = useCopy().emailCapture;
   const [config, setConfig] = useState<PopupConfig | null>(null);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -89,32 +132,17 @@ export function EmailCapturePopup() {
   const openedRef = useRef(false);
 
   useEffect(() => {
-    const base = apiBase();
-    if (base === "") return;
     let cancelled = false;
     try {
       if (window.sessionStorage.getItem(SUBSCRIBED_KEY)) return;
     } catch {
       // Storage unavailable — still show the popup; submission still works.
     }
-    const controller = new AbortController();
-    void (async () => {
-      try {
-        const response = await fetch(`${base}/api/ext/siro/email-capture-popup/public`, {
-          cache: "no-store",
-          headers: scopeHeaders(),
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const parsed = readConfig(await response.json());
-        if (!cancelled && parsed?.active) setConfig(parsed);
-      } catch {
-        if (!cancelled) setConfig(null);
-      }
-    })();
+    void loadConfig().then((parsed) => {
+      if (!cancelled && parsed) setConfig(parsed);
+    });
     return () => {
       cancelled = true;
-      controller.abort();
     };
   }, []);
 
@@ -132,7 +160,9 @@ export function EmailCapturePopup() {
 
   useEffect(() => {
     if (config === null) return;
-    const timer = window.setTimeout(show, config.delay_ms);
+    // A remount waits out only the remainder of the original delay.
+    const remaining = popupDeadline === null ? config.delay_ms : Math.max(0, popupDeadline - Date.now());
+    const timer = window.setTimeout(show, remaining);
     const onExitIntent = (event: MouseEvent) => {
       if (event.clientY <= 0 && !event.relatedTarget) show();
     };
@@ -157,7 +187,7 @@ export function EmailCapturePopup() {
     event.preventDefault();
     const trimmed = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError("Please enter a valid email address.");
+      setError(copy.invalidEmail);
       return;
     }
     setError("");
@@ -187,7 +217,7 @@ export function EmailCapturePopup() {
         // Ignore storage failures.
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(copy.submitError);
     } finally {
       setSubmitting(false);
     }
@@ -199,49 +229,55 @@ export function EmailCapturePopup() {
     <Modal
       open={open}
       onClose={close}
-      title={done ? "You're in!" : `Get ${config.coupon_percent}% off your first order`}
-      description={
-        done
-          ? "Thanks for subscribing. Check your inbox for your welcome offer."
-          : "Join our list and we'll send your welcome coupon straight to your inbox."
-      }
+      title={done ? copy.doneTitle : fill(copy.title, { percent: config.coupon_percent })}
+      description={done ? copy.doneDescription : copy.description}
+      // Focus the close button on open: focusing the email input makes the
+      // global :focus-visible accent outline read as a red error frame on a
+      // pristine, untouched field. The input only shows a danger border on a
+      // real validation error (aria-invalid below).
+      initialFocus="close"
     >
       {done ? (
         <div>
           <LiveRegion
             message={
               coupon
-                ? `You're subscribed. Your welcome coupon is ${coupon}.`
-                : "You're subscribed. Check your inbox for your welcome offer."
+                ? fill(copy.subscribedWithCoupon, { coupon })
+                : copy.subscribedNoCoupon
             }
           />
           {coupon ? (
             <p>
-              Your welcome coupon: <strong data-testid="email-capture-popup-coupon">{coupon}</strong>
+              {copy.couponLabel} <strong data-testid="email-capture-popup-coupon">{coupon}</strong>
             </p>
           ) : null}
-          <button type="button" onClick={close}>
-            Continue shopping
-          </button>
+          <div className="ui-modal-actions">
+            <button type="button" className="button secondary-button" onClick={close}>
+              {copy.continueShopping}
+            </button>
+          </div>
         </div>
       ) : (
         <form noValidate onSubmit={(event) => void submit(event)}>
-          <label htmlFor="email-capture-popup-email">Email address</label>
+          <label htmlFor="email-capture-popup-email">{copy.emailLabel}</label>
           <input
             id="email-capture-popup-email"
             name="email"
             type="email"
             autoComplete="email"
             required
+            aria-invalid={error !== ""}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             data-testid="email-capture-popup-email"
           />
           <LiveRegion message={error} politeness="assertive" visible />
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Subscribing…" : "Claim my discount"}
-          </button>
-          <p>We only send marketing email with your consent. Unsubscribe anytime.</p>
+          <div className="ui-modal-actions">
+            <button type="submit" className="button" disabled={submitting}>
+              {submitting ? copy.subscribing : copy.claim}
+            </button>
+          </div>
+          <p>{copy.consentNote}</p>
         </form>
       )}
     </Modal>

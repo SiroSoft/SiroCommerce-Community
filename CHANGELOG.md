@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-02] v0.3.10.12 Storefront UX and extension ID fixes
+
+### Added
+- CMS demo seeding, cart drawer line routes, locale-aware printable prices.
+
+### Fixed
+- PDP/cart/modal/UI regressions and Flat Rate manifest ID.
+
 ## [2026-12-01] v0.3.10.11 Theme audit medium fixes
 
 ### Fixed

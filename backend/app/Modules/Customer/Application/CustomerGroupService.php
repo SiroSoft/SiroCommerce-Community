@@ -96,8 +96,6 @@ final class CustomerGroupService
     private function row(mixed $model): ?array
     {
         if (!is_object($model) || !method_exists($model, 'toArray')) return null;
-        /** @var array<string, mixed> $row */
-        $row = $model->toArray();
-        return $row;
+        return Arr::row($model);
     }
 }

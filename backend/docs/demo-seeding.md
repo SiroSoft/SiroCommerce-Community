@@ -64,6 +64,28 @@ tables, then reseeds every `demo-` row idempotently.
 Demo credentials use `demo-buyer-N@example.test` with password
 `DemoPassword!123`. Do not use these credentials outside local/test data.
 
+## CMS pages
+
+The B2C catalog seeder (`php scripts/seed-b2c.php`) seeds no CMS pages, and
+the public page API (`GET /api/pages/<slug>`) only returns a page whose
+`store_id`/`channel_id`/`locale`/`currency` exactly match the request scope.
+The production storefront scope is `default` / `web` / `en` / `USD`, so pages
+seeded only for the launch-demo scope (`default` / `default` / `en` / `VND`)
+still answer `Page not found` there.
+
+Seed demo content for all 14 CMS slugs (`about`, `shipping`, `returns`,
+`contact`, `support`, `faq`, `privacy`, `terms`, `cookie-policy`, `journal`,
+`size-guide`, `delivery`, `warranty`, `about-us`) in every scope the repo
+defines, without touching the catalog:
+
+```text
+php siro demo:seed-pages
+```
+
+It is idempotent (reruns create nothing). The full launch seeder
+(`php siro demo:seed`) seeds the same pages plus demo categories, products
+and menu rows, so do not run it against a live store just for pages.
+
 ## Local ports
 
 Default local ports (`:3000` admin, `:8080` API) collide easily with

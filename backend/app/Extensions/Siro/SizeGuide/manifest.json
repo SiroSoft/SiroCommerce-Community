@@ -32,7 +32,7 @@
       "section": "Commerce"
     },
     "storefront": [
-      "pdp"
+      "pdp.below-atc"
     ]
   },
   "admin": {

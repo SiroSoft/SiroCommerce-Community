@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Console\Commands\DemoSeedCommand;
+use App\Console\Commands\DemoSeedPagesCommand;
 use App\Console\Commands\LaunchCheckCommand;
 use App\Console\Commands\ProvidersVerifyCommand;
 use App\Console\Commands\SearchIndexProductsCommand;
@@ -112,6 +113,23 @@ final class LaunchCommandCoverageTest extends TestCase
 
         ob_start();
         $second = (new DemoSeedCommand($this->basePath))->run([]);
+        $secondOutput = (string) ob_get_clean();
+        self::assertSame(0, $second);
+        self::assertStringContainsString('already present', $secondOutput);
+    }
+
+    public function testDemoSeedPagesCommandSeedsOnlyPagesAndReplaysIdempotently(): void
+    {
+        ob_start();
+        $first = (new DemoSeedPagesCommand($this->basePath))->run([]);
+        $firstOutput = (string) ob_get_clean();
+        self::assertSame(0, $first);
+        self::assertStringContainsString('pages created', $firstOutput);
+        self::assertSame(42, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published'"));
+        self::assertSame(0, $this->countRows("SELECT COUNT(*) FROM products WHERE slug LIKE 'demo-%'"));
+
+        ob_start();
+        $second = (new DemoSeedPagesCommand($this->basePath))->run([]);
         $secondOutput = (string) ob_get_clean();
         self::assertSame(0, $second);
         self::assertStringContainsString('already present', $secondOutput);

@@ -83,6 +83,51 @@ final class ImpersonationApiTest extends TestCase
         self::assertSame(422, $noAccountExchange['status']);
     }
 
+    public function testImpersonatedSessionCannotChangePassword(): void
+    {
+        $admin = $this->headers('imp-pw-admin@example.test', 'admin');
+        $scope = new CommerceScope('default', 'default', 'en', 'VND');
+        $customer = (new CustomerService(new CustomerStoreAdapter()))->register('imp-pw-shopper@example.test', 'Shopper', $scope);
+        $this->registerUser('imp-pw-shopper@example.test', 'customer');
+
+        $issued = $this->dispatch('POST', '/api/admin/customers/' . (string) $customer['id'] . '/impersonate', $admin, []);
+        self::assertSame(200, $issued['status']);
+        $exchanged = $this->dispatch('POST', '/api/account/impersonate/exchange', [], ['token' => (string) ($issued['json']['data']['token'] ?? '')]);
+        self::assertSame(200, $exchanged['status']);
+        $access = (string) ($exchanged['json']['data']['token'] ?? '');
+        $refreshToken = (string) ($exchanged['json']['data']['refresh_token'] ?? '');
+        self::assertNotSame('', $access);
+        self::assertNotSame('', $refreshToken);
+
+        // Token-level attempt: the exchanged access token is rejected.
+        $impersonatedHeaders = ['Authorization' => 'Bearer ' . $access];
+        $blocked = $this->dispatch('PUT', '/api/profile/password', $impersonatedHeaders, ['current_password' => 'secret123', 'new_password' => 'hacked-password-1']);
+        self::assertSame(403, $blocked['status']);
+
+        // The password is unchanged: the old password still signs in.
+        $auth = new AuthService(new UserStoreAdapter(new UserRepository()));
+        self::assertNotNull($auth->login('imp-pw-shopper@example.test', 'secret123'));
+
+        // Refresh must not launder the session: the refreshed access token
+        // is still impersonated and still blocked.
+        $refreshed = $this->dispatch('POST', '/api/auth/refresh', [], ['refresh_token' => $refreshToken]);
+        self::assertSame(200, $refreshed['status']);
+        $freshAccess = (string) ($refreshed['json']['data']['token'] ?? '');
+        self::assertNotSame('', $freshAccess);
+        $stillBlocked = $this->dispatch('PUT', '/api/profile/password', ['Authorization' => 'Bearer ' . $freshAccess], ['current_password' => 'secret123', 'new_password' => 'hacked-password-1']);
+        self::assertSame(403, $stillBlocked['status']);
+    }
+
+    public function testNormalSessionCanStillChangePassword(): void
+    {
+        $this->registerUser('imp-pw-normal@example.test', 'customer');
+        $auth = new AuthService(new UserStoreAdapter(new UserRepository()));
+        $token = $auth->login('imp-pw-normal@example.test', 'secret123')->access;
+        $changed = $this->dispatch('PUT', '/api/profile/password', ['Authorization' => 'Bearer ' . (string) $token], ['current_password' => 'secret123', 'new_password' => 'new-password-1']);
+        self::assertSame(200, $changed['status']);
+        self::assertNotNull($auth->login('imp-pw-normal@example.test', 'new-password-1'));
+    }
+
     public function testIssueRequiresOwnerOrAdmin(): void
     {
         $scope = new CommerceScope('default', 'default', 'en', 'VND');

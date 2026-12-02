@@ -60,7 +60,7 @@ final class EcosystemCatalogTest extends TestCase
 
         $ids = array_column($catalog['items'], 'id');
         foreach ([
-            'flat-rate',
+            'siro/flat-rate-shipping',
             'siro/affiliate',
             'siro/license-portal',
             'siro/contact-widget',
@@ -377,9 +377,9 @@ final class EcosystemCatalogTest extends TestCase
         self::assertSame('1.0.0', $qa['latest_version']);
         self::assertSame('not_required', $qa['license_status']);
 
-        $flatRate = $this->item($items, 'flat-rate');
+        $flatRate = $this->item($items, 'siro/flat-rate-shipping');
         self::assertNotNull($flatRate);
-        self::assertSame('flat-rate', $flatRate['name']);
+        self::assertSame('siro/flat-rate-shipping', $flatRate['name']);
 
         self::assertSame([], $service->catalog('theme')['items']);
     }

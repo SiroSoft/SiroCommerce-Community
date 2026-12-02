@@ -8,17 +8,18 @@ use App\Models\Address;
 use App\Models\Customer;
 use App\Modules\Customer\Contracts\CustomerStore;
 use App\Repositories\Concerns\CreatesModels;
+use App\Support\Arr;
 use App\Support\CommerceScope;
 
 final class CustomerStoreAdapter implements CustomerStore
 {
     use CreatesModels;
 
-    public function find(string $id): ?array { return $this->row(Customer::find($id)); }
-    public function findByEmail(string $email): ?array { return $this->row(Customer::query()->where('email', strtolower(trim($email)))->first()); }
-    public function address(string $customerId, string $addressId): ?array { return $this->row(Address::query()->where('id', $addressId)->where('customer_id', $customerId)->first()); }
-    public function create(array $data): array { $result = self::createRow(Customer::class, $data); return $this->map($result); }
-    public function createAddress(array $data): array { $result = self::createRow(Address::class, $data); return $this->map($result); }
+    public function find(string $id): ?array { $model = Customer::find($id); return $model === null ? null : Arr::row($model); }
+    public function findByEmail(string $email): ?array { $model = Customer::query()->where('email', strtolower(trim($email)))->first(); return $model === null ? null : Arr::row($model); }
+    public function address(string $customerId, string $addressId): ?array { $model = Address::query()->where('id', $addressId)->where('customer_id', $customerId)->first(); return $model === null ? null : Arr::row($model); }
+    public function create(array $data): array { $result = self::createRow(Customer::class, $data); return Arr::row($result); }
+    public function createAddress(array $data): array { $result = self::createRow(Address::class, $data); return Arr::row($result); }
 
     /** @param array<string, string> $filters
      * @return array{data: array<int, array<string, mixed>>, meta: array{page: int, per_page: int, total: int, last_page: int}}
@@ -36,8 +37,7 @@ final class CustomerStoreAdapter implements CustomerStore
         $result = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate($perPage, $page);
         $data = [];
         foreach ($result['data'] as $model) {
-            $row = $this->row($model);
-            if ($row !== null) $data[] = $row;
+            $data[] = Arr::row($model);
         }
         /** @var array{page: int, per_page: int, total: int, last_page: int} $meta */
         $meta = $result['meta'];
@@ -55,12 +55,7 @@ final class CustomerStoreAdapter implements CustomerStore
     public function addresses(string $customerId): array
     {
         $rows = [];
-        foreach (Address::query()->where('customer_id', $customerId)->get() as $model) { $row = $this->row($model); if ($row !== null) $rows[] = $row; }
+        foreach (Address::query()->where('customer_id', $customerId)->get() as $model) { $rows[] = Arr::row($model); }
         return $rows;
     }
-
-    /** @return array<string, mixed>|null */
-    private function row(mixed $model): ?array { return is_object($model) && method_exists($model, 'toArray') ? $this->map($model->toArray()) : null; }
-    /** @return array<string, mixed> */
-    private function map(mixed $value): array { $result = []; if (is_array($value)) foreach ($value as $key => $item) if (is_string($key)) $result[$key] = $item; return $result; }
 }

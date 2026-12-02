@@ -6,6 +6,7 @@ import type { Product } from "@/types";
 import { formatMinor } from "@/lib/money";
 import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
+import { localizeCategoryName } from "@/lib/navigation";
 import { CARD_IMAGE_SIZES, CARD_IMAGE_WIDTHS, srcSetFor, type ImageSources } from "@/lib/product-image";
 import { WishlistButton } from "./WishlistButton";
 import { Slot } from "@/slots";
@@ -96,7 +97,7 @@ export function ProductCard({ product, priority = false, recommendationId, recom
         <div className="product-meta-main">
           {variant === "spotlight" && <p className="sf-card-spotlight-label">{copy.product.spotlightLabel}</p>}
           <h3>{product.name}</h3>
-          <p className="product-category">{product.categoryName}</p>
+          <p className="product-category">{localizeCategoryName(product.category, product.categoryName, copy)}</p>
           {variant !== "minimal" && product.rating > 0 && <p className="product-rating">
             <span aria-hidden="true">{ratingMarks(product.rating)}</span>
             <span className="sr-only">{fill(copy.product.ratingOutOf, { rating: product.rating.toFixed(1) })}</span>

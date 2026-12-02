@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SiroCommerce API",
-        "version": "0.3.10.11",
+        "version": "0.3.10.12",
         "description": "Version-safe SiroCommerce API contract generated from routes/api.php and app/Extensions/Siro/*/routes.php (Pro extensions excluded). REST envelopes use contract version 1; /api/v2 routes are marked explicitly.",
         "x-be2-contract": {
             "scope": {
@@ -30005,271 +30005,6 @@
                 "x-request-body": "not_applicable"
             }
         },
-        "/api/ext/flat-rate/admin/settings": {
-            "get": {
-                "operationId": "get_api_ext_flat_rate_admin_settings",
-                "summary": "Get /api/ext/flat-rate/admin/settings",
-                "tags": [
-                    "extension:flat-rate"
-                ],
-                "responses": {
-                    "200": {
-                        "$ref": "#/components/responses/Success"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/BadRequest"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/Conflict"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationError"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/RateLimited"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/ServerError"
-                    }
-                },
-                "x-route-evidence": "app/Extensions/Siro/FlatRateShipping/routes.php",
-                "x-api-version": "v1",
-                "x-client-contract": 1,
-                "deprecated": false,
-                "x-deprecation": {
-                    "status": "not_deprecated",
-                    "replacement": null
-                },
-                "x-request-schema": "Request_get_api_ext_flat_rate_admin_settings",
-                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
-                "x-stable-error-codes": [
-                    "SCOPE_ERROR",
-                    "VALIDATION_ERROR",
-                    "INVALID_ARGUMENT",
-                    "INVALID_REQUEST",
-                    "REQUEST_ERROR",
-                    "UNAUTHORIZED",
-                    "FORBIDDEN",
-                    "NOT_FOUND",
-                    "CONFLICT",
-                    "RATE_LIMITED",
-                    "INTERNAL_ERROR"
-                ],
-                "security": [
-                    {
-                        "bearerAuth": [],
-                        "feSharedSecret": []
-                    }
-                ],
-                "x-authentication": "bearer",
-                "x-capability-gates": [
-                    "flat-rate:manage"
-                ],
-                "x-idempotency": {
-                    "required": false,
-                    "replay": "safe read"
-                },
-                "x-rate-limit": {
-                    "requests": 60,
-                    "window_seconds": 1
-                },
-                "x-request-body": "not_applicable"
-            },
-            "put": {
-                "operationId": "put_api_ext_flat_rate_admin_settings",
-                "summary": "Put /api/ext/flat-rate/admin/settings",
-                "tags": [
-                    "extension:flat-rate"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/WriteResultEnvelope"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/BadRequest"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/Conflict"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationError"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/RateLimited"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/ServerError"
-                    }
-                },
-                "x-route-evidence": "app/Extensions/Siro/FlatRateShipping/routes.php",
-                "x-api-version": "v1",
-                "x-client-contract": 1,
-                "deprecated": false,
-                "x-deprecation": {
-                    "status": "not_deprecated",
-                    "replacement": null
-                },
-                "x-request-schema": "Request_put_api_ext_flat_rate_admin_settings",
-                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
-                "x-stable-error-codes": [
-                    "SCOPE_ERROR",
-                    "VALIDATION_ERROR",
-                    "INVALID_ARGUMENT",
-                    "INVALID_REQUEST",
-                    "REQUEST_ERROR",
-                    "UNAUTHORIZED",
-                    "FORBIDDEN",
-                    "NOT_FOUND",
-                    "CONFLICT",
-                    "RATE_LIMITED",
-                    "INTERNAL_ERROR"
-                ],
-                "security": [
-                    {
-                        "bearerAuth": [],
-                        "feSharedSecret": []
-                    }
-                ],
-                "x-authentication": "bearer",
-                "x-capability-gates": [
-                    "flat-rate:manage"
-                ],
-                "x-idempotency": {
-                    "header": "Idempotency-Key",
-                    "required": true,
-                    "replay": "same key and equivalent request returns the original result"
-                },
-                "parameters": [
-                    {
-                        "name": "Idempotency-Key",
-                        "in": "header",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 128
-                        }
-                    }
-                ],
-                "x-rate-limit": {
-                    "requests": 20,
-                    "window_seconds": 1
-                },
-                "x-request-body": "application/json",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Request_put_api_ext_flat_rate_admin_settings"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/ext/flat-rate/public": {
-            "get": {
-                "operationId": "get_api_ext_flat_rate_public",
-                "summary": "Get /api/ext/flat-rate/public",
-                "tags": [
-                    "extension:flat-rate"
-                ],
-                "responses": {
-                    "200": {
-                        "$ref": "#/components/responses/Success"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/BadRequest"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/Conflict"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationError"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/RateLimited"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/ServerError"
-                    }
-                },
-                "x-route-evidence": "app/Extensions/Siro/FlatRateShipping/routes.php",
-                "x-api-version": "v1",
-                "x-client-contract": 1,
-                "deprecated": false,
-                "x-deprecation": {
-                    "status": "not_deprecated",
-                    "replacement": null
-                },
-                "x-request-schema": "Request_get_api_ext_flat_rate_public",
-                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
-                "x-stable-error-codes": [
-                    "SCOPE_ERROR",
-                    "VALIDATION_ERROR",
-                    "INVALID_ARGUMENT",
-                    "INVALID_REQUEST",
-                    "REQUEST_ERROR",
-                    "UNAUTHORIZED",
-                    "FORBIDDEN",
-                    "NOT_FOUND",
-                    "CONFLICT",
-                    "RATE_LIMITED",
-                    "INTERNAL_ERROR"
-                ],
-                "security": [
-                    {
-                        "feSharedSecret": []
-                    }
-                ],
-                "x-authentication": "fe_shared_secret",
-                "x-capability-gates": [],
-                "x-idempotency": {
-                    "required": false,
-                    "replay": "safe read"
-                },
-                "x-rate-limit": {
-                    "requests": 120,
-                    "window_seconds": 1
-                },
-                "x-request-body": "not_applicable"
-            }
-        },
         "/api/ext/siro/abandoned-cart/admin/deliveries": {
             "get": {
                 "operationId": "get_api_ext_siro_abandoned_cart_admin_deliveries",
@@ -31719,6 +31454,271 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/ext/siro/flat-rate-shipping/admin/settings": {
+            "get": {
+                "operationId": "get_api_ext_siro_flat_rate_shipping_admin_settings",
+                "summary": "Get /api/ext/siro/flat-rate-shipping/admin/settings",
+                "tags": [
+                    "extension:siro/flat-rate-shipping"
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "app/Extensions/Siro/FlatRateShipping/routes.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_ext_siro_flat_rate_shipping_admin_settings",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [
+                    "flat-rate:manage"
+                ],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 1
+                },
+                "x-request-body": "not_applicable"
+            },
+            "put": {
+                "operationId": "put_api_ext_siro_flat_rate_shipping_admin_settings",
+                "summary": "Put /api/ext/siro/flat-rate-shipping/admin/settings",
+                "tags": [
+                    "extension:siro/flat-rate-shipping"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "app/Extensions/Siro/FlatRateShipping/routes.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_put_api_ext_siro_flat_rate_shipping_admin_settings",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [
+                    "flat-rate:manage"
+                ],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": true,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                        }
+                    }
+                ],
+                "x-rate-limit": {
+                    "requests": 20,
+                    "window_seconds": 1
+                },
+                "x-request-body": "application/json",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Request_put_api_ext_siro_flat_rate_shipping_admin_settings"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/ext/siro/flat-rate-shipping/public": {
+            "get": {
+                "operationId": "get_api_ext_siro_flat_rate_shipping_public",
+                "summary": "Get /api/ext/siro/flat-rate-shipping/public",
+                "tags": [
+                    "extension:siro/flat-rate-shipping"
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "app/Extensions/Siro/FlatRateShipping/routes.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_ext_siro_flat_rate_shipping_public",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "fe_shared_secret",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-rate-limit": {
+                    "requests": 120,
+                    "window_seconds": 1
+                },
+                "x-request-body": "not_applicable"
             }
         },
         "/api/ext/siro/free-shipping-banner/admin/settings": {
@@ -70944,14 +70944,14 @@
                 },
                 "description": "Fields accepted by the route request validator."
             },
-            "Request_get_api_ext_flat_rate_admin_settings": {
+            "Request_get_api_ext_siro_flat_rate_shipping_admin_settings": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [],
                 "properties": [],
                 "description": "Request fields are validated by the route controller; this generator could not introspect that validator."
             },
-            "Request_put_api_ext_flat_rate_admin_settings": {
+            "Request_put_api_ext_siro_flat_rate_shipping_admin_settings": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
@@ -70968,7 +70968,7 @@
                 },
                 "description": "Fields accepted by the route request validator."
             },
-            "Request_get_api_ext_flat_rate_public": {
+            "Request_get_api_ext_siro_flat_rate_shipping_public": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [],

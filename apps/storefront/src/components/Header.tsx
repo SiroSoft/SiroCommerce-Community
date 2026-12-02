@@ -11,7 +11,7 @@ import type { HeaderConfig } from "@/theme/types";
 import { asHeaderLayout } from "@/theme/layouts";
 import type { StorefrontCurrency } from "@/lib/scope-cookie";
 import { readCartRecovery, recoveryKey } from "@/lib/pwa";
-import { resolveNavigation } from "@/lib/navigation";
+import { localizeNavigation, resolveNavigation } from "@/lib/navigation";
 import { categoryHref } from "@/lib/category-href";
 import { HeaderAnnouncement, resolveHeaderLayout } from "@/components/chrome/header-layouts";
 
@@ -150,7 +150,10 @@ export function Header({ config, locale, currency }: { config?: Pick<StorefrontC
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
   const navigation = resolveNavigation(config?.navigation.items, text.navigation);
-  const categories = remoteCategories.length > 0 ? remoteCategories : navigationCategories(navigation);
+  // Remote categories come from the API with merchant (EN) labels; localize
+  // them the same way as the nav, or the mega menu shows English names on a
+  // translated page even though the nav itself is localized.
+  const categories = remoteCategories.length > 0 ? localizeNavigation(remoteCategories, text.navigation) : navigationCategories(navigation);
 
   useEffect(() => {
     const refresh = () => setCartCount(readCartCount());

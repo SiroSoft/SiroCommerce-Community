@@ -8,6 +8,13 @@ describe("formatMinor", () => {
   it("formats USD minor units without float arithmetic", () => {
     expect(formatMinor(6800, "USD", "en-US")).toBe("$68.00");
   });
+  it("formats a price per displayed locale: en shows $44.00, vi shows 44,00 US$", () => {
+    expect(formatMinor(4400, "USD", "en")).toBe("$44.00");
+    const vi = formatMinor(4400, "USD", "vi");
+    expect(vi).toContain("44,00");
+    expect(vi).toContain("US$");
+    expect(vi).not.toContain("$44.00");
+  });
   it("rejects non-integers (no float money)", () => {
     expect(() => formatMinor(10.5)).toThrow();
   });

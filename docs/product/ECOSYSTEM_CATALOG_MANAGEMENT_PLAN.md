@@ -175,8 +175,9 @@ Validation:
 - `schema` must be `siro.ecosystem-catalog/1`.
 - `type` is `plugin|theme`; `edition` is `free|pro`; `status` is
   `published|planned|deprecated`.
-- `id` follows the package id rules (optional `vendor/` prefix for built-in
-  packages such as `flat-rate`); no duplicates.
+- `id` follows the package id rules (lowercase `vendor/name`, e.g.
+  `siro/flat-rate-shipping` — the pack/QIT gate rejects a bare name with no vendor);
+  no duplicates.
 - `license_required` must be true when `edition=pro`.
 - URLs must be `https://` or root-relative; no `javascript:`, `data:`, or
   credentials in URLs.

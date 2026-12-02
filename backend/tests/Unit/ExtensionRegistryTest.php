@@ -31,8 +31,8 @@ final class ExtensionRegistryTest extends TestCase
     {
         ExtensionRegistry::register(new FlatRateShipping());
 
-        self::assertSame(['flat-rate'], ExtensionRegistry::ids());
-        self::assertTrue(ExtensionRegistry::hasCapability('flat-rate', 'shipping.provider'));
+        self::assertSame(['siro/flat-rate-shipping'], ExtensionRegistry::ids());
+        self::assertTrue(ExtensionRegistry::hasCapability('siro/flat-rate-shipping', 'shipping.provider'));
         self::assertCount(1, ExtensionRegistry::forCapability('shipping.provider'));
         self::assertSame('Provider is registered', ExtensionRegistry::providerHealth('shipping.provider')['flat']['message']);
         $provider = ExtensionRegistry::shippings()['flat'];
@@ -45,7 +45,7 @@ final class ExtensionRegistryTest extends TestCase
         ExtensionRegistry::register(new FlatRateShipping());
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Extension already registered: flat-rate');
+        $this->expectExceptionMessage('Extension already registered: siro/flat-rate-shipping');
         ExtensionRegistry::register(new FlatRateShipping());
     }
 

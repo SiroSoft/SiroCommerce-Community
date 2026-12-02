@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import type { SlotProps } from "@/slots";
+import { useCopy } from "@/lib/i18n-client";
 
 interface QaItem {
   id: string;
@@ -76,6 +77,7 @@ function createIdempotencyKey(): string {
 }
 
 export function ProductQaSlot({ locale, data }: SlotProps) {
+  const copy = useCopy().product.qa;
   const headingId = useId();
   const productId = readString(data, "productId");
   const productSlug = readString(data, "productSlug");
@@ -122,15 +124,15 @@ export function ProductQaSlot({ locale, data }: SlotProps) {
     const customerName = name.trim();
     const bodyQuestion = question.trim();
     if (customerName.length < 2 || customerName.length > 80) {
-      setError("Please enter your name (2-80 characters).");
+      setError(copy.nameError);
       return;
     }
     if (bodyQuestion.length < 5 || bodyQuestion.length > 1000) {
-      setError("Please enter a question (5-1000 characters).");
+      setError(copy.questionError);
       return;
     }
     if (/[<>]/.test(customerName) || /[<>]/.test(bodyQuestion)) {
-      setError("HTML is not allowed in questions.");
+      setError(copy.htmlError);
       return;
     }
 
@@ -155,13 +157,13 @@ export function ProductQaSlot({ locale, data }: SlotProps) {
       });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok || !isRecord(payload) || payload.success !== true) {
-        throw new Error(readMessage(payload) || "Your question could not be submitted.");
+        throw new Error(readMessage(payload) || copy.submitError);
       }
-      setNotice("Thanks! Your question was submitted and is awaiting review.");
+      setNotice(copy.submitted);
       setName("");
       setQuestion("");
     } catch (caught) {
-      setError(caught instanceof Error && caught.message ? caught.message : "Your question could not be submitted.");
+      setError(caught instanceof Error && caught.message ? caught.message : copy.submitError);
     } finally {
       setSubmitting(false);
     }
@@ -171,13 +173,13 @@ export function ProductQaSlot({ locale, data }: SlotProps) {
     <section className="product-qa" data-testid="product-qa" aria-labelledby={headingId}>
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Product questions</p>
-          <h2 id={headingId}>Questions &amp; answers</h2>
+          <p className="eyebrow">{copy.eyebrow}</p>
+          <h2 id={headingId}>{copy.title}</h2>
         </div>
       </div>
-      {loadState === "loading" && <p className="muted" role="status">Loading questions...</p>}
-      {loadState === "unavailable" && <p className="muted" role="status">Questions are unavailable right now. Please try again later.</p>}
-      {loadState === "ready" && items.length === 0 && <p className="muted">No questions yet. Ask the first one below.</p>}
+      {loadState === "loading" && <p className="muted" role="status">{copy.loading}</p>}
+      {loadState === "unavailable" && <p className="muted" role="status">{copy.unavailable}</p>}
+      {loadState === "ready" && items.length === 0 && <p className="muted">{copy.empty}</p>}
       {items.length > 0 && (
         <ul className="product-qa-list">
           {items.map((item) => (
@@ -189,8 +191,8 @@ export function ProductQaSlot({ locale, data }: SlotProps) {
         </ul>
       )}
       <form className="product-qa-form" onSubmit={(event) => void submit(event)}>
-        <p className="muted">Have a question about this product? Ask us and we will answer after review.</p>
-        <label htmlFor={`qa-name-${headingId}`}>Your name
+        <p className="muted">{copy.intro}</p>
+        <label htmlFor={`qa-name-${headingId}`}>{copy.nameLabel}
           <input
             id={`qa-name-${headingId}`}
             name="customer_name"
@@ -203,7 +205,7 @@ export function ProductQaSlot({ locale, data }: SlotProps) {
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <label htmlFor={`qa-question-${headingId}`}>Your question
+        <label htmlFor={`qa-question-${headingId}`}>{copy.questionLabel}
           <textarea
             id={`qa-question-${headingId}`}
             name="question"
@@ -216,7 +218,7 @@ export function ProductQaSlot({ locale, data }: SlotProps) {
           />
         </label>
         <button className="button" type="submit" disabled={submitting}>
-          {submitting ? "Sending..." : "Ask a question"}
+          {submitting ? copy.submitting : copy.submit}
         </button>
         {notice ? <p className="form-notice" role="status">{notice}</p> : null}
         {error ? <p className="form-error" role="alert">{error}</p> : null}

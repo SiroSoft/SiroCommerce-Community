@@ -262,6 +262,55 @@ describe("cart add route", () => {
     expect(response.headers.get("location")).toBe("https://shop.example.test/cart?add=failed");
   });
 
+  it("returns a failed add to the referring product page with an error flag", async () => {
+    const { POST } = await import("@/app/cart/add/route");
+    cartServer.addVariantToCart.mockRejectedValueOnce(new Error("boom"));
+    const request = new Request("https://shop.example.test/cart/add", {
+      method: "POST",
+      body: "product_id=sku-1&quantity=1",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Referer: "https://shop.example.test/product/widget?color=red" },
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://shop.example.test/product/widget?color=red&add=failed");
+  });
+
+  it("treats localhost and 127.0.0.1 as the same origin for the return", async () => {
+    const { POST } = await import("@/app/cart/add/route");
+    cartServer.addVariantToCart.mockRejectedValueOnce(new Error("boom"));
+    const request = new Request("http://localhost:3000/cart/add", {
+      method: "POST",
+      body: "product_id=sku-1&quantity=1",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Referer: "http://127.0.0.1:3000/product/widget" },
+    });
+    const response = await POST(request);
+    expect(response.headers.get("location")).toBe("http://127.0.0.1:3000/product/widget?add=failed");
+  });
+
+  it("falls back to the cart for cross-origin referers", async () => {
+    const { POST } = await import("@/app/cart/add/route");
+    cartServer.addVariantToCart.mockRejectedValueOnce(new Error("boom"));
+    const request = new Request("https://shop.example.test/cart/add", {
+      method: "POST",
+      body: "product_id=sku-1&quantity=1",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Referer: "https://evil.example.test/product/widget" },
+    });
+    const response = await POST(request);
+    expect(response.headers.get("location")).toBe("https://shop.example.test/cart?add=failed");
+  });
+
+  it("never redirects a failed add to the API base on localhost", async () => {
+    const { POST } = await import("@/app/cart/add/route");
+    cartServer.addVariantToCart.mockRejectedValueOnce(new Error("boom"));
+    const request = new Request("http://127.0.0.1:3000/cart/add", {
+      method: "POST",
+      body: "product_id=sku-1&quantity=1",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    });
+    const response = await POST(request);
+    expect(response.headers.get("location")).toBe("http://127.0.0.1:3000/cart?add=failed");
+  });
+
   it("treats malformed form data as an empty mutation", async () => {
     const { POST } = await import("@/app/cart/add/route");
     const response = await POST(post("not-a-form", "application/json"));

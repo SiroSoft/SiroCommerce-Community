@@ -86,6 +86,30 @@ final class CustomerGroupsApiTest extends TestCase
         self::assertSame(2, $ungrouped['json']['meta']['total'] ?? null);
     }
 
+    /**
+     * Registered column: created_at must serialize as a 'Y-m-d H:i:s' string
+     * on BOTH list and detail. A model `datetime` cast makes toArray() carry
+     * a DateTime object, which json_encode turns into {"date": ...} — the
+     * admin page then renders "[object Ob". This test fails on that shape.
+     */
+    public function testCustomerCreatedAtSerializesAsString(): void
+    {
+        $headers = $this->headers('groups-dates@example.test', 'admin');
+        $scope = new CommerceScope('default', 'default', 'en', 'VND');
+        $customer = (new CustomerService(new CustomerStoreAdapter()))->register('group-dates@example.test', 'Dates', $scope);
+
+        $list = $this->dispatch('GET', '/api/admin/customers', $headers, []);
+        self::assertSame(200, $list['status']);
+        $row = $list['json']['data'][0] ?? [];
+        self::assertIsString($row['created_at'] ?? null);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string) ($row['created_at'] ?? ''));
+
+        $show = $this->dispatch('GET', '/api/admin/customers/' . (string) $customer['id'], $headers, []);
+        self::assertSame(200, $show['status']);
+        self::assertIsString($show['json']['data']['created_at'] ?? null);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string) ($show['json']['data']['created_at'] ?? ''));
+    }
+
     public function testAssignUnknownOrArchivedGroupIsRejected(): void
     {
         $headers = $this->headers('groups-guards@example.test', 'admin');

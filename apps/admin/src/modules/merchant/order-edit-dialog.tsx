@@ -125,7 +125,7 @@ export function OrderEditDialog({ orderId, open, onOpenChange, onSaved }: OrderE
                 );
               })}
             </div>
-            <p className="text-sm">Projected subtotal: <strong>{formatMinor(projectedSubtotal, currency)}</strong> (tax {formatMinor(data.tax_minor ?? 0, currency)} unchanged)</p>
+            <p className="text-sm">Projected subtotal: <strong>{formatMinor(projectedSubtotal, currency)}</strong> (tax {formatMinor(data.tax_minor ?? 0, currency)} is recomputed server-side from the order's tax evidence)</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="order-edit-shipping">Shipping ({currency})</Label>

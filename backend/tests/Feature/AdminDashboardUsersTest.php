@@ -71,6 +71,29 @@ final class AdminDashboardUsersTest extends TestCase
         self::assertSame('fresh', $data['freshness']['status']);
     }
 
+    public function testDashboardTotalRevenueIsMinorUnits(): void
+    {
+        // B4 proof against the real backend: total_revenue is the raw
+        // SUM(grand_total_minor) — MINOR units, not a major-unit amount.
+        // The admin must format it with formatMinor, never formatCurrency.
+        $orders = new \App\Repositories\OrderRepository();
+        $orders->createOrder(['id' => 'dash-rev-1', 'number' => 'DASH-1', 'currency' => 'VND', 'subtotal_minor' => 1250000, 'grand_total_minor' => 1250000, 'state' => 'completed', 'store_id' => 'default', 'channel_id' => 'default', 'idempotency_key' => 'dash-rev-1', 'created_at' => date('Y-m-d H:i:s')]);
+        // A pending order must not count toward revenue.
+        $orders->createOrder(['id' => 'dash-rev-2', 'number' => 'DASH-2', 'currency' => 'VND', 'subtotal_minor' => 999999, 'grand_total_minor' => 999999, 'state' => 'pending', 'store_id' => 'default', 'channel_id' => 'default', 'idempotency_key' => 'dash-rev-2', 'created_at' => date('Y-m-d H:i:s')]);
+        $stats = $this->call('GET', '/api/dashboard/stats', [], $this->adminHeaders());
+        self::assertSame(200, $stats['status']);
+        /** @var array<string, mixed> $data */
+        $data = $stats['json']['data'];
+        self::assertSame(1250000, $data['total_revenue']);
+        /** @var array<int, array<string, mixed>> $monthly */
+        $monthly = $data['monthly_revenue'];
+        self::assertCount(1, $monthly);
+        self::assertSame(1250000, $monthly[0]['revenue']);
+        /** @var array<string, mixed> $today */
+        $today = $data['ranges']['today'];
+        self::assertSame(1250000, $today['revenue_minor']);
+    }
+
     public function testUserDirectoryListsWithoutPasswordHashes(): void
     {
         $admin = $this->adminHeaders();

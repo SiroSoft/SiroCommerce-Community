@@ -59,7 +59,7 @@ function FooterBottom({ text, brandName }: FooterParts) {
     <p className="footer-support"><strong>{text.footer.needHelp}</strong>{supportEmail ? <> <a href={`mailto:${supportEmail}?subject=SiroCommerce%20support`}>{text.footer.emailSupport}</a></> : null}</p>
     <p className="footer-meta">{text.footer.confirmationNote}</p>
     <p className="footer-consent"><CookieSettingsButton className="text-button consent-settings-link" label={text.consent.cookieSettings} /></p>
-    <small>Ac 2026 {brandName}. {text.footer.copyright}</small>
+    <small>© 2026 {brandName}. {text.footer.copyright}</small>
   </div>;
 }
 

@@ -5,6 +5,7 @@ import { catalog } from "@/services/catalog";
 import { formatMinor } from "@/lib/money";
 import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
+import { localizeCategoryName } from "@/lib/navigation";
 import { buildCompareTable } from "@/lib/compare-table";
 import type { CompareProduct } from "@/lib/product-compare";
 import type { Product } from "@/types";
@@ -261,7 +262,7 @@ export function CompareModal({ items, highlightDefault, onClose, onRemove, onDro
                   <tr>
                     <th scope="row">{copy.compare.categoryLabel}</th>
                     {products.map((product) => (
-                      <td key={product.slug}>{product.categoryName}</td>
+                      <td key={product.slug}>{localizeCategoryName(product.category, product.categoryName, copy)}</td>
                     ))}
                   </tr>
                   {hasVendor && (

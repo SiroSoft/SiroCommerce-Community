@@ -295,8 +295,9 @@ export interface AddAllResult {
  * Add-all via the storefront's own `/cart/add` route handler, one line at
  * a time, sequentially (SPEC §5.3 — a parallel burst would make partial
  * failure reporting unordered). The handler 303s to `/cart?added=1` on
- * success and `/cart?add=failed` on failure; the fetch FOLLOWS the
- * redirect and the outcome is classified from the FINAL URL.
+ * success and back to the referring page with `?add=failed` on failure
+ * (falling back to `/cart?add=failed` with no usable referer); the fetch
+ * FOLLOWS the redirect and the outcome is classified from the FINAL URL.
  *
  * Do NOT use `redirect: "manual"` + the `Location` header here: Chromium
  * returns an opaque-redirect (status 0, no headers) for manual redirects

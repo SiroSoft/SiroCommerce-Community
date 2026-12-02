@@ -95,9 +95,13 @@ export function ContactWidget({ scope, locale }: SlotProps) {
 
     fetch(`${base.replace(/\/$/, "")}/api/ext/siro/contact-widget/public`, {
       headers: {
+        Accept: "application/json",
         "X-Store-Id": storeId,
         "X-Channel-Id": channelId,
         "X-Locale": requestLocale,
+        // The extension API requires X-Currency: without it the request
+        // 400s on every page (console noise on all routes).
+        "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
       },
       cache: "no-store",
       signal: controller.signal,

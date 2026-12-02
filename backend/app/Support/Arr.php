@@ -18,25 +18,58 @@ final class Arr
      * (QueryBuilder::whereRaw returns the base builder whose get() yields
      * raw rows, not models).
      *
+     * DateTime normalization: a model `datetime` cast makes toArray() carry
+     * a DateTime OBJECT for string DB values (core castAttribute returns
+     * `new DateTime($value)`), and plain json_encode turns that into
+     * {"date": ..., "timezone_type": ..., "timezone": ...} — which frontends
+     * render as "[object Object]". Rows are JSON-bound data, so every
+     * DateTimeInterface value is formatted to 'Y-m-d H:i:s' here, recursively
+     * (nested arrays included). Callers that need a DateTime must cast from
+     * the model directly, never from a row.
+     *
      * @return array<string, mixed>
      */
     public static function row(mixed $m): array
     {
         if (is_array($m)) {
-            $out = [];
-            foreach ($m as $k => $v) {
-                if (is_string($k)) {
-                    $out[$k] = $v;
-                }
-            }
-            return $out;
+            return self::normalizeRow($m);
         }
         if ($m instanceof \Siro\Core\Model) {
             /** @var array<string, mixed> $out */
             $out = $m->toArray();
-            return $out;
+            return self::normalizeRow($out);
         }
         return [];
+    }
+
+    /**
+     * @param array<mixed, mixed> $row
+     * @return array<string, mixed>
+     */
+    private static function normalizeRow(array $row): array
+    {
+        $out = [];
+        foreach ($row as $k => $v) {
+            if (is_string($k)) {
+                $out[$k] = self::normalizeValue($v);
+            }
+        }
+        return $out;
+    }
+
+    private static function normalizeValue(mixed $value): mixed
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d H:i:s');
+        }
+        if (is_array($value)) {
+            $out = [];
+            foreach ($value as $k => $v) {
+                $out[$k] = self::normalizeValue($v);
+            }
+            return $out;
+        }
+        return $value;
     }
 
     /**

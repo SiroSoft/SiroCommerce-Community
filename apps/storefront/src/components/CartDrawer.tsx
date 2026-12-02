@@ -3,39 +3,28 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CartLineSnapshot } from "@/lib/cart-session";
-import { readCartCookies, toCartSnapshot } from "@/lib/cart-session";
 import { formatMinor } from "@/lib/money";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 
 export type CartDrawerLine = { lineId?: string; productId?: string; name: string; quantity: number; unitPriceMinor: number; lineTotalMinor?: number; currency?: string; slug?: string };
 
 type CartOpenDetail = { line?: CartDrawerLine };
-type CartPayload = { success?: boolean; data?: Record<string, unknown> };
+/** Display-cart shape returned by the same-origin /cart/snapshot + /cart/lines routes. */
+type DisplayLine = { line_id?: string; product_id: string; slug: string; name: string; unit_price: { amount_minor: number; currency: string }; quantity: number; line_total: { amount_minor: number; currency: string } };
+type DisplayCart = { lines: DisplayLine[]; subtotal: { amount_minor: number; currency: string } };
+type CartPayload = { success?: boolean; data?: DisplayCart };
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-function cartApiBase(): string {
-  const configured = process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? process.env.STOREFRONT_API_BASE_URL;
-  return configured ? configured.replace(/\/$/, "") : "";
-}
-
-function cartHeaders(token?: string): Record<string, string> {
-  const dataset = typeof document === "undefined" ? undefined : document.documentElement.dataset;
-  return {
-    Accept: "application/json; version=v1",
-    "Content-Type": "application/json",
-    ...(dataset?.storeId ? { "X-Store-Id": dataset.storeId } : {}),
-    ...(dataset?.channelId ? { "X-Channel-Id": dataset.channelId } : {}),
-    ...(dataset?.locale ? { "X-Locale": dataset.locale } : {}),
-    ...(dataset?.currency ? { "X-Currency": dataset.currency } : {}),
-    ...(token ? { "X-Cart-Token": token } : {}),
-  };
-}
-
-async function cartRequest(path: string, init: RequestInit = {}, token?: string): Promise<Record<string, unknown>> {
-  const response = await fetch(`${cartApiBase()}${path}`, {
+/**
+ * The cart id/token live in httpOnly cookies, so the browser cannot call the
+ * commerce API directly. Bag reads/writes go through the same-origin
+ * /cart/snapshot + /cart/lines routes, which read the cookies server-side.
+ */
+async function snapshotRequest(path: string, init: RequestInit = {}): Promise<DisplayCart> {
+  const response = await fetch(path, {
     ...init,
-    headers: { ...cartHeaders(token), ...(init.headers ?? {}) },
+    headers: { Accept: "application/json", "Content-Type": "application/json", ...(init.headers ?? {}) },
     cache: "no-store",
   });
   const payload = (await response.json().catch(() => undefined)) as CartPayload | undefined;
@@ -56,11 +45,31 @@ function sameLine(entry: CartDrawerLine, line: CartDrawerLine): boolean {
 function mergeLine(lines: CartDrawerLine[], line: CartDrawerLine): CartDrawerLine[] {
   const index = lines.findIndex((entry) => sameLine(entry, line));
   if (index === -1) return [...lines, line];
-  return lines.map((entry, position) => position === index ? { ...entry, ...(line.lineId ? { lineId: line.lineId } : {}), ...(line.slug ? { slug: line.slug } : {}), quantity: entry.quantity + line.quantity, unitPriceMinor: line.unitPriceMinor || entry.unitPriceMinor, currency: line.currency ?? entry.currency } : entry);
+  return lines.map((entry, position) => {
+    if (position !== index) return entry;
+    const quantity = entry.quantity + line.quantity;
+    const unitPriceMinor = line.unitPriceMinor || entry.unitPriceMinor;
+    // Optimistic quick-add lines carry no server total, so the merged total
+    // is unit x quantity; a later refresh replaces it with the server total.
+    return { ...entry, ...(line.lineId ? { lineId: line.lineId } : {}), ...(line.slug ? { slug: line.slug } : {}), quantity, unitPriceMinor, lineTotalMinor: quantity * unitPriceMinor, currency: line.currency ?? entry.currency };
+  });
 }
 
 function snapshotLine(line: CartLineSnapshot, currency: string): CartDrawerLine {
   return { ...(line.lineId ? { lineId: line.lineId } : {}), productId: line.productId, name: line.name, quantity: line.quantity, unitPriceMinor: line.unitPriceMinor, lineTotalMinor: line.lineTotalMinor, currency, ...(line.slug ? { slug: line.slug } : {}) };
+}
+
+function displayLine(line: DisplayLine): CartDrawerLine {
+  return {
+    ...(line.line_id ? { lineId: line.line_id } : {}),
+    productId: line.product_id,
+    name: line.name,
+    quantity: line.quantity,
+    unitPriceMinor: line.unit_price.amount_minor,
+    lineTotalMinor: line.line_total.amount_minor,
+    currency: line.line_total.currency,
+    ...(line.slug ? { slug: line.slug } : {}),
+  };
 }
 
 export function CartDrawer({ initialLines = [], currency = "USD" }: { initialLines?: CartLineSnapshot[]; currency?: string }) {
@@ -68,27 +77,57 @@ export function CartDrawer({ initialLines = [], currency = "USD" }: { initialLin
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<CartDrawerLine[]>(() => initialLines.map((line) => snapshotLine(line, currency)));
+  const [subtotalMinor, setSubtotalMinor] = useState<number | undefined>(() =>
+    initialLines.length > 0 ? initialLines.reduce((sum, line) => sum + line.lineTotalMinor, 0) : undefined,
+  );
   const [busy, setBusy] = useState<string | undefined>();
   const [notice, setNotice] = useState("");
   const panelRef = useRef<HTMLElement | null>(null);
+  const refreshControllerRef = useRef<AbortController | null>(null);
   const titleId = useId();
 
+  function applyDisplayCart(data: DisplayCart): void {
+    setLines(data.lines.map(displayLine));
+    setSubtotalMinor(data.subtotal.amount_minor);
+  }
+
   async function refreshCart() {
-    const { cartId, cartToken } = readCartCookies();
-    if (!cartId) return;
+    // A newer refresh (or a mutation, see below) supersedes this one: abort
+    // so a stale snapshot can never land after a fresher state and clobber
+    // it. An aborted fetch rejects and is swallowed like any refresh miss.
+    refreshControllerRef.current?.abort();
+    const controller = new AbortController();
+    refreshControllerRef.current = controller;
     try {
-      const data = await cartRequest(`/api/carts/${encodeURIComponent(cartId)}`, { method: "GET" }, cartToken);
-      const snapshot = toCartSnapshot(cartId, data, currency, cartToken);
-      setLines(snapshot.lines.map((line) => snapshotLine(line, snapshot.currency)));
+      applyDisplayCart(await snapshotRequest("/cart/snapshot", { method: "GET", signal: controller.signal }));
     } catch {
       return;
     }
   }
 
+  /**
+   * Resolve the server line id for a line that arrived optimistically (quick
+   * add dispatches cart:open without a line id). Quantity is always computed
+   * from the server quantity, never from the optimistic one, so a merged
+   * optimistic qty can never overshoot the server qty.
+   */
+  async function resolveServerLine(line: CartDrawerLine): Promise<DisplayLine | undefined> {
+    const snapshot = await snapshotRequest("/cart/snapshot", { method: "GET" });
+    // The cart API currently returns an empty slug for lines, so the name is
+    // the reliable key; a non-empty slug match wins when it is present.
+    return snapshot.lines.find((entry) => (line.slug !== undefined && entry.slug !== "" && entry.slug === line.slug) || entry.name === line.name);
+  }
+
   useEffect(() => {
     const onOpen = (event: Event) => {
       const detail = (event as CustomEvent<CartOpenDetail>).detail;
-      if (detail?.line) setLines((current) => mergeLine(current, detail.line as CartDrawerLine));
+      if (detail?.line) {
+        setLines((current) => mergeLine(current, detail.line as CartDrawerLine));
+        // The merged line is optimistic (no server total yet), so the stored
+        // server subtotal no longer matches the lines; recompute from lines
+        // until the refresh below returns the fresh server snapshot.
+        setSubtotalMinor(undefined);
+      }
       setOpen(true);
       void refreshCart();
     };
@@ -137,56 +176,68 @@ export function CartDrawer({ initialLines = [], currency = "USD" }: { initialLin
 
   async function changeQuantity(line: CartDrawerLine, delta: number) {
     const key = lineIdentity(line);
-    const nextQuantity = line.quantity + delta;
-    if (nextQuantity < 1 || nextQuantity > 99 || busy === key) return;
+    if (busy === key) return;
+    // A refresh started by cart:open may still be in flight; abort it so its
+    // (pre-mutation) snapshot cannot land after the mutation below and wipe
+    // the new quantity back to the old one.
+    refreshControllerRef.current?.abort();
     setNotice("");
-    const { cartId, cartToken } = readCartCookies();
-    if (cartId && line.lineId) {
-      setBusy(key);
-      try {
-        const data = await cartRequest(`/api/carts/${encodeURIComponent(cartId)}/lines/${encodeURIComponent(line.lineId)}`, { method: "PATCH", body: JSON.stringify({ qty: nextQuantity }) }, cartToken);
-        const snapshot = toCartSnapshot(cartId, data, currency, cartToken);
-        setLines(snapshot.lines.map((entry) => snapshotLine(entry, snapshot.currency)));
-        setNotice(copy.purchase.updatedBag);
-      } catch {
-        setNotice(copy.purchase.updateFailed);
-      } finally {
-        setBusy(undefined);
+    setBusy(key);
+    try {
+      // Lines without a server id are optimistic only: never apply a local
+      // increment and call it updated — the server never saw it, so the next
+      // refresh would silently undo it (the Gift Wrapping ×1 report). Resolve
+      // the server line first and PATCH that, computing the next quantity
+      // from the server quantity.
+      let lineId = line.lineId;
+      let nextQuantity = line.quantity + delta;
+      if (!lineId) {
+        const serverLine = await resolveServerLine(line);
+        if (!serverLine?.line_id) throw new Error("line_not_found");
+        lineId = serverLine.line_id;
+        nextQuantity = serverLine.quantity + delta;
       }
-      return;
+      if (nextQuantity < 1 || nextQuantity > 99) return;
+      applyDisplayCart(await snapshotRequest(`/cart/lines/${encodeURIComponent(lineId)}`, { method: "PATCH", body: JSON.stringify({ qty: nextQuantity }) }));
+      setNotice(copy.purchase.updatedBag);
+    } catch {
+      setNotice(copy.purchase.updateFailed);
+    } finally {
+      setBusy(undefined);
     }
-    setLines((current) => current.map((entry) => lineIdentity(entry) === key ? { ...entry, quantity: nextQuantity } : entry));
-    setNotice(copy.purchase.updatedBag);
   }
 
   async function removeLine(line: CartDrawerLine) {
     const key = lineIdentity(line);
     if (busy === key) return;
+    refreshControllerRef.current?.abort();
     setNotice("");
-    const { cartId, cartToken } = readCartCookies();
-    if (cartId && line.lineId) {
-      setBusy(key);
-      try {
-        const data = await cartRequest(`/api/carts/${encodeURIComponent(cartId)}/lines/${encodeURIComponent(line.lineId)}`, { method: "DELETE" }, cartToken);
-        const snapshot = toCartSnapshot(cartId, data, currency, cartToken);
-        setLines(snapshot.lines.map((entry) => snapshotLine(entry, snapshot.currency)));
-        setNotice(copy.purchase.removedFromBag);
-      } catch {
-        setNotice(copy.purchase.removeFailed);
-      } finally {
-        setBusy(undefined);
+    setBusy(key);
+    try {
+      // Same rule as changeQuantity: an optimistic line must be resolved to
+      // its server id and deleted server-side, never just hidden locally.
+      let lineId = line.lineId;
+      if (!lineId) {
+        const serverLine = await resolveServerLine(line);
+        if (!serverLine?.line_id) throw new Error("line_not_found");
+        lineId = serverLine.line_id;
       }
-      return;
+      applyDisplayCart(await snapshotRequest(`/cart/lines/${encodeURIComponent(lineId)}`, { method: "DELETE" }));
+      setNotice(copy.purchase.removedFromBag);
+    } catch {
+      setNotice(copy.purchase.removeFailed);
+    } finally {
+      setBusy(undefined);
     }
-    setLines((current) => current.filter((entry) => lineIdentity(entry) !== key));
-    setNotice(copy.purchase.removedFromBag);
   }
 
   if (!open) return null;
 
   const close = () => setOpen(false);
   const activeCurrency = lines[0]?.currency ?? currency;
-  const total = lines.reduce((sum, line) => sum + line.unitPriceMinor * line.quantity, 0);
+  // Render the server subtotal/line totals; unit x qty is only the fallback
+  // for optimistic quick-add lines that have no server total yet.
+  const total = subtotalMinor ?? lines.reduce((sum, line) => sum + (line.lineTotalMinor ?? line.unitPriceMinor * line.quantity), 0);
 
   return <>
     <div className="sf-cart-drawer-overlay" onClick={close} aria-hidden="true" />
@@ -201,7 +252,7 @@ export function CartDrawer({ initialLines = [], currency = "USD" }: { initialLin
       </div> : <ul className="sf-cart-lines">
         {lines.map((line) => {
           const key = lineIdentity(line);
-          const lineTotal = line.unitPriceMinor * line.quantity;
+          const lineTotal = line.lineTotalMinor ?? line.unitPriceMinor * line.quantity;
           const working = busy === key;
           return <li className="sf-cart-line" key={key}>
             <span className="sf-cart-line-name">{line.name}</span>

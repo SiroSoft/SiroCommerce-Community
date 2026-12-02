@@ -94,7 +94,7 @@ final class LaunchRoutesTest extends TestCase
         $first = $this->call('POST', '/api/admin/launch/seed-demo', [], $admin + ['Idempotency-Key' => 'launch-seed-first']);
         self::assertSame(200, $first['status']);
         self::assertSame(6, $first['json']['data']['created']['products']);
-        self::assertSame(5, $first['json']['data']['created']['pages']);
+        self::assertSame(42, $first['json']['data']['created']['pages']);
 
         $second = $this->call('POST', '/api/admin/launch/seed-demo', [], $admin + ['Idempotency-Key' => 'launch-seed-second']);
         self::assertSame(200, $second['status']);

@@ -77,7 +77,10 @@ final class ImpersonationService
         if ($role === strtolower(Role::ADMIN) || $role === strtolower(Role::OWNER)) {
             throw new \RuntimeException('Cannot impersonate a staff account');
         }
-        $tokens = $this->auth->issueForUser(Arr::requiredInt($user, 'id'));
+        // The minted session is flagged impersonated in the signed JWT
+        // itself, so the password-change endpoint (and refresh) can enforce
+        // it server-side — the flag is not just a response field.
+        $tokens = $this->auth->issueForUser(Arr::requiredInt($user, 'id'), true);
         Audit::log('customer.impersonation.exchanged', [
             'customer_id' => $customerId,
             'staff_user_id' => Arr::int($row, 'staff_user_id'),

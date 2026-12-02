@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Product } from "@/types";
 import { fill, getCopy, type Locale } from "@/lib/i18n";
+import { localizeCategoryName } from "@/lib/navigation";
 import { HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, srcSetFor } from "@/lib/product-image";
 import { useThemeProductImage } from "@/theme/ThemeMediaContext";
 
@@ -16,7 +17,7 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
   // theme packages ship "assets/hero.jpg", which the storefront does not
   // serve, so a relative assets/ path must never become an <img> src.
   const heroTitle = typeof hero?.title === "string" && hero.title.trim() ? hero.title.trim().slice(0, 200) : copy.home.title;
-  const heroEyebrow = typeof hero?.eyebrow === "string" && hero.eyebrow.trim() ? hero.eyebrow.trim().slice(0, 200) : `${copy.home.eyebrow} · ${product.categoryName}`;
+  const heroEyebrow = typeof hero?.eyebrow === "string" && hero.eyebrow.trim() ? hero.eyebrow.trim().slice(0, 200) : `${copy.home.eyebrow} · ${localizeCategoryName(product.category, product.categoryName, copy)}`;
   const heroCta = hero?.cta && typeof hero.cta === "object" && !Array.isArray(hero.cta) ? hero.cta as Record<string, unknown> : undefined;
   const ctaLabel = typeof heroCta?.label === "string" && heroCta.label.trim() ? heroCta.label.trim().slice(0, 120) : copy.home.shopCollection;
   const ctaHref = typeof heroCta?.href === "string" && heroCta.href.startsWith("/") && heroCta.href.length <= 500 ? heroCta.href : `/category/${product.category}`;
@@ -28,7 +29,7 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
   return <section className="hero hero-campaign" aria-labelledby="campaign-title">
     <div className="hero-mesh" aria-hidden="true" />
     <div className="hero-copy">
-      <p className="hero-badge">{product.categoryName}</p>
+      <p className="hero-badge">{localizeCategoryName(product.category, product.categoryName, copy)}</p>
       <p className="eyebrow">{heroEyebrow}</p>
       <h1 id="campaign-title">{heroTitle}</h1>
       <p className="hero-lede">{copy.home.description}</p>

@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BuyerEngagement, WishlistButton } from "@/components/BuyerEngagement";
+import { BuyerEngagement, WishlistButton, WishlistPreview } from "@/components/BuyerEngagement";
+import { LocaleProvider } from "@/lib/i18n-client";
 import type { Product } from "@/types";
 
 const product = { id: "p-1", slug: "linen-overshirt", name: "Linen Overshirt", price: 1000, currency: "USD", rating: 4.5, reviewCount: 12 } as Product;
@@ -39,5 +40,12 @@ describe("buyer engagement", () => {
     window.localStorage.removeItem("siro_storefront_refresh_token");
     render(<BuyerEngagement />);
     expect(screen.queryByText(/loading|Loading/i)).toBeNull();
+  });
+
+  it("formats wishlist prices in the displayed locale, not the build default", async () => {
+    window.localStorage.setItem("sirocommerce:wishlist", JSON.stringify([{ slug: "linen-overshirt", added_at: "2026-01-01T00:00:00.000Z" }]));
+    render(<LocaleProvider locale="vi"><WishlistPreview products={[product]} /></LocaleProvider>);
+    await waitFor(() => expect(screen.getByText(/10,00/)).toBeTruthy());
+    expect(screen.queryByText("$10.00")).toBeNull();
   });
 });

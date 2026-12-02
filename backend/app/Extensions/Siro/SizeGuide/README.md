@@ -19,7 +19,7 @@ the product detail page (PDP) that opens an accessible table. Follows
 - Public route (anonymous, throttled):
   - `GET /api/ext/siro/size-guide/public?category={slug}` returns the active
     chart for the scope, or `data: null` when none is active.
-- Storefront slot: `pdp`, id `siro/size-guide`, priority 130. The PDP passes
+- Storefront slot: `pdp.below-atc`, id `siro/size-guide`, priority 130. The PDP passes
   `{ productId, productSlug, category }`; the component fetches only the
   category's public chart and renders nothing when the chart is missing, the
   request fails, or no category is supplied.
@@ -63,7 +63,7 @@ Disable unmounts all routes and keeps data. Uninstall with "remove data" runs
 ## Storefront
 
 Storefront plugin: `apps/storefront/src/plugins/size-guide/`.
-`register.ts` registers slot `pdp` with id `siro/size-guide` and priority 130.
+`register.ts` registers slot `pdp.below-atc` with id `siro/size-guide` and priority 130.
 The component reads `props.data.category`, fetches the public chart with
 `cache: "no-store"`, and renders a "Size guide" button that opens a native
 `<dialog>` containing `<table>` with `<caption>`, `<thead>`, `<th scope="col">`

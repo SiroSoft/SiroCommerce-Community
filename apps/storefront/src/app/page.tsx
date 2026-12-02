@@ -17,6 +17,7 @@ import { getConfiguredStorefrontConfig } from "@/services/storefront-config";
 import { getPreviewTheme } from "@/services/preview-theme";
 import type { HomepageSectionType } from "@/homepage/types";
 import { CategoryShortcuts, FlashOfferStrip, resolveCategoryHref, TrustBand, type HomeCategoryLink } from "@/homepage/sections";
+import { localizeCategoryName } from "@/lib/navigation";
 import { hasSectionContent } from "@/homepage/section-data";
 import { LazyRecommendationSurface as RecommendationSurface } from "@/components/lazy/LazyRecommendationSurface";
 import { resolveFeaturedRecommendations } from "@/services/recommendations";
@@ -44,7 +45,7 @@ export default async function Home() {
       if (!slug) continue;
       const existing = bySlug.get(slug);
       if (existing) existing.count += 1;
-      else bySlug.set(slug, { slug, label: product.categoryName || slug, href: resolveCategoryHref(slug), count: 1 });
+      else bySlug.set(slug, { slug, label: localizeCategoryName(slug, product.categoryName, copy), href: resolveCategoryHref(slug), count: 1 });
       if (bySlug.size >= 6) break;
     }
     return [...bySlug.values()];

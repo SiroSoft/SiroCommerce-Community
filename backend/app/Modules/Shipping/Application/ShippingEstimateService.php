@@ -61,7 +61,7 @@ final class ShippingEstimateService
             }
         }
 
-        // Extension provider (flat-rate): SHIPPING_PROVIDER=flat selects the
+        // Extension provider (siro/flat-rate-shipping): SHIPPING_PROVIDER=flat selects the
         // registered 'flat' provider from ExtensionRegistry. Native stays
         // the default, and a missing/unconfigured provider falls back to
         // native with provider_unavailable, like the live carriers above.

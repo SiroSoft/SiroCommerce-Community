@@ -149,7 +149,7 @@ final class ExtensionFlatRateShippingTest extends TestCase
     {
         self::assertContains(FlatRateShippingExtension::class, ExtensionDiscovery::classes($this->basePath()));
         $manifest = (new FlatRateShippingExtension())->manifest();
-        self::assertSame('flat-rate', $manifest['id']);
+        self::assertSame('siro/flat-rate-shipping', $manifest['id']);
         self::assertSame('1.0.0', $manifest['version']);
         self::assertSame(['shipping.provider'], $manifest['capabilities']);
         self::assertSame(['flat-rate:manage'], $manifest['permissions']);
@@ -204,13 +204,13 @@ final class ExtensionFlatRateShippingTest extends TestCase
     public function testSettingsRoutesRequireAuthAndManageCapability(): void
     {
         $this->enableFlatRate();
-        $noAuth = $this->call('GET', '/api/ext/flat-rate/admin/settings', [], ['X-Store-Id' => 'default', 'X-Channel-Id' => 'web']);
+        $noAuth = $this->call('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', [], ['X-Store-Id' => 'default', 'X-Channel-Id' => 'web']);
         self::assertSame(401, $noAuth['status']);
         $viewer = $this->token('viewer');
-        $denied = $this->call('GET', '/api/ext/flat-rate/admin/settings', [], $this->headers($viewer['access']));
+        $denied = $this->call('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', [], $this->headers($viewer['access']));
         self::assertSame(403, $denied['status']);
         $admin = $this->token('admin');
-        $allowed = $this->call('GET', '/api/ext/flat-rate/admin/settings', [], $this->headers($admin['access']));
+        $allowed = $this->call('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', [], $this->headers($admin['access']));
         self::assertSame(200, $allowed['status']);
         self::assertIsArray($allowed['json']);
         self::assertSame(30000, $allowed['json']['data']['flat_minor']);
@@ -222,16 +222,16 @@ final class ExtensionFlatRateShippingTest extends TestCase
         $this->enableFlatRate();
         $admin = $this->token('admin');
 
-        $saved = $this->call('PUT', '/api/ext/flat-rate/admin/settings', ['flat_minor' => 45000, 'free_over_minor' => 700000], $this->headers($admin['access']));
+        $saved = $this->call('PUT', '/api/ext/siro/flat-rate-shipping/admin/settings', ['flat_minor' => 45000, 'free_over_minor' => 700000], $this->headers($admin['access']));
         self::assertSame(200, $saved['status']);
         self::assertIsArray($saved['json']);
         self::assertSame(45000, $saved['json']['data']['flat_minor']);
         self::assertSame(700000, $saved['json']['data']['free_over_minor']);
 
-        $settings = $this->call('GET', '/api/ext/flat-rate/admin/settings', [], $this->headers($admin['access']));
+        $settings = $this->call('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', [], $this->headers($admin['access']));
         self::assertSame(45000, $settings['json']['data']['flat_minor']);
 
-        $public = $this->call('GET', '/api/ext/flat-rate/public', [], ['X-Store-Id' => 'default', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'VND']);
+        $public = $this->call('GET', '/api/ext/siro/flat-rate-shipping/public', [], ['X-Store-Id' => 'default', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'VND']);
         self::assertSame(200, $public['status']);
         self::assertSame(45000, $public['json']['data']['flat_minor']);
         self::assertSame(700000, $public['json']['data']['free_over_minor']);
@@ -257,7 +257,7 @@ final class ExtensionFlatRateShippingTest extends TestCase
             ['free_over_minor' => 500000],
             ['flat_minor' => 30000],
         ] as $body) {
-            $response = $this->call('PUT', '/api/ext/flat-rate/admin/settings', $body, $this->headers($admin['access']));
+            $response = $this->call('PUT', '/api/ext/siro/flat-rate-shipping/admin/settings', $body, $this->headers($admin['access']));
             self::assertSame(422, $response['status'], 'Expected 422 for ' . json_encode($body));
         }
     }
@@ -403,15 +403,15 @@ final class ExtensionFlatRateShippingTest extends TestCase
         $scope = new CommerceScope('default', 'web', 'en', 'VND');
         (new FlatRateSettingsService())->save($scope, ['flat_minor' => 45000, 'free_over_minor' => 700000]);
 
-        $ok = $this->call('GET', '/api/ext/flat-rate/admin/settings', [], $this->headers($admin['access']));
+        $ok = $this->call('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', [], $this->headers($admin['access']));
         self::assertSame(200, $ok['status']);
 
         $lifecycle = $this->service();
         $lifecycle->disable(FlatRateShippingExtension::id());
         $this->remountRoutes();
-        $gone = $this->call('GET', '/api/ext/flat-rate/admin/settings', [], $this->headers($admin['access']));
+        $gone = $this->call('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', [], $this->headers($admin['access']));
         self::assertSame(404, $gone['status']);
-        self::assertNull(ExtensionRegistry::extension('flat-rate'));
+        self::assertNull(ExtensionRegistry::extension('siro/flat-rate-shipping'));
         $health = $this->call('GET', '/health/live');
         self::assertSame(200, $health['status']);
 

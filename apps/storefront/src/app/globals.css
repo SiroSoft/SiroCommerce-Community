@@ -365,6 +365,15 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .purchase-code-fieldset label { display: block; font-size: var(--text-sm); }
 .purchase-panel .purchase-code-fieldset label input { display: block; margin-top: .4rem; width: 100%; }
 .purchase-code-fieldset .text-button { margin-top: .6rem; }
+/* PDP stock-alert (waitlist) form had inline labels, so "Notify me about
+   [select]" and the email label's text shared one row while the email input
+   wrapped alone onto the next row. Stack them like the other purchase
+   forms; scoped to .stock-alert-form, which renders outside
+   .purchase-panel, so the .purchase-panel label rule does not reach it. */
+.stock-alert-form label { color: var(--muted); display: block; font-size: .76rem; letter-spacing: .035em; margin: 1rem 0; }
+.stock-alert-form select, .stock-alert-form input { background: var(--surface); border: 1px solid var(--line); display: block; margin-top: .4rem; max-width: 100%; min-height: 2.75rem; padding: .65rem .75rem; width: 100%; }
+.stock-alert-form select:focus, .stock-alert-form input:focus { border-color: var(--accent); }
+.stock-alert-form .button { margin-top: .8rem; }
 .purchase-panel fieldset { border: 1px solid var(--line); margin: 1.5rem 0; min-width: 0; padding: 1rem; }
 .purchase-panel fieldset label { margin: 0; }
 .purchase-panel fieldset input { display: inline; width: auto; }
@@ -513,6 +522,26 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
   .header-action .action-label { display: none; }
 
   .region-selector select { font-size: var(--text-sm); max-width: 5.6rem; }
+}
+
+/* F5 (fault 5): long-label locales (vi/de) — .primary-navigation is
+   justify-content: center inside a minmax(0,1fr) grid track. When the link
+   row (~690px in vi, ~610px in de) is wider than the track (~550px once
+   --content-width caps at 1380px), the centered flex overflows symmetrically
+   and paints over the brand (left) and the actions (right). EN (562px) and
+   JA (561px) fit; DE survives by ~4px. Shrink the two neighbouring grid
+   items for the long-label locales instead of the nav: icon-only actions at
+   every width where the inline nav shows, and logo-mark only in the
+   1181-1400px band where the track is tightest. The centered header variant
+   stacks its rows, so it is exempt. */
+@media (min-width: 1181px) {
+  html[lang="vi"] .site-header:not(.header-centered) .header-action .action-label,
+  html[lang="de"] .site-header:not(.header-centered) .header-action .action-label { display: none; }
+}
+
+@media (min-width: 1181px) and (max-width: 1400px) {
+  html[lang="vi"] .site-header:not(.header-centered) .brand-copy,
+  html[lang="de"] .site-header:not(.header-centered) .brand-copy { display: none; }
 }
 
 @media (max-width: 1180px) {
@@ -920,6 +949,13 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
    .detail-main; without a span it auto-places into column 2 / row 1 and
    shoves the buybox below the gallery. It must span the full width. */
 .detail-below-gallery { grid-column: 1 / -1; min-width: 0; }
+/* P2-followup: the span alone does NOT restore the 2-col layout — grid sparse
+   auto-placement never backtracks, so after the full-width slot the buybox
+   lands in row 3 / column 1 (stacked under the gallery) instead of row 1 /
+   column 2. With the gallery sticky (below), the buybox then scrolls OVER
+   the stuck photo on every PDP. Pin the buybox explicitly; the <=1100px
+   block below resets this when the layout collapses to 1 column. */
+.detail-main > .detail-purchase-column { grid-column: 2; grid-row: 1; }
 .detail-gallery { min-width: 0; position: sticky; top: 6.75rem; }
 .detail-gallery figure { margin: 0; }
 .detail-image { aspect-ratio: 4 / 5; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-lg); min-height: 0; overflow: hidden; position: relative; }
@@ -1003,6 +1039,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 
 @media (max-width: 1100px) {
   .detail-main { grid-template-columns: minmax(0, 1fr); }
+  .detail-main > .detail-purchase-column { grid-column: auto; grid-row: auto; }
   .detail-gallery { position: static; }
   .detail-supporting { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1215,11 +1252,16 @@ details.filters[open] .facet-groups { animation: filter-expand .28s ease both; }
 .ui-modal-title { font-size: 1.25rem; margin: 0; }
 .ui-modal-close { align-items: center; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; display: inline-flex; font-size: 1.25rem; height: 2.75rem; justify-content: center; line-height: 1; min-height: 2.75rem; min-width: 2.75rem; position: absolute; right: 1rem; top: 1rem; width: 2.75rem; }
 .ui-modal-close:hover { background: var(--surface-alt); }
-.ui-modal-description { color: var(--muted); margin: .5rem 0 0; }
+.ui-modal-description { color: var(--muted); margin: .5rem 0 0; padding-right: 3.25rem; }
 .ui-modal-body { margin-top: 1rem; }
 .ui-modal-body label { display: block; font-size: var(--text-sm); margin: .5rem 0 .25rem; }
 .ui-modal-body input { width: 100%; }
+.ui-modal-body input[aria-invalid="true"] { border-color: var(--danger); }
 .ui-modal-body .button { margin-top: 1rem; min-height: 2.75rem; }
+/* Modal form actions: stacked, full-width, centred — the primary action is
+   never a small left-aligned native button (email-capture popup fault). */
+.ui-modal-actions { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem; }
+.ui-modal-actions .button { margin-top: 0; width: 100%; }
 
 /* --- Popover ------------------------------------------------------------- */
 .ui-popover { display: inline-block; position: relative; }

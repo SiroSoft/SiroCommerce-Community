@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Modules\Auth\Application\AuthService;
 use App\Modules\Auth\Application\PermissionResolver;
 use App\Support\Arr;
+use Siro\Core\Audit;
 use Siro\Core\Controller;
 use Siro\Core\Request;
 use Siro\Core\Response;
@@ -61,6 +62,14 @@ final class ProfileController extends Controller
     {
         $user = $request->user();
         if (!is_array($user)) return $this->error('Unauthorized', 401);
+        // F3 token-level guard: an impersonated session (signed
+        // `impersonated` JWT claim, surfaced by the auth middleware) must
+        // not change the account password. The storefront hides the form,
+        // but the server is the enforcement point.
+        if (($user['impersonated'] ?? false) === true) {
+            Audit::log('auth.password_change_blocked_impersonated', ['user_id' => Arr::int($user, 'id')]);
+            return $this->error('Password changes are disabled while impersonating', 403, ['password' => ['Password changes are disabled while impersonating']]);
+        }
         /** @var array<string, mixed> $data */
         $data = $request->validate(['current_password' => 'nullable|string', 'password' => 'nullable|string', 'new_password' => 'nullable|string', 'password_confirmation' => 'nullable|string', 'new_password_confirmation' => 'nullable|string']);
         $current = Arr::str($data, 'current_password');

@@ -22,15 +22,15 @@ final class ExtensionLifecycleTest extends TestCase
     {
         $service = new ExtensionLifecycleService([FlatRateShipping::class]);
         $service->discover();
-        self::assertSame('discovered', Extension::find('flat-rate')?->state);
+        self::assertSame('discovered', Extension::find('siro/flat-rate-shipping')?->state);
 
-        $service->enable('flat-rate');
-        self::assertSame('enabled', Extension::find('flat-rate')?->state);
-        self::assertNotNull(\App\Extension\ExtensionRegistry::extension('flat-rate'));
+        $service->enable('siro/flat-rate-shipping');
+        self::assertSame('enabled', Extension::find('siro/flat-rate-shipping')?->state);
+        self::assertNotNull(\App\Extension\ExtensionRegistry::extension('siro/flat-rate-shipping'));
 
-        $service->disable('flat-rate');
-        self::assertSame('disabled', Extension::find('flat-rate')?->state);
-        self::assertNull(\App\Extension\ExtensionRegistry::extension('flat-rate'));
+        $service->disable('siro/flat-rate-shipping');
+        self::assertSame('disabled', Extension::find('siro/flat-rate-shipping')?->state);
+        self::assertNull(\App\Extension\ExtensionRegistry::extension('siro/flat-rate-shipping'));
     }
 
     public function testValidationRejectsIncompatibleManifest(): void
@@ -46,7 +46,7 @@ final class ExtensionLifecycleTest extends TestCase
     {
         $service = new ExtensionLifecycleService([FlatRateShipping::class]);
         $service->discover();
-        self::assertTrue($service->health('flat-rate')['ok']);
+        self::assertTrue($service->health('siro/flat-rate-shipping')['ok']);
     }
 
     public function testExistingRegisteredExtensionIsPreservedOnEnable(): void
@@ -54,15 +54,15 @@ final class ExtensionLifecycleTest extends TestCase
         \App\Extension\ExtensionRegistry::register(new FlatRateShipping());
         $service = new ExtensionLifecycleService([FlatRateShipping::class]);
         $service->discover();
-        $service->enable('flat-rate');
-        self::assertSame(['flat-rate'], \App\Extension\ExtensionRegistry::ids());
+        $service->enable('siro/flat-rate-shipping');
+        self::assertSame(['siro/flat-rate-shipping'], \App\Extension\ExtensionRegistry::ids());
     }
 
     public function testManifestMetadataIsPersistedAndRestored(): void
     {
         $service = new ExtensionLifecycleService([FlatRateShipping::class]);
         $service->discover();
-        $data = json_decode((string) Extension::find('flat-rate')?->manifest_json, true, 512, JSON_THROW_ON_ERROR);
+        $data = json_decode((string) Extension::find('siro/flat-rate-shipping')?->manifest_json, true, 512, JSON_THROW_ON_ERROR);
         self::assertSame(['shipping.provider'], $data['capabilities']);
         self::assertSame(['flat-rate:manage'], $data['permissions']);
         self::assertSame(['migrations/20261130000001_create_ext_flat_rate_settings.php'], $data['migrations']);

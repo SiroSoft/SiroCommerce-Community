@@ -22,7 +22,7 @@ export function RecentlyViewedList({ items, onClear }: RecentlyViewedListProps) 
   const locale = useLocale();
   const copy = useCopy().recommendation;
   const heading = ({ vi: "Đã xem gần đây", en: "Recently viewed" } as Record<string, string>)[locale] ?? copy.recentBrowsing;
-  const clearLabel = ({ vi: "Xóa", en: "Clear" } as Record<string, string>)[locale] ?? "Clear";
+  const clearLabel = copy.clear;
 
   if (items.length === 0) return null;
 

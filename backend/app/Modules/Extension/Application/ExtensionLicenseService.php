@@ -291,11 +291,16 @@ final class ExtensionLicenseService
             if (is_numeric($value)) {
                 return (int) $value;
             }
-            try {
-                return (new \DateTimeImmutable($value))->getTimestamp();
-            } catch (\Exception) {
-                return null;
-            }
+            // strtotime() uses the same timelib parser as DateTimeImmutable
+            // but returns false instead of throwing. Never let a date
+            // parser throw on untrusted input here: under xdebug (develop
+            // mode) the thrown DateMalformedStringException — an internal
+            // class that cannot take dynamic properties — fatals when
+            // xdebug attaches $xdebug_message to it, and no catch can
+            // recover because the Error is raised at throw time.
+            $timestamp = strtotime($value);
+
+            return $timestamp === false ? null : $timestamp;
         }
 
         return null;

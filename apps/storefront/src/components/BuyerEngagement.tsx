@@ -4,10 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { Product } from "@/types";
 import { fill } from "@/lib/i18n";
-import { useCopy } from "@/lib/i18n-client";
+import { useCopy, useLocale } from "@/lib/i18n-client";
 import { hasStoredSession } from "@/lib/session-hint";
 import { formatMinor } from "@/lib/money";
-import { storefrontLocale } from "@/lib/locale";
 import { customer, type Address, type CustomerReturn, type Loyalty as CustomerLoyalty, type NotificationPreferences } from "@/services/customer";
 import { useWishlist } from "@/components/wishlist-store";
 
@@ -65,7 +64,8 @@ export function AccountPreferences() {
 
 export function WishlistPreview({ products }: { products: Product[] }) {
   const copy = useCopy();
+  const locale = useLocale();
   const wishlist = useWishlist();
   const items = products.filter((product) => wishlist.isSaved(product));
-  return <section className="account-panel sf-wish-panel" aria-labelledby="saved-title"><div className="account-section-heading"><h2 id="saved-title">{copy.wishlistPanel.savedLater}</h2><span className="muted">{items.length} {copy.wishlistPanel.items}</span></div>{items.length ? items.map((item) => <p key={item.slug}><a className="text-link" href={`/product/${item.slug}`}>{item.name}</a> · {formatMinor(item.price, item.currency, storefrontLocale())}</p>) : <p className="muted sf-wish-status">{copy.wishlistPanel.emptySession}</p>}</section>;
+  return <section className="account-panel sf-wish-panel" aria-labelledby="saved-title"><div className="account-section-heading"><h2 id="saved-title">{copy.wishlistPanel.savedLater}</h2><span className="muted">{items.length} {copy.wishlistPanel.items}</span></div>{items.length ? items.map((item) => <p key={item.slug}><a className="text-link" href={`/product/${item.slug}`}>{item.name}</a> · {formatMinor(item.price, item.currency, locale)}</p>) : <p className="muted sf-wish-status">{copy.wishlistPanel.emptySession}</p>}</section>;
 }

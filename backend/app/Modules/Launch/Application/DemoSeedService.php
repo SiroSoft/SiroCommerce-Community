@@ -19,8 +19,61 @@ final class DemoSeedService
 {
     public const MAX_ACTIVE_PRODUCTS = 50;
 
+    /**
+     * Every CMS slug the storefront can link to as /pages/<slug>.
+     *
+     * Sources in code: CMS_DEFAULT_SLUGS in apps/storefront/src/lib/cms.ts
+     * (about, contact, faq, privacy, terms, shipping, returns), the footer
+     * hardcodes /pages/privacy + /pages/cookie-policy, footer/policy tests
+     * link /pages/support, navigation tests link /pages/journal, vertical
+     * presets link /size-guide, /delivery and /warranty (no static route
+     * exists for those three, so a CMS page is their only home), and the
+     * admin pages builder uses about-us as its example slug.
+     *
+     * @var list<string>
+     */
+    public const PAGE_SLUGS = ['about', 'shipping', 'returns', 'contact', 'support', 'faq', 'privacy', 'terms', 'cookie-policy', 'journal', 'size-guide', 'delivery', 'warranty', 'about-us'];
+
+    /**
+     * Scopes a CMS page must exist in to resolve through
+     * CmsStoreAdapter::published(), which filters on exact store/channel/
+     * currency. [store_id, channel_id, currency] tuples the repo itself
+     * defines: the launch-demo scope (default/default/VND), the production
+     * + local B2C scope (default/web/USD, see deploy/Dockerfile.frontend
+     * and apps/storefront/.env.local), and the second B2C catalog scope
+     * (default/web/VND, see B2cCatalogSeeder::SCOPES).
+     *
+     * @var list<array{string, string, string}>
+     */
+    public const PAGE_SCOPES = [['default', 'default', 'VND'], ['default', 'web', 'USD'], ['default', 'web', 'VND']];
+
     /** @var array<string, array<string, true>> */
     private array $columns = [];
+
+    /**
+     * Seed only the CMS pages (no demo categories/products/menu), so a live
+     * store can gain page content without importing demo catalog rows.
+     * Idempotent: reruns create nothing.
+     *
+     * @return array{created: array<string, int>, skipped: array<string, int>}
+     */
+    public function seedPagesOnly(): array
+    {
+        $pdo = $this->pdo();
+        $created = $this->emptyCounts();
+        $skipped = $this->emptyCounts();
+        $pdo->beginTransaction();
+        try {
+            $this->seedPages($pdo, $created, $skipped);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+        return ['created' => $created, 'skipped' => $skipped];
+    }
 
     /** @return array{created: array<string, int>, skipped: array<string, int>} */
     public function seed(): array
@@ -244,29 +297,43 @@ final class DemoSeedService
     {
         $now = date('Y-m-d H:i:s');
         $pages = [
-            'shipping' => ['Shipping policy', '<p>Orders dispatch within two business days. Tracking is emailed as soon as the parcel leaves.</p>'],
-            'returns' => ['Returns policy', '<p>Eligible items can be returned within 30 days of delivery in original condition.</p>'],
-            'contact' => ['Contact us', '<p>Questions about an order? Reply to your confirmation email or use the contact form.</p>'],
-            'privacy' => ['Privacy policy', '<p>We store only what is needed to fulfil orders and support your account. Consent choices are recorded as pseudonymous session hashes, never as raw IP addresses or personal data.</p>'],
+            'about' => ['About SiroCommerce', '<p>SiroCommerce is a demo storefront for everyday essentials: apparel, home and living, personal care, and food and beverage, chosen for quality materials and honest pricing.</p><p>Every product page lists materials, care instructions, and sizing, so you can buy once and buy well.</p>'],
+            'shipping' => ['Shipping policy', '<p>Orders dispatch within two business days. Tracking is emailed as soon as the parcel leaves.</p><p>Most in-stock orders arrive within 2-5 business days. Delivery times depend on your address and the shipping method selected at checkout.</p>'],
+            'returns' => ['Returns policy', '<p>Eligible items can be returned within 30 days of delivery in original condition.</p><p>Start a return from your account order history. Refunds go back to the original payment method once the return is received and checked.</p>'],
+            'contact' => ['Contact us', '<p>Questions about an order? Reply to your confirmation email or use the contact form.</p><p>We answer on business days, usually within one working day. Include your order number so we can help faster.</p>'],
+            'support' => ['Support', '<p>Need help with an order, a return, or a product? Start with the shipping and returns pages, or contact us and include your order number.</p><p>Support answers on business days, usually within one working day.</p>'],
+            'faq' => ['Frequently asked questions', '<h2>How long does delivery take?</h2><p>Most in-stock orders arrive within 2-5 business days.</p><h2>Can I return an item?</h2><p>Eligible items can be returned within 30 days of delivery in original condition.</p><h2>How do I contact support?</h2><p>Use the contact page or the support link in the footer, and include your order number.</p>'],
+            'privacy' => ['Privacy policy', '<p>We store only what is needed to fulfil orders and support your account. Consent choices are recorded as pseudonymous session hashes, never as raw IP addresses or personal data.</p><p>We never sell your personal data. You can ask for an export or deletion of your account data from your account settings.</p>'],
+            'terms' => ['Terms of service', '<p>By ordering from SiroCommerce you agree to these terms. Prices and availability can change before checkout; the price confirmed at checkout is the price you pay.</p><p>Products are sold as described on their product pages. If an item arrives damaged or faulty, contact support within 30 days for a replacement or refund.</p>'],
             'cookie-policy' => ['Cookie policy', '<p>Necessary storage keeps the cart and session working. Analytics and marketing storage stay off until you explicitly opt in. Change your choice at any time from the footer.</p>'],
+            'journal' => ['Journal', '<p>Notes from the SiroCommerce team: how products are made, how to care for them, and what is new in the store.</p><p>New entries appear here first, before they reach the homepage.</p>'],
+            'size-guide' => ['Size guide', '<p>Measure yourself and compare with the tables on each product page. If you are between sizes, we recommend sizing up for relaxed fits and sizing down for close fits.</p><p>Still unsure? Contact support with the product name and your measurements and we will advise.</p>'],
+            'delivery' => ['Delivery information', '<p>Orders dispatch within two business days. Tracking is emailed as soon as the parcel leaves.</p><p>Most in-stock orders arrive within 2-5 business days. Delivery times depend on your address and the shipping method selected at checkout.</p>'],
+            'warranty' => ['Warranty', '<p>Products are covered against manufacturing defects for 12 months from delivery.</p><p>If an item fails under normal use, contact support with your order number and photos of the fault for a repair, replacement, or refund.</p>'],
+            'about-us' => ['About us', '<p>SiroCommerce is a demo storefront for everyday essentials: apparel, home and living, personal care, and food and beverage, chosen for quality materials and honest pricing.</p><p>We believe good products should be easy to find, easy to understand, and easy to return.</p>'],
         ];
         foreach ($pages as $slug => [$title, $body]) {
-            $inserted = $this->insertIfMissing($pdo, 'cms_pages', ['slug' => $slug, 'locale' => 'en'], [
-                'id' => $this->id('lpage', $slug),
-                'slug' => $slug,
-                'title' => $title,
-                'body' => $body,
-                'status' => 'published',
-                'locale' => 'en',
-                'published_at' => $now,
-                'version' => 1,
-                'store_id' => 'default',
-                'channel_id' => 'default',
-                'currency' => 'VND',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-            $this->bump($inserted, $created, $skipped, 'pages');
+            foreach (self::PAGE_SCOPES as [$storeId, $channelId, $currency]) {
+                // Lookup is scope-aware: the cms_pages identity is
+                // (store_id, channel_id, slug, locale, currency), so the
+                // same slug legitimately exists once per scope.
+                $inserted = $this->insertIfMissing($pdo, 'cms_pages', ['slug' => $slug, 'locale' => 'en', 'store_id' => $storeId, 'channel_id' => $channelId, 'currency' => $currency], [
+                    'id' => $this->id('lpage', $storeId . '/' . $channelId . '/' . $currency . '/' . $slug),
+                    'slug' => $slug,
+                    'title' => $title,
+                    'body' => $body,
+                    'status' => 'published',
+                    'locale' => 'en',
+                    'published_at' => $now,
+                    'version' => 1,
+                    'store_id' => $storeId,
+                    'channel_id' => $channelId,
+                    'currency' => $currency,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                $this->bump($inserted, $created, $skipped, 'pages');
+            }
         }
     }
 

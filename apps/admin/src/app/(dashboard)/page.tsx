@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/empty-state";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { cn, formatCurrency, formatDate, formatMinor, formatNumber, formatRelativeTime } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, formatMinor, formatNumber, formatRelativeTime, fromMinor } from "@/lib/utils";
 
 import { useI18n } from "@/providers/i18n-provider";
 import { useDashboard } from "@/hooks/use-dashboard";
@@ -134,14 +134,23 @@ export default function DashboardPage() {
 
   const widgets = useDashboardWidgets();
 
+  // B4: /api/dashboard/stats returns total_revenue + monthly revenue in
+  // MINOR units (SUM(grand_total_minor)) — format them with formatMinor,
+  // in the scope currency, never as major units.
+  const currency = data?.scope?.currency ?? "VND";
+  const monthlyRevenue = useMemo(
+    () => (data?.monthly_revenue ?? []).map((row) => ({ ...row, revenue: fromMinor(row.revenue, currency) })),
+    [data, currency],
+  );
+
   const stats = useMemo(
     () => [
       { id: "users", title: t("dashboard.totalUsers"), value: formatNumber(data?.total_users ?? 0), icon: Users, href: "/users" },
       { id: "orders", title: t("dashboard.totalOrders"), value: formatNumber(data?.total_orders ?? 0), icon: ShoppingCart, href: "/orders", delta: biBlock?.orders_change_pct ?? null },
       { id: "products", title: t("dashboard.totalProducts"), value: formatNumber(data?.total_products ?? 0), icon: Package, href: "/products" },
-      { id: "revenue", title: t("dashboard.totalRevenue"), value: formatCurrency(data?.total_revenue ?? 0), icon: DollarSign, href: "/orders", delta: biBlock?.gross_change_pct ?? null },
+      { id: "revenue", title: t("dashboard.totalRevenue"), value: formatMinor(data?.total_revenue ?? 0, currency), icon: DollarSign, href: "/orders", delta: biBlock?.gross_change_pct ?? null },
     ],
-    [data, t, biBlock],
+    [data, t, biBlock, currency],
   );
 
   if (isError) {
@@ -374,11 +383,11 @@ export default function DashboardPage() {
             <ErrorState message={t("errors.serverError")} onRetry={() => refetch()} />
           ) : data?.monthly_revenue && data.monthly_revenue.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={data.monthly_revenue}>
+              <BarChart data={monthlyRevenue}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                 <XAxis dataKey="month" className="text-xs fill-muted-foreground" />
                 <YAxis className="text-xs fill-muted-foreground" />
-                <Tooltip contentStyle={{ backgroundColor: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: "var(--radius)" }} />
+                <Tooltip contentStyle={{ backgroundColor: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: "var(--radius)" }} formatter={(value) => formatCurrency(Number(value), currency)} />
                 <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

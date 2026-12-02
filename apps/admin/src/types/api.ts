@@ -4502,41 +4502,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ext/flat-rate/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get /api/ext/flat-rate/admin/settings */
-        get: operations["get_api_ext_flat_rate_admin_settings"];
-        /** Put /api/ext/flat-rate/admin/settings */
-        put: operations["put_api_ext_flat_rate_admin_settings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ext/flat-rate/public": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get /api/ext/flat-rate/public */
-        get: operations["get_api_ext_flat_rate_public"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/ext/siro/abandoned-cart/admin/deliveries": {
         parameters: {
             query?: never;
@@ -4771,6 +4736,41 @@ export interface paths {
         put?: never;
         /** Post /api/ext/siro/email-capture-popup/subscribe */
         post: operations["post_api_ext_siro_email_capture_popup_subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/flat-rate-shipping/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/flat-rate-shipping/admin/settings */
+        get: operations["get_api_ext_siro_flat_rate_shipping_admin_settings"];
+        /** Put /api/ext/siro/flat-rate-shipping/admin/settings */
+        put: operations["put_api_ext_siro_flat_rate_shipping_admin_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ext/siro/flat-rate-shipping/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get /api/ext/siro/flat-rate-shipping/public */
+        get: operations["get_api_ext_siro_flat_rate_shipping_public"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12604,14 +12604,14 @@ export interface components {
             rules?: string | null;
         };
         /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
-        Request_get_api_ext_flat_rate_admin_settings: Record<string, never>;
+        Request_get_api_ext_siro_flat_rate_shipping_admin_settings: Record<string, never>;
         /** @description Fields accepted by the route request validator. */
-        Request_put_api_ext_flat_rate_admin_settings: {
+        Request_put_api_ext_siro_flat_rate_shipping_admin_settings: {
             flat_minor: number;
             free_over_minor: number;
         };
         /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
-        Request_get_api_ext_flat_rate_public: Record<string, never>;
+        Request_get_api_ext_siro_flat_rate_shipping_public: Record<string, never>;
         /** @description Request fields are validated by the route controller; this generator could not introspect that validator. */
         Request_get_api_ext_siro_free_shipping_banner_admin_settings: Record<string, never>;
         /** @description Fields accepted by the route request validator. */
@@ -22496,80 +22496,6 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
-    get_api_ext_flat_rate_admin_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: components["responses"]["Success"];
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["ValidationError"];
-            429: components["responses"]["RateLimited"];
-            500: components["responses"]["ServerError"];
-        };
-    };
-    put_api_ext_flat_rate_admin_settings: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Request_put_api_ext_flat_rate_admin_settings"];
-            };
-        };
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WriteResultEnvelope"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["ValidationError"];
-            429: components["responses"]["RateLimited"];
-            500: components["responses"]["ServerError"];
-        };
-    };
-    get_api_ext_flat_rate_public: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: components["responses"]["Success"];
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
-            422: components["responses"]["ValidationError"];
-            429: components["responses"]["RateLimited"];
-            500: components["responses"]["ServerError"];
-        };
-    };
     get_api_ext_siro_abandoned_cart_admin_deliveries: {
         parameters: {
             query?: never;
@@ -22965,6 +22891,80 @@ export interface operations {
                 };
             };
             201: components["responses"]["Created"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_flat_rate_shipping_admin_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    put_api_ext_siro_flat_rate_shipping_admin_settings: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Request_put_api_ext_siro_flat_rate_shipping_admin_settings"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteResultEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    get_api_ext_siro_flat_rate_shipping_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Success"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

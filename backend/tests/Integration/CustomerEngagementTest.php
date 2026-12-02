@@ -46,9 +46,16 @@ final class CustomerEngagementTest extends TestCase
         $service->earn($customer, 'expiry-order-1', 'earn-expiry');
 
         $expireKey = 'expire-integration-1';
-        $expired = $service->expire($customer, date('c', time() + 31600000), $expireKey);
+        // Compute the cutoff once: the two expire() calls are the SAME request
+        // replayed, so they must carry the same cutoff. Recomputing
+        // date('c', time() + ...) per call lets the wall clock cross a second
+        // boundary between them, which changes the idempotency fingerprint
+        // and makes the service (correctly) reject the replay as a different
+        // request — a time-boundary flake, not a service bug.
+        $cutoff = date('c', time() + 31600000);
+        $expired = $service->expire($customer, $cutoff, $expireKey);
         self::assertSame(-50, $expired['points']);
-        self::assertSame($expired['idempotency_key'], $service->expire($customer, date('c', time() + 31600000), $expireKey)['idempotency_key']);
+        self::assertSame($expired['idempotency_key'], $service->expire($customer, $cutoff, $expireKey)['idempotency_key']);
         self::assertSame(0, $service->loyalty($customer)['balance_points']);
     }
 

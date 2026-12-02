@@ -30,7 +30,7 @@ require_once __DIR__ . '/src/FlatRateSettingsController.php';
  */
 final class Extension implements ExtensionInterface, ShippingProviderInterface
 {
-    public const EXTENSION_ID = 'flat-rate';
+    public const EXTENSION_ID = 'siro/flat-rate-shipping';
     public const VERSION = '1.0.0';
 
     public const DEFAULT_FLAT_MINOR = 30000;

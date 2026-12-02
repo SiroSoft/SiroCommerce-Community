@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EmailCapturePopup } from "@/plugins/email-capture-popup";
+import { EmailCapturePopup, resetEmailCapturePopupConfig } from "@/plugins/email-capture-popup";
 import { registerEmailCapturePopup } from "@/plugins/email-capture-popup/register";
 import { getSlotRegistry, resetSlotRegistry } from "@/slots";
 
@@ -28,6 +28,7 @@ function subscribeBody() {
 
 describe("email capture popup", () => {
   beforeEach(() => {
+    resetEmailCapturePopupConfig();
     window.localStorage.clear();
     window.sessionStorage.clear();
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_API_BASE_URL", "https://api.example.test");
@@ -121,5 +122,40 @@ describe("email capture popup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Claim my discount" }));
     expect(await screen.findByRole("status")).toHaveTextContent(/valid email/);
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/subscribe"))).toBe(false);
+  });
+
+  it("does not mark the email input invalid on open — only after a real validation error", async () => {
+    render(<EmailCapturePopup />);
+    const input = await screen.findByTestId("email-capture-popup-email");
+    expect(input).toHaveAttribute("aria-invalid", "false");
+    fireEvent.change(input, { target: { value: "not-an-email" } });
+    fireEvent.click(screen.getByRole("button", { name: "Claim my discount" }));
+    await screen.findByRole("status");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("renders the claim action as a full-width modal action, not a bare button", async () => {
+    render(<EmailCapturePopup />);
+    const action = await screen.findByRole("button", { name: "Claim my discount" });
+    expect(action).toHaveClass("button");
+    expect(action.closest(".ui-modal-actions")).not.toBeNull();
+  });
+
+  it("fetches the config once and keeps the original delay across a remount", async () => {
+    fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/ext/siro/email-capture-popup/public")) {
+        return new Response(JSON.stringify(configBody(true, 500)), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = render(<EmailCapturePopup />);
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/public"))).toBe(true));
+    unmount();
+    render(<EmailCapturePopup />);
+    // The dialog still appears on the original ~500 ms delay, not a fresh one.
+    expect(await screen.findByRole("dialog", { name: /10% off/ }, { timeout: 2000 })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("/public"))).toHaveLength(1);
   });
 });

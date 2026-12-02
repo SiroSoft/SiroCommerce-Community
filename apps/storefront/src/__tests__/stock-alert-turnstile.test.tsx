@@ -66,6 +66,23 @@ describe("stock alert signup", () => {
     expect(JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body))).toEqual({ type: "price_drop", target_price_minor: 1250 });
   });
 
+  it("shows the price-drop email label and saved message for price-drop alerts", async () => {
+    render(<StockAlertSignup productId="p-1" currency="USD" priceMinor={2500} />);
+    fireEvent.change(screen.getByLabelText("Notify me about"), { target: { value: "price_drop" } });
+    fireEvent.change(screen.getByLabelText("Email for the price-drop note"), { target: { value: "buyer@example.com" } });
+    fireEvent.change(screen.getByLabelText("Target price"), { target: { value: "12.50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved. We will email you when the price drops.");
+  });
+
+  it("shows the preorder email label and saved message for preorder alerts", async () => {
+    render(<StockAlertSignup productId="p-2" isPreorder currency="USD" priceMinor={1500} />);
+    expect(screen.getByLabelText("Email for the preorder note")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Email for the preorder note"), { target: { value: "buyer@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved. We will email you when preorders open.");
+  });
+
   it("supports preorder alerts and integer-only currencies", async () => {
     render(<StockAlertSignup productId="p-2" isPreorder currency="JPY" priceMinor={1500} />);
     expect(screen.getByLabelText("Notify me about")).toHaveDisplayValue("Preorder availability");

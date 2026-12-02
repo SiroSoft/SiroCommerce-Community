@@ -157,6 +157,20 @@ final class ExtensionLicenseServiceTest extends TestCase
         self::assertSame('invalid_signature', $status['reason']);
     }
 
+    public function testInvalidTimestampStringIsRejectedWithoutFatal(): void
+    {
+        // Regression: the timestamp parser used to let DateTimeImmutable
+        // throw DateMalformedStringException on an unparseable string.
+        // Under xdebug (develop mode) that internal exception fatals
+        // when xdebug attaches $xdebug_message to it, and no catch can
+        // recover — load() must instead report the license malformed.
+        $json = $this->signedLicense($this->payload(['not_before' => 'not-a-timestamp']));
+        $status = (new ExtensionLicenseService())->load($json);
+
+        self::assertFalse($status['ok']);
+        self::assertSame('malformed_license', $status['reason']);
+    }
+
     public function testExpiredBeyondGraceIsRejected(): void
     {
         $payload = $this->payload([

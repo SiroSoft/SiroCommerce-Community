@@ -101,6 +101,23 @@
     "quickAddLabel": "{name} schnell hinzufügen",
     "sizeGuide": "Größentabelle",
     "sizeGuideDetails": "Details",
+    "qa": {
+      "eyebrow": "Fragen zum Produkt",
+      "title": "Fragen & Antworten",
+      "loading": "Fragen werden geladen...",
+      "unavailable": "Fragen sind gerade nicht verfügbar. Bitte versuchen Sie es später erneut.",
+      "empty": "Noch keine Fragen. Stellen Sie unten die erste.",
+      "intro": "Haben Sie eine Frage zu diesem Produkt? Fragen Sie uns, wir antworten nach Prüfung.",
+      "nameLabel": "Ihr Name",
+      "questionLabel": "Ihre Frage",
+      "submit": "Frage stellen",
+      "submitting": "Wird gesendet...",
+      "nameError": "Bitte geben Sie Ihren Namen ein (2–80 Zeichen).",
+      "questionError": "Bitte geben Sie eine Frage ein (5–1000 Zeichen).",
+      "htmlError": "HTML ist in Fragen nicht erlaubt.",
+      "submitError": "Ihre Frage konnte nicht übermittelt werden.",
+      "submitted": "Danke! Ihre Frage wurde übermittelt und wartet auf Prüfung."
+    },
     "galleryOpen": "{label}: Bild {index} größer öffnen",
     "galleryClose": "Bildanzeige schließen",
     "galleryPrev": "Vorheriges Bild",
@@ -209,7 +226,11 @@
     "helpfulNegative": "Meist kritisiert",
     "alertFailed": "Konnte nicht gespeichert werden.",
     "alertSaved": "Gespeichert. Wir mailen bei Verfügbarkeit.",
+    "alertSavedDrop": "Saved. We will email you when the price drops.",
+    "alertSavedPreorder": "Saved. We will email you when preorders open.",
     "alertEmail": "E-Mail für die Verfügbarkeitsinfo",
+    "alertEmailDrop": "Email for the price-drop note",
+    "alertEmailPreorder": "Email for the preorder note",
     "alertSaving": "Wird gespeichert...",
     "notifyMe": "Benachrichtigen",
     "alertKind": "Benachrichtige mich bei",
@@ -613,7 +634,8 @@
     "recentBrowsing": "Aus deinem Stöbern",
     "continueExploring": "Weiter entdecken",
     "forLater": "Für dein nächstes Ritual",
-    "fewThings": "Ein paar Überlegungen"
+    "fewThings": "Ein paar Überlegungen",
+    "clear": "Löschen"
   },
   "search": {
     "eyebrow": "Finde deinen nächsten Favoriten",
@@ -1162,5 +1184,21 @@
     "save": "Einstellungen speichern",
     "cancel": "Abbrechen",
     "close": "Schließen"
+  },
+  "emailCapture": {
+    "title": "{percent}% Rabatt auf Ihre erste Bestellung",
+    "description": "Tragen Sie sich in unsere Liste ein und wir senden Ihnen Ihren Willkommensgutschein direkt in Ihr Postfach.",
+    "doneTitle": "Sie sind dabei!",
+    "doneDescription": "Danke für Ihre Anmeldung. Prüfen Sie Ihr Postfach für Ihr Willkommensangebot.",
+    "subscribedWithCoupon": "Sie sind angemeldet. Ihr Willkommensgutschein lautet {coupon}.",
+    "subscribedNoCoupon": "Sie sind angemeldet. Prüfen Sie Ihr Postfach für Ihr Willkommensangebot.",
+    "couponLabel": "Ihr Willkommensgutschein:",
+    "emailLabel": "E-Mail-Adresse",
+    "claim": "Rabatt sichern",
+    "subscribing": "Wird angemeldet…",
+    "continueShopping": "Weiter einkaufen",
+    "consentNote": "Wir senden Marketing-E-Mails nur mit Ihrer Einwilligung. Abmeldung jederzeit möglich.",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "submitError": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   }
 }

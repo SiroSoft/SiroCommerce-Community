@@ -134,6 +134,7 @@ describe("plugin slot registry (PLAN §2.2)", () => {
         { id: "siro/product-compare", priority: 100 },
         { id: "siro/sticky-add-to-cart", priority: 100 },
         { id: "siro/loyalty-points", priority: 120 },
+        { id: "siro/size-guide", priority: 130 },
       ]),
     );
     expect(bySlot("checkout")).toEqual([
@@ -158,7 +159,6 @@ describe("plugin slot registry (PLAN §2.2)", () => {
     expect(bySlot("pdp")).toEqual([
       { id: "siro/social-share", priority: 110 },
       { id: "siro/product-qa", priority: 120 },
-      { id: "siro/size-guide", priority: 130 },
     ]);
     expect(bySlot("footer")).toEqual([
       { id: "siro/store-locator", priority: 80 },

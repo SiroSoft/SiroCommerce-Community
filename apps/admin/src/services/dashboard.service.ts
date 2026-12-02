@@ -21,7 +21,7 @@ export interface DashboardData {
   };
   monthly_revenue: Array<{ month: string; revenue: number }>;
   orders_by_status?: Record<string, number>;
-  scope?: { store_id: string; channel_id: string };
+  scope?: { store_id: string; channel_id: string; currency?: string };
   freshness?: { generated_at: string; max_age_seconds: number; status: "fresh" | "stale" };
 }
 

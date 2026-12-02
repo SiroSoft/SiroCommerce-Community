@@ -1,4 +1,4 @@
-# flat-rate
+# siro/flat-rate-shipping
 
 Free flat-rate shipping with a free-shipping threshold. Follows
 `docs/contracts/EXTENSION_ECOSYSTEM_SPEC.md` and
@@ -10,7 +10,7 @@ Free flat-rate shipping with a free-shipping threshold. Follows
   or 0 when the cart subtotal reaches `free_over_minor` (default 500000).
   `free_over_minor = 0` means "never free".
 - Rates are scoped by `store_id` + `channel_id` and editable in the admin
-  (`PUT /api/ext/flat-rate/admin/settings`). With no saved settings the
+  (`PUT /api/ext/siro/flat-rate-shipping/admin/settings`). With no saved settings the
   shipped manifest config defaults (30000 / 500000) apply — see
   Config defaults below. These are explicit configured defaults defined
   once in `Extension::configDefaults()` (manifest `config`), not hidden
@@ -36,7 +36,7 @@ Free flat-rate shipping with a free-shipping threshold. Follows
 
 ## Routes
 
-Mounted under `/api/ext/flat-rate/`; admin routes require the manifest
+Mounted under `/api/ext/siro/flat-rate-shipping/`; admin routes require the manifest
 permission `flat-rate:manage` (owner/admin hold it while enabled).
 
 | Method | Path | Purpose |

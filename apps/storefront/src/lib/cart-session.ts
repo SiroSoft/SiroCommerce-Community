@@ -38,7 +38,9 @@ export function toCartSnapshot(cartId: string, data: Record<string, unknown>, fa
   const rawLines = Array.isArray(data.lines) ? data.lines : [];
   const lines = rawLines.map((entry) => {
     const line = (entry ?? {}) as Record<string, unknown>;
-    const quantity = Number(line.quantity ?? 1) || 1;
+    // The commerce API names the field `qty` (see CartService::show);
+    // `quantity` is kept as a fallback for older/alternate payloads.
+    const quantity = Number(line.qty ?? line.quantity ?? 1) || 1;
     const unitPriceMinor = Number(line.unit_price ?? line.price ?? 0) || 0;
     const lineTotalMinor = Number(line.line_total ?? line.total ?? unitPriceMinor * quantity) || 0;
     return {

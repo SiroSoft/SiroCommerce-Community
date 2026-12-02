@@ -3,25 +3,6 @@
     "generated_at": "2026-11-27T00:00:00Z",
     "items": [
         {
-            "id": "flat-rate",
-            "type": "plugin",
-            "name": "Flat Rate Shipping",
-            "description": "Flat-rate shipping with a free-shipping threshold. Shipped defaults: 30,000 flat fee, free over 500,000 (minor units); both configurable per store/channel in admin.",
-            "vendor": "Siro",
-            "edition": "free",
-            "status": "published",
-            "latest_version": "1.0.0",
-            "min_core": "^1.0",
-            "min_commerce": "^0.3",
-            "preview_url": null,
-            "changelog_url": null,
-            "changelog": "Initial bundled release with flat-rate shipping and a free-shipping threshold.",
-            "published_at": "2026-11-24",
-            "tags": [
-                "shipping"
-            ]
-        },
-        {
             "id": "siro/abandoned-cart",
             "type": "plugin",
             "name": "Abandoned Cart",
@@ -204,6 +185,25 @@
             "tags": [
                 "theme",
                 "fashion"
+            ]
+        },
+        {
+            "id": "siro/flat-rate-shipping",
+            "type": "plugin",
+            "name": "Flat Rate Shipping",
+            "description": "Flat-rate shipping with a free-shipping threshold. Shipped defaults: 30,000 flat fee, free over 500,000 (minor units); both configurable per store/channel in admin.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial bundled release with flat-rate shipping and a free-shipping threshold.",
+            "published_at": "2026-11-24",
+            "tags": [
+                "shipping"
             ]
         },
         {

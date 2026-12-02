@@ -58,7 +58,7 @@ final class Extension implements ExtensionInterface
                     'label' => 'Size guide',
                     'section' => 'Commerce',
                 ],
-                'storefront' => ['pdp'],
+                'storefront' => ['pdp.below-atc'],
             ],
             'admin' => [
                 'label' => 'Size guide',

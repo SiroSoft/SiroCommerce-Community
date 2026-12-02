@@ -3,7 +3,7 @@
     "generated_at": "2026-11-27T00:00:00Z",
     "items": [
         {
-            "id": "flat-rate",
+            "id": "siro/flat-rate-shipping",
             "type": "plugin",
             "name": "Flat Rate Shipping",
             "description": "Flat-rate shipping with a free-shipping threshold. Shipped defaults: 30,000 flat fee, free over 500,000 (minor units); both configurable per store/channel in admin.",

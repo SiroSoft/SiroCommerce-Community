@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Modules\Cms\Application\CmsService;
 use App\Modules\Launch\Application\DemoSeedService;
 use App\Modules\Launch\Domain\LaunchSeedRefused;
+use App\Modules\Platform\Infrastructure\CmsStoreAdapter;
+use App\Support\CommerceScope;
 use Siro\Core\Database;
 use Tests\TestCase;
 
@@ -22,21 +25,52 @@ final class LaunchDemoSeedTest extends TestCase
         self::assertSame(6, $first['created']['variants']);
         self::assertSame(6, $first['created']['inventory']);
         self::assertSame(6, $first['created']['prices']);
-        self::assertSame(5, $first['created']['pages']);
+        // 14 slugs x 3 scopes (launch-demo, prod B2C web/USD, B2C web/VND).
+        self::assertSame(42, $first['created']['pages']);
         self::assertSame(1, $first['created']['menus']);
         self::assertSame(4, $first['created']['menu_items']);
         self::assertSame(0, array_sum($first['skipped']));
 
         self::assertSame(3, $this->countRows("SELECT COUNT(*) FROM categories WHERE slug LIKE 'demo-%'"));
         self::assertSame(6, $this->countRows("SELECT COUNT(*) FROM products WHERE slug LIKE 'demo-%'"));
-        self::assertSame(5, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE slug IN ('shipping','returns','contact','privacy','cookie-policy') AND status = 'published'"));
+        self::assertSame(42, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE slug IN ('about','shipping','returns','contact','support','faq','privacy','terms','cookie-policy','journal','size-guide','delivery','warranty','about-us') AND status = 'published'"));
+        self::assertSame(14, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published' AND store_id = 'default' AND channel_id = 'web' AND currency = 'USD'"));
         self::assertSame(1, $this->countRows("SELECT COUNT(*) FROM cms_menus WHERE key = 'primary' AND status = 'published'"));
         self::assertSame(1, $this->countRows("SELECT COUNT(*) FROM storefront_configs WHERE status = 'published' AND version >= 1"));
+
+        // Every slug resolves through the same read path the public API
+        // uses (CmsController::show -> CmsService::published), under the
+        // production B2C scope (default/web/en/USD).
+        $cms = new CmsService(new CmsStoreAdapter());
+        $prodScope = new CommerceScope('default', 'web', 'en', 'USD');
+        foreach (DemoSeedService::PAGE_SLUGS as $slug) {
+            $page = $cms->published($slug, 'en', $prodScope);
+            self::assertNotNull($page, "slug '{$slug}' must resolve under the prod scope");
+            self::assertNotSame('', trim((string) ($page['body'] ?? '')));
+        }
 
         $second = $service->seed();
         self::assertSame(0, array_sum($second['created']));
         self::assertSame($first['created'], $second['skipped']);
         self::assertSame(6, $this->countRows("SELECT COUNT(*) FROM products WHERE slug LIKE 'demo-%'"));
+    }
+
+    public function testSeedPagesOnlyCreatesAllSlugsInEveryScopeAndIsIdempotent(): void
+    {
+        $service = new DemoSeedService();
+        $first = $service->seedPagesOnly();
+
+        self::assertSame(42, $first['created']['pages']);
+        self::assertSame(0, $first['created']['products']);
+        self::assertSame(0, $this->countRows("SELECT COUNT(*) FROM products WHERE slug LIKE 'demo-%'"));
+        self::assertSame(14, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published' AND store_id = 'default' AND channel_id = 'default' AND currency = 'VND'"));
+        self::assertSame(14, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published' AND store_id = 'default' AND channel_id = 'web' AND currency = 'USD'"));
+        self::assertSame(14, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published' AND store_id = 'default' AND channel_id = 'web' AND currency = 'VND'"));
+
+        $second = $service->seedPagesOnly();
+        self::assertSame(0, array_sum($second['created']));
+        self::assertSame($first['created'], $second['skipped']);
+        self::assertSame(42, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published'"));
     }
 
     public function testSeedPreservesExistingOperatorData(): void

@@ -28,7 +28,7 @@ const stats = {
   api_status: { status: "up", version: "2.4.0", uptime: 7200, response_time: 42 },
   monthly_revenue: [{ month: "Jan", revenue: 100000 }, { month: "Feb", revenue: 200000 }],
   orders_by_status: { pending: 3, paid: 8 },
-  scope: { store_id: "s-1", channel_id: "c-1" },
+  scope: { store_id: "s-1", channel_id: "c-1", currency: "USD" },
   freshness: { generated_at: "2026-06-01T10:00:00Z", max_age_seconds: 3600, status: "stale" as const },
   ranges: {
     today: { orders: 2, completed_orders: 1, revenue_minor: 500000, refunds_minor: 0, net_minor: 500000, aov_minor: 250000 },
@@ -61,6 +61,10 @@ describe("dashboard home", () => {
     expect(await screen.findByText(/Ada Admin/)).toBeVisible();
     expect(screen.getByText("1,200")).toBeVisible();
     expect(screen.getByText("345")).toBeVisible();
+    // B4: total_revenue is MINOR units (1250000) — it must render as
+    // $12,500.00, never $1,250,000.00.
+    expect(await screen.findByText("$12,500.00")).toBeVisible();
+    expect(screen.queryByText("$1,250,000.00")).not.toBeInTheDocument();
     expect(screen.getByText("Today")).toBeVisible();
     expect(screen.getByText("Last 7 days")).toBeVisible();
     expect(screen.getByText("order.created")).toBeVisible();

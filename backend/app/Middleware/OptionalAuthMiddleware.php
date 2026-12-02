@@ -38,6 +38,7 @@ final class OptionalAuthMiddleware implements MiddlewareInterface
             if (!is_numeric($row['token_version'] ?? 0) || (int) $row['token_version'] !== $tokenVersion) return $next($request);
             /** @var array<string, mixed> $principal */
             $principal = ['id' => $userId, 'role' => is_string($row['role'] ?? null) ? $row['role'] : 'viewer'] + AuthScopeClaims::fromUser($claims);
+            $principal['impersonated'] = ($claims['impersonated'] ?? false) === true;
             $request->setUser($principal);
         } catch (Throwable $e) {
         }

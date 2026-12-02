@@ -158,7 +158,7 @@ final class ExtensionSizeGuideTest extends TestCase
         self::assertSame('1.0.0', $manifest['version']);
         self::assertSame(['size-guide:read', 'size-guide:manage'], $manifest['capabilities']);
         self::assertSame(['size-guide:manage'], $manifest['permissions']);
-        self::assertSame(['pdp'], $manifest['slots']['storefront']);
+        self::assertSame(['pdp.below-atc'], $manifest['slots']['storefront']);
         self::assertSame('migrations/20261124000002_create_ext_size_guide.php', $manifest['migrations'][0]);
         self::assertSame('admin/charts', $manifest['admin']['panels'][0]['endpoint']);
         self::assertSame('size-guide:manage', $manifest['admin']['panels'][0]['permission']);

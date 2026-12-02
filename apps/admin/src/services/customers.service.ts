@@ -34,8 +34,8 @@ export type CustomersResponse = {
  */
 export const customersService = {
   async list(params?: Record<string, unknown>) {
-    const res = await api.get<{ data: CustomersResponse }>("/api/admin/customers", { params });
-    return res.data.data;
+    const res = await api.get<CustomersResponse>("/api/admin/customers", { params });
+    return res.data;
   },
 
   async get(id: string) {

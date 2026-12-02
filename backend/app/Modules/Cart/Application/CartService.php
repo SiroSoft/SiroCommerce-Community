@@ -10,6 +10,9 @@ use App\Modules\Shipping\Application\ShippingFeeAdjusterRegistry;
 use App\Support\Arr;
 use App\Support\Ids;
 use App\Modules\Shared\Domain\Money;
+use App\Modules\Pricing\Contracts\PricingSnapshotStore;
+use App\Modules\Pricing\Domain\PricingSnapshot as DomainSnapshot;
+use Siro\Core\Container;
 use Siro\Core\Event;
 
 final class CartService
@@ -292,8 +295,8 @@ final class CartService
             $dealRow = null;
         }
         $couponBase = max(0, $snapshot->subtotal->amountMinor - $memberDiscount - $dealDiscount);
-        $discount = 0;
-        if ($coupon !== null && $coupon !== '') { $preview = $this->promotions->preview($coupon, $couponBase); if (isset($preview['error'])) { $error = $preview['error']; throw new \RuntimeException(is_scalar($error) ? (string) $error : 'Promotion preview failed'); } $discount = Arr::int($preview, 'discount_minor'); if ($discount < 0 || $discount > $couponBase) throw new \RuntimeException('Promotion returned an invalid discount'); }
+        $discount = 0; $rules = [];
+        if ($coupon !== null && $coupon !== '') { $preview = $this->promotions->preview($coupon, $couponBase); if (isset($preview['error'])) { $error = $preview['error']; throw new \RuntimeException(is_scalar($error) ? (string) $error : 'Promotion preview failed'); } $discount = Arr::int($preview, 'discount_minor'); if ($discount < 0 || $discount > $couponBase) throw new \RuntimeException('Promotion returned an invalid discount'); $rules[] = ['type' => 'coupon', 'evidence' => $preview, 'discount_minor' => $discount]; }
         // Price rules run after coupons/member pricing and before gift tender.
         $promotionBase = max(0, $couponBase - $discount);
         $promotion = $this->promotionRules()->bestFor($pricingLines, $promotionBase);
@@ -304,6 +307,7 @@ final class CartService
             'kind' => Arr::str($promotion['rule'], 'kind'),
             'discount' => $promotionDiscount,
         ] : null;
+        if ($promotion !== null) $rules[] = ['type' => 'promotion_rule', 'evidence' => $promotion['evidence'], 'discount_minor' => $promotionDiscount, 'rule' => $promotionRule];
         // Gift/credit tender last: balance preview only (no reservation on quote).
         // Split tender: codes apply in order, each on the shrinking remainder.
         $giftDiscount = 0;
@@ -352,8 +356,42 @@ final class CartService
         }
          $total = $snapshot->grandTotal->subtract(new Money($discount + $giftDiscount + $promotionDiscount, $snapshot->grandTotal->currency))->subtract(new Money($memberDiscount + $dealDiscount, $snapshot->grandTotal->currency))->add(new Money($shippingMinor - $snapshot->shipping->amountMinor, $snapshot->grandTotal->currency));
          $result = ['subtotal_minor' => $snapshot->subtotal->amountMinor, 'discount_minor' => $discount, 'promotion_discount' => $promotionDiscount, 'promotion_rule' => $promotionRule, 'gift_discount_minor' => $giftDiscount, 'gift_code' => count($codes) === 1 ? $codes[0] : null, 'gift_tenders' => $giftTenders, 'member_discount_minor' => $memberDiscount, 'member_tier' => $memberTier, 'member_deal_discount_minor' => $dealDiscount, 'member_deal' => $dealRow !== null ? ['id' => Arr::str($dealRow, 'id'), 'name' => Arr::str($dealRow, 'name'), 'percent_off' => Arr::int($dealRow, 'percent_off')] : null, 'shipping_minor' => $shippingMinor, 'tax_minor' => $snapshot->tax->amountMinor, 'total_minor' => $total->amountMinor, 'pickup' => $pickup, 'lines' => $lines];
+        $this->persistSnapshot($snapshot, $cartId, $cartCurrency, $discount, $shippingMinor, $total, $rules);
         Event::emit('cart.quoted', ['cart_id' => $cartId, 'total_minor' => $result['total_minor']]);
         return $result;
+    }
+
+    /**
+     * Persist the quote snapshot so place-order charges exactly what the cart
+     * quote displayed (notably the configured flat shipping rate).
+     *
+     * @param list<array<string, mixed>> $rules
+     */
+    private function persistSnapshot(DomainSnapshot $snapshot, string $cartId, string $currency, int $discount, int $shippingMinor, Money $total, array $rules): void
+    {
+        $store = Container::getInstance()->make(PricingSnapshotStore::class);
+        if (!$store instanceof PricingSnapshotStore) {
+            return;
+        }
+        $store->save([
+            'id' => $snapshot->id,
+            'owner_type' => 'cart',
+            'owner_id' => $cartId,
+            'currency' => $currency,
+            'engine_version' => $snapshot->engineVersion,
+            'lines_json' => json_encode($snapshot->lines, JSON_THROW_ON_ERROR),
+            'rules_json' => json_encode($rules, JSON_THROW_ON_ERROR),
+            'promotion_evidence_json' => json_encode($rules, JSON_THROW_ON_ERROR),
+            'taxes_json' => json_encode($snapshot->taxes, JSON_THROW_ON_ERROR),
+            'subtotal_minor' => $snapshot->subtotal->amountMinor,
+            'discount_minor' => $discount,
+            'shipping_minor' => $shippingMinor,
+            'tax_minor' => $snapshot->tax->amountMinor,
+            'grand_total_minor' => $total->amountMinor,
+            'tax_inclusive' => $snapshot->taxInclusive,
+            'expires_at' => $snapshot->expiresAt ?? date('Y-m-d H:i:s', time() + 900),
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
     }
 
     private function promotionRules(): PromotionRuleService

@@ -182,6 +182,30 @@ final class FlatRateQuoteIntegrationTest extends TestCase
         self::assertSame(130000, $order['grand_total_minor']);
     }
 
+    public function testCartHttpQuoteSnapshotChargesTheSameFlatRateOnPlace(): void
+    {
+        $this->enableFlatRate();
+        $this->env(['SHIPPING_PROVIDER' => 'flat']);
+
+        [$cartId, $cartHeaders] = $this->cartWithLine('flat-quote-variant-1', 1);
+        $quote = $this->call('GET', "/api/carts/{$cartId}/quote", [], $cartHeaders);
+        self::assertSame(200, $quote['status']);
+        self::assertSame(30000, $quote['json']['data']['shipping_minor']);
+
+        /** @var CheckoutService $checkout */
+        $checkout = Container::getInstance()->make(CheckoutService::class);
+        $order = $checkout->place(
+            $cartId,
+            'flat-cart-quote-place-1',
+            null,
+            null,
+            ['store_id' => 'default', 'channel_id' => 'web', 'locale' => 'en', 'currency' => 'VND'],
+            'cod',
+        );
+        self::assertSame(30000, $order['shipping_minor']);
+        self::assertSame(130000, $order['grand_total_minor']);
+    }
+
     public function testPdpEstimateAndQuoteAgreeOnFlatRate(): void
     {
         $this->enableFlatRate();

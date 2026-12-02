@@ -6,5 +6,5 @@ namespace App;
 
 final class CommerceVersion
 {
-    public const VERSION = '0.3.10.12';
+    public const VERSION = '0.3.10.13';
 }

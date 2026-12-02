@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-02] v0.3.10.13 Flat Rate quote snapshot fix
+
+### Fixed
+- Place-order now uses the cart quote snapshot, so Flat Rate shipping matches
+  the displayed quote.
+
 ## [2026-12-02] v0.3.10.12 Storefront UX and extension ID fixes
 
 ### Added

@@ -140,6 +140,7 @@ const normalizeOrder = (value: unknown, currency: string, paymentMethod: Payment
     status: ["placed", "pending_reconciliation", "processing", "ready_to_ship", "shipped", "delivered", "cancelled", "refunded", "partially_refunded", "failed"].includes(stringValue(item.state ?? item.status)) ? stringValue(item.state ?? item.status) as Order["status"] : "placed",
     total,
     payment: Object.keys(payment).length > 0 ? normalizePayment(payment, paymentMethod) : fallbackPayment ?? normalizePayment(payment, paymentMethod),
+    payment_redirect_url: stringValue(item.payment_redirect_url ?? record(item.payment).redirect_url) || undefined,
     guest_access_token: stringValue(item.guest_access_token ?? item.guest_token) || undefined,
     pickup_point_code: stringValue(item.pickup_point_code) || undefined,
     ...(delivery ? { delivery } : {}), ...(notifications ? { notifications } : {}), ...(vendor ? { vendor } : {}), ...(site ? { site } : {}),

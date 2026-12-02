@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-02] v0.3.10.15 Free Stripe Checkout plugin
+
+### Added
+- Free Stripe hosted Checkout provider with success confirmation and redirect.
+
+### Fixed
+- Checkout honors `payment_method` when `payment_provider` is absent.
+- Hosted sessions disable Stripe Managed Payments for compatibility.
+
 ## [2026-12-02] v0.3.10.14 Shopper Assistant panel polish
 
 ### Fixed

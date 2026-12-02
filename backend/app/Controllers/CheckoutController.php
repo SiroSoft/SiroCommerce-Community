@@ -53,7 +53,10 @@ final class CheckoutController extends Controller
         if ($guestEmail !== null && trim($guestEmail) !== '' && (filter_var($guestEmail, FILTER_VALIDATE_EMAIL) === false || strlen($guestEmail) > 254)) {
             return $this->error('A valid guest email is required', 422, ['guest_email' => ['Enter a valid email address']]);
         }
-        $requestedProvider = Arr::nullableStr($data, 'payment_provider', Arr::nullableStr($data, 'payment_method'));
+        $requestedProvider = Arr::nullableStr($data, 'payment_provider');
+        if ($requestedProvider === null || $requestedProvider === '') {
+            $requestedProvider = Arr::nullableStr($data, 'payment_method');
+        }
         $placeUser = $request->user();
         $memberId = (is_array($placeUser) && isset($placeUser['id']) && is_scalar($placeUser['id']) && (string) $placeUser['id'] !== '') ? (string) $placeUser['id'] : '';
         try {

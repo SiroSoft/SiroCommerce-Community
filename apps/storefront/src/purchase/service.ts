@@ -65,7 +65,7 @@ export class PurchaseService {
     return this.operations.createCheckout(input);
   }
   async pay(checkoutId: string, method: PaymentMethod, key: string): Promise<Payment> {
-    if (!checkoutId?.trim() || !key?.trim() || !["card", "bank_transfer", "cash_on_delivery"].includes(method)) throw new PurchaseError("validation", "Payment details are incomplete", { status: 422 });
+    if (!checkoutId?.trim() || !key?.trim() || !["card", "stripe_checkout", "bank_transfer", "cash_on_delivery"].includes(method)) throw new PurchaseError("validation", "Payment details are incomplete", { status: 422 });
     const existing = this.paymentRequests.get(key);
     if (existing) return existing;
     const request = this.operations.authorizePayment(checkoutId, method, key);
@@ -75,7 +75,7 @@ export class PurchaseService {
   }
 
   place(input: PlaceOrderInput): Promise<Order> {
-    if (!input.idempotency_key?.trim() || !input.checkout_id?.trim() || !["card", "bank_transfer", "cash_on_delivery"].includes(input.payment_method)) return Promise.reject(new PurchaseError("validation", "Order details are incomplete", { status: 422 }));
+    if (!input.idempotency_key?.trim() || !input.checkout_id?.trim() || !["card", "stripe_checkout", "bank_transfer", "cash_on_delivery"].includes(input.payment_method)) return Promise.reject(new PurchaseError("validation", "Order details are incomplete", { status: 422 }));
     const existing = this.placeRequests.get(input.idempotency_key);
     if (existing) return existing;
     const request = this.placeOnce(input);

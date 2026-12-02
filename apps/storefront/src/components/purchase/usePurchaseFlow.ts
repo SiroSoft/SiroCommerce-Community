@@ -524,7 +524,9 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       if (payment.status === "unknown") throw new PurchaseError("unknown_outcome", copy.purchase.unknownPayment);
       const result = await service.place({ checkout_id: checkout.id, payment_method: paymentMethod, idempotency_key: key, ...(voucher ? { coupon_code: voucher.code } : {}) });
       if (flowGeneration.current !== generation) return;
-      setOrder(result); setPaymentState(result.payment.status); if (sessionToken) setHistory((current) => current.some((item) => item.id === result.id) ? current : [result, ...current]); navigate("order-result");
+      setOrder(result); setPaymentState(result.payment.status); if (sessionToken) setHistory((current) => current.some((item) => item.id === result.id) ? current : [result, ...current]);
+      if (result.payment_redirect_url) { window.location.assign(result.payment_redirect_url); return; }
+      navigate("order-result");
       if (params.has("timeout")) setNotice(testMode ? copy.purchase.reconciledFixture : copy.purchase.reconciledLive);
     } catch (value) { if (flowGeneration.current === generation) fail(value, copy.purchase.unknownOutcome); }
     finally { actionInFlight.current = false; if (flowGeneration.current === generation) setSubmitting(false); }

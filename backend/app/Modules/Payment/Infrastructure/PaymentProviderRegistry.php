@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Payment\Infrastructure;
 
+use App\Extension\ExtensionRegistry;
 use App\Modules\Payment\Contracts\PaymentProvider;
 use App\Modules\Payment\Contracts\PaymentCapabilities;
 use App\Modules\Payment\Contracts\PaymentProviderRegistry as PaymentProviderRegistryContract;
@@ -24,7 +25,10 @@ final class PaymentProviderRegistry implements PaymentProviderRegistryContract, 
     {
         $canonical = self::canonical($id);
         if (!isset($this->providers[$canonical])) {
-            if ($canonical === 'cod') {
+            $extensionPayment = ExtensionRegistry::payment($canonical);
+            if ($extensionPayment instanceof PaymentProvider) {
+                $this->providers[$canonical] = $extensionPayment;
+            } elseif ($canonical === 'cod') {
                 $this->providers[$canonical] = new \App\Modules\Platform\Infrastructure\CodPaymentProvider(new \App\Contracts\CodPaymentGateway());
             } elseif ($canonical === 'bank_transfer') {
                 $this->providers[$canonical] = new \App\Modules\Platform\Infrastructure\BankTransferPaymentProvider(new \App\Contracts\BankTransferGateway());
@@ -76,7 +80,7 @@ final class PaymentProviderRegistry implements PaymentProviderRegistryContract, 
     /** @return array<int, string> */
     public function providers(): array
     {
-        return ['cod', 'bank_transfer', 'stripe', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo'];
+        return ['cod', 'bank_transfer', 'stripe', 'stripe_checkout', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo'];
     }
 
     /**
@@ -107,6 +111,7 @@ final class PaymentProviderRegistry implements PaymentProviderRegistryContract, 
             'authorize', 'authorizenet', 'authorize_net' => 'authorize_net',
             'paypal' => 'paypal',
             'stripe' => 'stripe',
+            'stripe_checkout', 'stripecheckout', 'stripe_hosted' => 'stripe_checkout',
             'adyen' => 'adyen',
             'square' => 'square',
             'vnpay' => 'vnpay',

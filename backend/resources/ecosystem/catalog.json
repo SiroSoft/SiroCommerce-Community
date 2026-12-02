@@ -28,6 +28,32 @@
             ]
         },
         {
+            "id": "siro/stripe-checkout",
+            "type": "plugin",
+            "name": "Stripe Checkout",
+            "description": "Free hosted Stripe Checkout payment provider using STRIPE_SECRET_KEY. Card details stay on Stripe.",
+            "vendor": "Siro",
+            "edition": "free",
+            "status": "published",
+            "latest_version": "1.0.0",
+            "min_core": "^1.0",
+            "min_commerce": "^0.3",
+            "license_required": false,
+            "license_sku": null,
+            "preview_url": null,
+            "changelog_url": null,
+            "changelog": "Initial free hosted Checkout provider with success confirmation.",
+            "artifact_url": null,
+            "sha256": null,
+            "signature": null,
+            "signature_url": null,
+            "published_at": "2026-12-02",
+            "tags": [
+                "payments",
+                "stripe"
+            ]
+        },
+        {
             "id": "siro/affiliate",
             "type": "plugin",
             "name": "Affiliate",

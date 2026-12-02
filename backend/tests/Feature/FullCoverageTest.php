@@ -68,6 +68,7 @@ final class FullCoverageTest extends TestCase
         // find payment
         $payment = Payment::query()->where('order_id', $orderId)->first();
         $this->assertNotNull($payment);
+        $this->assertSame('bank_transfer', $payment->toArray()['provider']);
         $pid = $payment->toArray()['id'];
         // submit proof as guest via X-Order-Token
         $guestToken = $placed['json']['data']['guest_access_token'] ?? '';

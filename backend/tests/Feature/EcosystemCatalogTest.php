@@ -55,8 +55,8 @@ final class EcosystemCatalogTest extends TestCase
 
         self::assertSame(EcosystemCatalogService::SCHEMA, $catalog['schema']);
         self::assertNotSame('', $catalog['generated_at']);
-        // 35 = 21 catalog.json items at v0.3.1 + 2 AI assistants (main, v0.3.3) + 2 C6 review-requests packages + 1 FBT + 1 loyalty + 1 recently-viewed + 1 preorder + 1 product-compare + 1 C2 gdpr-requests + 2 C3 gift-cards packages + 1 cart-estimator + 1 wishlist-sharing, 0 discovered fallback.
-        self::assertCount(35, $catalog['items']);
+        // 36 = previous 35 + free Stripe Checkout plugin (v0.3.10.15).
+        self::assertCount(36, $catalog['items']);
 
         $ids = array_column($catalog['items'], 'id');
         foreach ([
@@ -257,7 +257,7 @@ final class EcosystemCatalogTest extends TestCase
     {
         $service = new EcosystemCatalogService($this->base());
 
-        self::assertCount(30, $service->catalog('plugin')['items']);
+        self::assertCount(31, $service->catalog('plugin')['items']);
         self::assertCount(5, $service->catalog('theme')['items']);
 
         $pro = $service->catalog('all', 'pro');
@@ -267,7 +267,7 @@ final class EcosystemCatalogTest extends TestCase
             self::assertContains($id, $proIds);
         }
 
-        self::assertCount(29, $service->catalog('all', 'free')['items']);
+        self::assertCount(30, $service->catalog('all', 'free')['items']);
 
         $search = $service->catalog('all', 'all', '  AFFILIATE  ');
         self::assertCount(1, $search['items']);
@@ -416,7 +416,7 @@ final class EcosystemCatalogTest extends TestCase
         $catalog = $this->call('GET', '/api/admin/ecosystem/catalog', [], $admin);
         self::assertSame(200, $catalog['status']);
         self::assertSame(EcosystemCatalogService::SCHEMA, $catalog['json']['data']['schema']);
-        self::assertCount(35, $catalog['json']['data']['items']);
+        self::assertCount(36, $catalog['json']['data']['items']);
         self::assertStringNotContainsString('resources', (string) json_encode($catalog['json']));
 
         $theme = $this->call('GET', '/api/admin/ecosystem/catalog?type=theme', [], $admin);

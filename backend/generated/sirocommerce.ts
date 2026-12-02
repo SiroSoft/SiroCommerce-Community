@@ -2427,6 +2427,9 @@ export interface Request_delete_api_ext_siro_store_locator_admin_id {
 }
 export interface Request_get_api_ext_siro_store_locator_public {
 }
+export interface Request_post_api_ext_siro_stripe_checkout_confirm {
+  session_id: string;
+}
 export interface Request_get_api_ext_siro_wishlist_sharing_mine {
 }
 export interface Request_put_api_ext_siro_wishlist_sharing_mine {
@@ -2974,6 +2977,7 @@ export class SiroCommerceClient {
   post_api_ext_siro_shopper_assistant_public_ask(options: ApiRequestOptions<Request_post_api_ext_siro_shopper_assistant_public_ask> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopper-assistant/public/ask', options); }
   post_api_ext_siro_staff_assistant_admin_ask(options: ApiRequestOptions<Request_post_api_ext_siro_staff_assistant_admin_ask> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/staff-assistant/admin/ask', options); }
   post_api_ext_siro_store_locator_admin(options: ApiRequestOptions<Request_post_api_ext_siro_store_locator_admin> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/store-locator/admin', options); }
+  post_api_ext_siro_stripe_checkout_confirm(options: ApiRequestOptions<Request_post_api_ext_siro_stripe_checkout_confirm> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/stripe-checkout/confirm', options); }
   post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wishlist-sharing/admin/shares/{id}/revoke', options); }
   post_api_ext_siro_wishlist_sharing_mine_regenerate(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wishlist-sharing/mine/regenerate', options); }
   post_api_ext_siro_wishlist_sharing_mine_revoke(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wishlist-sharing/mine/revoke', options); }

@@ -375,6 +375,9 @@ final class PlaceOrderService implements CheckoutHandler
          /** @var array<string, mixed> $normalized */
          $normalized = [];
          foreach ($result as $key => $value) $normalized[$key] = $value;
+        if (isset($authValue['redirect_url']) && is_string($authValue['redirect_url']) && $authValue['redirect_url'] !== '') {
+            $normalized['payment_redirect_url'] = $authValue['redirect_url'];
+        }
         if ($issuedGuestToken !== null) $normalized['guest_access_token'] = $issuedGuestToken;
         return $normalized;
     }

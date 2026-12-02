@@ -1,0 +1,49 @@
+{
+  "schema": "siro.extension/2",
+  "id": "siro/stripe-checkout",
+  "type": "module",
+  "name": "Stripe Checkout",
+  "description": "Free Stripe hosted Checkout payment provider using STRIPE_SECRET_KEY. Card details never touch the storefront.",
+  "version": "1.0.0",
+  "requires": {
+    "core": "^1.0",
+    "commerce": "^0.3"
+  },
+  "runtime": {
+    "php": ">=8.2"
+  },
+  "provider": "App\\Extensions\\Siro\\StripeCheckout\\Extension",
+  "capabilities": [
+    "payment.provider"
+  ],
+  "permissions": [
+    "stripe-checkout:manage"
+  ],
+  "migrations": [],
+  "routes": [
+    "routes.php"
+  ],
+  "slots": {
+    "admin": {
+      "label": "Stripe Checkout",
+      "section": "Commerce"
+    },
+    "storefront": []
+  },
+  "config": {
+    "mode": "hosted_checkout",
+    "capture": "success_confirm"
+  },
+  "license": {
+    "required": false,
+    "sku": "siro-stripe-checkout",
+    "features": [
+      "payments"
+    ]
+  },
+  "bagisto": {
+    "compatible": "not-applicable",
+    "source": null,
+    "kind": "extension"
+  }
+}

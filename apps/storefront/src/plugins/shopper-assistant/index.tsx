@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { getCustomerAccessToken } from "@/services/customer";
 import type { SlotProps } from "@/slots";
 
@@ -16,6 +16,15 @@ interface AssistantReply {
   sources: Source[];
   reason: string | null;
 }
+
+/* Suggested questions shown under the form so the panel never opens empty.
+   Clicking one fills the input (it does not submit — the shopper can edit
+   first). Kept short so each chip fits on one line at 390px. */
+const SUGGESTIONS = [
+  "What size should I choose?",
+  "How long does shipping take?",
+  "Is this product in stock?",
+];
 
 function apiBase(): string {
   return (process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? "").replace(/\/+$/, "");
@@ -75,6 +84,12 @@ export function ShopperAssistant({ locale }: SlotProps) {
   const [showOrderAccess, setShowOrderAccess] = useState(false);
   const [orderId, setOrderId] = useState("");
   const [orderToken, setOrderToken] = useState("");
+  const questionInputRef = useRef<HTMLInputElement>(null);
+
+  const applySuggestion = (suggestion: string) => {
+    setQuestion(suggestion);
+    questionInputRef.current?.focus();
+  };
 
   const ask = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -145,12 +160,16 @@ export function ShopperAssistant({ locale }: SlotProps) {
               </svg>
             </button>
           </div>
+          <p className="sf-assistant-greeting">
+            Hi! Ask me about a product&rsquo;s size, shipping, stock, or anything else in the catalog.
+          </p>
           <form className="sf-assistant-form" onSubmit={ask}>
             <input
               aria-label="Your question"
               className="sf-assistant-input"
               maxLength={1000}
-              placeholder="Ask about a product, size or shipping"
+              placeholder="Ask about a product…"
+              ref={questionInputRef}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
             />
@@ -158,6 +177,18 @@ export function ShopperAssistant({ locale }: SlotProps) {
               {busy ? "..." : "Ask"}
             </button>
           </form>
+          <div className="sf-assistant-suggestions" aria-label="Suggested questions">
+            {SUGGESTIONS.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                className="sf-assistant-chip"
+                onClick={() => applySuggestion(suggestion)}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             aria-expanded={showOrderAccess}

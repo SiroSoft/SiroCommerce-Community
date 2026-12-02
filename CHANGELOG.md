@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-02] v0.3.10.14 Shopper Assistant panel polish
+
+### Fixed
+- Shopper Assistant panel readability and empty state.
+
 ## [2026-12-02] v0.3.10.13 Flat Rate quote snapshot fix
 
 ### Fixed

@@ -124,8 +124,7 @@ describe("shopper assistant widget", () => {
     expect(screen.getByRole("dialog", { name: "Shopping assistant" })).toBeInTheDocument();
   });
 
-  it("shows the unavailable message when the endpoint answers 503 (AUD-07 closed surface)", async () => {
-    fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: false, message: "Shopper assistant is not enabled for public use." }), {
+  it("shows the unavailable message when the endpoint answers 503 (AUD-07 closed surface)", async () => {    fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: false, message: "Shopper assistant is not enabled for public use." }), {
       status: 503,
       headers: { "Content-Type": "application/json" },
     }));
@@ -139,5 +138,29 @@ describe("shopper assistant widget", () => {
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole("alert")).toHaveTextContent("The assistant is unavailable right now.");
+  });
+
+  it("opens with a greeting, a short placeholder and three suggestion chips", () => {
+    render(<ShopperAssistant />);
+    openWidget();
+    expect(screen.getByText(/ask me about a product/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Ask about a product…")).toBeInTheDocument();
+    const suggestions = screen.getByLabelText("Suggested questions");
+    expect(suggestions).toHaveTextContent("What size should I choose?");
+    expect(suggestions).toHaveTextContent("How long does shipping take?");
+    expect(suggestions).toHaveTextContent("Is this product in stock?");
+  });
+
+  it("fills the question from a suggestion chip without submitting", async () => {
+    render(<ShopperAssistant />);
+    openWidget();
+    const askButton = screen.getByRole("button", { name: "Ask" });
+    expect(askButton).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "How long does shipping take?" }));
+    const input = screen.getByRole("textbox", { name: "Your question" });
+    expect(input).toHaveValue("How long does shipping take?");
+    expect(input).toHaveFocus();
+    expect(askButton).toBeEnabled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

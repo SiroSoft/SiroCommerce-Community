@@ -2521,8 +2521,11 @@
    conventions (surface, line, accent, radius, space tokens).
    Design polish (2026-11-30): the header is an accent-wash band with the
    brand-mark avatar and a serif title, the close control lives in the
-   header as a round x, Ask is a full-height rust primary, and the idle
-   Ask state is a deliberate wash chip instead of a faded primary. */
+   header as a round x, Ask is a full-height rust primary.
+   Panel fix (2026-12-02): the idle Ask wash chip read as a broken button,
+   so disabled Ask now keeps the full rust primary; the panel opens with a
+   greeting and suggestion chips instead of empty space; the placeholder is
+   short enough to read in full at 390px. */
 .sf-assistant {
   align-items: flex-end;
   bottom: 1rem;
@@ -2634,14 +2637,50 @@
   padding: 0 1.25rem;
 }
 
-/* Idle Ask (empty question) is a deliberate wash chip, not a faded
-   primary: the global button:disabled opacity washes the rust to pale
-   pink over the white panel. Enabled Ask stays full rust via .button. */
+/* Disabled Ask keeps the full rust primary (2026-12-02): the pale wash
+   chip read as a broken button, so the idle state now looks exactly like
+   the live button — only the not-allowed cursor signals it cannot be
+   clicked yet. Still functionally disabled until the question is >= 3 chars. */
 .sf-assistant-ask:disabled {
-  background: var(--accent-wash);
-  border-color: var(--accent-wash);
-  color: var(--accent-dark);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  cursor: not-allowed;
   opacity: 1;
+}
+
+.sf-assistant-ask:disabled:hover {
+  background: var(--accent);
+  transform: none;
+}
+
+.sf-assistant-greeting {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.sf-assistant-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sf-assistant-chip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  min-height: 0;
+  padding: 0.35rem 0.75rem;
+}
+
+.sf-assistant-chip:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent-dark);
 }
 
 .sf-assistant-order-toggle {

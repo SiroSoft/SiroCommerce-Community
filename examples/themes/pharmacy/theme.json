@@ -84,6 +84,7 @@
         "props": {
           "title": "Everyday health, clearly explained",
           "eyebrow": "Pharmacy essentials",
+          "description": "Pharmacist-checked essentials with plain-language guidance on every product.",
           "image": "assets/hero.jpg",
           "image_alt": "Teal pharmacy motif with a plus sign and a heartbeat line.",
           "cta": { "label": "Shop essentials", "href": "/category/health" }

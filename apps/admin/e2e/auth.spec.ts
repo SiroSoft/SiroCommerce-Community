@@ -50,7 +50,7 @@ async function mockApi(page: Page, opts: { login?: LoginMode } = {}) {
     });
   });
 
-  await page.route("**/api/auth/login", async (route) => {
+  await page.route("**/api/admin/auth/login", async (route) => {
     if (mode === "ok") {
       await route.fulfill({ json: MOCK_LOGIN_OK });
     } else {
@@ -85,17 +85,20 @@ async function mockApi(page: Page, opts: { login?: LoginMode } = {}) {
 }
 
 async function seedAuthedSession(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.locator('input[type="email"]').fill(VALID_EMAIL);
   await page.locator('input[type="password"]').fill(VALID_PASSWORD);
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/$/);
+  // Same 15s budget as the login test: the mocked-login redirect routinely
+  // takes >5s on the dev server (cold compile), so the default 5s timeout
+  // flakes here even though login itself succeeds.
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
 }
 
 test.describe("Login", () => {
   test("shows login page", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await expect(page.locator("h3, .card-title, h2").first()).toBeVisible();
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
@@ -103,20 +106,20 @@ test.describe("Login", () => {
 
   test("shows validation errors for empty form", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.locator('button[type="submit"]').click();
     await expect(page.locator("text=Please enter a valid email")).toBeVisible();
   });
 
   test("has forgot password link", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await expect(page.locator('a[href*="forgot"]')).toBeVisible();
   });
 
   test("password visibility toggle works", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/login");
+    await page.goto("/admin/login");
     const passwordInput = page.locator('input[type="password"]');
     await passwordInput.fill("secret123");
     await page.locator('button[aria-label*="password"]').click();
@@ -125,7 +128,7 @@ test.describe("Login", () => {
 
   test("shows error with invalid credentials", async ({ page }) => {
     await mockApi(page, { login: "invalid" });
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.locator('input[type="email"]').fill("invalid@example.com");
     await page.locator('input[type="password"]').fill("wrongpassword");
     await page.locator('button[type="submit"]').click();
@@ -138,24 +141,24 @@ test.describe("Login", () => {
 test.describe("Login with valid credentials", () => {
   test("redirects to dashboard on successful login", async ({ page }) => {
     await mockApi(page, { login: "ok" });
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.locator('input[type="email"]').fill(VALID_EMAIL);
     await page.locator('input[type="password"]').fill(VALID_PASSWORD);
     await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 15000 });
   });
 });
 
 test.describe("Dashboard", () => {
   test("redirects to login when unauthenticated", async ({ page }) => {
     await mockApi(page); // me -> 401
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
   });
 
   test("shows loading state for unauthenticated", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(
       page.locator('img[alt="Siro Admin"]').or(page.locator('text=Siro Admin')).first(),
     ).toBeVisible({ timeout: 30000 });
@@ -164,7 +167,7 @@ test.describe("Dashboard", () => {
   test("loads with data when authenticated", async ({ page }) => {
     await mockApi(page, { login: "ok" });
     await seedAuthedSession(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(
       page.locator('nav[aria-label="Breadcrumb"] >> text=Dashboard').first(),
     ).toBeVisible({ timeout: 30000 });
@@ -176,7 +179,7 @@ test.describe("Logout", () => {
   test("redirects to login after logout", async ({ page }) => {
     await mockApi(page, { login: "ok" });
     await seedAuthedSession(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(page.locator('button[aria-label="User menu"]')).toBeVisible({ timeout: 30000 });
     await page.locator('button[aria-label="User menu"]').click();
     const logoutItem = page.getByRole("menuitem", { name: /log\s?out/i });
@@ -190,7 +193,7 @@ test.describe("Dark Mode", () => {
   test("theme toggle is visible", async ({ page }) => {
     await mockApi(page, { login: "ok" });
     await seedAuthedSession(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(page.locator('button[aria-label*="theme" i]').first()).toBeVisible({ timeout: 30000 });
   });
 });

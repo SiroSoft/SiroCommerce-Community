@@ -13,11 +13,11 @@ async function seedSession(page: Page) {
 }
 
 test("B2B workspace fails closed for unavailable financial operations", async ({ page }) => {
-  await page.route("**/api/v2/admin/vendors", (route) => route.fulfill({ json: { data: [] } }));
+  await page.route("**/api/v2/admin/vendors", (route) => route.fulfill({ json: { success: true, data: [] } }));
   await seedSession(page);
-  await page.goto("/b2b");
+  await page.goto("/admin/b2b");
   await expect(page.getByRole("heading", { name: "B2B operations" })).toBeVisible();
   await page.getByRole("tab", { name: "Vendors" }).click();
   await expect(page.getByRole("heading", { name: "Commission ledger" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Payout provider" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Payouts" })).toBeVisible();
 });

@@ -20,6 +20,8 @@ type NotificationEvent = {
   state?: string;
   status?: string;
   created_at?: string | null;
+  is_read?: boolean;
+  read_at?: string | null;
 };
 
 type ActionCenterItem = {
@@ -75,14 +77,14 @@ function flattenActionCenter(payload: unknown): Array<ActionCenterItem & { sever
 }
 
 /**
- * Notifications bell (benchmark E1, part i): lists the latest notification
- * events (GET /api/v2/admin/notification-events, up to 5) and the smart
- * action-center items. Clicking an event with an order_id opens that order.
+ * Notifications bell (benchmark E1, part i): lists the latest UNREAD
+ * notification events (GET /api/v2/admin/notification-events?unread_only=1,
+ * up to 5) and the smart action-center items. Clicking an event with an
+ * order_id opens that order.
  *
- * There is deliberately NO mark-as-read here: the backend has no read-state
- * (no read_at/is_read column, no mark-read endpoint), so every listed event
- * is shown as unread and the badge counts the latest events. Mark-as-read /
- * status-filtered View All is the (ii) follow-up and needs a backend endpoint.
+ * N12: read-state is persisted server-side (read_at/read_by on the event).
+ * Dismissing an event (or Mark all as read) marks it read, so it stays
+ * dismissed across reloads; the badge counts unread events only.
  */
 export function AdminNotificationsBell() {
   const [open, setOpen] = useState(false);
@@ -93,6 +95,8 @@ export function AdminNotificationsBell() {
   const [eventsError, setEventsError] = useState(false);
   const [actionsError, setActionsError] = useState(false);
   const [actionsLoaded, setActionsLoaded] = useState(false);
+  const [dismissing, setDismissing] = useState<string | null>(null);
+  const [markingAll, setMarkingAll] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -100,7 +104,7 @@ export function AdminNotificationsBell() {
     setLoadingEvents(true);
     setEventsError(false);
     parityService
-      .notificationEvents({ limit: MAX_ITEMS })
+      .notificationEvents({ limit: MAX_ITEMS, unread_only: 1 })
       .then((value) => {
         const rows = Array.isArray(value) ? value : (value as { data?: unknown })?.data;
         setEvents(Array.isArray(rows) ? (rows as NotificationEvent[]).slice(0, MAX_ITEMS) : []);
@@ -148,6 +152,26 @@ export function AdminNotificationsBell() {
     if (orderId) router.push(`/orders/${encodeURIComponent(orderId)}`);
   };
 
+  const dismissEvent = (event: NotificationEvent) => {
+    const id = event.id === undefined || event.id === null ? null : String(event.id);
+    if (id === null) return;
+    setDismissing(id);
+    parityService
+      .markNotificationRead(id)
+      .then(() => setEvents((current) => current.filter((item) => String(item.id ?? "") !== id)))
+      .catch(() => loadEvents())
+      .finally(() => setDismissing(null));
+  };
+
+  const markAllRead = () => {
+    setMarkingAll(true);
+    parityService
+      .markAllNotificationsRead()
+      .then(() => setEvents([]))
+      .catch(() => loadEvents())
+      .finally(() => setMarkingAll(false));
+  };
+
   return (
     <div ref={containerRef} className="relative shrink-0">
       <Button
@@ -178,9 +202,16 @@ export function AdminNotificationsBell() {
         >
           <div className="flex items-center justify-between px-2 pb-1 pt-1">
             <p className="text-sm font-semibold">Notifications</p>
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={loadEvents} disabled={loadingEvents}>
-              Refresh
-            </Button>
+            <div className="flex items-center gap-1">
+              {events.length > 0 && (
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={markAllRead} disabled={markingAll || loadingEvents}>
+                  Mark all as read
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={loadEvents} disabled={loadingEvents}>
+                Refresh
+              </Button>
+            </div>
           </div>
 
           {loadingEvents ? (
@@ -197,24 +228,37 @@ export function AdminNotificationsBell() {
                 const orderId = eventOrderId(event);
                 const title = eventTitle(event);
                 const meta = [event.state ?? event.status ?? "", formatWhen(event.created_at)].filter(Boolean).join(" · ");
+                const eventId = event.id === undefined || event.id === null ? null : String(event.id);
+                const dismiss = eventId !== null && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); dismissEvent(event); }}
+                    disabled={dismissing === eventId}
+                    className="shrink-0 rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label={`Dismiss notification: ${title}`}
+                  >
+                    ×
+                  </button>
+                );
                 return (
-                  <li key={String(event.id ?? index)}>
+                  <li key={String(event.id ?? index)} className="flex items-start gap-1">
                     {orderId ? (
                       <button
                         type="button"
                         onClick={() => openEvent(event)}
-                        className="w-full rounded p-2 text-left text-sm hover:bg-muted"
+                        className="min-w-0 flex-1 rounded p-2 text-left text-sm hover:bg-muted"
                         aria-label={`Open order ${orderId}: ${title}`}
                       >
                         <span className="block truncate font-medium">{title}</span>
                         <span className="block truncate text-xs text-muted-foreground">{meta}{orderId ? ` · Order ${orderId}` : ""}</span>
                       </button>
                     ) : (
-                      <div className="rounded p-2 text-sm">
+                      <div className="min-w-0 flex-1 rounded p-2 text-sm">
                         <span className="block truncate font-medium">{title}</span>
                         <span className="block truncate text-xs text-muted-foreground">{meta}</span>
                       </div>
                     )}
+                    {dismiss}
                   </li>
                 );
               })}
@@ -257,7 +301,7 @@ export function AdminNotificationsBell() {
               View all notification events
             </Link>
             <p className="px-2 pb-1 pt-1 text-center text-[11px] leading-snug text-muted-foreground">
-              No read-state yet — events stay listed until a mark-as-read endpoint exists.
+              Dismissed notifications stay dismissed.
             </p>
           </div>
         </div>

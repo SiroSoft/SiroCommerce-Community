@@ -9,7 +9,7 @@ liveAnnotations(test, "storefront theme lifecycle");
 
 test("Theme Builder API saves, previews, publishes, and exposes revisions", async ({ request }) => {
   const scope = { "X-Store-Id": "default", "X-Channel-Id": "default", "X-Locale": "en", "X-Currency": "VND" };
-  const loginResponse = await request.post(`${LIVE_API_URL}/api/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
+  const loginResponse = await request.post(`${LIVE_API_URL}/api/admin/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
   expect(loginResponse.ok()).toBeTruthy();
   const loginBody = (await loginResponse.json()) as { data?: { access?: string } };
   const headers = { ...scope, Authorization: `Bearer ${loginBody.data!.access}`, Accept: "application/json" };
@@ -32,7 +32,7 @@ test("Theme Builder API saves, previews, publishes, and exposes revisions", asyn
 
 test("Theme API rejects a stale optimistic-concurrency write", async ({ request }) => {
   const scope = { "X-Store-Id": "default", "X-Channel-Id": "default", "X-Locale": "en", "X-Currency": "VND" };
-  const loginResponse = await request.post(`${LIVE_API_URL}/api/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
+  const loginResponse = await request.post(`${LIVE_API_URL}/api/admin/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
   expect(loginResponse.ok()).toBeTruthy();
   const loginBody = (await loginResponse.json()) as { data?: { access?: string } };
   expect(loginBody.data?.access).toBeTruthy();
@@ -51,7 +51,7 @@ test("Theme API rejects a stale optimistic-concurrency write", async ({ request 
 
 test("Seasonal theme publish exposes seasonal tokens via public config", async ({ request }) => {
   const scope = { "X-Store-Id": "default", "X-Channel-Id": "default", "X-Locale": "en", "X-Currency": "VND" };
-  const loginResponse = await request.post(`${LIVE_API_URL}/api/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
+  const loginResponse = await request.post(`${LIVE_API_URL}/api/admin/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
   expect(loginResponse.ok()).toBeTruthy();
   const loginBody = (await loginResponse.json()) as { data?: { access?: string } };
   const headers = { ...scope, Authorization: `Bearer ${loginBody.data!.access}`, Accept: "application/json" };

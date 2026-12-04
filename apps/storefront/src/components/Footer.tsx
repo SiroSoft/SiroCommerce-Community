@@ -22,7 +22,12 @@ export function Footer({ config, locale }: { config?: Pick<StorefrontConfig, "br
   const footerLayout = asFooterLayout(footer.layout);
   const showQuoteLink = (config?.purchase?.quoteMode ?? "required") === "required";
   const Layout = resolveFooterLayout(footerLayout);
-  return <footer className={footerLayout === "standard" ? "site-footer" : `site-footer footer-${footerLayout}`} data-footer-layout={footerLayout} aria-labelledby="footer-heading">
+  // N2: the h2#footer-heading only exists inside FooterIntro, which the
+  // minimal layout does not render — a static aria-labelledby would dangle
+  // there (axe aria-valid-attr-value). Minimal keeps the same landmark name
+  // via aria-label instead.
+  const isMinimal = footerLayout === "minimal";
+  return <footer className={footerLayout === "standard" ? "site-footer" : `site-footer footer-${footerLayout}`} data-footer-layout={footerLayout} aria-labelledby={isMinimal ? undefined : "footer-heading"} aria-label={isMinimal ? text.footer.heading : undefined}>
     <Layout text={text} brandName={brandName} wordmark={wordmark} logoUrl={logoUrl} shopLinks={shopLinks} policyLinks={policyLinks} showHelp={footer.show_help ?? true} showPolicies={(footer.show_policies ?? true) && policyLinks.length > 0} showQuoteLink={showQuoteLink} columns={footer.columns ?? []} />
   </footer>;
 }

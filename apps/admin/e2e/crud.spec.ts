@@ -28,15 +28,15 @@ const MOCK_DASHBOARD = {
 const MOCK_PAGINATED = { data: [], meta: { total: 0, per_page: 10, current_page: 1, last_page: 0 } };
 
 async function setupAuth(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.locator('input[type="email"]').fill(FAKE_USER.email);
   await page.locator('input[type="password"]').fill("password123");
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/admin\/?$/);
 }
 
 async function mockApi(page: Page) {
-  await page.route("**/api/auth/login", async (route) => {
+  await page.route("**/api/admin/auth/login", async (route) => {
     await route.fulfill({ json: { success: true, data: { user: FAKE_USER, token: FAKE_TOKEN, refresh_token: FAKE_TOKEN } } });
   });
   await page.route("**/api/auth/refresh", async (route) => {
@@ -87,63 +87,66 @@ test.describe("CRUD Page Navigation", () => {
   });
 
   test("Dashboard loads after login", async ({ page }) => {
-    await page.goto("/");
-    await expect(page).toHaveURL("/", { timeout: 15000 });
+    await page.goto("/admin/");
+    await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
     await expect(page.locator("h1").first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Users page renders user table", async ({ page }) => {
-    await page.goto("/users");
-    await expect(page).toHaveURL("/users", { timeout: 15000 });
+    await page.goto("/admin/users");
+    await expect(page).toHaveURL(/\/admin\/users/, { timeout: 15000 });
     await expect(page.locator("text=Users").or(page.locator("text=users")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Products page renders", async ({ page }) => {
-    await page.goto("/products");
-    await expect(page).toHaveURL("/products", { timeout: 15000 });
+    await page.goto("/admin/products");
+    await expect(page).toHaveURL(/\/admin\/products/, { timeout: 15000 });
     await expect(page.locator("text=Products").or(page.locator("text=products")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Orders page renders", async ({ page }) => {
-    await page.goto("/orders");
-    await expect(page).toHaveURL("/orders", { timeout: 15000 });
+    await page.goto("/admin/orders");
+    await expect(page).toHaveURL(/\/admin\/orders/, { timeout: 15000 });
     await expect(page.locator("text=Orders").or(page.locator("text=orders")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Categories page renders", async ({ page }) => {
-    await page.goto("/categories");
-    await expect(page).toHaveURL("/categories", { timeout: 15000 });
+    await page.goto("/admin/categories");
+    await expect(page).toHaveURL(/\/admin\/categories/, { timeout: 15000 });
     await expect(page.locator("text=Categories").or(page.locator("text=categories")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Tags page renders", async ({ page }) => {
-    await page.goto("/tags");
-    await expect(page).toHaveURL("/tags", { timeout: 15000 });
+    await page.goto("/admin/tags");
+    await expect(page).toHaveURL(/\/admin\/tags/, { timeout: 15000 });
     await expect(page.locator("text=Tags").or(page.locator("text=tags")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Posts page renders", async ({ page }) => {
-    await page.goto("/posts");
-    await expect(page).toHaveURL("/posts", { timeout: 15000 });
+    await page.goto("/admin/posts");
+    await expect(page).toHaveURL(/\/admin\/posts/, { timeout: 15000 });
     await expect(page.locator("text=Posts").or(page.locator("text=posts")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Settings page renders", async ({ page }) => {
-    await page.goto("/settings");
-    await expect(page).toHaveURL("/settings", { timeout: 15000 });
+    await page.goto("/admin/settings");
+    await expect(page).toHaveURL(/\/admin\/settings/, { timeout: 15000 });
     await expect(page.locator("text=Settings").or(page.locator("text=settings")).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Sidebar navigation links are present", async ({ page }) => {
-    await page.goto("/");
-    const sidebarLinks = ["Users", "Orders", "Products", "Posts", "Settings"];
+    await page.goto("/admin/");
+    // Top-level nav groups of the current IA (admin-nav.tsx NAV_GROUPS).
+    // Sub-items render only when their group is expanded, so assert the
+    // always-visible group links, not collapsed children.
+    const sidebarLinks = ["Dashboard", "Orders", "Catalog", "Customers", "Marketing", "Storefront", "Finance", "System"];
     for (const link of sidebarLinks) {
       await expect(page.locator(`nav a:has-text("${link}")`).first()).toBeVisible({ timeout: 5000 });
     }
   });
 
   test("Logout clears auth and redirects to login", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/admin/");
     await page.waitForSelector("nav", { timeout: 10000 });
     await page.locator('button:has-text("Logout"), a:has-text("Logout"), button[aria-label*="logout" i]').first().click();
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });

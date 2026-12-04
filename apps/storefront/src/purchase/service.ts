@@ -164,6 +164,7 @@ export class PurchaseService {
     if (!this.operations.getFinancialDocuments) return Promise.reject(new PurchaseError("forbidden", "Financial documents are unavailable for this store", { status: 403 }));
     return this.operations.getFinancialDocuments(accessToken, orderId);
   }
+
   guestOrder(orderNumber: string, email?: string): Promise<Order> { return this.operations.getGuestOrder(orderNumber, email); }
   subscriptions(accessToken: string): Promise<Subscription[]> {
     if (!this.operations.getSubscriptions) return Promise.reject(new PurchaseError("forbidden", "Subscriptions are unavailable for this store", { status: 403 }));

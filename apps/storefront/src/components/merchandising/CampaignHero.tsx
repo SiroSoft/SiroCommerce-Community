@@ -21,6 +21,10 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
   const heroCta = hero?.cta && typeof hero.cta === "object" && !Array.isArray(hero.cta) ? hero.cta as Record<string, unknown> : undefined;
   const ctaLabel = typeof heroCta?.label === "string" && heroCta.label.trim() ? heroCta.label.trim().slice(0, 120) : copy.home.shopCollection;
   const ctaHref = typeof heroCta?.href === "string" && heroCta.href.startsWith("/") && heroCta.href.length <= 500 ? heroCta.href : `/category/${product.category}`;
+  // N3: the hero description is per-theme (from the hero section props),
+  // not the generic home copy — every preset / theme.json hero carries its
+  // own description; the generic line is only the fallback.
+  const heroDescription = typeof hero?.description === "string" && hero.description.trim() ? hero.description.trim().slice(0, 200) : copy.home.description;
   const propsImage = typeof hero?.image === "string" && (hero.image.startsWith("/") || /^https?:\/\//.test(hero.image)) ? hero.image.slice(0, 500) : undefined;
   const propsImageAlt = typeof hero?.image_alt === "string" && hero.image_alt.trim() ? hero.image_alt.trim().slice(0, 200) : undefined;
   const themeImage = useThemeProductImage(product.slug, "");
@@ -32,7 +36,7 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
       <p className="hero-badge">{localizeCategoryName(product.category, product.categoryName, copy)}</p>
       <p className="eyebrow">{heroEyebrow}</p>
       <h1 id="campaign-title">{heroTitle}</h1>
-      <p className="hero-lede">{copy.home.description}</p>
+      <p className="hero-lede">{heroDescription}</p>
       <div className="state-actions">
         <Link className="button" href={ctaHref}>{ctaLabel}</Link>
         <Link className="text-link" href="/search">{copy.discovery.viewAll}</Link>

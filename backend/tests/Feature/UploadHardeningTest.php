@@ -134,6 +134,97 @@ final class UploadHardeningTest extends TestCase
         self::assertStringContainsString('does not match', (string) ($response->payload()['message'] ?? ''));
     }
 
+    public function testUploadErrorIsRejected(): void
+    {
+        $path = $this->tempFile((string) base64_decode(self::PNG_1X1, true));
+
+        $response = (new UploadController())->store($this->requestWithFile([
+            'name' => 'broken.png',
+            'tmp_name' => $path,
+            'type' => 'image/png',
+            'size' => (int) filesize($path),
+            'error' => UPLOAD_ERR_NO_FILE,
+        ]));
+
+        self::assertSame(422, $response->statusCode());
+        self::assertSame('Upload failed', $response->payload()['message']);
+    }
+
+    public function testMissingTempFileIsRejected(): void
+    {
+        $response = (new UploadController())->store($this->requestWithFile([
+            'name' => 'ghost.png',
+            'tmp_name' => '/nonexistent/siro-upload-missing.png',
+            'type' => 'image/png',
+            'size' => 123,
+            'error' => UPLOAD_ERR_OK,
+        ]));
+
+        self::assertSame(422, $response->statusCode());
+        self::assertSame('Upload failed', $response->payload()['message']);
+    }
+
+    public function testFileOutsideTempDirIsRejected(): void
+    {
+        // uploadTmpDir() is sys_get_temp_dir() (/tmp) here, so a file
+        // inside the worktree is outside the allowed temp root.
+        $path = dirname(__DIR__, 2) . '/siro-upload-outside-' . bin2hex(random_bytes(8)) . '.png';
+        file_put_contents($path, (string) base64_decode(self::PNG_1X1, true));
+        $this->tempFiles[] = $path;
+
+        $response = (new UploadController())->store($this->requestWithFile([
+            'name' => 'outside.png',
+            'tmp_name' => $path,
+            'type' => 'image/png',
+            'size' => (int) filesize($path),
+            'error' => UPLOAD_ERR_OK,
+        ]));
+
+        self::assertSame(422, $response->statusCode());
+        self::assertSame('Upload failed', $response->payload()['message']);
+    }
+
+    public function testStorageFailureReturnsUploadFailed(): void
+    {
+        // Point real (un-faked) storage at a directory under a regular
+        // file, so mkdir + file_put_contents both fail and Storage::put
+        // returns false.
+        $blocker = dirname(__DIR__, 2) . '/siro-upload-blocker';
+        file_put_contents($blocker, 'blocker');
+        $previousStoragePath = $_ENV['STORAGE_PATH'] ?? null;
+        Storage::reset();
+        $_ENV['STORAGE_PATH'] = 'siro-upload-blocker/sub';
+        Storage::boot();
+        try {
+            $path = $this->tempFile((string) base64_decode(self::PNG_1X1, true));
+            $response = (new UploadController())->store($this->requestWithFile([
+                'name' => 'photo.png',
+                'tmp_name' => $path,
+                'type' => 'image/png',
+                'size' => (int) filesize($path),
+                'error' => UPLOAD_ERR_OK,
+            ]));
+            self::assertSame(422, $response->statusCode());
+            self::assertSame('Upload failed', $response->payload()['message']);
+        } finally {
+            if ($previousStoragePath === null) {
+                unset($_ENV['STORAGE_PATH']);
+            } else {
+                $_ENV['STORAGE_PATH'] = $previousStoragePath;
+            }
+            Storage::boot();
+            Storage::fake();
+            @unlink($blocker);
+        }
+    }
+
+    public function testDetectMimeReturnsEmptyForMissingFile(): void
+    {
+        $detect = new \ReflectionMethod(UploadController::class, 'detectMime');
+        $detect->setAccessible(true);
+        self::assertSame('', $detect->invoke(new UploadController(), '/nonexistent/siro-upload-missing.png'));
+    }
+
     /** @param array<string, string|int> $file */
     private function requestWithFile(array $file, string $key = 'file'): Request
     {

@@ -132,6 +132,23 @@ final class DashboardBiServiceTest extends TestCase
         self::assertCount(2, $multiResult['sales_by_currency']);
     }
 
+    public function testEmptyPayloadHasZeroedShape(): void
+    {
+        $payload = (new DashboardBiService($this->reader()))->emptyPayload('7d', new CommerceScope('s', 'c', 'en', 'VND'));
+        self::assertSame('7d', $payload['range']);
+        self::assertSame(['from' => '', 'to' => ''], $payload['window']);
+        self::assertSame([], $payload['sales_by_currency']);
+        self::assertSame([], $payload['top_products']);
+        self::assertSame([], $payload['top_customers']);
+        self::assertSame([], $payload['today_orders']);
+        self::assertSame([], $payload['low_stock']);
+        self::assertIsString($payload['generated_at']);
+        self::assertSame('VND', $payload['sales']['currency']);
+        self::assertSame(0, $payload['sales']['gross_minor']);
+        self::assertSame(0, $payload['funnel']['sessions']);
+        self::assertSame(0, $payload['ops']['failed_payments']);
+    }
+
     /** @param list<array<string, mixed>> $sales */
     private function reader(bool $fail = false, array $sales = []): DashboardBiReader
     {

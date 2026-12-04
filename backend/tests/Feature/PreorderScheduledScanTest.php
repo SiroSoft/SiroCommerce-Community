@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Console\Commands\ScheduledCommerceOperationsCommand;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderLine;
 use App\Modules\Preorder\Application\PreorderQueueSequence;
@@ -141,12 +142,13 @@ final class PreorderScheduledScanTest extends TestCase
     }
 
     /** @return array{order_id: string, line_id: string} */
-    private function createPreorderOrder(string $suffix, int $qty, string $guestEmail = 'buyer@example.com'): array
+    private function createPreorderOrder(string $suffix, int $qty, string $guestEmail = 'buyer@example.com', ?string $customerId = null): array
     {
         $orderId = Ids::new();
         Order::create([
             'id' => $orderId,
             'number' => 'ORD-SCAN-' . $suffix,
+            'customer_id' => $customerId,
             'guest_email' => $guestEmail,
             'currency' => 'VND',
             'subtotal_minor' => 20000 * $qty,
@@ -171,7 +173,7 @@ final class PreorderScheduledScanTest extends TestCase
         return ['order_id' => $orderId, 'line_id' => $lineId];
     }
 
-    private function createQueueRow(string $orderId, string $lineId, int $queueSeq, int $qty, string $guestEmail = 'buyer@example.com'): string
+    private function createQueueRow(string $orderId, string $lineId, int $queueSeq, int $qty, string $guestEmail = 'buyer@example.com', ?string $customerId = null): string
     {
         $id = Ids::new();
         Database::table('ext_preorder_queue')->insert([
@@ -182,7 +184,7 @@ final class PreorderScheduledScanTest extends TestCase
             'order_line_id' => $lineId,
             'product_id' => 'p-scan-1',
             'variant_id' => 'v-scan-1',
-            'customer_id' => null,
+            'customer_id' => $customerId,
             'guest_email' => $guestEmail,
             'qty' => $qty,
             'qty_allocated' => 0,
@@ -361,6 +363,92 @@ final class PreorderScheduledScanTest extends TestCase
         $result = (new PreorderScheduledScan())->scan(100, false);
         self::assertSame(0, $result['allocated']);
         self::assertSame('queued', Database::table('ext_preorder_queue')->where('order_id', $a['order_id'])->first()['state'] ?? null);
+    }
+
+    public function testMemberOrderMailResolvesEmailFromCustomerProfile(): void
+    {
+        $customerId = Ids::new();
+        Customer::create(['id' => $customerId, 'email' => 'member@example.com', 'name' => 'Member Name']);
+        $order = $this->createPreorderOrder('member', 1, '', $customerId);
+        $this->createQueueRow($order['order_id'], $order['line_id'], 1, 1, '', $customerId);
+        (new InventoryRepository())->setOnHand('v-scan-1', 5, 'test');
+        $result = (new PreorderScheduledScan())->scan(100, false);
+        self::assertSame(1, $result['allocated']);
+        self::assertSame(0, $result['emails_failed']);
+        self::assertCount(1, $this->sent);
+        self::assertSame('member@example.com', $this->sent[0]['to'] ?? null);
+    }
+
+    public function testUnresolvableCustomerIdFailsMailButStillAllocates(): void
+    {
+        // No Customer or User row carries 'ghost-id', so resolveCustomerId()
+        // throws inside resolveProfileId() and the scan treats the row as
+        // having no member account (lines 74-75); with no email anywhere
+        // the ready mail fails and emails_failed counts it.
+        $order = $this->createPreorderOrder('ghost', 1, '', 'ghost-id');
+        $this->createQueueRow($order['order_id'], $order['line_id'], 1, 1, '', 'ghost-id');
+        (new InventoryRepository())->setOnHand('v-scan-1', 5, 'test');
+        $result = (new PreorderScheduledScan())->scan(100, false);
+        self::assertSame(1, $result['allocated']);
+        self::assertSame(1, $result['emails_failed']);
+        self::assertCount(0, $this->sent);
+    }
+
+    public function testAllocateUpdateFailureCountsFailed(): void
+    {
+        $order = $this->createPreorderOrder('alloc-fail', 1);
+        $this->createQueueRow($order['order_id'], $order['line_id'], 1, 1);
+        (new InventoryRepository())->setOnHand('v-scan-1', 5, 'test');
+        Database::connection()->exec('ALTER TABLE ext_preorder_queue DROP COLUMN qty_allocated');
+        $result = (new PreorderScheduledScan())->scan(100, false);
+        self::assertSame(0, $result['allocated']);
+        self::assertSame(1, $result['failed']);
+        self::assertSame('queued', Database::table('ext_preorder_queue')->where('order_id', $order['order_id'])->first()['state'] ?? null);
+    }
+
+    public function testHealInsertFailureCountsFailed(): void
+    {
+        $order = $this->createPreorderOrder('heal-fail', 2);
+        Database::connection()->exec('ALTER TABLE ext_preorder_queue DROP COLUMN qty_allocated');
+        $result = (new PreorderScheduledScan())->scan(100, false);
+        self::assertSame(0, $result['healed']);
+        self::assertSame(1, $result['failed']);
+        self::assertSame(0, Database::table('ext_preorder_queue')->where('order_id', $order['order_id'])->count());
+    }
+
+    public function testSweepDeleteFailureCountsFailed(): void
+    {
+        $converted = (new CartRepository())->createCart(['id' => Ids::new(), 'customer_id' => null, 'currency' => 'VND', 'state' => 'converted', 'expires_at' => date('Y-m-d H:i:s', time() + 3600)]);
+        foreach ([(string) $converted['id'], 'missing-cart-id'] as $cartId) {
+            Database::table('ext_preorder_cart_intents')->insert([
+                'id' => Ids::new(), 'store_id' => 'default', 'channel_id' => 'web', 'cart_id' => $cartId,
+                'variant_id' => 'v-scan-1', 'qty' => 1, 'window_id' => 'w-1',
+                'expected_date_at_add' => null, 'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+        Database::connection()->exec(
+            "CREATE TRIGGER trg_sweep_block BEFORE DELETE ON ext_preorder_cart_intents "
+            . "BEGIN SELECT RAISE(ABORT, 'delete blocked for test'); END"
+        );
+        $result = (new PreorderScheduledScan())->scan(100, false);
+        self::assertSame(0, $result['intents_swept']);
+        self::assertSame(2, $result['failed']);
+        self::assertSame(2, Database::table('ext_preorder_cart_intents')->count());
+    }
+
+    public function testScopeLookupFailureFailsClosed(): void
+    {
+        // F-02: if the Extension lookup itself errors, allocation must not
+        // proceed (lines 380, 387-388); healing and the intent sweep are
+        // unaffected because they do not consult this gate.
+        $order = $this->createPreorderOrder('scope-fail', 1);
+        $this->createQueueRow($order['order_id'], $order['line_id'], 1, 1);
+        (new InventoryRepository())->setOnHand('v-scan-1', 5, 'test');
+        Database::connection()->exec('DROP TABLE extensions');
+        $result = (new PreorderScheduledScan())->scan(100, false);
+        self::assertSame(0, $result['allocated']);
+        self::assertSame(0, $result['failed']);
+        self::assertSame('queued', Database::table('ext_preorder_queue')->where('order_id', $order['order_id'])->first()['state'] ?? null);
     }
 
     public function testCommandExposesPreordersKeyWithCadence(): void

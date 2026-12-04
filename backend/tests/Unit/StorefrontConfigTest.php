@@ -350,4 +350,32 @@ final class StorefrontConfigTest extends TestCase
             }
         }
     }
+
+    public function testEveryPresetBrandLogoExistsAndIsAValidSvg(): void
+    {
+        // N4: every preset brand logo_url is a /brand/<key>.svg that must
+        // exist on disk and parse as SVG, so the header/footer brand mark
+        // never 404s after a preset is applied. The preset SVG (a 64px
+        // monogram tile) and the theme package assets/logo.png (the theme's
+        // own logo image, shipped in the artifact and rewritten to
+        // /storage/... on import) are INTENTIONALLY different artifacts:
+        // the package must stay self-contained for its portable zip, while
+        // the preset mark lives in storefront public. Both paths must serve;
+        // neither is the other's source of truth.
+        $publicRoot = __DIR__ . '/../../../apps/storefront/public';
+        $seen = [];
+        foreach (StorefrontVerticalPresetCatalog::all() as $key => $preset) {
+            $logo = $preset['brand']['logo_url'] ?? null;
+            self::assertIsString($logo, $key . ' brand logo_url must be a path');
+            self::assertStringStartsWith('/brand/', $logo, $key . ' brand logo must live under /brand/');
+            self::assertStringEndsWith('.svg', $logo, $key . ' brand logo must be an SVG');
+            $file = $publicRoot . $logo;
+            self::assertFileExists($file, $key . ' brand logo ' . $logo);
+            $xml = @simplexml_load_file($file);
+            self::assertNotFalse($xml, $key . ' brand logo must parse as XML');
+            self::assertSame('svg', $xml->getName(), $key . ' brand logo root must be <svg>');
+            $seen[$logo] = ($seen[$logo] ?? 0) + 1;
+        }
+        self::assertCount(20, $seen, 'brand logos must be distinct per preset');
+    }
 }

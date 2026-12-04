@@ -129,6 +129,99 @@ final class CatalogWebpImageAttacherTest extends TestCase
         self::assertSame('/catalog/b2c/../jasmine-oolong-tea-front.svg', $this->urlFor($pdo, 'img-front'));
     }
 
+    public function testUppercaseUrlCountsUnsafe(): void
+    {
+        // SQLite LIKE is ASCII case-insensitive, so the row passes the SQL
+        // filter but fails safePath's case-sensitive prefix check.
+        $pdo = $this->database();
+        $this->writeFile('upper-tea.webp');
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('img-upper', 'b2c-prod-50', '/CATALOG/B2C/upper-tea.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogWebpImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(1, $summary['scanned']);
+        self::assertSame(1, $summary['unsafe_url']);
+        self::assertSame(0, $summary['updated']);
+    }
+
+    public function testBadSlugCountsUnsafe(): void
+    {
+        $pdo = $this->database();
+        $this->writeFile('Tea_One.webp');
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('img-badslug', 'b2c-prod-51', '/catalog/b2c/Tea_One.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogWebpImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(1, $summary['scanned']);
+        self::assertSame(1, $summary['unsafe_url']);
+        self::assertSame(0, $summary['updated']);
+    }
+
+    public function testMissingPublicRootThrows(): void
+    {
+        $pdo = $this->database();
+        try {
+            (new CatalogWebpImageAttacher())->attach($pdo, '/nonexistent/siro-public-root', false, true);
+            self::fail('Expected RuntimeException for a missing public directory');
+        } catch (RuntimeException $e) {
+            self::assertSame('Storefront public directory not found: /nonexistent/siro-public-root', $e->getMessage());
+        }
+    }
+
+    public function testUnreadableImagesThrow(): void
+    {
+        // A silent-mode PDO with no tables: query() returns false instead
+        // of throwing, which is the only way the read guard fires.
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
+        try {
+            (new CatalogWebpImageAttacher())->attach($pdo, $this->publicRoot, false, false);
+            self::fail('Expected RuntimeException for unreadable product images');
+        } catch (RuntimeException $e) {
+            self::assertSame('Could not read product images.', $e->getMessage());
+        }
+    }
+
+    public function testUpdateFailureRollsBackAndRethrows(): void
+    {
+        $pdo = $this->database();
+        $this->writeFile('rollback-tea-front.webp');
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('img-rb', 'b2c-prod-52', '/catalog/b2c/rollback-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec(
+            "CREATE TRIGGER trg_webp_block BEFORE UPDATE ON product_images "
+            . "BEGIN SELECT RAISE(ABORT, 'update blocked for test'); END"
+        );
+
+        try {
+            (new CatalogWebpImageAttacher())->attach($pdo, $this->publicRoot);
+            self::fail('Expected PDOException from the blocked update');
+        } catch (\PDOException $e) {
+            self::assertStringContainsString('update blocked for test', $e->getMessage());
+        }
+        self::assertSame('/catalog/b2c/rollback-tea-front.svg', $this->urlFor($pdo, 'img-rb'));
+    }
+
+    public function testRollbackFailureDoesNotMaskOriginalError(): void
+    {
+        $pdo = new WebpRollbackThrowingPDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE product_images (id TEXT PRIMARY KEY, product_id TEXT, url TEXT, alt TEXT, sort INTEGER, type TEXT, mime_type TEXT, role TEXT, created_at TEXT, updated_at TEXT)');
+        $this->writeFile('rollback2-tea-front.webp');
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('img-rb2', 'b2c-prod-53', '/catalog/b2c/rollback2-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec(
+            "CREATE TRIGGER trg_webp_block2 BEFORE UPDATE ON product_images "
+            . "BEGIN SELECT RAISE(ABORT, 'update blocked for test'); END"
+        );
+
+        try {
+            (new CatalogWebpImageAttacher())->attach($pdo, $this->publicRoot);
+            self::fail('Expected the original PDOException, not the rollback failure');
+        } catch (\PDOException $e) {
+            self::assertStringContainsString('update blocked for test', $e->getMessage());
+            self::assertStringNotContainsString('rollback boom', $e->getMessage());
+        }
+    }
+
     private function database(): PDO
     {
         $pdo = new PDO('sqlite::memory:');
@@ -168,5 +261,14 @@ final class CatalogWebpImageAttacherTest extends TestCase
             $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
         }
         rmdir($directory);
+    }
+}
+
+/** PDO whose rollBack() always fails, to prove attach() surfaces the original error. */
+final class WebpRollbackThrowingPDO extends PDO
+{
+    public function rollBack(): bool
+    {
+        throw new \PDOException('rollback boom');
     }
 }

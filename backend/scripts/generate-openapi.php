@@ -32,12 +32,8 @@ $requestDefinitions = [
     'post:/api/carts' => ['required' => [], 'properties' => ['currency' => ['type' => 'string', 'minLength' => 3, 'maxLength' => 3]]],
     'post:/api/carts/{id}/lines' => ['required' => ['variant_id', 'qty'], 'properties' => ['variant_id' => ['type' => 'string'], 'qty' => ['type' => 'integer', 'minimum' => 1]]],
     'post:/api/checkout/place' => ['required' => ['cart_id'], 'properties' => ['cart_id' => ['type' => 'string'], 'guest_email' => ['type' => 'string', 'format' => 'email'], 'coupon_code' => ['type' => 'string'], 'gift_code' => ['type' => 'string'], 'gift_codes' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 5], 'fulfillment_method' => ['type' => 'string'], 'pickup_point_code' => ['type' => 'string']]],
-    'post:/api/admin/promotion-rules' => ['required' => ['name', 'kind', 'value'], 'properties' => ['name' => ['type' => 'string'], 'kind' => ['type' => 'string'], 'value' => ['type' => 'integer'], 'min_subtotal_minor' => ['type' => 'integer'], 'category_slugs' => ['type' => 'array', 'items' => ['type' => 'string']], 'category_slugs_json' => ['type' => 'string'], 'starts_at' => ['type' => 'string'], 'ends_at' => ['type' => 'string'], 'max_uses' => ['type' => 'integer'], 'state' => ['type' => 'string']]],
-    'put:/api/admin/promotion-rules/{id}' => ['required' => [], 'properties' => ['name' => ['type' => 'string'], 'kind' => ['type' => 'string'], 'value' => ['type' => 'integer'], 'min_subtotal_minor' => ['type' => 'integer'], 'category_slugs' => ['type' => 'array', 'items' => ['type' => 'string']], 'category_slugs_json' => ['type' => 'string'], 'starts_at' => ['type' => 'string'], 'ends_at' => ['type' => 'string'], 'max_uses' => ['type' => 'integer'], 'state' => ['type' => 'string']]],
     'post:/api/admin/tax-rules' => ['required' => ['code', 'rate_basis_points'], 'properties' => ['code' => ['type' => 'string', 'maxLength' => 64], 'destination_country' => ['type' => 'string', 'nullable' => true, 'pattern' => '^[A-Za-z]{2}$'], 'destination_region' => ['type' => 'string', 'nullable' => true, 'maxLength' => 64], 'destination_postal_code' => ['type' => 'string', 'nullable' => true, 'maxLength' => 32], 'tax_class' => ['type' => 'string', 'maxLength' => 32, 'default' => 'standard'], 'rate_basis_points' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 10000], 'priority' => ['type' => 'integer', 'default' => 0], 'state' => ['type' => 'string', 'enum' => ['active', 'disabled'], 'default' => 'active'], 'compound' => ['type' => 'boolean', 'default' => false], 'effective_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true], 'expires_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true]]],
     'put:/api/admin/tax-rules/{id}' => ['required' => [], 'properties' => ['code' => ['type' => 'string', 'maxLength' => 64], 'destination_country' => ['type' => 'string', 'nullable' => true, 'pattern' => '^[A-Za-z]{2}$'], 'destination_region' => ['type' => 'string', 'nullable' => true, 'maxLength' => 64], 'destination_postal_code' => ['type' => 'string', 'nullable' => true, 'maxLength' => 32], 'tax_class' => ['type' => 'string', 'maxLength' => 32], 'rate_basis_points' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 10000], 'priority' => ['type' => 'integer'], 'state' => ['type' => 'string', 'enum' => ['active', 'disabled']], 'compound' => ['type' => 'boolean'], 'effective_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true], 'expires_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true]]],
-    'post:/api/admin/vendors' => ['required' => ['name'], 'properties' => ['name' => ['type' => 'string'], 'slug' => ['type' => 'string'], 'status' => ['type' => 'string'], 'commission_bps' => ['type' => 'integer'], 'contact_email' => ['type' => 'string'], 'description' => ['type' => 'string'], 'owner_customer_id' => ['type' => 'string', 'nullable' => true]]],
-    'put:/api/admin/vendors/{id}' => ['required' => [], 'properties' => ['name' => ['type' => 'string'], 'slug' => ['type' => 'string'], 'status' => ['type' => 'string'], 'commission_bps' => ['type' => 'integer'], 'contact_email' => ['type' => 'string'], 'description' => ['type' => 'string'], 'owner_customer_id' => ['type' => 'string', 'nullable' => true]]],
     'post:/api/admin/vendors/{id}/payouts' => ['required' => ['period_start', 'period_end'], 'properties' => ['period_start' => ['type' => 'string', 'format' => 'date-time', 'description' => 'Inclusive window start; YYYY-MM-DD means 00:00:00.'], 'period_end' => ['type' => 'string', 'format' => 'date-time', 'description' => 'Inclusive window end; YYYY-MM-DD means 23:59:59.']]],
     'post:/api/admin/pickup-points' => ['required' => ['code', 'name'], 'properties' => ['code' => ['type' => 'string'], 'name' => ['type' => 'string'], 'store_id' => ['type' => 'string'], 'source_id' => ['type' => 'string'], 'address_line' => ['type' => 'string'], 'city' => ['type' => 'string'], 'sla_hours' => ['type' => 'integer']]],
     'put:/api/admin/pickup-points/{code}' => ['required' => [], 'properties' => ['name' => ['type' => 'string'], 'store_id' => ['type' => 'string'], 'source_id' => ['type' => 'string'], 'address_line' => ['type' => 'string'], 'city' => ['type' => 'string'], 'sla_hours' => ['type' => 'integer'], 'state' => ['type' => 'string']]],
@@ -312,6 +308,7 @@ $bodylessWritePaths = [
      '/api/account/orders/{id}/cancel', '/api/admin/channels/{id}/default',
      '/api/admin/customer-groups/{id}/archive', '/api/admin/customers/{id}/impersonate',
      '/api/admin/stores/{store}/default',
+     '/api/v2/admin/notification-events/read-all', '/api/v2/admin/notification-events/{id}/read',
  ];
 $commerceScopePaths = [
      '/api/admin/storefront/config', '/api/admin/storefront/config/preview', '/api/admin/storefront/config/publish', '/api/admin/storefront/config/restore/{revision}', '/api/admin/storefront/config/revisions', '/api/admin/storefront/config/revisions/diff', '/api/admin/storefront/themes', '/api/admin/storefront/vertical-presets', '/api/admin/storefront/config/apply-preset',
@@ -409,7 +406,7 @@ foreach ($matches as $match) {
         $operation['x-authentication'] = 'public';
     }
     preg_match_all('~cap:([a-zA-Z0-9_-]+)~', $middlewareText, $capabilities);
-    $capabilityGates = array_values(array_unique($capabilities[1] ?? []));
+    $capabilityGates = array_values(array_unique($capabilities[1]));
     foreach (['$reportStaff' => 'reports', '$searchStaff' => 'search', '$exportStaff' => 'exports', '$analyticsStaff' => 'analytics', '$cmsStaff' => 'cms'] as $middlewareVariable => $capability) {
         if (str_contains($middlewareText, $middlewareVariable)) {
             $capabilityGates[] = $capability;
@@ -419,7 +416,12 @@ foreach ($matches as $match) {
     $operation['x-idempotency'] = $isWrite
         ? ['header' => 'Idempotency-Key', 'required' => in_array($path, $idempotencyRequired, true), 'replay' => 'same key and equivalent request returns the original result']
         : ['required' => false, 'replay' => 'safe read'];
-    if ($isWrite && in_array($path, $idempotencyRequired, true)) $operation['parameters'][] = ['name' => 'Idempotency-Key', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 128]];
+    if ($isWrite && in_array($path, $idempotencyRequired, true)) {
+        // Initialise the key first: the operation literal has no 'parameters'
+        // (it must stay absent so the emitted key order is unchanged).
+        $operation['parameters'] = [];
+        $operation['parameters'][] = ['name' => 'Idempotency-Key', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 128]];
+    }
     if (in_array($path, ['/api/carts/{id}/lines', '/api/carts/{id}/quote', '/api/checkout/place', '/api/v2/checkout/quote'], true)) {
         $operation['parameters'][] = ['name' => 'X-Cart-Token', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'pattern' => '^[a-f0-9]{64}$']];
         $operation['x-cart-access'] = 'SHA-256 hashed bearer token returned once when the cart is created';
@@ -578,7 +580,7 @@ foreach ($matches as $match) {
         $operation['x-request-body'] = 'application/json';
         $operation['responses']['200'] = ['description' => 'GraphQL response', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/GraphQlResponse']]]];
         $operation['x-response-envelope'] = '#/components/schemas/GraphQlResponse';
-    } elseif ($method === 'delete' || (in_array($path, $bodylessWritePaths, true) && $path !== '/api/admin/payments/reconcile')) {
+    } elseif ($method === 'delete' || in_array($path, $bodylessWritePaths, true)) {
         $operation['x-request-body'] = 'not_applicable';
     } elseif (array_key_exists($requestKey, $requestDefinitions)) {
         $operation['requestBody'] = [

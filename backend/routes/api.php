@@ -219,6 +219,7 @@ $app->router->delete('/api/carts/{id}/lines/{line}', [CartController::class, 're
 $app->router->get('/api/carts/{id}/quote', [CartController::class, 'quote'])->middleware(array_merge($fe, [OptionalAuthMiddleware::class]));
 $app->router->post('/api/checkout/place', [CheckoutController::class, 'place'])->middleware(array_merge($fe, [OptionalAuthMiddleware::class, 'throttle:10,1']));
 $app->router->get('/api/orders/{id}', [OrderController::class, 'show'])->middleware($fe);
+$app->router->get('/api/orders/{id}/financial-documents', [OrderController::class, 'financialDocuments'])->middleware($fe);
 $app->router->get('/api/orders/{id}/timeline', [OrderController::class, 'timeline'])->middleware($fe);
 $app->router->get('/api/orders/{id}/returns', [OrderController::class, 'returns'])->middleware($fe);
 $app->router->post('/api/webhooks/{provider}', [WebhookController::class, 'handle'])->middleware([CorrelationIdMiddleware::class, 'throttle:10,1']);
@@ -517,6 +518,8 @@ $app->router->post('/api/v2/admin/warehouses/reservations/{id}/release', [Parity
 $app->router->get('/api/v2/admin/audit-logs', [ParityController::class, 'audit'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->get('/api/v2/admin/audit-logs/export', [ParityController::class, 'auditExport'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->get('/api/v2/admin/notification-events', [ParityController::class, 'notifications'])->middleware($parityStaff);
+$app->router->post('/api/v2/admin/notification-events/read-all', [ParityController::class, 'markAllNotificationsRead'])->middleware($parityStaff);
+$app->router->post('/api/v2/admin/notification-events/{id}/read', [ParityController::class, 'markNotificationRead'])->middleware($parityStaff);
 $app->router->get('/api/v2/admin/vendors', [ParityController::class, 'vendors'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->get('/api/v2/admin/vendors/{id}', [ParityController::class, 'vendor'])->middleware(array_merge($fe, ['auth:admin,owner,support', DemoGuardMiddleware::class]));
 $app->router->post('/api/v2/admin/vendors', [ParityController::class, 'onboardVendor'])->middleware(array_merge($fe, ['auth:admin,owner', DemoGuardMiddleware::class]));

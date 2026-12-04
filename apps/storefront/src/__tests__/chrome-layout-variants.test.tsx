@@ -103,6 +103,20 @@ describe("footer layout variants", () => {
     expect(screen.queryByRole("heading", { name: "Shop" })).toBeNull();
     expect(container.querySelector(".footer-intro")).toBeNull();
     expect(container.querySelector(".footer-bottom")).not.toBeNull();
+    // N2: the h2#footer-heading only exists in the intro block, which the
+    // minimal footer does not render — aria-labelledby must not dangle.
+    // The landmark keeps the same accessible name via aria-label.
+    const footer = container.querySelector("footer");
+    expect(footer).not.toHaveAttribute("aria-labelledby");
+    expect(footer).toHaveAttribute("aria-label", "Useful things for everyday rituals.");
+  });
+
+  it("keeps aria-labelledby pointing at the intro heading in standard mode", () => {
+    const { container } = render(<Footer config={footerConfig("standard")} />);
+    const footer = container.querySelector("footer");
+    expect(footer).toHaveAttribute("aria-labelledby", "footer-heading");
+    expect(container.querySelector("#footer-heading")).not.toBeNull();
+    expect(footer).not.toHaveAttribute("aria-label");
   });
 
   it("renders the mega footer and can hide help and policies", () => {

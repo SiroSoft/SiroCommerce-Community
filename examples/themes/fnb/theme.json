@@ -84,6 +84,7 @@
         "props": {
           "title": "Made for slow mornings",
           "eyebrow": "Fresh roast",
+          "description": "Fresh roast coffee and pantry staples for unhurried mornings.",
           "image": "assets/hero.jpg",
           "image_alt": "Warm coffee cup illustration with a large orange circle.",
           "cta": { "label": "Shop coffee", "href": "/category/coffee" }

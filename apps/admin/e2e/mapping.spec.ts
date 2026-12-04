@@ -34,15 +34,15 @@ const MOCK_DASHBOARD = {
 const MOCK_PAGINATED = { data: [], meta: { total: 0, per_page: 10, current_page: 1, last_page: 0 } };
 
 async function setupAuth(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.locator('input[type="email"]').fill(FAKE_USER.email);
   await page.locator('input[type="password"]').fill("password123");
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/admin\/?$/);
 }
 
 async function mockBase(page: Page) {
-  await page.route("**/api/auth/login", async (route) => {
+  await page.route("**/api/admin/auth/login", async (route) => {
     await route.fulfill({ json: { success: true, data: { user: FAKE_USER, token: FAKE_TOKEN, refresh_token: FAKE_TOKEN } } });
   });
   await page.route("**/api/auth/refresh", async (route) => {
@@ -72,7 +72,7 @@ test.describe("REQ-4 mapping", () => {
       seenUrl = route.request().url();
       await route.fulfill({ json: MOCK_PAGINATED });
     });
-    await page.goto("/products");
+    await page.goto("/admin/products");
     await expect(page.locator("text=Products").first()).toBeVisible({ timeout: 15000 });
     // click the "Active" status filter button and assert the outgoing query
     const activeBtn = page.locator("button", { hasText: "Active" }).first();
@@ -87,14 +87,14 @@ test.describe("REQ-4 mapping", () => {
   test("dashboard renders orders_by_status from v1.0.1 shape", async ({ page }) => {
     await mockBase(page);
     await setupAuth(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(page.locator("text=141").first()).toBeVisible({ timeout: 15000 });
   });
 
   test("health badge shows api_status version", async ({ page }) => {
     await mockBase(page);
     await setupAuth(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     await expect(page.locator("text=1.0.1").first()).toBeVisible({ timeout: 15000 });
   });
 });

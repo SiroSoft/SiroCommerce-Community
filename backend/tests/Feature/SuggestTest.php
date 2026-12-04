@@ -88,4 +88,45 @@ final class SuggestTest extends TestCase
         self::assertSame([], $pii['json']['data']);
         self::assertSame([], $pii['json']['products']);
     }
+
+    public function testSuggestTypoToleranceFindsNearMissQueries(): void
+    {
+        // 'shurt' is one substitution away from 'shirt', so the prefix
+        // and contains passes miss, and the typo-tolerant pass recovers it.
+        Database::table('smart_search_terms')->insert([
+            'id' => 'sg-typo-1', 'query' => 'linen shirt', 'submits' => 5, 'clicks' => 2,
+        ]);
+        $result = (new NativeSuggestProvider())->suggest('linen shurt', 8, null);
+        $queries = array_column($result['queries'], 'query');
+        self::assertContains('linen shirt', $queries);
+    }
+
+    public function testSuggestReturnsEmptyWhenSearchTablesAreMissing(): void
+    {
+        Database::connection()->exec('DROP TABLE smart_search_terms');
+        $result = (new NativeSuggestProvider())->suggest('linen', 8, null);
+        self::assertSame(['queries' => [], 'products' => []], $result);
+    }
+
+    public function testSuggestReturnsEmptyWhenProductsTableIsMissing(): void
+    {
+        // products() has no catch of its own: a missing products table
+        // throws up to suggest()'s outer catch, which empties both lists.
+        Database::connection()->exec('DROP TABLE products');
+        $result = (new NativeSuggestProvider())->suggest('linen', 8, null);
+        self::assertSame(['queries' => [], 'products' => []], $result);
+    }
+
+    public function testSuggestSkipsProductsWhoseCardFails(): void
+    {
+        // card() catches its own failures: with product_variants gone,
+        // the query suggestions still work but no product card is built.
+        Database::table('smart_search_terms')->insert([
+            'id' => 'sg-typo-2', 'query' => 'linen shirt', 'submits' => 5, 'clicks' => 2,
+        ]);
+        Database::connection()->exec('DROP TABLE product_variants');
+        $result = (new NativeSuggestProvider())->suggest('linen', 8, null);
+        self::assertSame('linen shirt', $result['queries'][0]['query'] ?? null);
+        self::assertSame([], $result['products']);
+    }
 }

@@ -16,17 +16,17 @@ const API = LIVE_API_URL;
 liveAnnotations(test, "ops journey");
 
 async function login(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel(/email/i).fill(ADMIN_EMAIL);
   await page.getByRole("textbox", { name: /password/i }).fill(ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 20000 });
+  await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 20000 });
 }
 
 test.describe("LIVE ops journey (MySQL demo)", () => {
   test("b2b: create organization and quote request", async ({ page }) => {
     await login(page);
-    await page.goto("/b2b");
+    await page.goto("/admin/b2b");
     const org = `Live Org ${TAG}`;
     await page.locator("#company-name").fill(org);
     await page.getByRole("button", { name: "Create organization" }).click();
@@ -49,7 +49,7 @@ test.describe("LIVE ops journey (MySQL demo)", () => {
 
   test("inventory: adjust on-hand and transfer stock", async ({ page }) => {
     await login(page);
-    await page.goto("/inventory");
+    await page.goto("/admin/inventory");
     await page.getByLabel("Variant ID").fill("demo-variant-1-1");
     await expect(page.locator("body")).toContainText("Available", { timeout: 20000 });
     await page.getByLabel("New on-hand quantity").fill("120");
@@ -64,7 +64,7 @@ test.describe("LIVE ops journey (MySQL demo)", () => {
 
   test("fulfillment: track seeded fulfillment", async ({ page }) => {
     await login(page);
-    await page.goto("/fulfillment");
+    await page.goto("/admin/fulfillment");
     await page.getByLabel("Fulfillment ID").fill("demo-fulfillment-10");
     await page.getByRole("button", { name: "Refresh" }).click();
     await expect(page.locator("body")).toContainText("demo-fulfillment-10", { timeout: 20000 });
@@ -72,7 +72,7 @@ test.describe("LIVE ops journey (MySQL demo)", () => {
 
   test("reporting: overview loads real numbers", async ({ page }) => {
     await login(page);
-    await page.goto("/reporting");
+    await page.goto("/admin/reporting");
     await expect(page.locator("body")).toContainText("150", { timeout: 20000 });
   });
 
@@ -80,7 +80,7 @@ test.describe("LIVE ops journey (MySQL demo)", () => {
     const email = `live-recover-${TAG}@example.test`;
     const oldPassword = "Recover1!x";
     const newPassword = "Recover2!y";
-    const adminSession = await request.post(`${API}/api/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
+    const adminSession = await request.post(`${API}/api/admin/auth/login`, { data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
     expect(adminSession.ok()).toBeTruthy();
     const adminToken = ((await adminSession.json()) as { data?: { access?: string } }).data?.access;
     expect(adminToken).toBeTruthy();
@@ -95,7 +95,7 @@ test.describe("LIVE ops journey (MySQL demo)", () => {
     const resetToken = ((await forgot.json()) as { data?: { reset_token?: string } }).data?.reset_token;
     expect(resetToken).toBeTruthy();
 
-    await page.goto(`/reset-password?token=${resetToken}`);
+    await page.goto(`/admin/reset-password?token=${resetToken}`);
     await page.locator("#password").fill(newPassword);
     await page.locator("#password_confirmation").fill(newPassword);
     await page.locator("#password_confirmation").press("Enter");
@@ -104,9 +104,9 @@ test.describe("LIVE ops journey (MySQL demo)", () => {
     await page.getByLabel(/email/i).fill(email);
     await page.getByRole("textbox", { name: /password/i }).fill(newPassword);
     await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 20000 });
+    await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 20000 });
 
-    const session = await request.post(`${API}/api/auth/login`, { data: { email, password: newPassword } });
+    const session = await request.post(`${API}/api/admin/auth/login`, { data: { email, password: newPassword } });
     expect(session.ok()).toBeTruthy();
     const access = ((await session.json()) as { data?: { access?: string } }).data?.access;
     expect(access).toBeTruthy();

@@ -15,7 +15,7 @@ final class ProviderReadinessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['APP_ENV', 'PAYMENT_MODE', 'PAYMENT_DEFAULT_PROVIDER', 'PAYPAL_ACCESS_TOKEN', 'PAYPAL_WEBHOOK_SECRET', 'SHIPPING_DEFAULT_PROVIDER', 'DHL_MODE', 'DHL_API_URL', 'DHL_API_KEY', 'DHL_API_SECRET', 'DHL_WEBHOOK_SECRET', 'TAX_PROVIDER'] as $name) {
+        foreach (['APP_ENV', 'PAYMENT_MODE', 'PAYMENT_DEFAULT_PROVIDER', 'PAYPAL_ACCESS_TOKEN', 'PAYPAL_WEBHOOK_SECRET', 'SHIPPING_DEFAULT_PROVIDER', 'DHL_MODE', 'DHL_API_URL', 'DHL_API_KEY', 'DHL_API_SECRET', 'DHL_WEBHOOK_SECRET', 'TAX_PROVIDER', 'GHN_ENV', 'GHN_TOKEN', 'GHN_SHOP_ID', 'VIETTELPOST_API_URL', 'VIETTELPOST_USERNAME', 'VIETTELPOST_PASSWORD', 'ADYEN_API_KEY', 'ADYEN_WEBHOOK_SECRET', 'AUTHORIZENET_TRANSACTION_KEY', 'AUTHORIZENET_WEBHOOK_SECRET', 'SQUARE_ACCESS_TOKEN', 'SQUARE_WEBHOOK_SIGNATURE_KEY', 'VNPAY_TMN_CODE', 'VNPAY_HASH_SECRET', 'MOMO_PARTNER_CODE', 'MOMO_ACCESS_KEY', 'MOMO_SECRET_KEY', 'TRANSACTIONAL_MESSAGE_MODE'] as $name) {
             $this->environment[$name] = getenv($name);
         }
     }
@@ -110,6 +110,82 @@ final class ProviderReadinessTest extends TestCase
             self::assertStringNotContainsString('shop@example.test', (string) json_encode($result));
         } finally {
             foreach (['MAIL_SMTP_HOST', 'MAIL_FROM'] as $name) { putenv($name); unset($_ENV[$name]); }
+        }
+    }
+
+    public function testGhnShippingModeIsReported(): void
+    {
+        putenv('APP_ENV=local');
+        putenv('SHIPPING_DEFAULT_PROVIDER=ghn');
+        putenv('GHN_ENV=sandbox');
+        $result = ProviderReadiness::check();
+        self::assertSame('ghn', $result['shipping']['provider']);
+        self::assertSame('sandbox', $result['shipping']['mode']);
+        putenv('GHN_ENV=production');
+        self::assertSame('production', ProviderReadiness::check()['shipping']['mode']);
+    }
+
+    public function testViettelPostShippingModeFollowsApiUrl(): void
+    {
+        putenv('APP_ENV=local');
+        putenv('SHIPPING_DEFAULT_PROVIDER=viettelpost');
+        putenv('VIETTELPOST_API_URL=https://sandbox.viettelpost.example.test/api');
+        self::assertSame('sandbox', ProviderReadiness::check()['shipping']['mode']);
+        putenv('VIETTELPOST_API_URL=https://api.viettelpost.example.test/api');
+        self::assertSame('production', ProviderReadiness::check()['shipping']['mode']);
+    }
+
+    public function testProductionGhnRequiresProductionEnvAndSecrets(): void
+    {
+        putenv('APP_ENV=production');
+        putenv('PAYMENT_MODE=production');
+        putenv('PAYMENT_DEFAULT_PROVIDER=cod');
+        putenv('TRANSACTIONAL_MESSAGE_MODE=production');
+        putenv('SHIPPING_DEFAULT_PROVIDER=ghn');
+        putenv('GHN_ENV=sandbox');
+        $result = ProviderReadiness::check();
+        self::assertFalse($result['ready']);
+        self::assertContains('GHN_ENV=production', $result['missing']);
+        self::assertContains('GHN_TOKEN', $result['missing']);
+        self::assertContains('GHN_SHOP_ID', $result['missing']);
+    }
+
+    public function testProductionViettelPostRequiresCredentials(): void
+    {
+        putenv('APP_ENV=production');
+        putenv('PAYMENT_MODE=production');
+        putenv('PAYMENT_DEFAULT_PROVIDER=cod');
+        putenv('TRANSACTIONAL_MESSAGE_MODE=production');
+        putenv('SHIPPING_DEFAULT_PROVIDER=viettelpost');
+        $result = ProviderReadiness::check();
+        self::assertFalse($result['ready']);
+        self::assertContains('VIETTELPOST_USERNAME', $result['missing']);
+        self::assertContains('VIETTELPOST_PASSWORD', $result['missing']);
+    }
+
+    /** @return void */
+    public function testProductionPaymentCredentialsPerProvider(): void
+    {
+        $cases = [
+            'adyen' => 'ADYEN_API_KEY',
+            'authorize_net' => 'AUTHORIZENET_TRANSACTION_KEY',
+            'square' => 'SQUARE_ACCESS_TOKEN',
+            'vnpay' => 'VNPAY_TMN_CODE',
+            'momo' => 'MOMO_PARTNER_CODE',
+        ];
+        foreach ($cases as $provider => $firstKey) {
+            putenv('APP_ENV=production');
+            putenv('PAYMENT_MODE=production');
+            putenv('PAYMENT_DEFAULT_PROVIDER=' . $provider);
+            putenv('TRANSACTIONAL_MESSAGE_MODE=production');
+            putenv('SHIPPING_DEFAULT_PROVIDER=dhl');
+            putenv('DHL_MODE=api');
+            putenv('DHL_API_URL=https://dhl.example.test');
+            putenv('DHL_API_KEY=dhl-key');
+            putenv('DHL_API_SECRET=dhl-secret');
+            putenv('DHL_WEBHOOK_SECRET=dhl-webhook');
+            $result = ProviderReadiness::check();
+            self::assertContains($firstKey, $result['missing'], 'provider ' . $provider);
         }
     }
 }

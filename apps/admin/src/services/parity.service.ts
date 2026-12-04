@@ -30,6 +30,16 @@ export const parityService = {
     const res = await api.get<{ data: unknown }>("/api/v2/admin/notification-events", { params });
     return envelope(res.data);
   },
+  // N12: persisted mark-as-read. The bell lists unread-only; dismissing an
+  // event marks it read server-side so it stays dismissed across reloads.
+  async markNotificationRead(id: string) {
+    const res = await api.post<{ data: unknown }>(`/api/v2/admin/notification-events/${encodeURIComponent(id)}/read`, {}, { idempotencyKey: idempotencyKey() });
+    return envelope(res.data);
+  },
+  async markAllNotificationsRead() {
+    const res = await api.post<{ data: unknown }>("/api/v2/admin/notification-events/read-all", {}, { idempotencyKey: idempotencyKey() });
+    return envelope(res.data);
+  },
   // SEO health (parity)
   async seoHealth() {
     const res = await api.get<{ data: unknown }>("/api/admin/seo/health");

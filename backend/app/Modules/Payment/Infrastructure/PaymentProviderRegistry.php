@@ -116,7 +116,7 @@ final class PaymentProviderRegistry implements PaymentProviderRegistryContract, 
             'square' => 'square',
             'vnpay' => 'vnpay',
             'momo' => 'momo',
-            'cod' => 'cod',
+            'cod', 'cash_on_delivery', 'cashondelivery', 'cash' => 'cod',
             'bank_transfer', 'banktransfer' => 'bank_transfer',
             default => throw new \InvalidArgumentException('Unsupported payment provider: ' . $id),
         };

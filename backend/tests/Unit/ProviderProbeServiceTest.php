@@ -158,6 +158,81 @@ final class ProviderProbeServiceTest extends TestCase
         self::assertStringNotContainsString('shop-do-not-leak', $encoded);
     }
 
+    public function testCurlViaLocalGhnServer(): void
+    {
+        [$proc, $port] = $this->startOkServer();
+        try {
+            $this->setEnv([
+                'GHN_TOKEN' => 'ghn-token-value',
+                'GHN_SHOP_ID' => 'shop-123',
+                'GHN_API_URL' => 'http://127.0.0.1:' . $port,
+            ]);
+            // No transport: probe falls back to the real curl() implementation.
+            $result = (new ProviderProbeService())->verify();
+            $ghn = $this->find($result['providers'], 'ghn');
+            self::assertNotNull($ghn);
+            self::assertTrue($ghn['configured']);
+            self::assertTrue($ghn['reachable']);
+            self::assertSame('shop/all HTTP 200', $ghn['detail']);
+        } finally {
+            proc_terminate($proc);
+            proc_close($proc);
+        }
+    }
+
+    public function testCurlConnectionRefused(): void
+    {
+        $this->setEnv([
+            'GHN_TOKEN' => 'ghn-token-value',
+            'GHN_SHOP_ID' => 'shop-123',
+            'GHN_API_URL' => 'http://127.0.0.1:9',
+        ]);
+        $result = (new ProviderProbeService())->verify();
+        $ghn = $this->find($result['providers'], 'ghn');
+        self::assertNotNull($ghn);
+        self::assertTrue($ghn['configured']);
+        self::assertFalse($ghn['reachable']);
+        self::assertSame('shop/all request failed', $ghn['detail']);
+        self::assertFalse($result['certified']);
+    }
+
+    /**
+     * Throwaway php -S server answering 200 for any path.
+     *
+     * @return array{0: resource, 1: int}
+     */
+    private function startOkServer(): array
+    {
+        $dir = sys_get_temp_dir() . '/siro-probe-ok-' . getmypid();
+        if (!is_dir($dir)) mkdir($dir, 0700, true);
+        $router = $dir . '/router.php';
+        file_put_contents($router, <<<'PHP'
+<?php
+header('Content-Type: application/json');
+echo json_encode(['ok' => true]);
+PHP);
+        foreach ([18961, 18962, 18963, 18964, 18965] as $port) {
+            $proc = proc_open(
+                ['php8.3', '-S', '127.0.0.1:' . $port, $router],
+                [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+                $pipes,
+            );
+            if (!is_resource($proc)) continue;
+            $deadline = microtime(true) + 5;
+            while (microtime(true) < $deadline) {
+                $context = stream_context_create(['http' => ['timeout' => 1, 'ignore_errors' => true]]);
+                $body = @file_get_contents('http://127.0.0.1:' . $port . '/shiip/public-api/v2/shop/all', false, $context);
+                if (is_string($body) && str_contains($body, '"ok":true')) {
+                    return [$proc, $port];
+                }
+                usleep(100000);
+            }
+            proc_terminate($proc);
+            proc_close($proc);
+        }
+        self::fail('Probe stub server did not become ready');
+    }
+
     /** @param array<int, array{name: string, type: string, configured: bool, reachable: bool, detail: string}> $providers */
     private function find(array $providers, string $name): ?array
     {

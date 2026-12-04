@@ -118,11 +118,55 @@ final class ParityService
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function notifications(CommerceScope $scope, int $limit, int $offset): array
+    public function notifications(CommerceScope $scope, int $limit, int $offset, bool $unreadOnly = false): array
     {
-        $statement = Database::connection()->prepare('SELECT * FROM commerce_notification_events WHERE (tenant_id = ? OR (tenant_id IS NULL AND ? IS NULL)) AND (seller_id = ? OR (seller_id IS NULL AND ? IS NULL)) AND (site_id = ? OR (site_id IS NULL AND ? IS NULL)) AND store_id = ? AND channel_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?');
+        $sql = 'SELECT * FROM commerce_notification_events WHERE (tenant_id = ? OR (tenant_id IS NULL AND ? IS NULL)) AND (seller_id = ? OR (seller_id IS NULL AND ? IS NULL)) AND (site_id = ? OR (site_id IS NULL AND ? IS NULL)) AND store_id = ? AND channel_id = ?';
+        if ($unreadOnly) $sql .= ' AND read_at IS NULL';
+        $sql .= ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
+        $statement = Database::connection()->prepare($sql);
         $statement->execute([$scope->tenantId, $scope->tenantId, $scope->sellerId, $scope->sellerId, $scope->siteId, $scope->siteId, $scope->storeId, $scope->channelId, $limit, $offset]);
-        return self::rows($statement->fetchAll(\PDO::FETCH_ASSOC));
+        $rows = self::rows($statement->fetchAll(\PDO::FETCH_ASSOC));
+
+        return array_map(static fn (array $row): array => self::notificationRow($row), $rows);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function notification(CommerceScope $scope, string $id): ?array
+    {
+        $statement = Database::connection()->prepare('SELECT * FROM commerce_notification_events WHERE id = ? AND (tenant_id = ? OR (tenant_id IS NULL AND ? IS NULL)) AND (seller_id = ? OR (seller_id IS NULL AND ? IS NULL)) AND (site_id = ? OR (site_id IS NULL AND ? IS NULL)) AND store_id = ? AND channel_id = ?');
+        $statement->execute([$id, $scope->tenantId, $scope->tenantId, $scope->sellerId, $scope->sellerId, $scope->siteId, $scope->siteId, $scope->storeId, $scope->channelId]);
+        $row = $statement->fetch(\PDO::FETCH_ASSOC);
+
+        return is_array($row) ? self::notificationRow(self::row($row)) : null;
+    }
+
+    /**
+     * N12: mark one notification event read. Idempotent — marking an
+     * already-read event returns it unchanged. The row must belong to the
+     * caller's scope, otherwise it is "not found" (no cross-scope reads).
+     *
+     * @return array<string, mixed>
+     */
+    public function markNotificationRead(CommerceScope $scope, string $id, string $actor): array
+    {
+        $statement = Database::connection()->prepare('UPDATE commerce_notification_events SET read_at = ?, read_by = ? WHERE id = ? AND (tenant_id = ? OR (tenant_id IS NULL AND ? IS NULL)) AND (seller_id = ? OR (seller_id IS NULL AND ? IS NULL)) AND (site_id = ? OR (site_id IS NULL AND ? IS NULL)) AND store_id = ? AND channel_id = ? AND read_at IS NULL');
+        $statement->execute([date('Y-m-d H:i:s'), $actor, $id, $scope->tenantId, $scope->tenantId, $scope->sellerId, $scope->sellerId, $scope->siteId, $scope->siteId, $scope->storeId, $scope->channelId]);
+        $row = $this->notification($scope, $id);
+        if ($row === null) throw new \RuntimeException('Notification event not found');
+
+        return $row;
+    }
+
+    /**
+     * N12: mark every unread notification event in scope read. Returns the
+     * number of events newly marked read.
+     */
+    public function markAllNotificationsRead(CommerceScope $scope, string $actor): int
+    {
+        $statement = Database::connection()->prepare('UPDATE commerce_notification_events SET read_at = ?, read_by = ? WHERE (tenant_id = ? OR (tenant_id IS NULL AND ? IS NULL)) AND (seller_id = ? OR (seller_id IS NULL AND ? IS NULL)) AND (site_id = ? OR (site_id IS NULL AND ? IS NULL)) AND store_id = ? AND channel_id = ? AND read_at IS NULL');
+        $statement->execute([date('Y-m-d H:i:s'), $actor, $scope->tenantId, $scope->tenantId, $scope->sellerId, $scope->sellerId, $scope->siteId, $scope->siteId, $scope->storeId, $scope->channelId]);
+
+        return $statement->rowCount();
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -150,6 +194,11 @@ final class ParityService
 
     /** @return array<string, mixed> */
     private static function row(mixed $row): array { $result = []; if (is_array($row)) foreach ($row as $key => $value) if (is_string($key)) $result[$key] = $value; return $result; }
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private static function notificationRow(array $row): array { $row['is_read'] = ($row['read_at'] ?? null) !== null && $row['read_at'] !== ''; return $row; }
     /**
      * @param mixed $rows
      * @return array<int, array<string, mixed>>

@@ -74,6 +74,30 @@ final class StorefrontVerticalPresetsTest extends TestCase
         self::assertNotSame($presets['pharmacy']['theme']['tokens']['shape']['radius'], $presets['apothecary-calm']['theme']['tokens']['shape']['radius'], 'apothecary-calm radius must differ from pharmacy');
     }
 
+    public function testEveryPresetHeroHasItsOwnDescription(): void
+    {
+        // N3: the hero description must come from the preset, not the generic
+        // home copy — every preset hero carries its own distinct line.
+        $presets = StorefrontVerticalPresetCatalog::all();
+        $descriptions = [];
+        foreach ($presets as $key => $preset) {
+            $hero = null;
+            foreach ($preset['sections'] as $section) {
+                if (($section['type'] ?? null) === 'campaign_hero') {
+                    $hero = $section;
+                    break;
+                }
+            }
+            self::assertIsArray($hero, $key . ' has no campaign_hero section');
+            $description = $hero['props']['description'] ?? null;
+            self::assertIsString($description, $key . ' hero has no description');
+            self::assertNotSame('', trim($description), $key . ' hero description is empty');
+            self::assertNotSame('Small-batch objects and easy layers for a life well lived.', $description, $key . ' hero still uses the generic copy');
+            $descriptions[$description] = ($descriptions[$description] ?? 0) + 1;
+        }
+        self::assertCount(20, $descriptions, 'hero descriptions must be distinct per preset');
+    }
+
     public function testPresetsUseDistinctLayoutArchetypesAndSectionRecipes(): void
     {
         $presets = StorefrontVerticalPresetCatalog::all();

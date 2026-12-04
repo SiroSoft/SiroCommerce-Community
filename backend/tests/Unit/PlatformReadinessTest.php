@@ -50,6 +50,45 @@ final class PlatformReadinessTest extends TestCase
         self::assertArrayHasKey('provider_missing', $checks);
     }
 
+    public function testProviderReadinessReportsConfiguration(): void
+    {
+        $prevReal = getenv('APP_ENV');
+        $prevEnv = $_ENV['APP_ENV'] ?? null;
+        $prevStripe = $_ENV['STRIPE_SECRET_KEY'] ?? null;
+        putenv('APP_ENV=production');
+        $_ENV['APP_ENV'] = 'production';
+        putenv('STRIPE_SECRET_KEY');
+        unset($_ENV['STRIPE_SECRET_KEY']);
+        try {
+            $response = (new \App\Controllers\HealthController())->providerReadiness(new \Siro\Core\Request('GET', '/health/providers'));
+        } finally {
+            $prevReal === false ? putenv('APP_ENV') : putenv('APP_ENV=' . $prevReal);
+            if ($prevEnv === null) {
+                unset($_ENV['APP_ENV']);
+            } else {
+                $_ENV['APP_ENV'] = $prevEnv;
+            }
+            if ($prevStripe === null) {
+                putenv('STRIPE_SECRET_KEY');
+                unset($_ENV['STRIPE_SECRET_KEY']);
+            } else {
+                $_ENV['STRIPE_SECRET_KEY'] = $prevStripe;
+                putenv('STRIPE_SECRET_KEY=' . $prevStripe);
+            }
+        }
+
+        self::assertSame(200, $response->statusCode());
+        $data = $response->payload()['data'] ?? null;
+        self::assertIsArray($data);
+        self::assertSame('not_configured', $data['status']);
+        self::assertFalse($data['configured']);
+        self::assertContains('STRIPE_SECRET_KEY', $data['missing']);
+        self::assertArrayHasKey('payment', $data);
+        self::assertArrayHasKey('shipping', $data);
+        self::assertArrayHasKey('transactional_email', $data);
+        self::assertArrayHasKey('blocker', $data);
+    }
+
     public function testApiContractPublishesStableVersionAndErrorSemantics(): void
     {
         $metadata = ApiContract::metadata();

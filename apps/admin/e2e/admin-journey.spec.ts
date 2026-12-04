@@ -11,7 +11,7 @@ const order = {
 const TOKEN = "eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.signature";
 
 async function mockLogin(page: Page) {
-  await page.route("**/api/auth/login", async (route) => {
+  await page.route("**/api/admin/auth/login", async (route) => {
     await route.fulfill({ json: { success: true, data: { user: { id: 1, email: "admin@example.test", role: "admin" }, token: TOKEN, refresh_token: TOKEN } } });
   });
   await page.route("**/api/auth/me", async (route) => {
@@ -20,11 +20,14 @@ async function mockLogin(page: Page) {
   await page.route("**/api/auth/refresh", async (route) => {
     await route.fulfill({ json: { success: true, data: { token: TOKEN, refresh_token: TOKEN } } });
   });
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel(/email/i).fill("admin@example.test");
   await page.getByRole("textbox", { name: /password/i }).fill("password123");
   await page.getByRole("button", { name: "Login" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // Same 15s budget as auth.spec seedAuthedSession: the mocked-login
+  // redirect routinely takes >5s on the dev server, so the default 5s
+  // timeout flakes here even though login itself succeeds.
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
 }
 
 async function mockJourneyApi(page: Page) {
@@ -58,10 +61,13 @@ test("Action Center loads the contract-backed empty state", async ({ page }) => 
   await page.route("**/api/admin/smart/action-center", async (route) => {
     await route.fulfill({ json: { success: true, data: { actions: [] } } });
   });
-  await page.goto("/action-center");
+  await page.goto("/admin/action-center");
   await expect(page.getByRole("heading", { name: "Action Center" })).toBeVisible();
   await expect(page.getByText("No actions require attention.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /open orders/i })).toBeVisible();
+  // The empty state deliberately has no "Open orders" link: commit 655a3a36
+  // removed the duplicated bottom link, so the link only renders per action
+  // (inside actions.map) when there is at least one action.
+  await expect(page.getByRole("link", { name: /open orders/i })).toHaveCount(0);
 });
 
 test("Action Center uses the current API route", async ({ page }) => {
@@ -71,7 +77,7 @@ test("Action Center uses the current API route", async ({ page }) => {
     requested = true;
     await route.fulfill({ json: { success: true, data: { actions: [] } } });
   });
-  await page.goto("/action-center");
+  await page.goto("/admin/action-center");
   await expect(page.getByText("No actions require attention.")).toBeVisible();
   expect(requested).toBe(true);
 });

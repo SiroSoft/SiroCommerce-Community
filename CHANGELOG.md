@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-04] v0.3.10.16 Paid order invoice and print
+
+### Added
+- Automatically issue one invoice on captured payment and provide a printable
+  invoice for guest Stripe success and signed-in order details.
+- Guest financial document reads require the order access token.
+
+### Verification
+- Focused backend tests and PHPStan pass; storefront invoice/Stripe tests pass.
+- Storefront production build passes.
+
 ## [2026-12-02] v0.3.10.15 Free Stripe Checkout plugin
 
 ### Added

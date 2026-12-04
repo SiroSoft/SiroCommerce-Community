@@ -87,6 +87,77 @@ final class ThemePackageArchiveInstaller
     }
 
     /**
+     * Rewrite `assets/...` references in an already-decoded theme package (or
+     * config input) against the package's own directory on disk. Each
+     * referenced file is stored via Storage under
+     * `themes/<key>/<sha256>.<ext>` — the same content-addressed layout the
+     * archive installer uses — and the reference is rewritten to its public
+     * URL. This is the JSON-import counterpart of install(): a theme.json
+     * uploaded as JSON has no archive bytes to install from, so its local
+     * asset references would otherwise reach the draft verbatim and the
+     * storefront would silently drop them (safeUrl only accepts `/` or
+     * `https://`), leaving hero/banner/logo images missing in preview AND
+     * published mode.
+     *
+     * When a referenced asset cannot be found on disk the import fails loud
+     * instead of storing an unservable reference: import the theme as a
+     * .zip archive, which bundles the bytes.
+     *
+     * @param array<string, mixed> $package
+     * @return array<string, mixed> package with asset references rewritten
+     */
+    public function resolveLocalAssets(array $package, string $themeKey, string $themeDir): array
+    {
+        /** @var array<string, true> $refs */
+        $refs = [];
+        $this->collectAssetRefs($package, $refs);
+        if ($refs === []) return $package;
+
+        $realDir = realpath($themeDir);
+        if ($realDir === false || !is_dir($realDir)) {
+            throw new \InvalidArgumentException('Theme package references local assets (assets/...) that are not available on this server. Import the theme as a .zip archive instead.');
+        }
+        /** @var array<string, string> $urls */
+        $urls = [];
+        foreach (array_keys($refs) as $ref) {
+            if (!preg_match('#^assets/[A-Za-z0-9_./-]+$#', $ref) || str_contains($ref, '..')) {
+                throw new \InvalidArgumentException('Unsafe theme asset path: ' . $ref . '. Import the theme as a .zip archive instead.');
+            }
+            $extension = strtolower(pathinfo($ref, PATHINFO_EXTENSION));
+            if (!in_array($extension, self::ASSET_EXTENSIONS, true)) {
+                throw new \InvalidArgumentException('Unsupported theme asset type: ' . $ref);
+            }
+            $path = $realDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $ref);
+            $bytes = @file_get_contents($path);
+            if (!is_string($bytes) || strlen($bytes) > 5 * 1024 * 1024) {
+                throw new \InvalidArgumentException('Theme asset is missing or too large: ' . $ref . '. Import the theme as a .zip archive instead.');
+            }
+            $storagePath = 'themes/' . $themeKey . '/' . hash('sha256', $bytes) . '.' . $extension;
+            if (!Storage::exists($storagePath) && Storage::put($storagePath, $bytes) !== true) {
+                throw new \RuntimeException('Unable to store theme asset: ' . $ref);
+            }
+            $urls[$ref] = ImageDerivativeService::publicUrl(Storage::url($storagePath));
+        }
+
+        return $this->rewrite($package, $urls);
+    }
+
+    /**
+     * @param array<mixed, mixed> $package
+     * @param array<string, true> $refs
+     */
+    private function collectAssetRefs(array $package, array &$refs): void
+    {
+        foreach ($package as $value) {
+            if (is_array($value)) {
+                $this->collectAssetRefs($value, $refs);
+            } elseif (is_string($value) && str_starts_with($value, 'assets/')) {
+                $refs[$value] = true;
+            }
+        }
+    }
+
+    /**
      * @return array{package: array<string, mixed>, assets: list<string>, theme_id: string, signed: bool}
      */
     public function install(string $zipPath, bool $requireSignature = false): array

@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SiroCommerce API",
-        "version": "0.3.10.15",
+        "version": "0.3.10.16",
         "description": "Version-safe SiroCommerce API contract generated from routes/api.php and app/Extensions/Siro/*/routes.php (Pro extensions excluded). REST envelopes use contract version 1; /api/v2 routes are marked explicitly.",
         "x-be2-contract": {
             "scope": {
@@ -46278,6 +46278,90 @@
                 "x-request-body": "not_applicable"
             }
         },
+        "/api/orders/{id}/financial-documents": {
+            "get": {
+                "operationId": "get_api_orders_id_financial_documents",
+                "summary": "Get /api/orders/{id}/financial-documents",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_orders_id_financial_documents",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "fe_shared_secret",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-rate-limit": {
+                    "requests": 60,
+                    "window_seconds": 60
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "x-request-body": "not_applicable"
+            }
+        },
         "/api/orders/{id}/returns": {
             "get": {
                 "operationId": "get_api_orders_id_returns",
@@ -52787,6 +52871,180 @@
                     "required": false,
                     "replay": "safe read"
                 },
+                "x-request-body": "not_applicable"
+            }
+        },
+        "/api/v2/admin/notification-events/read-all": {
+            "post": {
+                "operationId": "post_api_v2_admin_notification_events_read_all",
+                "summary": "Post /api/v2/admin/notification-events/read-all",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v2",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_v2_admin_notification_events_read_all",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "x-request-body": "not_applicable"
+            }
+        },
+        "/api/v2/admin/notification-events/{id}/read": {
+            "post": {
+                "operationId": "post_api_v2_admin_notification_events_id_read",
+                "summary": "Post /api/v2/admin/notification-events/{id}/read",
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WriteResultEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    },
+                    "201": {
+                        "$ref": "#/components/responses/Created"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v2",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_post_api_v2_admin_notification_events_id_read",
+                "x-response-envelope": "#/components/schemas/WriteResultEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": [],
+                        "feSharedSecret": []
+                    }
+                ],
+                "x-authentication": "bearer",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "header": "Idempotency-Key",
+                    "required": false,
+                    "replay": "same key and equivalent request returns the original result"
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "x-request-body": "not_applicable"
             }
         },
@@ -65055,6 +65313,13 @@
                 "properties": [],
                 "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
+            "Request_get_api_orders_id_financial_documents": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
             "Request_get_api_orders_id_timeline": {
                 "type": "object",
                 "additionalProperties": true,
@@ -68846,6 +69111,20 @@
                 "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
             "Request_get_api_v2_admin_notification_events": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_post_api_v2_admin_notification_events_read_all": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_post_api_v2_admin_notification_events_id_read": {
                 "type": "object",
                 "additionalProperties": true,
                 "required": [],

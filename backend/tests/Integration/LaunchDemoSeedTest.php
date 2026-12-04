@@ -100,6 +100,36 @@ final class LaunchDemoSeedTest extends TestCase
         (new DemoSeedService())->seed();
     }
 
+    public function testSeedPagesOnlyRollsBackAndRethrowsWhenPagesTableIsMissing(): void
+    {
+        Database::connection()->exec('DROP TABLE cms_pages');
+
+        try {
+            (new DemoSeedService())->seedPagesOnly();
+            self::fail('Expected seedPagesOnly() to throw.');
+        } catch (\PDOException $e) {
+            self::assertStringContainsString('no such table', $e->getMessage());
+        }
+        self::assertFalse(Database::connection()->inTransaction());
+    }
+
+    public function testSeedRollsBackAndRethrowsWhenProductsTableIsMissing(): void
+    {
+        // The products COUNT in seed() fails soft (scalar() swallows it and
+        // reports 0), but the later product insert throws, so the whole
+        // seed — including the categories written before it — rolls back.
+        Database::connection()->exec('DROP TABLE products');
+
+        try {
+            (new DemoSeedService())->seed();
+            self::fail('Expected seed() to throw.');
+        } catch (\PDOException $e) {
+            self::assertStringContainsString('no such table', $e->getMessage());
+        }
+        self::assertFalse(Database::connection()->inTransaction());
+        self::assertSame(0, $this->countRows("SELECT COUNT(*) FROM categories WHERE slug LIKE 'demo-%'"));
+    }
+
     private function countRows(string $sql): int
     {
         $rows = Database::select($sql);

@@ -9,6 +9,13 @@ namespace App\Modules\StorefrontConfig\Domain;
  * header/footer composition, homepage sections, presentation variants and
  * policy links. Presets are presentation-only; they never change commerce
  * truth (price, stock, availability, checkout).
+ *
+ * Brand logos (N4): a preset's `brand.logo_url` is a `/brand/<key>.svg`
+ * monogram tile in storefront public. That is INTENTIONALLY different from
+ * a theme package's `assets/logo.png`: the package logo ships inside the
+ * portable theme artifact and is rewritten to `/storage/...` on import,
+ * while the preset mark is a storefront-public asset. Both must exist and
+ * serve; neither is the other's source of truth.
  */
 final class StorefrontVerticalPresetCatalog
 {
@@ -54,7 +61,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'editorial', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'beauty-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'A routine that feels like you', 'eyebrow' => 'Skin, hair and body', 'cta' => ['label' => 'Build your routine', 'href' => '/beauty-quiz']]],
+                    ['id' => 'beauty-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'A routine that feels like you', 'eyebrow' => 'Skin, hair and body', 'description' => 'Skincare, hair and body care chosen for your routine, not the shelf.', 'cta' => ['label' => 'Build your routine', 'href' => '/beauty-quiz']]],
                     ['id' => 'beauty-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Barrier-first skincare', 'subtitle' => 'Gentle daily essentials for every skin type.', 'href' => '/category/skincare', 'image' => '/media/storefront/beauty-skincare.jpg', 'cta' => ['label' => 'Shop skincare', 'href' => '/category/skincare']],
                         ['title' => 'Colour, softly', 'subtitle' => 'Buildable shades for everyday looks.', 'href' => '/category/makeup', 'image' => '/media/storefront/beauty-makeup.jpg', 'cta' => ['label' => 'Shop makeup', 'href' => '/category/makeup']],
@@ -104,7 +111,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'usp_strip', 'category_links', 'product_collection', 'editorial_story', 'faq', 'service_proof', 'banner_grid'],
                 'sections' => [
-                    ['id' => 'pharmacy-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Everyday health, clearly explained', 'eyebrow' => 'Pharmacy essentials', 'cta' => ['label' => 'Shop essentials', 'href' => '/category/health']]],
+                    ['id' => 'pharmacy-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Everyday health, clearly explained', 'eyebrow' => 'Pharmacy essentials', 'description' => 'Pharmacist-checked essentials with plain-language guidance on every product.', 'cta' => ['label' => 'Shop essentials', 'href' => '/category/health']]],
                     ['id' => 'pharmacy-trust', 'type' => 'usp_strip', 'enabled' => true, 'order' => 20, 'props' => ['items' => [
                         ['icon' => 'shield', 'title' => 'Licensed pharmacists', 'copy' => 'Questions answered by registered pharmacy staff.'],
                         ['icon' => 'check', 'title' => 'Genuine products', 'copy' => 'Sourced through authorised supply channels.'],
@@ -154,7 +161,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'page-gallery-left', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'collection_directory', 'product_collection', 'usp_strip', 'faq'],
                 'sections' => [
-                    ['id' => 'fashion-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'The new season edit', 'eyebrow' => 'Lookbook', 'cta' => ['label' => 'Shop new in', 'href' => '/search?tag=new']]],
+                    ['id' => 'fashion-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'The new season edit', 'eyebrow' => 'Lookbook', 'description' => 'Clean lines and quiet colour, edited down to the season\'s most considered pieces.', 'cta' => ['label' => 'Shop new in', 'href' => '/search?tag=new']]],
                     ['id' => 'fashion-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Tailored layers', 'subtitle' => 'Clean lines and quiet colour for everyday dressing.', 'href' => '/collection/tailored-layers', 'image' => '/media/storefront/fashion-tailoring.jpg', 'cta' => ['label' => 'View edit', 'href' => '/collection/tailored-layers']],
                         ['title' => 'Weekend denim', 'subtitle' => 'Relaxed fits for off-duty days.', 'href' => '/collection/weekend-denim', 'image' => '/media/storefront/fashion-denim.jpg', 'cta' => ['label' => 'Shop denim', 'href' => '/collection/weekend-denim']],
@@ -200,7 +207,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'fnb-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Made for slow mornings', 'eyebrow' => 'Fresh roast', 'cta' => ['label' => 'Shop coffee', 'href' => '/category/coffee']]],
+                    ['id' => 'fnb-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Made for slow mornings', 'eyebrow' => 'Fresh roast', 'description' => 'Fresh roast coffee and pantry staples for unhurried mornings.', 'cta' => ['label' => 'Shop coffee', 'href' => '/category/coffee']]],
                     ['id' => 'fnb-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Coffee subscription', 'subtitle' => 'Freshly roasted beans delivered on your schedule.', 'href' => '/collections/coffee-subscription', 'image' => '/media/storefront/fnb-coffee.jpg', 'cta' => ['label' => 'Start subscription', 'href' => '/collections/coffee-subscription']],
                         ['title' => 'Pantry staples', 'subtitle' => 'Small-batch essentials for everyday cooking.', 'href' => '/category/pantry', 'image' => '/media/storefront/fnb-pantry.jpg', 'cta' => ['label' => 'Stock the pantry', 'href' => '/category/pantry']],
@@ -243,7 +250,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'category_links', 'product_collection', 'trust_strip', 'usp_strip', 'editorial_story', 'faq', 'banner_grid', 'service_proof'],
                 'sections' => [
-                    ['id' => 'electronics-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Compare before you choose', 'eyebrow' => 'New technology', 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
+                    ['id' => 'electronics-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Compare before you choose', 'eyebrow' => 'New technology', 'description' => 'Spec-first tech with honest comparisons, so you buy once and buy right.', 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
                     ['id' => 'electronics-categories', 'type' => 'category_links', 'enabled' => true, 'order' => 20, 'props' => ['title' => 'Shop by category']],
                     ['id' => 'electronics-bestsellers', 'type' => 'product_collection', 'enabled' => true, 'order' => 30, 'props' => ['source' => 'best_selling', 'title' => 'Top rated technology', 'eyebrow' => 'Best sellers', 'limit' => 8, 'cta' => ['label' => 'See all top rated', 'href' => '/search?sort=best_selling']]],
                     ['id' => 'electronics-new', 'type' => 'product_collection', 'enabled' => true, 'order' => 40, 'props' => ['source' => 'tag:new', 'title' => 'Just launched', 'eyebrow' => 'New in', 'limit' => 8, 'cta' => ['label' => 'Shop new', 'href' => '/search?tag=new']]],
@@ -289,7 +296,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'usp_strip', 'category_links', 'collection_directory', 'product_collection', 'editorial_story', 'faq', 'banner_grid', 'service_proof'],
                 'sections' => [
-                    ['id' => 'b2b-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Sourcing built around your business', 'eyebrow' => 'Wholesale', 'cta' => ['label' => 'Request a quote', 'href' => '/quote']]],
+                    ['id' => 'b2b-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Sourcing built around your business', 'eyebrow' => 'Wholesale', 'description' => 'Wholesale pricing, bulk ordering and quotes built for how your business buys.', 'cta' => ['label' => 'Request a quote', 'href' => '/quote']]],
                     ['id' => 'b2b-promises', 'type' => 'usp_strip', 'enabled' => true, 'order' => 20, 'props' => ['items' => [
                         ['icon' => 'tag', 'title' => 'Tiered bulk pricing', 'copy' => 'Volume pricing applied automatically on eligible lines.'],
                         ['icon' => 'document', 'title' => 'Quote workflow', 'copy' => 'Request, review and approve quotes in one place.'],
@@ -334,7 +341,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'grocery-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Everyday value, fresher every week', 'eyebrow' => 'Groceries & essentials', 'cta' => ['label' => 'Shop weekly deals', 'href' => '/deals']]],
+                    ['id' => 'grocery-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Everyday value, fresher every week', 'eyebrow' => 'Groceries & essentials', 'description' => 'Weekly fresh deals on the groceries your household actually uses.', 'cta' => ['label' => 'Shop weekly deals', 'href' => '/deals']]],
                     ['id' => 'grocery-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Weekly price drops', 'subtitle' => 'Everyday staples at lower prices this week.', 'href' => '/deals', 'image' => '/media/storefront/grocery-deals.jpg', 'cta' => ['label' => 'See the deals', 'href' => '/deals']],
                         ['title' => 'Fresh picks', 'subtitle' => 'Produce selected and packed close to delivery.', 'href' => '/category/fresh-produce', 'image' => '/media/storefront/grocery-produce.jpg', 'cta' => ['label' => 'Shop fresh', 'href' => '/category/fresh-produce']],
@@ -378,7 +385,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'cosmetics-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Skin first, colour second', 'eyebrow' => 'Skincare & makeup', 'cta' => ['label' => 'Build your routine', 'href' => '/routine']]],
+                    ['id' => 'cosmetics-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Skin first, colour second', 'eyebrow' => 'Skincare & makeup', 'description' => 'Skincare-led beauty: formulas first, colour second, always honest about both.', 'cta' => ['label' => 'Build your routine', 'href' => '/routine']]],
                     ['id' => 'cosmetics-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Barrier care edit', 'subtitle' => 'Gentle hydration for a resilient daily routine.', 'href' => '/category/skincare', 'image' => '/media/storefront/cosmetics-skincare.jpg', 'cta' => ['label' => 'Shop skincare', 'href' => '/category/skincare']],
                         ['title' => 'Everyday colour', 'subtitle' => 'Sheer, buildable shades for easy looks.', 'href' => '/category/makeup', 'image' => '/media/storefront/cosmetics-makeup.jpg', 'cta' => ['label' => 'Shop makeup', 'href' => '/category/makeup']],
@@ -422,7 +429,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'usp_strip', 'faq', 'service_proof', 'editorial_story'],
                 'sections' => [
-                    ['id' => 'footwear-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Find your fit, first time', 'eyebrow' => 'New season footwear', 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
+                    ['id' => 'footwear-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Find your fit, first time', 'eyebrow' => 'New season footwear', 'description' => 'New season footwear with fit guidance that gets it right the first time.', 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
                     ['id' => 'footwear-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Street lookbook', 'subtitle' => 'Everyday silhouettes with all-day cushioning.', 'href' => '/collection/street', 'image' => '/media/storefront/footwear-street.jpg', 'cta' => ['label' => 'View lookbook', 'href' => '/collection/street']],
                         ['title' => 'Trail ready', 'subtitle' => 'Grip and support for off-road days.', 'href' => '/collection/trail', 'image' => '/media/storefront/footwear-trail.jpg', 'cta' => ['label' => 'Shop trail', 'href' => '/collection/trail']],
@@ -466,7 +473,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'page-gallery-left', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'collection_directory', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'jewelry-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Pieces made to be kept', 'eyebrow' => 'Fine jewelry', 'cta' => ['label' => 'Explore collections', 'href' => '/collections']]],
+                    ['id' => 'jewelry-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Pieces made to be kept', 'eyebrow' => 'Fine jewelry', 'description' => 'Fine jewelry made to be worn daily and kept for years.', 'cta' => ['label' => 'Explore collections', 'href' => '/collections']]],
                     ['id' => 'jewelry-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Everyday gold', 'subtitle' => 'Quiet pieces for daily wear.', 'href' => '/collection/everyday-gold', 'image' => '/media/storefront/jewelry-gold.jpg', 'cta' => ['label' => 'View collection', 'href' => '/collection/everyday-gold']],
                         ['title' => 'Gift edit', 'subtitle' => 'Thoughtful pieces ready to gift.', 'href' => '/collection/gifts', 'image' => '/media/storefront/jewelry-gifts.jpg', 'cta' => ['label' => 'Shop gifts', 'href' => '/collection/gifts']],
@@ -510,7 +517,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'page-gallery-left', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'furniture-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Rooms that feel like home', 'eyebrow' => 'Furniture & living', 'cta' => ['label' => 'Shop by room', 'href' => '/collections/rooms']]],
+                    ['id' => 'furniture-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Rooms that feel like home', 'eyebrow' => 'Furniture & living', 'description' => 'Furniture and living pieces chosen to make a room feel like home.', 'cta' => ['label' => 'Shop by room', 'href' => '/collections/rooms']]],
                     ['id' => 'furniture-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Living room refresh', 'subtitle' => 'Anchors, textures and soft light.', 'href' => '/category/living', 'image' => '/media/storefront/furniture-living.jpg', 'cta' => ['label' => 'Shop living', 'href' => '/category/living']],
                         ['title' => 'Bedroom calm', 'subtitle' => 'Quiet comfort for slower mornings.', 'href' => '/category/bedroom', 'image' => '/media/storefront/furniture-bedroom.jpg', 'cta' => ['label' => 'Shop bedroom', 'href' => '/category/bedroom']],
@@ -555,7 +562,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'usp_strip', 'editorial_story', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'sports-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Built for the next rep', 'eyebrow' => 'Performance gear', 'cta' => ['label' => 'Shop performance', 'href' => '/collection/performance']]],
+                    ['id' => 'sports-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Built for the next rep', 'eyebrow' => 'Performance gear', 'description' => 'Performance gear tested for the next rep, the next run, the next match.', 'cta' => ['label' => 'Shop performance', 'href' => '/collection/performance']]],
                     ['id' => 'sports-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Run further', 'subtitle' => 'Cushioned daily trainers and race-day shoes.', 'href' => '/collection/running', 'image' => '/media/storefront/sports-running.jpg', 'cta' => ['label' => 'Shop running', 'href' => '/collection/running']],
                         ['title' => 'Train smarter', 'subtitle' => 'Support for strength, mobility and recovery.', 'href' => '/collection/training', 'image' => '/media/storefront/sports-training.jpg', 'cta' => ['label' => 'Shop training', 'href' => '/collection/training']],
@@ -599,7 +606,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'pets-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Happier pets, easier care', 'eyebrow' => 'Pet supplies', 'cta' => ['label' => 'Shop by pet', 'href' => '/categories']]],
+                    ['id' => 'pets-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Happier pets, easier care', 'eyebrow' => 'Pet supplies', 'description' => 'Food, care and comfort for the pets who run your household.', 'cta' => ['label' => 'Shop by pet', 'href' => '/categories']]],
                     ['id' => 'pets-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Food on repeat', 'subtitle' => 'Set a delivery schedule and never run low.', 'href' => '/subscriptions', 'image' => '/media/storefront/pets-food.jpg', 'cta' => ['label' => 'Start subscription', 'href' => '/subscriptions']],
                         ['title' => 'New pet starter kit', 'subtitle' => 'The basics for a calm first week.', 'href' => '/collection/starter-kit', 'image' => '/media/storefront/pets-starter.jpg', 'cta' => ['label' => 'Shop starter kit', 'href' => '/collection/starter-kit']],
@@ -643,7 +650,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'focused', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'baby-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Soft, safe and simple', 'eyebrow' => 'Baby & mother care', 'cta' => ['label' => 'Shop by age', 'href' => '/size-guide']]],
+                    ['id' => 'baby-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Soft, safe and simple', 'eyebrow' => 'Baby & mother care', 'description' => 'Gentle, safe essentials for babies and the people who care for them.', 'cta' => ['label' => 'Shop by age', 'href' => '/size-guide']]],
                     ['id' => 'baby-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Newborn essentials', 'subtitle' => 'The gentle basics for the first weeks.', 'href' => '/collection/newborn', 'image' => '/media/storefront/baby-newborn.jpg', 'cta' => ['label' => 'Shop newborn', 'href' => '/collection/newborn']],
                         ['title' => 'Nursery setup', 'subtitle' => 'Calm, safe pieces for sleep and play.', 'href' => '/category/nursery', 'image' => '/media/storefront/baby-nursery.jpg', 'cta' => ['label' => 'Shop nursery', 'href' => '/category/nursery']],
@@ -687,7 +694,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'editorial', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'collection_directory', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'books-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Stories worth keeping', 'eyebrow' => 'Books & stationery', 'cta' => ['label' => 'Browse new releases', 'href' => '/search?tag=new']]],
+                    ['id' => 'books-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Stories worth keeping', 'eyebrow' => 'Books & stationery', 'description' => 'Books and stationery worth keeping on the shelf, and coming back to.', 'cta' => ['label' => 'Browse new releases', 'href' => '/search?tag=new']]],
                     ['id' => 'books-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Staff picks', 'subtitle' => 'Titles our booksellers keep recommending.', 'href' => '/collection/staff-picks', 'image' => '/media/storefront/books-staff.jpg', 'cta' => ['label' => 'View picks', 'href' => '/collection/staff-picks']],
                         ['title' => 'Desk essentials', 'subtitle' => 'Notebooks, pens and paper for daily work.', 'href' => '/category/stationery', 'image' => '/media/storefront/books-stationery.jpg', 'cta' => ['label' => 'Shop stationery', 'href' => '/category/stationery']],
@@ -731,7 +738,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'page-gallery-left', 'product_list_variant' => 'list-editorial', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'usp_strip', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'flowers-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Say it with flowers', 'eyebrow' => 'Same-day delivery', 'cta' => ['label' => 'Shop bouquets', 'href' => '/category/bouquets']]],
+                    ['id' => 'flowers-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Say it with flowers', 'eyebrow' => 'Same-day delivery', 'description' => 'Fresh bouquets, delivered the same day, for the moments that matter.', 'cta' => ['label' => 'Shop bouquets', 'href' => '/category/bouquets']]],
                     ['id' => 'flowers-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Birthday bouquets', 'subtitle' => 'Bright arrangements for a happy day.', 'href' => '/occasions/birthday', 'image' => '/media/storefront/flowers-birthday.jpg', 'cta' => ['label' => 'Shop birthday', 'href' => '/occasions/birthday']],
                         ['title' => 'Just because', 'subtitle' => 'Small gestures that say a lot.', 'href' => '/collection/just-because', 'image' => '/media/storefront/flowers-just-because.jpg', 'cta' => ['label' => 'Shop gifts', 'href' => '/collection/just-because']],
@@ -776,7 +783,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'standard'],
                 'preferred_sections' => ['campaign_hero', 'usp_strip', 'banner_grid', 'category_links', 'product_collection', 'editorial_story', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'supplements-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Wellness you can verify', 'eyebrow' => 'Supplements', 'cta' => ['label' => 'Shop supplements', 'href' => '/category/vitamins']]],
+                    ['id' => 'supplements-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Wellness you can verify', 'eyebrow' => 'Supplements', 'description' => 'Supplements with transparent sourcing and verified ingredients.', 'cta' => ['label' => 'Shop supplements', 'href' => '/category/vitamins']]],
                     ['id' => 'supplements-trust', 'type' => 'usp_strip', 'enabled' => true, 'order' => 20, 'props' => ['items' => [
                         ['icon' => 'document', 'title' => 'Third-party tested', 'copy' => 'Batch testing results are linked from eligible products.'],
                         ['icon' => 'shield', 'title' => 'Clear dosage', 'copy' => 'Serving size and daily guidance shown up front.'],
@@ -821,7 +828,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'minimal', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'banner_grid', 'category_links', 'product_collection', 'usp_strip', 'editorial_story', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'auto-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Parts that fit right, first time', 'eyebrow' => 'Auto parts & accessories', 'cta' => ['label' => 'Check fitment', 'href' => '/fitment']]],
+                    ['id' => 'auto-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Parts that fit right, first time', 'eyebrow' => 'Auto parts & accessories', 'description' => 'Auto parts matched to your vehicle, so they fit right the first time.', 'cta' => ['label' => 'Check fitment', 'href' => '/fitment']]],
                     ['id' => 'auto-banners', 'type' => 'banner_grid', 'enabled' => true, 'order' => 20, 'props' => ['banners' => [
                         ['title' => 'Brake service kit', 'subtitle' => 'Pads, discs and fluids matched to your vehicle.', 'href' => '/collection/brakes', 'image' => '/media/storefront/auto-brakes.jpg', 'cta' => ['label' => 'Shop brake kits', 'href' => '/collection/brakes']],
                         ['title' => 'Workshop essentials', 'subtitle' => 'Tools and accessories for the garage.', 'href' => '/category/accessories', 'image' => '/media/storefront/auto-accessories.jpg', 'cta' => ['label' => 'Shop accessories', 'href' => '/category/accessories']],
@@ -885,7 +892,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'collection_directory', 'editorial_story', 'product_collection', 'banner_grid', 'usp_strip', 'faq'],
                 'sections' => [
-                    ['id' => 'atelier-noir-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'The noir collection', 'eyebrow' => 'Atelier Noir', 'cta' => ['label' => 'Explore the collection', 'href' => '/search?tag=new']]],
+                    ['id' => 'atelier-noir-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'The noir collection', 'eyebrow' => 'Atelier Noir', 'description' => 'Monochrome couture with gold detail, season-led and made to be kept.', 'cta' => ['label' => 'Explore the collection', 'href' => '/search?tag=new']]],
                     ['id' => 'atelier-noir-collections', 'type' => 'collection_directory', 'enabled' => true, 'order' => 20, 'props' => ['title' => 'Curated collections']],
                     ['id' => 'atelier-noir-story', 'type' => 'editorial_story', 'enabled' => true, 'order' => 30, 'props' => ['title' => 'Notes from the atelier', 'eyebrow' => 'Craft journal']],
                     ['id' => 'atelier-noir-new', 'type' => 'product_collection', 'enabled' => true, 'order' => 40, 'props' => ['source' => 'tag:new', 'title' => 'Just arrived', 'eyebrow' => 'New in', 'limit' => 8, 'cta' => ['label' => 'Shop new arrivals', 'href' => '/search?tag=new']]],
@@ -935,7 +942,7 @@ final class StorefrontVerticalPresetCatalog
                 'presentation' => ['product_card_variant' => 'spotlight', 'product_detail_variant' => 'split-buybox', 'product_list_variant' => 'list-grid-wide', 'purchase_variant' => 'compact'],
                 'preferred_sections' => ['campaign_hero', 'usp_strip', 'category_links', 'banner_grid', 'product_collection', 'editorial_story', 'faq', 'service_proof'],
                 'sections' => [
-                    ['id' => 'apothecary-calm-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Calm care, clearly explained', 'eyebrow' => 'Apothecary Calm', 'cta' => ['label' => 'Shop health essentials', 'href' => '/category/health']]],
+                    ['id' => 'apothecary-calm-hero', 'type' => 'campaign_hero', 'enabled' => true, 'order' => 10, 'props' => ['title' => 'Calm care, clearly explained', 'eyebrow' => 'Apothecary Calm', 'description' => 'Calm, considered care with pharmacist proof and a gentle pace.', 'cta' => ['label' => 'Shop health essentials', 'href' => '/category/health']]],
                     ['id' => 'apothecary-calm-trust', 'type' => 'usp_strip', 'enabled' => true, 'order' => 20, 'props' => ['items' => [
                         ['icon' => 'shield', 'title' => 'Registered pharmacists', 'copy' => 'Questions answered by registered pharmacy staff.'],
                         ['icon' => 'check', 'title' => 'Genuine products', 'copy' => 'Sourced through authorised supply channels.'],

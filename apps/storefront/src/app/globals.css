@@ -448,6 +448,20 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .order-row:hover strong { color: var(--accent); }
 .order-summary { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); margin: 1.5rem 0; padding: 1rem 0; }
 .order-summary p { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+.invoice-print { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); margin-top: 1.5rem; padding: clamp(1rem, 3vw, 2rem); }
+.invoice-print__header { align-items: flex-start; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; padding-bottom: 1rem; }
+.invoice-print__header h2 { margin: .25rem 0 0; }
+.invoice-print__header dl, .invoice-print__totals { display: grid; gap: .5rem 1.5rem; margin: 0; }
+.invoice-print__header dl div, .invoice-print__totals div { display: flex; gap: 1rem; justify-content: space-between; }
+.invoice-print__header dt, .invoice-print__totals dt { color: var(--muted); }
+.invoice-print__header dd, .invoice-print__totals dd { margin: 0; text-align: right; }
+.invoice-print__lines { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.invoice-print__line { align-items: start; display: grid; gap: .5rem 1rem; grid-template-columns: minmax(0, 1fr) auto auto; padding: .45rem 0; }
+.invoice-print__line small { color: var(--muted); display: block; margin-top: .2rem; }
+.invoice-print__totals { margin: 1rem 0 0 auto; max-width: 22rem; }
+.invoice-print__grand-total { border-top: 1px solid var(--line); font-weight: 700; margin-top: .35rem; padding-top: .65rem; }
+.invoice-print__actions { margin-top: 1.25rem; }
+.invoice-print__actions .button { width: auto; }
 .order-filters { display: grid; gap: 1rem; grid-template-columns: 2fr 1fr; margin: 1rem 0; }
 .order-filters label { font-size: .75rem; margin: 0; }
 .preference-toggle { align-items: center; display: flex; gap: .6rem; }

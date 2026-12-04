@@ -84,6 +84,7 @@ final class FakeInvoiceStore implements InvoiceStore
     public int $stateChanges = 0;
     public function transaction(callable $callback): mixed { return $callback(); }
     public function byIdempotency(string $key): ?array { return $this->idempotent; }
+    public function byPayment(string $paymentId): ?array { return null; }
     public function find(string $id): ?array { return $this->row['id'] === $id ? $this->row : null; }
     public function create(array $data): array { $this->row = $data; return $data; }
     public function setState(string $id, string $state, ?string $issuedAt = null): void { $this->row['state'] = $state; $this->row['issued_at'] = $issuedAt; $this->stateChanges++; }

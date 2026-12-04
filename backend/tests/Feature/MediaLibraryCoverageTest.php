@@ -121,6 +121,57 @@ final class MediaLibraryCoverageTest extends TestCase
         self::assertSame('Upload failed', $invalidFile->payload()['message'] ?? null);
     }
 
+    public function testStoreRejectsValidPngInCliBecauseUploadIsNotARealHttpUpload(): void
+    {
+        // UploadedFile::isValid() requires is_uploaded_file(), which is
+        // false for any fabricated file in a CLI process. A real PNG therefore
+        // stops at the 'Upload failed' gate, so the store() success path
+        // (extension classification, derivatives, row insert) cannot be
+        // exercised by CLI tests — it needs a real HTTP multipart upload.
+        $path = tempnam(sys_get_temp_dir(), 'siro-media-proof-');
+        self::assertIsString($path);
+        file_put_contents($path, (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true));
+        try {
+            $response = (new MediaLibraryController())->store($this->request('POST', [], ['Idempotency-Key' => 'media-key-proof'], [
+                'file' => new UploadedFile(['name' => 'proof.png', 'tmp_name' => $path, 'type' => 'image/png', 'size' => (int) filesize($path), 'error' => UPLOAD_ERR_OK]),
+            ]));
+            self::assertSame(422, $response->statusCode());
+            self::assertSame('Upload failed', $response->payload()['message'] ?? null);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function testDestroyTraversalStoragePathReturns503(): void
+    {
+        // The 503 arm needs Storage to throw/fail while the row exists.
+        // In CLI the only deterministic Storage failure is a leading '..'
+        // storage path: localPath() throws RuntimeException('Path traversal
+        // detected'), which destroy() maps to 503 and the row survives.
+        // The file's setUp fakes Storage (fake driver never throws), so
+        // this test briefly switches back to the real driver.
+        Storage::reset();
+        try {
+            $this->insertAsset([
+                'id' => 'media-traversal-1',
+                'url' => '/storage/../escape.txt',
+                'storage_path' => '../escape.txt',
+                'type' => 'file',
+                'title' => 'Traversal',
+                'alt' => null,
+                'variants_json' => null,
+            ]);
+            $request = $this->request('DELETE', []);
+            $request->setParams(['id' => 'media-traversal-1']);
+            $response = (new MediaLibraryController())->destroy($request);
+        } finally {
+            Storage::fake();
+        }
+        self::assertSame(503, $response->statusCode());
+        self::assertStringContainsString('Path traversal', (string) ($response->payload()['message'] ?? ''));
+        self::assertNotNull(\App\Models\MediaAsset::query()->where('id', 'media-traversal-1')->first());
+    }
+
     public function testDestroyRemovesAssetAndFileOrReportsMissing(): void
     {
         Storage::put('uploads/keep.txt', 'bytes');

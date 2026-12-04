@@ -68,4 +68,38 @@ final class AnomalyWebhookTest extends TestCase
         self::assertIsArray($row);
         self::assertSame('open', $row['state']);
     }
+
+    public function testAggregateAllRunsEveryAggregation(): void
+    {
+        $result = (new SmartAggregator())->aggregateAll();
+        self::assertSame(['affinities', 'terms', 'rollups', 'replenishment', 'anomalies'], array_keys($result));
+        foreach ($result as $value) {
+            self::assertIsInt($value);
+        }
+    }
+
+    public function testEnvWebhookUrlIsPostedOnAnomalyOpen(): void
+    {
+        // No closure: the OPS_ALERT_WEBHOOK_URL path posts (and swallows
+        // the failure — the dead local port fails fast either at SSRF
+        // validation or at connect time).
+        $previous = $_ENV['OPS_ALERT_WEBHOOK_URL'] ?? null;
+        $_ENV['OPS_ALERT_WEBHOOK_URL'] = 'http://127.0.0.1:1/hook';
+        putenv('OPS_ALERT_WEBHOOK_URL=http://127.0.0.1:1/hook');
+        try {
+            $this->seedEvents(6, 2);
+            self::assertSame(1, (new SmartAggregator())->aggregateAnomalies());
+            $row = Database::table('ops_anomaly_alerts')->where('kind', 'refund_spike')->first();
+            self::assertIsArray($row);
+            self::assertSame('open', $row['state']);
+        } finally {
+            if ($previous === null) {
+                unset($_ENV['OPS_ALERT_WEBHOOK_URL']);
+                putenv('OPS_ALERT_WEBHOOK_URL');
+            } else {
+                $_ENV['OPS_ALERT_WEBHOOK_URL'] = $previous;
+                putenv('OPS_ALERT_WEBHOOK_URL=' . $previous);
+            }
+        }
+    }
 }

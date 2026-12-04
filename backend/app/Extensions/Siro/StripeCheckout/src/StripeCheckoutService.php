@@ -6,6 +6,7 @@ namespace App\Extensions\Siro\StripeCheckout;
 
 use App\Modules\Order\Application\OrderManager;
 use App\Modules\Payment\Domain\PaymentOperation;
+use App\Repositories\OrderRepository;
 use App\Support\Arr;
 use Siro\Core\Container;
 use Siro\Core\Database;
@@ -93,7 +94,8 @@ final class StripeCheckoutService
             throw new \RuntimeException('Stripe amount or currency did not match the order');
         }
         if (Arr::str($payment, 'state') === 'captured') {
-            return ['order_id' => $orderId, 'payment_id' => $paymentId, 'state' => 'captured'];
+            Event::emit('payment.captured', ['order_id' => $orderId, 'payment_id' => $paymentId]);
+            return $this->confirmedPayload($orderId, $paymentId, $sessionId);
         }
         Database::table('payments')->where('id', $paymentId)->update([
             'state' => 'captured',
@@ -108,7 +110,23 @@ final class StripeCheckoutService
         }
         Event::emit('payment.captured', ['order_id' => $orderId, 'payment_id' => $paymentId]);
 
-        return ['order_id' => $orderId, 'payment_id' => $paymentId, 'state' => 'captured'];
+        return $this->confirmedPayload($orderId, $paymentId, $sessionId);
+    }
+
+    /** @return array<string, mixed> */
+    private function confirmedPayload(string $orderId, string $paymentId, string $sessionId): array
+    {
+        $order = Database::table('orders')->where('id', $orderId)->first();
+        $row = is_array($order) ? $order : [];
+        $guestAccess = (new OrderRepository())->mintGuestAccessToken($orderId, $sessionId);
+
+        return [
+            'order_id' => $orderId,
+            'order_number' => Arr::str($row, 'number'),
+            'payment_id' => $paymentId,
+            'state' => 'captured',
+            'guest_access_token' => is_array($guestAccess) ? Arr::str($guestAccess, 'token') : null,
+        ];
     }
 
     private function client(): StripeClient

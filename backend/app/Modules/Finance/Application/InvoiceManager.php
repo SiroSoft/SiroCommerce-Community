@@ -25,6 +25,11 @@ final class InvoiceManager implements InvoiceService
             if (Arr::str($old, 'order_id') !== $orderId || Arr::str($old, 'payment_id') !== $paymentId) throw new \InvalidArgumentException('Invoice idempotency key was reused');
             return $old;
         }
+        $existingPayment = $this->store->byPayment($paymentId);
+        if ($existingPayment !== null) {
+            if (Arr::str($existingPayment, 'order_id') !== $orderId) throw new \InvalidArgumentException('Payment already has an invoice for another order');
+            return $existingPayment;
+        }
         $evidence = $this->store->evidence($orderId, $paymentId);
         $order = Arr::row($evidence['order']);
         $payment = Arr::row($evidence['payment']);

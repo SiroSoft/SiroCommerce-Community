@@ -13,14 +13,14 @@ async function mockApi(page: Page) {
 test.describe("Forgot password", () => {
   test("shows forgot password page", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/forgot-password");
+    await page.goto("/admin/forgot-password");
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeVisible();
   });
 
   test("shows validation error for empty form", async ({ page }) => {
     await mockApi(page);
-    await page.goto("/forgot-password");
+    await page.goto("/admin/forgot-password");
     await page.locator('button[type="submit"]').click();
     await expect(page.locator("text=Please enter a valid email")).toBeVisible();
   });
@@ -38,7 +38,7 @@ test.describe("Forgot password", () => {
       await route.fulfill({ json: { success: true, data: null } });
     });
 
-    await page.goto("/forgot-password");
+    await page.goto("/admin/forgot-password");
     await page.locator('input[type="email"]').fill("test@example.com");
     await page.locator('button[type="submit"]').click();
 

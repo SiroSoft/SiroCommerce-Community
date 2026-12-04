@@ -58,7 +58,14 @@ final class PaymentProviderRegistryTest extends TestCase
         });
         self::assertSame('authorize_net', PaymentProviderRegistry::canonical('Authorize.Net'));
         self::assertSame('bank_transfer', PaymentProviderRegistry::canonical('bank-transfer'));
-        self::assertSame(['cod', 'bank_transfer', 'stripe', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo'], $registry->providers());
+        self::assertSame('stripe_checkout', PaymentProviderRegistry::canonical('stripe_hosted'));
+        // The storefront's own payment contract sends "cash_on_delivery" (see
+        // apps/storefront/src/purchase/contracts.ts); the registry must resolve
+        // it to the COD provider, or every COD checkout from the storefront
+        // fails place with 422 "Unsupported payment provider".
+        self::assertSame('cod', PaymentProviderRegistry::canonical('cash_on_delivery'));
+        self::assertSame('cod', PaymentProviderRegistry::canonical('cash'));
+        self::assertSame(['cod', 'bank_transfer', 'stripe', 'stripe_checkout', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo'], $registry->providers());
     }
 
     public function testConfiguredAdapterUsesTransportAndStableOperationContract(): void

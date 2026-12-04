@@ -11,14 +11,14 @@ export default defineConfig({
   workers: 1,
   reporter: "html",
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3005",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3005/admin",
     trace: "on-first-retry",
   },
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
       : {
         command: "node ../../node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3005",
-        url: "http://localhost:3005",
+        url: "http://localhost:3005/admin/login",
        timeout: 60000,
        reuseExistingServer: false,
        gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },

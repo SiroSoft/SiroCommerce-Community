@@ -162,4 +162,141 @@ final class NativeTaxProviderCompoundTest extends TestCase
             $previous === false ? putenv('APP_ENV') : putenv('APP_ENV=' . $previous);
         }
     }
+
+    public function testInvalidCountryRethrowsOutsideProduction(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported destination country');
+        (new NativeTaxProvider())->calculate(
+            ['currency' => 'VND', 'context' => ['destination' => ['country' => 'ZZ']]],
+            [['line_total_minor' => 1000, 'tax_class' => 'standard']],
+        );
+    }
+
+    public function testLineTotalIsRequiredAndMustBeAnInteger(): void
+    {
+        try {
+            (new NativeTaxProvider())->calculate(
+                ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN']]],
+                [['tax_class' => 'standard']],
+            );
+            self::fail('Expected InvalidArgumentException for a missing line total');
+        } catch (\InvalidArgumentException $e) {
+            self::assertSame('Tax line total is required and must be an integer', $e->getMessage());
+        }
+        try {
+            (new NativeTaxProvider())->calculate(
+                ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN']]],
+                [['line_total_minor' => 'abc', 'tax_class' => 'standard']],
+            );
+            self::fail('Expected InvalidArgumentException for a non-integer line total');
+        } catch (\InvalidArgumentException $e) {
+            self::assertSame('Tax line total is required and must be an integer', $e->getMessage());
+        }
+    }
+
+    public function testProductionFailsClosedWithValidCountryAndNoRules(): void
+    {
+        $previous = getenv('APP_ENV');
+        putenv('APP_ENV=production');
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('No active tax rule matches the production destination');
+            (new NativeTaxProvider())->calculate(
+                ['currency' => 'VND', 'context' => ['destination' => ['country' => 'US']]],
+                [['line_total_minor' => 1000, 'tax_class' => 'standard']],
+            );
+        } finally {
+            $previous === false ? putenv('APP_ENV') : putenv('APP_ENV=' . $previous);
+        }
+    }
+
+    public function testLineCurrencyMustBeAString(): void
+    {
+        try {
+            (new NativeTaxProvider())->calculate(
+                ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN']]],
+                [['line_total_minor' => 10000, 'tax_class' => 'standard', 'currency' => 123]],
+            );
+            self::fail('Expected InvalidArgumentException for a non-string line currency');
+        } catch (\InvalidArgumentException $e) {
+            self::assertSame('Tax line currency must be a string', $e->getMessage());
+        }
+    }
+
+    public function testUnsupportedLineCurrencyIsWrapped(): void
+    {
+        try {
+            (new NativeTaxProvider())->calculate(
+                ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN']]],
+                [['line_total_minor' => 10000, 'tax_class' => 'standard', 'currency' => 'XXX']],
+            );
+            self::fail('Expected InvalidArgumentException for an unsupported line currency');
+        } catch (\InvalidArgumentException $e) {
+            self::assertSame('Unsupported tax line currency', $e->getMessage());
+        }
+    }
+
+    public function testLineCurrencyMismatchFails(): void
+    {
+        try {
+            (new NativeTaxProvider())->calculate(
+                ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN']]],
+                [['line_total_minor' => 10000, 'tax_class' => 'standard', 'currency' => 'USD']],
+            );
+            self::fail('Expected InvalidArgumentException for a mismatched line currency');
+        } catch (\InvalidArgumentException $e) {
+            self::assertSame('Tax line currency mismatch', $e->getMessage());
+        }
+    }
+
+    public function testNonMatchingRegionDimensionIsSkipped(): void
+    {
+        $this->rule(['code' => 'hanoi-only', 'rate_basis_points' => 1000, 'destination_region' => 'HN']);
+        $result = (new NativeTaxProvider())->calculate(
+            ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN', 'region' => 'HCM']]],
+            [['line_total_minor' => 10000, 'tax_class' => 'standard']],
+        );
+        self::assertSame(0, $result['total_minor']);
+        self::assertSame('no_active_matching_rule', $result['lines'][0]['evidence']['reason']);
+    }
+
+    public function testCompoundOrderUsesCodeForEqualPriorityAndRate(): void
+    {
+        $this->rule(['code' => 'b-code', 'rate_basis_points' => 500, 'priority' => 4, 'compound' => 1]);
+        $this->rule(['code' => 'a-code', 'rate_basis_points' => 500, 'priority' => 4, 'compound' => 1]);
+        $result = $this->quote(10000);
+        self::assertSame(1000, $result['total_minor']);
+        self::assertSame(['a-code', 'b-code'], $result['lines'][0]['evidence']['codes']);
+    }
+
+    public function testRateAbove10000Fails(): void
+    {
+        $this->rule(['code' => 'over', 'rate_basis_points' => 10001]);
+        try {
+            $this->quote(10000);
+            self::fail('Expected RuntimeException for a rate above 10000 basis points');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tax rule rate must be between 0 and 10000 basis points', $e->getMessage());
+        }
+    }
+
+    public function testMissingTaxClassFallsBackToStandard(): void
+    {
+        $this->rule(['code' => 'vn-standard', 'rate_basis_points' => 1000, 'priority' => 1]);
+        $result = (new NativeTaxProvider())->calculate(
+            ['currency' => 'VND', 'context' => ['destination' => ['country' => 'VN']]],
+            [['line_total_minor' => 10000]],
+        );
+        self::assertSame(1000, $result['total_minor']);
+        self::assertSame('vn-standard', $result['rules'][0]['code']);
+    }
+
+    public function testInclusiveSingleRuleExtractsTaxFromGross(): void
+    {
+        $this->rule(['code' => 'vn-inclusive', 'rate_basis_points' => 1000, 'priority' => 1]);
+        $result = $this->quote(10000, true);
+        self::assertSame(909, $result['total_minor']);
+        self::assertSame(909, $result['lines'][0]['tax_minor']);
+    }
 }

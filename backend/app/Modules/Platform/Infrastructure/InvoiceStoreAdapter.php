@@ -21,6 +21,7 @@ final class InvoiceStoreAdapter implements InvoiceStore
     public function transaction(callable $callback): mixed { return Database::transaction($callback); }
 
     public function byIdempotency(string $key): ?array { return $this->row(Invoice::query()->where('idempotency_key', $key)->first()); }
+    public function byPayment(string $paymentId): ?array { return $this->row(Invoice::query()->where('payment_id', $paymentId)->orderBy('created_at', 'asc')->first()); }
     public function find(string $id): ?array { return $this->row(Invoice::find($id)); }
     public function create(array $data): array
     {

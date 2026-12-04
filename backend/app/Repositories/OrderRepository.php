@@ -17,6 +17,7 @@ use App\Support\CommerceScope;
 use App\Support\PaginationBounds;
 use App\Support\Arr;
 use Siro\Core\Database;
+use Siro\Core\Env;
 
 final class OrderRepository
 {
@@ -147,6 +148,53 @@ final class OrderRepository
             return ['order_id' => $orderId, 'token' => $token, 'expires_at' => date('c', time() + 7 * 86400)];
         });
         return $result;
+    }
+
+    /** @return array{token: string, expires_at: string}|null */
+    public function mintGuestAccessToken(string $orderId, string $sourceKey): ?array
+    {
+        $sourceKey = trim($sourceKey);
+        $secret = trim((string) Env::get('JWT_SECRET', ''));
+        if ($sourceKey === '' || $secret === '') return null;
+
+        $result = Database::transaction(function () use ($orderId, $sourceKey, $secret): ?array {
+            $order = Order::query()->where('id', $orderId)->lockForUpdate()->first();
+            if ($order === null) return null;
+            $orderRow = Arr::row($order);
+            if (($orderRow['customer_id'] ?? null) !== null) return null;
+
+            // Stripe success callbacks can be retried. Derive a high-entropy
+            // order token with the server secret and session id, then persist
+            // only its hash. Replays return the same token without appending
+            // another access row.
+            $token = hash_hmac('sha256', 'guest-order-stripe-v1|' . $orderId . '|' . $sourceKey, $secret);
+            $tokenHash = hash('sha256', $token);
+            $existing = GuestOrderAccess::query()->where('order_id', $orderId)->where('token_hash', $tokenHash)->first();
+            $expires = date('Y-m-d H:i:s', time() + 7 * 86400);
+            if ($existing !== null) {
+                $row = Arr::row($existing);
+                if (($row['revoked_at'] ?? null) !== null) return null;
+                $existingExpiry = is_string($row['expires_at'] ?? null) ? $row['expires_at'] : '';
+                if ($existingExpiry === '' || strtotime($existingExpiry) <= time()) {
+                    Database::table('guest_order_access')->where('id', Arr::str($row, 'id'))->update(['expires_at' => $expires]);
+                } else {
+                    $expires = $existingExpiry;
+                }
+            } else {
+                self::createRow(GuestOrderAccess::class, [
+                    'id' => Ids::new(),
+                    'order_id' => $orderId,
+                    'token_hash' => $tokenHash,
+                    'expires_at' => $expires,
+                    'revoked_at' => null,
+                ]);
+            }
+
+            return ['token' => $token, 'expires_at' => date('c', strtotime($expires) ?: time())];
+        });
+        if (!is_array($result) || !is_string($result['token'] ?? null) || !is_string($result['expires_at'] ?? null)) return null;
+
+        return ['token' => $result['token'], 'expires_at' => $result['expires_at']];
     }
 
     /** @return array<string, mixed>|null */

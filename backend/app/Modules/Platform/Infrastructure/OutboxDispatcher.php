@@ -25,14 +25,19 @@ final class OutboxDispatcher
         $failed = 0;
         $dead = 0;
         $worker = bin2hex(random_bytes(8));
+        // Rows released back to pending by a dry run must not be claimed again
+        // within this same call, or one pending row is counted once per loop
+        // iteration instead of once. They stay claimable on the next run.
+        $released = [];
 
         for ($i = 0; $i < $limit; $i++) {
-            $row = $this->claim($worker);
+            $row = $this->claim($worker, $released);
             if ($row === null) break;
             $messages[] = $row;
             $id = Arr::str($row, 'id');
             if (!$publish) {
                 $this->release($id);
+                $released[] = $id;
                 continue;
             }
 
@@ -65,18 +70,26 @@ final class OutboxDispatcher
         return ['count' => count($messages), 'published' => $published, 'failed' => $failed, 'dead' => $dead, 'messages' => $messages];
     }
 
-    /** @return array<string,mixed>|null */
-    private function claim(string $worker): ?array
+    /**
+     * @param array<int,string> $excludeIds Rows already handled in this dispatch
+     *   call (dry-run releases); never claim them twice in one call.
+     * @return array<string,mixed>|null
+     */
+    private function claim(string $worker, array $excludeIds = []): ?array
     {
-        $claimed = Database::transaction(function () use ($worker): ?array {
+        $claimed = Database::transaction(function () use ($worker, $excludeIds): ?array {
             $now = date('Y-m-d H:i:s');
             foreach (OutboxMessage::query()->where('state', 'dispatching')->whereRaw('locked_at IS NOT NULL AND locked_at <= :lease_now', ['lease_now' => $now])->get() as $staleItem) {
                 $this->recoverLease($staleItem);
             }
-            /** @var \Siro\Core\Model|null $row */
-            $row = OutboxMessage::query()
+            $query = OutboxMessage::query()
                 ->where('state', 'pending')
-                ->whereRaw('(available_at IS NULL OR available_at <= :available_now)', ['available_now' => $now])
+                ->whereRaw('(available_at IS NULL OR available_at <= :available_now)', ['available_now' => $now]);
+            if ($excludeIds !== []) {
+                $query->whereNotIn('id', $excludeIds);
+            }
+            /** @var \Siro\Core\Model|null $row */
+            $row = $query
                 ->orderBy('available_at')
                 ->lockForUpdate()
                 ->first();

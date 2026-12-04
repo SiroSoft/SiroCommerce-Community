@@ -91,6 +91,7 @@
         "props": {
           "title": "The new season edit",
           "eyebrow": "Lookbook",
+          "description": "Clean lines and quiet colour, edited down to the season's most considered pieces.",
           "image": "assets/hero.jpg",
           "image_alt": "Neutral editorial hero with a rust panel and the headline The new season edit.",
           "cta": { "label": "Shop new in", "href": "/search?tag=new" }

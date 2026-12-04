@@ -72,7 +72,8 @@ final class CommerceWorkflowTest extends TestCase
         /** @var InvoiceManager $invoices */
         $invoices = $container->make(InvoiceManager::class);
         $invoice = $invoices->create($order['id'], $payment['id'], 'workflow-invoice-1');
-        self::assertSame('draft', $invoice['state']);
+        self::assertSame('issued', $invoice['state']);
+        self::assertSame(1, Invoice::query()->where('order_id', $order['id'])->count());
         $issued = $invoices->issue($invoice['id'], 'workflow-invoice-issue-1');
         self::assertSame('issued', $issued['state']);
 

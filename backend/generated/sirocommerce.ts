@@ -493,6 +493,8 @@ export interface Request_post_api_checkout_place {
 }
 export interface Request_get_api_orders_id {
 }
+export interface Request_get_api_orders_id_financial_documents {
+}
 export interface Request_get_api_orders_id_timeline {
 }
 export interface Request_get_api_orders_id_returns {
@@ -1429,6 +1431,10 @@ export interface Request_get_api_v2_admin_audit_logs {
 export interface Request_get_api_v2_admin_audit_logs_export {
 }
 export interface Request_get_api_v2_admin_notification_events {
+}
+export interface Request_post_api_v2_admin_notification_events_read_all {
+}
+export interface Request_post_api_v2_admin_notification_events_id_read {
 }
 export interface Request_get_api_v2_admin_vendors {
 }
@@ -2707,6 +2713,7 @@ export class SiroCommerceClient {
   get_api_menus_key(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/menus/{key}', options); }
   get_api_orders(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders', options); }
   get_api_orders_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders/{id}', options); }
+  get_api_orders_id_financial_documents(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders/{id}/financial-documents', options); }
   get_api_orders_id_returns(options: ApiRequestOptions = {}): Promise<PaginatedApiEnvelope<unknown>> { return this.request<PaginatedApiEnvelope<unknown>>('GET', '/api/orders/{id}/returns', options); }
   get_api_orders_id_timeline(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders/{id}/timeline', options); }
   get_api_pages_slug(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/pages/{slug}', options); }
@@ -3008,6 +3015,8 @@ export class SiroCommerceClient {
   post_api_v2_admin_exports_id_retry(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/exports/{id}/retry', options); }
   post_api_v2_admin_jobs(options: ApiRequestOptions<Request_post_api_v2_admin_jobs> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/jobs', options); }
   post_api_v2_admin_jobs_id_action(options: ApiRequestOptions<Request_post_api_v2_admin_jobs_id_action> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/jobs/{id}/{action}', options); }
+  post_api_v2_admin_notification_events_id_read(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/notification-events/{id}/read', options); }
+  post_api_v2_admin_notification_events_read_all(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/notification-events/read-all', options); }
   post_api_v2_admin_operations_id_replay_notification(options: ApiRequestOptions<Request_post_api_v2_admin_operations_id_replay_notification> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/operations/{id}/replay-notification', options); }
   post_api_v2_admin_operations_id_retry(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/operations/{id}/retry', options); }
   post_api_v2_admin_orders_id_seller_split(options: ApiRequestOptions<Request_post_api_v2_admin_orders_id_seller_split> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/v2/admin/orders/{id}/seller-split', options); }

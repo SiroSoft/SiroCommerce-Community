@@ -14,11 +14,11 @@ const TAG = `e2e${Date.now() % 100000}`;
 liveAnnotations(test, "console catalog journey");
 
 async function login(page: Page) {
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel(/email/i).fill(ADMIN_EMAIL);
   await page.getByRole("textbox", { name: /password/i }).fill(ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 20000 });
+  await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 20000 });
 }
 
 test.describe("LIVE console catalog journey (MySQL demo)", () => {
@@ -35,7 +35,7 @@ test.describe("LIVE console catalog journey (MySQL demo)", () => {
 
   test("users: create via dialog and find via search", async ({ page }) => {
     await login(page);
-    await page.goto("/users");
+    await page.goto("/admin/users");
     const email = `live-user-${TAG}@example.test`;
     await page.getByRole("button", { name: "Create User" }).first().click({ force: true });
     const dialog = page.getByRole("dialog");
@@ -57,7 +57,7 @@ test.describe("LIVE console catalog journey (MySQL demo)", () => {
 
   test("products: create with sku and see it listed", async ({ page }) => {
     await login(page);
-    await page.goto("/products");
+    await page.goto("/admin/products");
     const name = `Live Lamp ${TAG}`;
     await page.getByRole("button", { name: "Create Product" }).first().click();
     const dialog = page.getByRole("dialog");
@@ -72,20 +72,20 @@ test.describe("LIVE console catalog journey (MySQL demo)", () => {
 
   test("orders: list shows seeded customers and totals", async ({ page }) => {
     await login(page);
-    await page.goto("/orders");
+    await page.goto("/admin/orders");
     await expect(page.locator("body")).toContainText("demo-customer-99@example.test", { timeout: 20000 });
   });
 
   test("categories/tags/posts: create each", async ({ page }) => {
     await login(page);
-    await page.goto("/categories");
+    await page.goto("/admin/categories");
     const cat = `Live Decor ${TAG}`;
     await page.getByRole("button", { name: "Create Category" }).first().click();
     await page.getByRole("dialog").getByLabel(/name/i).first().fill(cat);
     await page.getByRole("dialog").locator('button[type="submit"]').click();
     await expect(page.locator("body")).toContainText("Category created", { timeout: 20000 });
 
-    await page.goto("/tags");
+    await page.goto("/admin/tags");
     const tag = `LiveSale${TAG}`;
     await page.getByRole("button", { name: "Create Tag" }).first().click();
     await page.getByRole("dialog").getByLabel(/name/i).first().fill(tag);
@@ -100,7 +100,7 @@ test.describe("LIVE console catalog journey (MySQL demo)", () => {
     }, tag);
     await expect(page.locator("body")).toContainText(tag, { timeout: 20000 });
 
-    await page.goto("/posts");
+    await page.goto("/admin/posts");
     const post = `Live Guide ${TAG}`;
     await page.getByRole("button", { name: "Create Post" }).first().click();
     await page.getByRole("dialog").getByLabel(/title/i).first().fill(post);
@@ -114,7 +114,7 @@ test.describe("LIVE console catalog journey (MySQL demo)", () => {
 
   test("settings: rename app and persist", async ({ page }) => {
     await login(page);
-    await page.goto("/settings");
+    await page.goto("/admin/settings");
     const input = page.locator("#app_name");
     await expect(input).toBeVisible({ timeout: 20000 });
     await input.fill(`Live Shop ${TAG}`);
@@ -127,7 +127,7 @@ test.describe("LIVE console catalog journey (MySQL demo)", () => {
 
   test("profile: rename and persist", async ({ page }) => {
     await login(page);
-    await page.goto("/profile");
+    await page.goto("/admin/profile");
     const nameInput = page.locator("#name");
     await expect(nameInput).toBeVisible({ timeout: 20000 });
     await expect(nameInput).toHaveValue(/.+/, { timeout: 20000 });

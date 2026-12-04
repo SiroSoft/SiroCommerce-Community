@@ -92,6 +92,35 @@ final class AnomalyAlertsTest extends TestCase
         self::assertNull(Database::table('ops_anomaly_alerts')->where('kind', 'payment_fail_spike')->first());
     }
 
+    public function testListReturnsRowsFilteredByState(): void
+    {
+        $this->seedEvents('refund.created', 6, 2);
+        self::assertSame(1, (new SmartAggregator())->aggregateAnomalies());
+        $open = (new OpsAlertService())->list('open');
+        self::assertCount(1, $open);
+        self::assertSame('refund_spike', $open[0]['kind'] ?? null);
+        self::assertSame('open', $open[0]['state'] ?? null);
+        self::assertCount(1, (new OpsAlertService())->list());
+        self::assertCount(1, (new OpsAlertService())->list(''));
+        self::assertSame([], (new OpsAlertService())->list('acked'));
+        (new OpsAlertService())->ack('refund_spike');
+        self::assertCount(1, (new OpsAlertService())->list('acked'));
+        self::assertSame([], (new OpsAlertService())->list('open'));
+    }
+
+    public function testListReturnsEmptyWhenTableMissing(): void
+    {
+        Database::connection()->exec('DROP TABLE ops_anomaly_alerts');
+        self::assertSame([], (new OpsAlertService())->list());
+        self::assertSame([], (new OpsAlertService())->list('open'));
+    }
+
+    public function testAckReturnsFalseWhenTableMissing(): void
+    {
+        Database::connection()->exec('DROP TABLE ops_anomaly_alerts');
+        self::assertFalse((new OpsAlertService())->ack('refund_spike'));
+    }
+
     public function testOpsAlertRoutesRequireAdmin(): void
     {
         $list = $this->call('GET', '/api/admin/ops-alerts');

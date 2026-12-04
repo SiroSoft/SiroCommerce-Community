@@ -132,7 +132,7 @@ describe("account privacy and financial documents", () => {
       search = "?order_id=o-1";
       render(<FinancialDocumentsPanel />);
       expect(screen.getByText("Loading financial documents...")).toBeInTheDocument();
-      expect(await screen.findByText("INV-1")).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: "INV-1" })).toBeInTheDocument();
       expect(screen.getByText("CM-1")).toBeInTheDocument();
       expect(screen.getByText(/No financial document has been issued/)).toBeInTheDocument();
       expect(screen.getByText(/Refund processed/)).toBeInTheDocument();

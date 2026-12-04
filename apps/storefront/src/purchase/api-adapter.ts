@@ -8,6 +8,7 @@ import {
   type CheckoutInput,
   type CustomerAccount,
   type CustomerSession,
+  type FinancialDocument,
   type FinancialDocuments,
   type GiftTender,
   type Money,
@@ -507,19 +508,7 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
   async getFinancialDocuments(accessToken: string, orderId: string): Promise<FinancialDocuments> {
     try {
       const response = await this.client.request<ApiRecord>(`/api/account/orders/${encodeURIComponent(orderId)}/financial-documents`, { accessToken, scope: this.scope });
-      const value = record(dataOf(response));
-      const totals = record(value.totals);
-      const docs = (input: unknown) => Array.isArray(input) ? input.map((entry) => { const row = record(entry); return { id: stringValue(row.id), number: stringValue(row.number) }; }).filter((row) => row.id !== "" || row.number !== "") : [];
-      return {
-        order_id: stringValue(value.order_id ?? orderId),
-        currency: stringValue(value.currency, this.cart?.subtotal.currency ?? "USD"),
-        totals: { grand_total_minor: typeof totals.grand_total_minor === "number" ? totals.grand_total_minor : 0, refunded_minor: typeof totals.refunded_minor === "number" ? totals.refunded_minor : 0 },
-        invoices: docs(value.invoices),
-        receipts: docs(value.receipts),
-        credit_memos: docs(value.credit_memos),
-        refund_timeline: Array.isArray(value.refund_timeline) ? value.refund_timeline.map((entry) => record(entry)) : [],
-        available: value.available === true,
-      };
+      return this.financialDocuments(dataOf(response), orderId);
     } catch (error) { throw errorFrom(error); }
   }
 
@@ -537,5 +526,51 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
       const response = await this.client.request<ApiRecord>(`/api/orders/${encodeURIComponent(orderId)}`, { headers: { "X-Order-Token": token }, scope: this.scope });
       return normalizeOrder(dataOf(response), this.cart?.subtotal.currency ?? this.scope?.currency ?? "USD", this.payment?.method ?? "card");
     } catch (error) { throw errorFrom(error); }
+  }
+
+  private financialDocuments(value: unknown, orderId: string): FinancialDocuments {
+    const row = record(value);
+    const order = record(row.order);
+    const totals = record(row.totals);
+    const docs = (input: unknown): FinancialDocument[] => Array.isArray(input) ? input.map((entry) => {
+      const item = record(entry);
+      const doc: FinancialDocument = { id: stringValue(item.id), number: stringValue(item.number) };
+      if (typeof item.state === "string") doc.state = item.state;
+      if (typeof item.currency === "string") doc.currency = item.currency;
+      if (typeof item.minor_unit === "number") doc.minor_unit = item.minor_unit;
+      if (typeof item.subtotal_minor === "number") doc.subtotal_minor = item.subtotal_minor;
+      if (typeof item.discount_minor === "number") doc.discount_minor = item.discount_minor;
+      if (typeof item.shipping_minor === "number") doc.shipping_minor = item.shipping_minor;
+      if (typeof item.tax_minor === "number") doc.tax_minor = item.tax_minor;
+      if (typeof item.amount_minor === "number") doc.amount_minor = item.amount_minor;
+      if (typeof item.issued_at === "string" || item.issued_at === null) doc.issued_at = item.issued_at;
+      if (Array.isArray(item.lines)) {
+        doc.lines = item.lines.map((line) => {
+          const value = record(line);
+          return {
+            ...(typeof value.id === "string" ? { id: value.id } : {}),
+            ...(typeof value.sku === "string" ? { sku: value.sku } : {}),
+            name: stringValue(value.name),
+            qty: numberValue(value.qty),
+            unit_price_minor: numberValue(value.unit_price_minor),
+            amount_minor: numberValue(value.amount_minor),
+            ...(typeof value.tax_minor === "number" ? { tax_minor: value.tax_minor } : {}),
+          };
+        });
+      }
+      return doc;
+    }).filter((doc) => doc.id !== "" || doc.number !== "") : [];
+
+    return {
+      order_id: stringValue(row.order_id ?? orderId),
+      ...(Object.keys(order).length ? { order: { ...(typeof order.number === "string" ? { number: order.number } : {}), ...(typeof order.email === "string" ? { email: order.email } : {}), ...(typeof order.state === "string" ? { state: order.state } : {}), ...(typeof order.created_at === "string" || order.created_at === null ? { created_at: order.created_at } : {}) } } : {}),
+      currency: stringValue(row.currency, this.cart?.subtotal.currency ?? "USD"),
+      totals: { grand_total_minor: typeof totals.grand_total_minor === "number" ? totals.grand_total_minor : 0, refunded_minor: typeof totals.refunded_minor === "number" ? totals.refunded_minor : 0 },
+      invoices: docs(row.invoices),
+      receipts: docs(row.receipts),
+      credit_memos: docs(row.credit_memos),
+      refund_timeline: Array.isArray(row.refund_timeline) ? row.refund_timeline.map((entry) => record(entry)) : [],
+      available: row.available === true,
+    };
   }
 }

@@ -49,6 +49,17 @@ describe("frontend i18n parity (5 locales)", () => {
     expect(getCopy("ja").navigation.search).toBe("検索");
   });
 
+  it("dead locale keys stay removed (N17)", () => {
+    // purchase.checkoutTitle / purchase.quoteTitle were removed in the
+    // NEXT-PLAN round: no code, test, or render references them. If a key
+    // comes back, something must be reading it again — re-add it deliberately.
+    for (const l of locales) {
+      const flat = keys(readJson(join(root, l, "common.json")));
+      expect(flat, `${l} still has purchase.checkoutTitle`).not.toContain("purchase.checkoutTitle");
+      expect(flat, `${l} still has purchase.quoteTitle`).not.toContain("purchase.quoteTitle");
+    }
+  });
+
   it("persists only validated locale and currency preferences", () => {
     const storage = new Map<string, string>();
     const fake = { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => { storage.set(key, value); } } as unknown as Storage;

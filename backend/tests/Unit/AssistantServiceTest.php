@@ -136,6 +136,165 @@ final class AssistantServiceTest extends TestCase
         self::assertFalse($result['autonomous_mutation']);
     }
 
+    public function testAssistantRequiresStoreScope(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Assistant requires a store scope');
+        $this->assistant($this->gateway())->ask(
+            new CommerceScope('', 'web', 'en', 'VND'),
+            'shopper',
+            'Is this shirt still available?',
+            [],
+            'guest',
+        );
+    }
+
+    public function testNonEncodableContextIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Assistant context is not encodable');
+        $this->assistant($this->gateway())->ask(
+            new CommerceScope('store-1', 'web', 'en', 'VND', 'tenant-1'),
+            'staff',
+            'Summarize this order.',
+            ['x' => INF],
+            'staff-1',
+        );
+    }
+
+    public function testEmptyLocaleFallsBackToEnglish(): void
+    {
+        // The nonsense question has no detectable language, so the scope
+        // locale '' is consulted and baseLanguage('') returns null.
+        $result = $this->assistant($this->gateway())->ask(
+            new CommerceScope('store-1', 'web', '', 'VND', 'tenant-1'),
+            'shopper',
+            'Zqxj wvbn plok?',
+            [],
+            'guest',
+        );
+        self::assertSame('available', $result['status']);
+        self::assertSame('Grounded answer', $result['answer']);
+    }
+
+    public function testTranslateReturnsNullForEmptyText(): void
+    {
+        $translate = new \ReflectionMethod(AssistantService::class, 'translate');
+        $translate->setAccessible(true);
+        $result = $translate->invoke(
+            $this->assistant($this->gateway()),
+            new CommerceScope('store-1', 'web', 'en', 'VND', 'tenant-1'),
+            '', 'en', 'fr', 'assistant.translate.out', 'guest',
+        );
+        self::assertNull($result);
+    }
+
+    public function testTranslationFailureFallsBackToOriginalQuestion(): void
+    {
+        $gateway = new class implements AiSuggestionGateway {
+            public function suggest(AiSuggestionRequest $request): AiSuggestionResult
+            {
+                if (str_starts_with($request->task, 'assistant.translate.')) {
+                    throw new \RuntimeException('translation down');
+                }
+                return new AiSuggestionResult('available', ['answer' => 'Grounded answer']);
+            }
+        };
+        // Scope locale 'fr' + an undetectable question forces the
+        // translate-in call, which throws and degrades to null.
+        $result = $this->assistant($gateway)->ask(
+            new CommerceScope('store-1', 'web', 'vi', 'VND', 'tenant-1'),
+            'shopper',
+            'Zqxj wvbn plok?',
+            [],
+            'guest',
+        );
+        self::assertSame('available', $result['status']);
+        self::assertSame('Grounded answer', $result['answer']);
+    }
+
+    public function testCacheFailuresDoNotBreakTranslation(): void
+    {
+        $gateway = new class implements AiSuggestionGateway {
+            public function suggest(AiSuggestionRequest $request): AiSuggestionResult
+            {
+                if (str_starts_with($request->task, 'assistant.translate.')) {
+                    return new AiSuggestionResult('available', ['translation' => 'Translated answer']);
+                }
+                return new AiSuggestionResult('available', ['answer' => 'Grounded answer']);
+            }
+        };
+        \Siro\Core\Cache::setInstance(new ThrowingCache());
+        try {
+            $result = $this->assistant($gateway)->ask(
+                new CommerceScope('store-1', 'web', 'vi', 'VND', 'tenant-1'),
+                'shopper',
+                'Zqxj wvbn plok?',
+                [],
+                'guest',
+            );
+        } finally {
+            \Siro\Core\Cache::setInstance(null);
+        }
+        // Cache::get and Cache::set both throw and are swallowed; the
+        // translated answer still comes back.
+        self::assertSame('available', $result['status']);
+        self::assertSame('Translated answer', $result['answer']);
+    }
+
+    public function testScalarSummaryCoversNumbersDepthCapAndEightPartCap(): void
+    {
+        $deep = $this->assistant($this->gateway(['a' => ['b' => ['c' => ['d' => 'deep']]]]))->ask(
+            new CommerceScope('store-1', 'web', 'en', 'VND', 'tenant-1'),
+            'staff', 'Summarize this.', [], 'staff-1',
+        );
+        self::assertNull($deep['answer']);
+
+        $numbers = $this->assistant($this->gateway(['count' => 5, 'ratio' => 1.5]))->ask(
+            new CommerceScope('store-1', 'web', 'en', 'VND', 'tenant-1'),
+            'staff', 'Summarize this.', [], 'staff-1',
+        );
+        self::assertSame('count: 5; ratio: 1.5', $numbers['answer']);
+
+        $many = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $many['k' . $i] = 'v' . $i;
+        }
+        $capped = $this->assistant($this->gateway($many))->ask(
+            new CommerceScope('store-1', 'web', 'en', 'VND', 'tenant-1'),
+            'staff', 'Summarize this.', [], 'staff-1',
+        );
+        self::assertSame(7, substr_count((string) $capped['answer'], '; '));
+        self::assertStringNotContainsString('k9', (string) $capped['answer']);
+    }
+
+    public function testSourcesHandleNonArrayAndCapAtFive(): void
+    {
+        $nonArray = $this->assistant($this->gateway())->ask(
+            new CommerceScope('store-1', 'web', 'en', 'USD', 'tenant-1'),
+            'staff', 'Summarize the order status.', ['sources' => 'not-an-array'], 'staff-1',
+        );
+        self::assertSame([], $nonArray['sources']);
+
+        $mixed = $this->assistant($this->gateway())->ask(
+            new CommerceScope('store-1', 'web', 'en', 'USD', 'tenant-1'),
+            'staff', 'Summarize the order status.',
+            ['sources' => ['junk', ['label' => 'Ok', 'url' => '/x']]],
+            'staff-1',
+        );
+        self::assertSame([['label' => 'Ok', 'url' => '/x']], $mixed['sources']);
+
+        $sources = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $sources[] = ['label' => 'Link ' . $i, 'url' => '/p/' . $i];
+        }
+        $capped = $this->assistant($this->gateway())->ask(
+            new CommerceScope('store-1', 'web', 'en', 'USD', 'tenant-1'),
+            'staff', 'Summarize the order status.', ['sources' => $sources], 'staff-1',
+        );
+        self::assertCount(5, $capped['sources']);
+    }
+
     public function testQuestionAndContextBoundsAreEnforced(): void
     {
         $service = $this->assistant($this->gateway());
@@ -157,5 +316,61 @@ final class AssistantServiceTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $service->ask($scope, 'other', 'Summarize this.', [], 'staff-1');
+    }
+}
+
+/** CacheInterface whose get/set always throw, for the swallowed arms. */
+final class ThrowingCache implements \Siro\Core\Cache\CacheInterface
+{
+    public function boot(string $basePath): void
+    {
+    }
+
+    public function reset(): void
+    {
+    }
+
+    public function resetRequestState(): void
+    {
+    }
+
+    public function requestStatus(): array
+    {
+        return [];
+    }
+
+    public function get(string $key): mixed
+    {
+        throw new \RuntimeException('cache down');
+    }
+
+    public function set(string $key, mixed $value, int $ttl = 60): bool
+    {
+        throw new \RuntimeException('cache down');
+    }
+
+    public function remember(string $key, int $ttl, callable $callback): mixed
+    {
+        throw new \RuntimeException('cache down');
+    }
+
+    public function forget(string $key): bool
+    {
+        throw new \RuntimeException('cache down');
+    }
+
+    public function has(string $key): bool
+    {
+        throw new \RuntimeException('cache down');
+    }
+
+    public function flush(string $prefix = ''): int
+    {
+        throw new \RuntimeException('cache down');
+    }
+
+    public function flushQueryBuilderTable(string $table): int
+    {
+        throw new \RuntimeException('cache down');
     }
 }

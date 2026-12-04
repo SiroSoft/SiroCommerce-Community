@@ -26,23 +26,23 @@ test.describe("Real API: login → dashboard", () => {
   });
 
   test("login form accepts real credentials and lands on dashboard", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
     await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
     await page.locator('button[type="submit"]').click();
 
     // Real JWT round-trip against the SiroPHP skeleton API.
     // The auth provider fetches /api/auth/me before rendering the shell.
-    await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 20000 });
+    await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 20000 });
   });
 
   test("dashboard renders REAL data from the skeleton database", async ({ page }) => {
     // Login through the UI first so tokens are stored like a real session.
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
     await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
     await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 20000 });
+    await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 20000 });
 
     const token = await page.evaluate(() => localStorage.getItem("siro_access_token"));
     expect(token).toBeTruthy();
@@ -60,7 +60,7 @@ test.describe("Real API: login → dashboard", () => {
   });
 
   test("wrong password is rejected by the real backend", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
     await page.locator('input[type="password"]').fill("DefinitelyWrong!");
     await solveCaptchaIfPresent(page);

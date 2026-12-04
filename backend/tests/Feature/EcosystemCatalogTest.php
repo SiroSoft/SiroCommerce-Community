@@ -191,6 +191,24 @@ final class EcosystemCatalogTest extends TestCase
         }
     }
 
+    public function testFlatRateDescriptionDisclosesShippedDefaultsInBothCatalogCopies(): void
+    {
+        // N14 (wording already applied in 5e82efd4): the Flat Rate
+        // description discloses the shipped defaults, and the backend
+        // catalog + the storefront mirror must carry the same wording.
+        // (Only the description is compared: the mirror item is a subset —
+        // it omits the backend's license/artifact keys — so the whole items
+        // are not identical. That drift is pre-existing and out of scope.)
+        $expected = 'Flat-rate shipping with a free-shipping threshold. Shipped defaults: 30,000 flat fee, free over 500,000 (minor units); both configurable per store/channel in admin.';
+        $backend = json_decode((string) file_get_contents($this->base() . '/resources/ecosystem/catalog.json'), true, 512, JSON_THROW_ON_ERROR);
+        $mirror = json_decode((string) file_get_contents($this->base() . '/../apps/storefront/public/ecosystem/catalog.json'), true, 512, JSON_THROW_ON_ERROR);
+        foreach ([$backend, $mirror] as $catalog) {
+            $item = $this->item($catalog['items'], 'siro/flat-rate-shipping');
+            self::assertNotNull($item);
+            self::assertSame($expected, $item['description']);
+        }
+    }
+
     public function testLoadRejectsDuplicateAndInvalidEntries(): void
     {
         $valid = [

@@ -9,6 +9,7 @@ use Siro\Core\Event;
 use Siro\Core\Metrics;
 use Siro\Core\Container;
 use App\Modules\Subscriptions\Application\SubscriptionService;
+use App\Modules\Finance\Contracts\InvoiceService;
 use App\Modules\Analytics\Application\AnalyticsService;
 use App\Modules\MarketingAutomation\Application\MarketingAutomationService;
 use App\Modules\Vendor\Application\VendorPayoutService;
@@ -42,6 +43,31 @@ final class CommerceEventListeners
             if (is_array($payload)) foreach ($payload as $key => $value) if (is_string($key)) $data[$key] = $value;
             Audit::log('commerce.order.placed', $data);
             Metrics::counter('commerce_orders_total', 1, ['state' => 'placed']);
+        });
+        // Paid orders get an immutable invoice automatically. The create and
+        // issue keys are derived from the payment id, so replayed
+        // `payment.captured` events (webhook + admin capture + gateway
+        // callback) never duplicate financial documents.
+        Event::on('payment.captured', static function (mixed $payload): void {
+            if (!is_array($payload)) return;
+            $orderId = is_string($payload['order_id'] ?? null) ? $payload['order_id'] : '';
+            $paymentId = is_string($payload['payment_id'] ?? null) ? $payload['payment_id'] : '';
+            if ($orderId === '' || $paymentId === '') return;
+            try {
+                $invoices = Container::getInstance()->make(InvoiceService::class);
+                if (!$invoices instanceof InvoiceService) return;
+                $invoice = $invoices->create($orderId, $paymentId, 'auto-invoice:' . $paymentId);
+                $state = is_string($invoice['state'] ?? null) ? $invoice['state'] : '';
+                $invoiceId = is_string($invoice['id'] ?? null) ? $invoice['id'] : '';
+                if ($invoiceId !== '' && !in_array($state, ['issued', 'paid'], true)) {
+                    $invoices->issue($invoiceId, 'auto-invoice-issue:' . $paymentId);
+                }
+            } catch (\Throwable $e) {
+                // Invoice creation is a post-payment side effect: never turn a
+                // successful capture into a failed checkout. The failure is
+                // auditable and a retry can issue the document later.
+                Audit::log('commerce.invoice.auto_failed', ['order_id' => $orderId, 'payment_id' => $paymentId, 'error' => $e->getMessage()]);
+            }
         });
         // Vendor commission ledger: sale on paid, negative entry on refund.
         // Best effort: the order/payment outcome must never depend on it.

@@ -10,6 +10,19 @@ describe("campaign hero", () => {
     expect(screen.getByRole("link", { name: "Shop the collection" }).getAttribute("href")).toBe("/category/apparel");
   });
 
+  it("renders the per-theme hero description from the section props (N3)", () => {
+    render(<CampaignHero product={products[0]!} hero={{ title: "The noir collection", description: "Monochrome couture with gold detail, season-led and made to be kept." }} />);
+
+    expect(screen.getByText("Monochrome couture with gold detail, season-led and made to be kept.")).toBeInTheDocument();
+    expect(screen.queryByText("Small-batch objects and easy layers for a life well lived.")).toBeNull();
+  });
+
+  it("falls back to the generic hero description when the props carry none (N3)", () => {
+    render(<CampaignHero product={products[0]!} hero={{ title: "The noir collection" }} />);
+
+    expect(screen.getByText("Small-batch objects and easy layers for a life well lived.")).toBeInTheDocument();
+  });
+
   it("uses only local image assets for the populated hero", () => {
     const { container } = render(<CampaignHero product={products[0]!} />);
 

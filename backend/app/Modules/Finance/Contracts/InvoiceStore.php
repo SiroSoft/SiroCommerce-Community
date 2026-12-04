@@ -4,6 +4,7 @@ namespace App\Modules\Finance\Contracts;
 interface InvoiceStore {
     public function transaction(callable $callback): mixed;
     /** @return array<string,mixed>|null */ public function byIdempotency(string $key): ?array;
+    /** @return array<string,mixed>|null */ public function byPayment(string $paymentId): ?array;
     /** @return array<string,mixed>|null */ public function find(string $id): ?array;
     /** @param array<string,mixed> $data
      * @return array<string,mixed>

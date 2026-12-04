@@ -217,6 +217,20 @@ describe("generated catalog adapter", () => {
     await expect(malformed.listProducts()).rejects.toMatchObject({ status: 502 });
   });
 
+  it("treats compare_at_price 0 as no compare-at price (API emits 0, not null)", async () => {
+    // Regression: the demo seed / price-column default emits compare_at_price 0
+    // for "no compare-at price". The validator used to treat 0 as a real price
+    // below the sale price and throw 502, which rendered the home page's
+    // "couldn't load the catalog" error card for every product.
+    const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: vi.fn(async () => response({ success: true, message: "ok", data: [{ id: "demo", slug: "demo", name: "Demo", price: 650000, compare_at_price: 0 }], meta: {} })) });
+    await expect(catalog.listProducts()).resolves.toMatchObject([{ id: "demo", compareAtPrice: undefined }]);
+    const asString = createApiCatalog({ baseUrl: "https://api.example.test", fetch: vi.fn(async () => response({ success: true, message: "ok", data: [{ id: "demo-str", slug: "demo-str", name: "Demo", price: 650000, compare_at_price: "0" }], meta: {} })) });
+    await expect(asString.listProducts()).resolves.toMatchObject([{ id: "demo-str", compareAtPrice: undefined }]);
+    // A real compare-at price below the sale price still fails.
+    const below = createApiCatalog({ baseUrl: "https://api.example.test", fetch: vi.fn(async () => response({ success: true, message: "ok", data: [{ id: "bad", slug: "bad", name: "Bad", price: 100, compare_at_price: 50 }], meta: {} })) });
+    await expect(below.listProducts()).rejects.toMatchObject({ status: 502 });
+  });
+
   it("rejects malformed stock, ratings, and tags instead of rendering unsafe data", async () => {
     const catalog = createApiCatalog({ baseUrl: "https://api.example.test", fetch: vi.fn(async () => response({ success: true, message: "ok", data: [{ id: "bad", slug: "bad", name: "Bad", price: 10, stock: -1, tags: ["ok", 3] }], meta: {} })) });
     await expect(catalog.listProducts()).rejects.toMatchObject({ status: 502 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Models\Category;
 use App\Models\PromotionRule;
 use App\Modules\Promotion\Application\PromotionRuleService;
 use Tests\TestCase;
@@ -105,5 +106,55 @@ final class PromotionRuleServiceTest extends TestCase
         $this->rules->create(['name' => 'Min', 'kind' => 'cart_fixed', 'value' => 5000, 'min_subtotal_minor' => 50000]);
         self::assertNull($this->best([], 49999, $now));
         self::assertNotNull($this->best([], 50000, $now));
+    }
+
+    public function testUnsupportedKindReturnsZeroDiscount(): void
+    {
+        // bestFor() skips zero-discount rules, so the unsupported arm is
+        // only reachable through calculate() itself.
+        $calculate = new \ReflectionMethod(PromotionRuleService::class, 'calculate');
+        $calculate->setAccessible(true);
+        [$discount, $evidence] = $calculate->invoke($this->rules, ['kind' => 'bogus-kind', 'value' => 10], [], 10000);
+        self::assertSame(0, $discount);
+        self::assertSame('unsupported', $evidence['scope']);
+    }
+
+    public function testLineCategoryIdResolvesSlug(): void
+    {
+        Category::create(['id' => 'cat-skin', 'name' => 'Skincare', 'slug' => 'Skincare', 'sort' => 0, 'is_active' => 1]);
+        $this->rules->create(['name' => 'Skincare 20', 'kind' => 'catalog_percent', 'value' => 20, 'category_slugs' => ['skincare']]);
+        $lines = [
+            ['variant_id' => 'v-skin', 'qty' => 2, 'unit_price_minor' => 25000, 'category_id' => 'cat-skin'],
+        ];
+        $best = $this->best($lines, 50000, time());
+        self::assertNotNull($best);
+        self::assertSame(10000, $best['discount']);
+        self::assertSame(['skincare'], $best['evidence']['lines'][0]['category_slugs']);
+    }
+
+    public function testLineWithoutAnyCategoryMatchesNothing(): void
+    {
+        $this->rules->create(['name' => 'Skincare 20', 'kind' => 'catalog_percent', 'value' => 20, 'category_slugs' => ['skincare']]);
+        $lines = [
+            ['variant_id' => 'v-plain', 'qty' => 1, 'unit_price_minor' => 10000],
+        ];
+        self::assertNull($this->best($lines, 10000, time()));
+    }
+
+    public function testCreateAcceptsCategorySlugsJson(): void
+    {
+        $fromJson = $this->rules->create(['name' => 'Json slugs', 'kind' => 'catalog_percent', 'value' => 10, 'category_slugs_json' => '["skincare","shoes"]']);
+        self::assertSame(['skincare', 'shoes'], $this->rules->find((string) $fromJson['id'])['category_slugs']);
+        $emptyJson = $this->rules->create(['name' => 'Empty json', 'kind' => 'catalog_percent', 'value' => 10, 'category_slugs_json' => '']);
+        self::assertSame([], $this->rules->find((string) $emptyJson['id'])['category_slugs']);
+    }
+
+    public function testCreateNormalizesEmptyWindowBoundsToNull(): void
+    {
+        $rule = $this->rules->create(['name' => 'No window', 'kind' => 'cart_fixed', 'value' => 1000, 'starts_at' => null, 'ends_at' => '']);
+        $found = $this->rules->find((string) $rule['id']);
+        self::assertNotNull($found);
+        self::assertNull($found['starts_at'] ?? null);
+        self::assertNull($found['ends_at'] ?? null);
     }
 }

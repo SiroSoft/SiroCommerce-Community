@@ -99,6 +99,154 @@ final class CatalogAltImageAttacherTest extends TestCase
         self::assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM product_images')->fetchColumn());
     }
 
+    public function testDuplicateFrontRowsAreScannedOnce(): void
+    {
+        $pdo = $this->database();
+        $this->writeImage('tea-a');
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-dup', 'Dup Tea', 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-dup-img-1', 'prod-dup', '/catalog/b2c/tea-a-front.svg', 'Front A', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-dup-img-2', 'prod-dup', '/catalog/b2c/tea-b-front.svg', 'Front B', 1, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(1, $summary['scanned']);
+        self::assertSame(1, $summary['inserted']);
+        self::assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'prod-dup' AND url = '/catalog/b2c/tea-b-alt.svg'")->fetchColumn());
+    }
+
+    public function testUppercaseFrontUrlCountsUnsafe(): void
+    {
+        // SQLite LIKE is ASCII case-insensitive, so the row passes the SQL
+        // filter but fails the case-sensitive prefix check in slugFromFrontUrl.
+        $pdo = $this->database();
+        $this->writeImage('upper-tea');
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-upper', 'Upper Tea', 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-upper-img-front', 'prod-upper', '/CATALOG/B2C/upper-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(1, $summary['scanned']);
+        self::assertSame(1, $summary['unsafe_url']);
+        self::assertSame(0, $summary['inserted']);
+    }
+
+    public function testNullNameRowIsSkipped(): void
+    {
+        $pdo = $this->database();
+        $this->writeImage('nameless-tea');
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-noname', NULL, 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-noname-img-front', 'prod-noname', '/catalog/b2c/nameless-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(0, $summary['scanned']);
+        self::assertSame(0, $summary['inserted']);
+        self::assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM product_images')->fetchColumn());
+    }
+
+    public function testLongProductIdHashesImageId(): void
+    {
+        $pdo = $this->database();
+        $this->writeImage('long-id-tea');
+        $productId = '0123456789abcdefghijklmnop'; // 26 chars: candidate is 34 > 26
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('$productId', 'Long Id Tea', 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$productId-img-front', '$productId', '/catalog/b2c/long-id-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(1, $summary['inserted']);
+        $expectedId = 'alt-' . substr(hash('sha256', $productId . '|long-id-tea'), 0, 22);
+        self::assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE id = '$expectedId' AND url = '/catalog/b2c/long-id-tea-alt.svg'")->fetchColumn());
+    }
+
+    public function testCollidingImageIdFallsBackToHash(): void
+    {
+        $pdo = $this->database();
+        $this->writeImage('collide-tea');
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-a', 'Collide Tea', 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-a-img-front', 'prod-a', '/catalog/b2c/collide-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+        // The natural candidate id is already owned by another product.
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-a-img-alt', 'prod-other', '/catalog/b2c/other-alt.svg', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        $summary = (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+
+        self::assertSame(1, $summary['inserted']);
+        $expectedId = 'alt-' . substr(hash('sha256', 'prod-a|collide-tea|prod-a-img-alt'), 0, 22);
+        self::assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE id = '$expectedId' AND product_id = 'prod-a'")->fetchColumn());
+    }
+
+    public function testMissingPublicRootThrows(): void
+    {
+        $pdo = $this->database();
+        try {
+            (new CatalogAltImageAttacher())->attach($pdo, '/nonexistent/siro-public-root', false, true);
+            self::fail('Expected RuntimeException for a missing public directory');
+        } catch (RuntimeException $e) {
+            self::assertSame('Storefront public directory not found: /nonexistent/siro-public-root', $e->getMessage());
+        }
+    }
+
+    public function testUnreadableImagesThrow(): void
+    {
+        // A silent-mode PDO with no tables: query() returns false instead
+        // of throwing, which is the only way frontImageRows' guard fires.
+        // (This PHP build defaults new PDO handles to ERRMODE_EXCEPTION,
+        // so the silent mode must be set explicitly.)
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
+        try {
+            (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot, false, false);
+            self::fail('Expected RuntimeException for unreadable product images');
+        } catch (RuntimeException $e) {
+            self::assertSame('Could not read product images.', $e->getMessage());
+        }
+    }
+
+    public function testInsertFailureRollsBackAndRethrows(): void
+    {
+        $pdo = $this->database();
+        $this->writeImage('rollback-tea');
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-b', 'Rollback Tea', 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-b-img-front', 'prod-b', '/catalog/b2c/rollback-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+        // Both the natural candidate and its hash fallback are taken, so
+        // the insert violates the primary key inside attach()'s transaction.
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-b-img-alt', 'prod-other', '/catalog/b2c/other-alt.svg', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
+        $fallbackId = 'alt-' . substr(hash('sha256', 'prod-b|rollback-tea|prod-b-img-alt'), 0, 22);
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$fallbackId', 'prod-other', '/catalog/b2c/other2-alt.svg', 'Other2', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        try {
+            (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+            self::fail('Expected PDOException from the colliding insert');
+        } catch (\PDOException $e) {
+            self::assertStringContainsString('UNIQUE constraint failed', $e->getMessage());
+        }
+        self::assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'prod-b' AND url = '/catalog/b2c/rollback-tea-alt.svg'")->fetchColumn());
+        // The pre-existing rows (committed before attach) survive the rollback.
+        self::assertSame(3, (int) $pdo->query('SELECT COUNT(*) FROM product_images')->fetchColumn());
+    }
+
+    public function testRollbackFailureDoesNotMaskOriginalError(): void
+    {
+        $pdo = new RollbackThrowingPDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE products (id TEXT PRIMARY KEY, name TEXT, status TEXT)');
+        $pdo->exec('CREATE TABLE product_images (id TEXT PRIMARY KEY, product_id TEXT, url TEXT, alt TEXT, sort INTEGER, type TEXT, mime_type TEXT, role TEXT, created_at TEXT, updated_at TEXT)');
+        $this->writeImage('rollback2-tea');
+        $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-c', 'Rollback2 Tea', 'active')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-c-img-front', 'prod-c', '/catalog/b2c/rollback2-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-c-img-alt', 'prod-other', '/catalog/b2c/other-alt.svg', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
+        $fallbackId = 'alt-' . substr(hash('sha256', 'prod-c|rollback2-tea|prod-c-img-alt'), 0, 22);
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$fallbackId', 'prod-other', '/catalog/b2c/other2-alt.svg', 'Other2', 0, 'image', 'image/svg+xml', 'gallery')");
+
+        try {
+            (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
+            self::fail('Expected the original PDOException, not the rollback failure');
+        } catch (\PDOException $e) {
+            self::assertStringContainsString('UNIQUE constraint failed', $e->getMessage());
+            self::assertStringNotContainsString('rollback boom', $e->getMessage());
+        }
+    }
+
     private function database(): PDO
     {
         $pdo = new PDO('sqlite::memory:');
@@ -132,5 +280,14 @@ final class CatalogAltImageAttacherTest extends TestCase
             $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
         }
         rmdir($directory);
+    }
+}
+
+/** PDO whose rollBack() always fails, to prove attach() surfaces the original error. */
+final class RollbackThrowingPDO extends PDO
+{
+    public function rollBack(): bool
+    {
+        throw new \PDOException('rollback boom');
     }
 }

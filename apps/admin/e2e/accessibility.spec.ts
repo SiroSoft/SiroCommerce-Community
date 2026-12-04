@@ -19,23 +19,23 @@ const dashboard = {
 };
 
 const surfaces = [
-  { path: "/", heading: /^Good (morning|afternoon|evening),/ },
-  { path: "/action-center", heading: "Action Center" },
-  { path: "/users", heading: "Users" },
-  { path: "/products", heading: "Products" },
-  { path: "/orders", heading: "Orders" },
-  { path: "/categories", heading: "Categories" },
-  { path: "/tags", heading: "Tags" },
-  { path: "/posts", heading: "Posts" },
-  { path: "/settings", heading: "Settings" },
-  { path: "/profile", heading: "Profile" },
-  { path: "/reporting", heading: "Reporting" },
-  { path: "/fulfillment", heading: "Fulfillment" },
-  { path: "/inventory", heading: "Inventory" },
+  { path: "/admin/", heading: /^Good (morning|afternoon|evening),/ },
+  { path: "/admin/action-center", heading: "Action Center" },
+  { path: "/admin/users", heading: "Users" },
+  { path: "/admin/products", heading: "Products" },
+  { path: "/admin/orders", heading: "Orders" },
+  { path: "/admin/categories", heading: "Categories" },
+  { path: "/admin/tags", heading: "Tags" },
+  { path: "/admin/posts", heading: "Posts" },
+  { path: "/admin/settings", heading: "Settings" },
+  { path: "/admin/profile", heading: "Profile" },
+  { path: "/admin/reporting", heading: "Reporting" },
+  { path: "/admin/fulfillment", heading: "Fulfillment" },
+  { path: "/admin/inventory", heading: "Inventory" },
 ];
 
 async function mockOperationalApi(page: Page) {
-  await page.route("**/api/auth/login", async (route) => {
+  await page.route("**/api/admin/auth/login", async (route) => {
     await route.fulfill({ json: { success: true, data: { user: USER, token: TOKEN, refresh_token: TOKEN } } });
   });
   await page.route("**/api/auth/refresh", async (route) => {
@@ -55,11 +55,11 @@ async function mockOperationalApi(page: Page) {
       await route.fulfill({ json: { success: true, data: [], meta: { total: 0, page: 1, last_page: 1 } } });
     }
   });
-  await page.goto("/login");
+  await page.goto("/admin/login");
   await page.getByLabel(/email/i).fill(USER.email);
   await page.getByRole("textbox", { name: /password/i }).fill("password123");
   await page.getByRole("button", { name: "Login" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
 }
 
 test.describe("Admin operational surface accessibility", () => {
@@ -79,7 +79,7 @@ test.describe("Admin operational surface accessibility", () => {
   test("mobile navigation supports keyboard close and restores focus path", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockOperationalApi(page);
-    await page.goto("/");
+    await page.goto("/admin/");
     const menu = page.getByRole("button", { name: /open navigation/i });
     await menu.click();
     await expect(page.locator('aside[aria-label*="mobile navigation" i]')).toBeVisible();

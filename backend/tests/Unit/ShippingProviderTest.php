@@ -127,6 +127,108 @@ final class ShippingProviderTest extends TestCase
         self::assertSame('delivered', $shipments->byTracking('dhl', (string) $shipment['tracking_number'])['state']);
     }
 
+    public function testQuoteProviderThrowMapsToUnavailable(): void
+    {
+        $carrier = new DhlCarrier(new class implements \App\Modules\Shipping\Contracts\DhlTransport {
+            public function request(string $operation, array $payload): array
+            {
+                throw new \RuntimeException('carrier down');
+            }
+        });
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), new InMemoryShippingShipmentStore());
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Shipping provider is unavailable; retry the quote');
+        $service->quote(['origin' => ['country' => 'VN'], 'destination' => ['country' => 'DE'], 'packages' => [['weight_g' => 500]]]);
+    }
+
+    public function testQuoteInvalidRateResponse(): void
+    {
+        $carrier = new DhlCarrier(new class implements \App\Modules\Shipping\Contracts\DhlTransport {
+            public function request(string $operation, array $payload): array
+            {
+                return ['rates' => [['code' => '', 'amount_minor' => 10, 'currency' => 'USD']]];
+            }
+        });
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), new InMemoryShippingShipmentStore());
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Invalid shipping rate response');
+        $service->quote(['origin' => ['country' => 'VN'], 'destination' => ['country' => 'DE'], 'packages' => [['weight_g' => 500]]]);
+    }
+
+    public function testCreateCarrierThrowMarksShipmentRetryable(): void
+    {
+        $carrier = new DhlCarrier(new class implements \App\Modules\Shipping\Contracts\DhlTransport {
+            public function request(string $operation, array $payload): array
+            {
+                throw new \RuntimeException('carrier down');
+            }
+        });
+        $shipments = new InMemoryShippingShipmentStore();
+        // Seed a pending shipment so the failure path has a row to mark.
+        $shipments->create(['provider' => 'dhl', 'state' => 'pending', 'idempotency_key' => 'retry-key-1', 'payload_json' => '{}']);
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), $shipments);
+        try {
+            $service->create(['destination' => ['country' => 'DE']], 'retry-key-1');
+            self::fail('Expected a RuntimeException');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Shipping provider is unavailable; shipment remains retryable', $e->getMessage());
+        }
+        self::assertSame('retryable', $shipments->byIdempotency('dhl', 'retry-key-1')['state']);
+    }
+
+    public function testCreateWithExistingPendingShipmentUpdatesIt(): void
+    {
+        $carrier = new DhlCarrier(new DhlSandboxTransport());
+        $shipments = new UpdatableShipmentStore();
+        $shipments->create(['provider' => 'dhl', 'state' => 'pending', 'idempotency_key' => 'update-key-1', 'payload_json' => '{}']);
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), $shipments);
+        $result = $service->create(['destination' => ['country' => 'DE']], 'update-key-1');
+        self::assertSame('label_created', $result['status']);
+        self::assertSame('shipment-test', $result['shipment_id']);
+        self::assertSame('label_created', $shipments->byIdempotency('dhl', 'update-key-1')['state']);
+    }
+
+    public function testCreateWithPendingShipmentMissingIdThrows(): void
+    {
+        $carrier = new DhlCarrier(new DhlSandboxTransport());
+        $shipments = new NoIdShipmentStore();
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), $shipments);
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Pending shipment ID is missing');
+        $service->create(['destination' => ['country' => 'DE']], 'noid-key-1');
+    }
+
+    protected function tearDown(): void
+    {
+        // Queue::fake() is process-global: reset it so later tests in the
+        // same run push real jobs again.
+        \Siro\Core\Queue::reset();
+        parent::tearDown();
+    }
+
+    public function testEnqueueCreateQueuesAndReplays(): void
+    {
+        \Siro\Core\Queue::fake();
+        $carrier = new DhlCarrier(new DhlSandboxTransport());
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), new InMemoryShippingShipmentStore());
+        $first = $service->enqueueCreate(['destination' => ['country' => 'DE']], 'enq-key-1');
+        self::assertSame('pending', $first['status']);
+        self::assertSame('shipment-test', $first['shipment_id']);
+        \Siro\Core\Queue::assertPushed(\App\Jobs\ShippingOperationJob::class);
+        $second = $service->enqueueCreate(['destination' => ['country' => 'DE']], 'enq-key-1');
+        self::assertSame($first, $second);
+        self::assertCount(1, \Siro\Core\Queue::getFakedJobs());
+    }
+
+    public function testEnqueueCreateRequiresKey(): void
+    {
+        $carrier = new DhlCarrier(new DhlSandboxTransport());
+        $service = new ShippingService(new TestShippingProviderRegistry($carrier), new InMemoryShippingEvidenceStore(), new InMemoryShippingShipmentStore());
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Idempotency-Key is required');
+        $service->enqueueCreate(['destination' => ['country' => 'DE']], '  ');
+    }
+
     public function testTrackingWebhookRejectsAChangedReplayPayload(): void
     {
         $carrier = new DhlCarrier(new DhlSandboxTransport());
@@ -161,10 +263,10 @@ final class TestShippingProviderRegistry implements ShippingProviderRegistry
     public function rates(string $provider): RateProvider { return $this->carrier; }
 }
 
-final class InMemoryShippingShipmentStore implements ShippingShipmentStore
+class InMemoryShippingShipmentStore implements ShippingShipmentStore
 {
     /** @var array<string, array<string, mixed>> */
-    private array $rows = [];
+    protected array $rows = [];
     public function byIdempotency(string $provider, string $key): ?array { return $this->rows[$provider . ':' . $key] ?? null; }
     public function create(array $data): array { $data['id'] = 'shipment-test'; return $this->rows[$data['provider'] . ':' . $data['idempotency_key']] = $data; }
     public function byTracking(string $provider, string $tracking): ?array
@@ -177,4 +279,32 @@ final class InMemoryShippingShipmentStore implements ShippingShipmentStore
         foreach ($this->rows as $key => $row) if (($row['id'] ?? null) === $id) $this->rows[$key]['state'] = $state;
     }
     public function addTrackingEvent(array $data): void {}
+}
+
+final class UpdatableShipmentStore extends InMemoryShippingShipmentStore
+{
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    public function update(string $id, array $data): array
+    {
+        $row = $this->byIdempotency($data['provider'], $data['idempotency_key']);
+        if ($row === null) throw new \RuntimeException('Shipment not found');
+        $merged = array_merge($row, $data);
+        $this->rows[$data['provider'] . ':' . $data['idempotency_key']] = $merged;
+
+        return $merged;
+    }
+}
+
+final class NoIdShipmentStore extends InMemoryShippingShipmentStore
+{
+    public function byIdempotency(string $provider, string $key): ?array
+    {
+        return ['provider' => $provider, 'state' => 'pending', 'payload_json' => '{}'];
+    }
+
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    public function update(string $id, array $data): array
+    {
+        return $data;
+    }
 }

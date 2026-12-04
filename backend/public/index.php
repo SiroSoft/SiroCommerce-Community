@@ -61,6 +61,17 @@ $app = new App(BASE_PATH);
 ]);
 
 $app->boot();
+
+// Storage disk: Siro\Core\Storage is never booted by the framework, so
+// without this every Storage::put() lands in a cwd-relative path (php -S
+// puts it under public/, FrankenPHP under /app) and the /storage/ URLs the
+// app returns 404. SIRO_BASE_PATH pins the disk to this backend, and
+// Storage::boot() reads STORAGE_PATH (default storage/app; set
+// storage/public in .env so files land where the public/storage symlink
+// serves them — see backend/.env.example).
+if (!defined('SIRO_BASE_PATH')) define('SIRO_BASE_PATH', BASE_PATH);
+\Siro\Core\Storage::boot();
+
 (new \App\Providers\CommerceServiceProvider())->register($app);
 $app->loadRoutes(BASE_PATH . '/routes/api.php');
 $app->run();

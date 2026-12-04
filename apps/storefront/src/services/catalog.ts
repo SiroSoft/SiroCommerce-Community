@@ -213,7 +213,14 @@ function productFromApi(value: ApiProduct): Product {
   const gallery = productGallery(value, slug ?? "");
   const price = value.price === undefined ? 0 : typeof value.price === "number" ? value.price : typeof value.price === "string" && value.price.trim() ? Number(value.price) : Number.NaN;
   const rawCompareAtPrice = value.compare_at_price ?? value.compareAtPrice;
-  const compareAtPrice = rawCompareAtPrice == null ? undefined : typeof rawCompareAtPrice === "number" ? rawCompareAtPrice : typeof rawCompareAtPrice === "string" && rawCompareAtPrice.trim() ? Number(rawCompareAtPrice) : Number.NaN;
+  const parsedCompareAtPrice = rawCompareAtPrice == null ? undefined : typeof rawCompareAtPrice === "number" ? rawCompareAtPrice : typeof rawCompareAtPrice === "string" && rawCompareAtPrice.trim() ? Number(rawCompareAtPrice) : Number.NaN;
+  // The API emits compare_at_price 0 for "no compare-at price" (the demo seed
+  // and the price column default both use 0). A real compare-at price must
+  // exceed the sale price, so 0 is absence — not a price below the sale price
+  // that should fail the whole catalog. Without this, every product with
+  // compare_at_price 0 (price > 0) throws 502 and the home page renders the
+  // "couldn't load the catalog" error card.
+  const compareAtPrice = parsedCompareAtPrice === 0 ? undefined : parsedCompareAtPrice;
   const validCurrency = value.currency === undefined || (typeof value.currency === "string" && value.currency.trim().length > 0);
   if ((typeof id !== "string" && typeof id !== "number") || typeof name !== "string" || !name.trim() || typeof slug !== "string" || !slug.trim() || !Number.isFinite(price) || price < 0 || (compareAtPrice !== undefined && (!Number.isFinite(compareAtPrice) || compareAtPrice < 0 || compareAtPrice < price)) || (value.status !== undefined && value.status !== "active" && value.status !== "out_of_stock" && value.status !== "backorder") || !validCurrency) {
     throw new CatalogRequestError(502, "The catalog returned invalid product data.");

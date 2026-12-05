@@ -77,7 +77,7 @@ final class B2cCatalogSeeder
                     $legacy->execute([$productId, $productId . '-img']);
                     $position = 0;
                     foreach ($angles as $angleSlug => $angleLabel) {
-                        $counts['media'] += $this->upsert($pdo, 'product_images', ['id' => $productId . '-img-' . $angleSlug, 'product_id' => $productId, 'url' => '/catalog/b2c/' . $slug . '-' . $angleSlug . '.svg', 'alt' => $name . ' - ' . strtolower($angleLabel), 'sort' => $position++, 'type' => 'image', 'mime_type' => 'image/svg+xml', 'role' => 'gallery', 'created_at' => $now, 'updated_at' => $now]);
+                        $counts['media'] += $this->upsert($pdo, 'product_images', ['id' => $productId . '-img-' . $angleSlug, 'product_id' => $productId, 'url' => '/catalog/b2c/' . $slug . '-' . $angleSlug . '.webp', 'alt' => $name . ' - ' . strtolower($angleLabel), 'sort' => $position++, 'type' => 'image', 'mime_type' => 'image/webp', 'role' => 'gallery', 'created_at' => $now, 'updated_at' => $now]);
                     }
                     $counts['inventory'] += $this->seedInventory($pdo, $productId, $variantIds, $index, $meta);
                     if (in_array('pricing_price_lists', $tables, true) && in_array('pricing_price_list_prices', $tables, true)) {

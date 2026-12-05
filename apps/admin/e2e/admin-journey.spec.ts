@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, LOGIN_REDIRECT_TIMEOUT_MS, type Page } from "./fixtures";
 
 const order = {
   id: 42,
@@ -24,10 +24,10 @@ async function mockLogin(page: Page) {
   await page.getByLabel(/email/i).fill("admin@example.test");
   await page.getByRole("textbox", { name: /password/i }).fill("password123");
   await page.getByRole("button", { name: "Login" }).click();
-  // Same 15s budget as auth.spec seedAuthedSession: the mocked-login
-  // redirect routinely takes >5s on the dev server, so the default 5s
-  // timeout flakes here even though login itself succeeds.
-  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
+  // LOGIN_REDIRECT_TIMEOUT_MS: the mocked-login redirect routinely takes
+  // >5s on the dev server, so the default 5s timeout flakes here even
+  // though login itself succeeds.
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 async function mockJourneyApi(page: Page) {
@@ -62,8 +62,8 @@ test("Action Center loads the contract-backed empty state", async ({ page }) => 
     await route.fulfill({ json: { success: true, data: { actions: [] } } });
   });
   await page.goto("/admin/action-center");
-  await expect(page.getByRole("heading", { name: "Action Center" })).toBeVisible();
-  await expect(page.getByText("No actions require attention.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Action Center" })).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+  await expect(page.getByText("No actions require attention.")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   // The empty state deliberately has no "Open orders" link: commit 655a3a36
   // removed the duplicated bottom link, so the link only renders per action
   // (inside actions.map) when there is at least one action.
@@ -78,6 +78,6 @@ test("Action Center uses the current API route", async ({ page }) => {
     await route.fulfill({ json: { success: true, data: { actions: [] } } });
   });
   await page.goto("/admin/action-center");
-  await expect(page.getByText("No actions require attention.")).toBeVisible();
+  await expect(page.getByText("No actions require attention.")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   expect(requested).toBe(true);
 });

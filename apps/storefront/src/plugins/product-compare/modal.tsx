@@ -9,6 +9,7 @@ import { localizeCategoryName } from "@/lib/navigation";
 import { buildCompareTable } from "@/lib/compare-table";
 import type { CompareProduct } from "@/lib/product-compare";
 import type { Product } from "@/types";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export type CompareModalProps = {
   /** Snapshot list at open time; the modal rehydrates live products from it. */
@@ -212,7 +213,7 @@ export function CompareModal({ items, highlightDefault, onClose, onRemove, onDro
                     <th scope="row">{copy.compare.imageLabel}</th>
                     {products.map((product) => (
                       <td key={product.slug}>
-                        <img src={product.image || "/placeholder-product.svg"} alt={product.imageAlt || product.name} width={72} height={72} loading="lazy" decoding="async" />
+                        <img src={product.image ? preferRasterRendition(product.image) : "/placeholder-product.svg"} alt={product.imageAlt || product.name} width={72} height={72} loading="lazy" decoding="async" />
                       </td>
                     ))}
                   </tr>

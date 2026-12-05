@@ -4,6 +4,7 @@ import Link from "next/link";
 import { formatMinor } from "@/lib/money";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import type { RecentlyViewedProduct } from "@/lib/recently-viewed";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export type RecentlyViewedListProps = {
   /** Products to render, most-recent first. The list records nothing. */
@@ -37,7 +38,7 @@ export function RecentlyViewedList({ items, onClear }: RecentlyViewedListProps) 
     <ul className="sf-recent-list">
       {items.map((item) => <li className="sf-recent-card" key={item.slug}>
         <Link className="sf-recent-link" href={`/product/${encodeURIComponent(item.slug)}`}>
-          <img className="sf-recent-image" src={item.image || "/placeholder-product.svg"} alt={item.imageAlt || item.name} loading="lazy" decoding="async" width="160" height="200" />
+          <img className="sf-recent-image" src={item.image ? preferRasterRendition(item.image) : "/placeholder-product.svg"} alt={item.imageAlt || item.name} loading="lazy" decoding="async" width="160" height="200" />
           <span className="sf-recent-name">{item.name}</span>
           <span className="sf-recent-price">{formatMinor(item.priceMinor, item.currency, locale)}</span>
         </Link>

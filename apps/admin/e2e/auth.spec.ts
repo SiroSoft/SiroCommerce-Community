@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "./fixtures";
+import { test, expect, LOGIN_REDIRECT_TIMEOUT_MS, type Page } from "./fixtures";
 
 const VALID_EMAIL = "admin@example.com";
 const VALID_PASSWORD = "password123";
@@ -89,10 +89,10 @@ async function seedAuthedSession(page: Page) {
   await page.locator('input[type="email"]').fill(VALID_EMAIL);
   await page.locator('input[type="password"]').fill(VALID_PASSWORD);
   await page.locator('button[type="submit"]').click();
-  // Same 15s budget as the login test: the mocked-login redirect routinely
-  // takes >5s on the dev server (cold compile), so the default 5s timeout
-  // flakes here even though login itself succeeds.
-  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
+  // LOGIN_REDIRECT_TIMEOUT_MS: the mocked-login redirect routinely takes
+  // >5s on the dev server (cold compile), so the default 5s timeout flakes
+  // here even though login itself succeeds.
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 test.describe("Login", () => {
@@ -145,7 +145,7 @@ test.describe("Login with valid credentials", () => {
     await page.locator('input[type="email"]').fill(VALID_EMAIL);
     await page.locator('input[type="password"]').fill(VALID_PASSWORD);
     await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/admin\/?(\?.*)?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 });
 
@@ -153,7 +153,7 @@ test.describe("Dashboard", () => {
   test("redirects to login when unauthenticated", async ({ page }) => {
     await mockApi(page); // me -> 401
     await page.goto("/admin/");
-    await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/login/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("shows loading state for unauthenticated", async ({ page }) => {
@@ -183,7 +183,7 @@ test.describe("Logout", () => {
     await expect(page.locator('button[aria-label="User menu"]')).toBeVisible({ timeout: 30000 });
     await page.locator('button[aria-label="User menu"]').click();
     const logoutItem = page.getByRole("menuitem", { name: /log\s?out/i });
-    await logoutItem.waitFor({ state: "visible", timeout: 15000 });
+    await logoutItem.waitFor({ state: "visible", timeout: LOGIN_REDIRECT_TIMEOUT_MS });
     await logoutItem.click();
     await expect(page).toHaveURL(/\/login/, { timeout: 30000 });
   });

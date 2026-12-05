@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-04] v0.3.10.17 Storefront real-use polish
+
+### Fixed
+- Apply the latest storefront audit fixes for loading, product imagery, cart
+  session recovery, CORS preflight, and storefront config fallbacks.
+
+### Verification
+- Storefront typecheck, targeted tests, and production build pass.
+
 ## [2026-12-04] v0.3.10.16 Paid order invoice and print
 
 ### Added

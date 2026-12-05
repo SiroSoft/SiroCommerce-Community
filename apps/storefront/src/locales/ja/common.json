@@ -778,7 +778,7 @@
   "account": {
     "buyerSpace": "バイヤースペース",
     "dashboard": "アカウントダッシュボード",
-    "dashboardCopy": "注文・配送状況・サブスクはストア契約から読み取ります。",
+    "dashboardCopy": "注文・配送状況・サブスクをまとめて確認できます。",
     "signOut": "サインアウト",
     "overview": "概要",
     "signedIn": "サインイン中",
@@ -814,7 +814,7 @@
     "navEngagement": "ウィッシュリストとポイント",
     "navPrivacy": "プライバシー",
     "accountIntro": "購入の確認、お気に入りの管理、設定を行います。",
-    "accountNote": "サインインとアカウントデータは連携ストアが処理します。",
+    "accountNote": "サインインすると注文・保存した商品・設定を確認できます。",
     "guestLoaded": "ゲスト注文の閲覧を確認しました。",
     "guestLinkInvalid": "ゲスト注文リンクが無効か期限切れです。",
     "guestTokenPrompt": "ゲスト注文トークンを入力",

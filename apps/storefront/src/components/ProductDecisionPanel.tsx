@@ -12,6 +12,7 @@ import { customer, getCustomerAccessToken, type CustomerAdapter } from "@/servic
 
 import type { Product, SubscriptionPlan } from "@/types";
 import type { ProductDetailVariant } from "@/theme/types";
+import { preferRasterRendition } from "@/lib/product-image";
 
 /** Backend datetimes are naive server (UTC) strings; parse them as UTC so the
  * countdown matches the server window in every browser timezone. */
@@ -296,7 +297,7 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
       <h2 id="grouped-heading">{copy.groupedTitle}</h2>
       <ul className="grouped-items">
         {product.groupedItems.map((item) => <li key={item.variantId} className="grouped-item">
-          {item.image && <img src={item.image} alt="" width="72" height="72" loading="lazy" decoding="async" />}
+          {item.image && <img src={preferRasterRendition(item.image)} alt="" width="72" height="72" loading="lazy" decoding="async" />}
           <div className="grouped-item-main"><strong>{item.slug ? <a className="text-link" href={`/product/${item.slug}`}>{item.name}</a> : item.name}</strong><span className="muted">{formatMinor(item.price, item.currency, locale)}</span></div>
           <form method="post" action="/cart/add"><input type="hidden" name="product_id" value={item.variantId} /><input type="hidden" name="quantity" value={quantity} /><button className="button" type="submit" aria-label={`${copy.addToCart}: ${item.name}`} disabled={item.stock !== undefined && item.stock <= 0 && !item.backorderable}>{copy.addToCart}</button></form>
         </li>)}

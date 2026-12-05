@@ -1002,8 +1002,14 @@
 
 .sf-fbt-name,
 .sf-recent-name {
+  display: -webkit-box;
   font-size: var(--text-sm);
+  hyphens: none;
   line-height: var(--leading-normal);
+  overflow: hidden;
+  overflow-wrap: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .sf-fbt-price,
@@ -1013,17 +1019,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Product Compare (siro/product-compare): tray, toggles, modal table. */
+/* Product Compare (siro/product-compare): tray, toggles, modal table. The
+   toggle joins the shared button system (pill, control height, 600/
+   uppercase) — it used to be a small rectangle (radius-sm, 24px tall,
+   weight 400), the fourth different button treatment in the buybox. */
 .sf-compare-toggle {
   background: transparent;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
   cursor: pointer;
   flex-shrink: 0;
   font-size: var(--text-sm);
-  min-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: var(--track-mid);
+  min-height: var(--control-h);
   min-width: 1.5rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0 1.15rem;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 

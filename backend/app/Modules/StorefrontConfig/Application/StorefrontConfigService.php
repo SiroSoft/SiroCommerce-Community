@@ -11,6 +11,7 @@ use App\Modules\StorefrontConfig\Validation\StorefrontConfigValidator;
 use App\Support\CommerceScope;
 use Siro\Core\Cache;
 use App\Support\CommerceScopeException;
+use App\Modules\Extension\Application\ExtensionBoot;
 
 final class StorefrontConfigService
 {
@@ -32,10 +33,15 @@ final class StorefrontConfigService
             if ($valid !== null) {
                 $valid['scope'] = $scope->metadata();
                 $valid = $this->applyFlagshipFallbacks($valid);
+                // Enabled plugin ids let the storefront register only live
+                // slots instead of probing every plugin endpoint per page.
+                $valid['extensions'] = ExtensionBoot::enabledExtensionIds();
                 return new StorefrontConfig($valid, max(1, $this->version($found['version'] ?? 1)), false);
             }
         }
-        return new StorefrontConfig(StorefrontConfigDefaults::config($scope->storeId, $scope->channelId, $scope->locale, $scope->currency), 1, true);
+        $defaults = StorefrontConfigDefaults::config($scope->storeId, $scope->channelId, $scope->locale, $scope->currency);
+        $defaults['extensions'] = ExtensionBoot::enabledExtensionIds();
+        return new StorefrontConfig($defaults, 1, true);
     }
 
     /** @return AdminStorefrontConfigStore */

@@ -17,7 +17,7 @@ const shirt = {
   name: "Linen camp shirt",
   price: 6800,
   currency: "USD",
-  image: "/catalog/b2c/linen-mandarin-shirt-front.svg",
+  image: "/catalog/b2c/linen-mandarin-shirt-front.webp",
   imageAlt: "Natural linen shirt illustration",
 };
 
@@ -50,7 +50,7 @@ describe("account wishlist", () => {
     const { container } = render(<AccountWishlist isAuthenticated />);
     expect(await screen.findByText("Linen camp shirt")).toBeInTheDocument();
     expect(screen.getByText("$68.00")).toBeInTheDocument();
-    expect(container.querySelector("img.cart-item-image")).toHaveAttribute("src", "/catalog/b2c/linen-mandarin-shirt-front.svg");
+    expect(container.querySelector("img.cart-item-image")).toHaveAttribute("src", "/catalog/b2c/linen-mandarin-shirt-front.webp");
     expect(screen.getByText("1 saved")).toBeInTheDocument();
   });
 

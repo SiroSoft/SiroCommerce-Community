@@ -57,6 +57,23 @@ export function isSvgUrl(url: string): boolean {
   return SVG_PATTERN.test(url.trim());
 }
 
+const B2C_SVG_PATTERN = /^(\/catalog\/b2c\/[A-Za-z0-9._-]+)\.svg$/;
+
+/**
+ * The seeded B2C catalog ships a real photo rendition next to every flat SVG
+ * illustration (`public/catalog/b2c/<slug>-<angle>.webp` for all 30 products ×
+ * 4 angles), but older seeds/databases and browser snapshots still reference
+ * the `.svg`. Repoint those known asset paths at the photo so every surface —
+ * cards, category tiles, recently viewed, search, cart — shows the real
+ * product photo instead of placeholder art. Unknown SVG paths (brand marks,
+ * merchant uploads) are left untouched.
+ */
+export function preferRasterRendition(url: string): string {
+  const candidate = url.trim();
+  const match = B2C_SVG_PATTERN.exec(candidate);
+  return match ? `${match[1]}.webp` : url;
+}
+
 /**
  * True for a site-local raster file with no query string, e.g.
  * `/catalog/b2c/linen-shirt-front.webp`. These are the only URLs this helper
@@ -126,7 +143,7 @@ export function srcSetFor(
   variants?: readonly ImageVariant[],
 ): ImageSources {
   const safeSizes = sizes.trim() || CARD_IMAGE_SIZES;
-  const candidate = url.trim();
+  const candidate = preferRasterRendition(url.trim());
   if (!candidate || isSvgUrl(candidate)) return { sources: [], src: candidate, sizes: safeSizes };
 
   const prebuilt = (variants ?? [])

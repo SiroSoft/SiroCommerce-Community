@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  */
 export default function GiftCardPage() {
   return (
-    <Suspense fallback={<p className="muted">Loading gift card…</p>}>
+    <Suspense fallback={<section className="page-intro loading-state" aria-busy="true"><p className="muted">Loading gift card…</p><div className="skeleton skeleton-title" aria-hidden="true" /><div className="skeleton skeleton-copy" aria-hidden="true" /></section>}>
       <GiftCardPrintablePage />
     </Suspense>
   );

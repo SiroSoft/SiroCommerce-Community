@@ -778,7 +778,7 @@
   "account": {
     "buyerSpace": "买家空间",
     "dashboard": "账户仪表盘",
-    "dashboardCopy": "订单、配送进度和订阅均来自商店合同。",
+    "dashboardCopy": "您的订单、配送进度和订阅一目了然。",
     "signOut": "退出登录",
     "overview": "概览",
     "signedIn": "已登录",
@@ -814,7 +814,7 @@
     "navEngagement": "心愿单和积分",
     "navPrivacy": "隐私",
     "accountIntro": "查看购买、收藏心仪好物、管理偏好。",
-    "accountNote": "登录和账户数据由关联商店服务处理。",
+    "accountNote": "登录后可查看订单、收藏商品和偏好设置。",
     "guestLoaded": "访客订单查看已验证。",
     "guestLinkInvalid": "访客订单链接无效或已过期。",
     "guestTokenPrompt": "输入访客订单访问令牌",

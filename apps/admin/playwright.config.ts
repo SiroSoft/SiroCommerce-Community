@@ -2,6 +2,12 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
+  // Per-test budget: a mocked login + first render on the dev server
+  // legitimately takes >30s under shared-cell load (see
+  // LOGIN_REDIRECT_TIMEOUT_MS in e2e/fixtures.ts), so Playwright's 30s
+  // default kills tests mid-goto. Specs with longer sweeps override via
+  // test.setTimeout (accessibility).
+  timeout: 60_000,
   grep: process.env.PLAYWRIGHT_RELEASE
     ? /shows login page|shows validation errors for empty form|has forgot password link|password visibility toggle works|shows error with invalid credentials|shows forgot password page|shows validation error for empty form|shows register page|validates and submits with turnstile token/
     : undefined,

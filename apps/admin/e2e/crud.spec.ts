@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "./fixtures";
+import { test, expect, LOGIN_REDIRECT_TIMEOUT_MS, type Page } from "./fixtures";
 
 const FAKE_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTksImlhdCI6MTY3MDAwMDAwMH0.fake";
 const FAKE_USER = {
@@ -32,7 +32,7 @@ async function setupAuth(page: Page) {
   await page.locator('input[type="email"]').fill(FAKE_USER.email);
   await page.locator('input[type="password"]').fill("password123");
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/admin\/?$/);
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 async function mockApi(page: Page) {
@@ -88,50 +88,50 @@ test.describe("CRUD Page Navigation", () => {
 
   test("Dashboard loads after login", async ({ page }) => {
     await page.goto("/admin/");
-    await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
-    await expect(page.locator("h1").first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("h1").first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Users page renders user table", async ({ page }) => {
     await page.goto("/admin/users");
-    await expect(page).toHaveURL(/\/admin\/users/, { timeout: 15000 });
-    await expect(page.locator("text=Users").or(page.locator("text=users")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/users/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Users").or(page.locator("text=users")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Products page renders", async ({ page }) => {
     await page.goto("/admin/products");
-    await expect(page).toHaveURL(/\/admin\/products/, { timeout: 15000 });
-    await expect(page.locator("text=Products").or(page.locator("text=products")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/products/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Products").or(page.locator("text=products")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Orders page renders", async ({ page }) => {
     await page.goto("/admin/orders");
-    await expect(page).toHaveURL(/\/admin\/orders/, { timeout: 15000 });
-    await expect(page.locator("text=Orders").or(page.locator("text=orders")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/orders/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Orders").or(page.locator("text=orders")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Categories page renders", async ({ page }) => {
     await page.goto("/admin/categories");
-    await expect(page).toHaveURL(/\/admin\/categories/, { timeout: 15000 });
-    await expect(page.locator("text=Categories").or(page.locator("text=categories")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/categories/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Categories").or(page.locator("text=categories")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Tags page renders", async ({ page }) => {
     await page.goto("/admin/tags");
-    await expect(page).toHaveURL(/\/admin\/tags/, { timeout: 15000 });
-    await expect(page.locator("text=Tags").or(page.locator("text=tags")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/tags/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Tags").or(page.locator("text=tags")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Posts page renders", async ({ page }) => {
     await page.goto("/admin/posts");
-    await expect(page).toHaveURL(/\/admin\/posts/, { timeout: 15000 });
-    await expect(page.locator("text=Posts").or(page.locator("text=posts")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/posts/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Posts").or(page.locator("text=posts")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Settings page renders", async ({ page }) => {
     await page.goto("/admin/settings");
-    await expect(page).toHaveURL(/\/admin\/settings/, { timeout: 15000 });
-    await expect(page.locator("text=Settings").or(page.locator("text=settings")).first()).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/admin\/settings/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(page.locator("text=Settings").or(page.locator("text=settings")).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("Sidebar navigation links are present", async ({ page }) => {
@@ -141,15 +141,15 @@ test.describe("CRUD Page Navigation", () => {
     // always-visible group links, not collapsed children.
     const sidebarLinks = ["Dashboard", "Orders", "Catalog", "Customers", "Marketing", "Storefront", "Finance", "System"];
     for (const link of sidebarLinks) {
-      await expect(page.locator(`nav a:has-text("${link}")`).first()).toBeVisible({ timeout: 5000 });
+      await expect(page.locator(`nav a:has-text("${link}")`).first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
     }
   });
 
   test("Logout clears auth and redirects to login", async ({ page }) => {
     await page.goto("/admin/");
-    await page.waitForSelector("nav", { timeout: 10000 });
+    await page.waitForSelector("nav", { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
     await page.locator('button:has-text("Logout"), a:has-text("Logout"), button[aria-label*="logout" i]').first().click();
-    await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
+    await expect(page).toHaveURL(/\/login/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
     const token = await page.evaluate(() => localStorage.getItem("siro_access_token"));
     expect(token).toBeNull();
   });

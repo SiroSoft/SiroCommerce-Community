@@ -778,7 +778,7 @@
   "account": {
     "buyerSpace": "Buyer Space",
     "dashboard": "Konto-Dashboard",
-    "dashboardCopy": "Bestellungen, Lieferstatus und Abos aus dem Store-Vertrag.",
+    "dashboardCopy": "Ihre Bestellungen, Lieferstatus und Abos an einem Ort.",
     "signOut": "Abmelden",
     "overview": "Überblick",
     "signedIn": "Angemeldet",
@@ -814,7 +814,7 @@
     "navEngagement": "Wunschliste & Punkte",
     "navPrivacy": "Privatsphäre",
     "accountIntro": "Käufe prüfen, Favoriten nah halten, Einstellungen verwalten.",
-    "accountNote": "Login und Kontodaten verwaltet der verbundene Store-Service.",
+    "accountNote": "Melden Sie sich an, um Bestellungen, gespeicherte Stücke und Einstellungen zu sehen.",
     "guestLoaded": "Gastzugriff verifiziert.",
     "guestLinkInvalid": "Gastlink ungültig oder abgelaufen.",
     "guestTokenPrompt": "Gastzugriffstoken eingeben",

@@ -9,6 +9,7 @@ import type { CompareProduct } from "@/lib/product-compare";
 import { useCompareSettings } from "./settings";
 import { addToCompareList, clearCompareListStore, removeFromCompareList, useCompareList } from "./store";
 import type { CompareModalProps } from "./modal";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export const PRODUCT_COMPARE_ID = "siro/product-compare";
 
@@ -223,7 +224,7 @@ export function CompareTray({ locale }: SlotProps) {
           {list.map((item) => (
             <li key={item.slug}>
               <a href={`/product/${item.slug}`} aria-label={item.name}>
-                <img src={item.image || "/placeholder-product.svg"} alt={item.imageAlt} width={40} height={40} loading="lazy" decoding="async" />
+                <img src={item.image ? preferRasterRendition(item.image) : "/placeholder-product.svg"} alt={item.imageAlt} width={40} height={40} loading="lazy" decoding="async" />
               </a>
             </li>
           ))}

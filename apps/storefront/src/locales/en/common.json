@@ -778,7 +778,7 @@
   "account": {
     "buyerSpace": "Buyer space",
     "dashboard": "Account dashboard",
-    "dashboardCopy": "Your orders, delivery progress, and subscription reads from the storefront contract.",
+    "dashboardCopy": "Your orders, delivery progress, and subscriptions in one place.",
     "signOut": "Sign out",
     "overview": "Overview",
     "signedIn": "Signed in",
@@ -814,7 +814,7 @@
     "navEngagement": "Wishlist & loyalty",
     "navPrivacy": "Privacy",
     "accountIntro": "Review your purchase, keep saved pieces close, and manage your preferences.",
-    "accountNote": "Sign-in and account data are handled by the connected storefront service.",
+    "accountNote": "Sign in to see your orders, saved pieces, and preferences.",
     "guestLoaded": "Guest order access verified.",
     "guestLinkInvalid": "This guest order link is invalid or expired.",
     "guestTokenPrompt": "Enter a guest order access token",

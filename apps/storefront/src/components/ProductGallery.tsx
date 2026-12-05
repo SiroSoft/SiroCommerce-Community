@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { fill } from "@/lib/i18n";
 import { useCopy } from "@/lib/i18n-client";
-import { GALLERY_IMAGE_WIDTHS, srcSetFor, type ImageSources } from "@/lib/product-image";
+import { GALLERY_IMAGE_WIDTHS, preferRasterRendition, srcSetFor, type ImageSources } from "@/lib/product-image";
 import type { ImageVariant } from "@/types";
 
 export type GalleryFrame = { url: string; alt: string; type?: string; variants?: ImageVariant[]; placeholder?: string };
@@ -94,6 +95,10 @@ export function ProductGallery({ frames, name, label, counter, sizes = "(max-wid
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Lock page scroll behind the modal: without this the page scrolls
+    // under the overlay and buybox/header controls paint over the photo.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -127,6 +132,7 @@ export function ProductGallery({ frames, name, label, counter, sizes = "(max-wid
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
       previous?.focus();
     };
   }, [open, imageIndexKey]);
@@ -145,7 +151,7 @@ export function ProductGallery({ frames, name, label, counter, sizes = "(max-wid
       return <div className="detail-image"><video src={current.url} controls preload="none" playsInline aria-label={current.alt || name} style={{ width: "100%", height: "100%" }} /></div>;
     }
     const mainSrc = srcSetFor(current.url, GALLERY_IMAGE_WIDTHS, sizes, current.variants);
-    const image = pictureMarkup(mainSrc, <img src={current.url} srcSet={mainSrc.sources.length === 0 ? mainSrc.srcSet : undefined} sizes={mainSrc.sizes} style={placeholderStyle(current.placeholder)} alt={current.alt || name} loading={safeIndex === 0 ? "eager" : "lazy"} fetchPriority={safeIndex === 0 ? "high" : "auto"} decoding="async" width="1200" height="1500" />);
+    const image = pictureMarkup(mainSrc, <img src={preferRasterRendition(current.url)} srcSet={mainSrc.sources.length === 0 ? mainSrc.srcSet : undefined} sizes={mainSrc.sizes} style={placeholderStyle(current.placeholder)} alt={current.alt || name} loading={safeIndex === 0 ? "eager" : "lazy"} fetchPriority={safeIndex === 0 ? "high" : "auto"} decoding="async" width="1200" height="1500" />);
     if (!zoomable) return <div className="detail-image">{image}</div>;
     return <button type="button" className="detail-image sf-media-main-button" onClick={openZoom} aria-label={fill(copy.galleryOpen, { label, index: safeIndex + 1 })} aria-haspopup="dialog">
       {image}
@@ -162,13 +168,13 @@ export function ProductGallery({ frames, name, label, counter, sizes = "(max-wid
         return <li key={`${frame.url}-${index}`}>
           <button type="button" className="sf-media-thumb-button" onClick={() => { setActive(index); setZoomed(false); }} aria-pressed={index === safeIndex} aria-current={index === safeIndex ? "true" : undefined} aria-label={`${label} ${index + 1}`}>
             {isImageFrame(frame)
-              ? pictureMarkup(thumbSrc, <img src={frame.url} srcSet={thumbSrc.sources.length === 0 ? thumbSrc.srcSet : undefined} sizes={thumbSrc.sizes} alt="" aria-hidden="true" loading="lazy" decoding="async" width="96" height="120" />)
+              ? pictureMarkup(thumbSrc, <img src={preferRasterRendition(frame.url)} srcSet={thumbSrc.sources.length === 0 ? thumbSrc.srcSet : undefined} sizes={thumbSrc.sizes} alt="" aria-hidden="true" loading="lazy" decoding="async" width="96" height="120" />)
               : <span className="cart-item-image cart-item-image-missing sf-media-thumb-glyph" aria-hidden="true">▶</span>}
           </button>
         </li>;
       })}
     </ul>}
-    {open && zoomable && <div className="sf-media-zoom-overlay" role="dialog" aria-modal="true" aria-label={`${label}. ${caption}`} ref={dialogRef}>
+    {open && zoomable && createPortal(<div className="sf-media-zoom-overlay" role="dialog" aria-modal="true" aria-label={`${label}. ${caption}`} ref={dialogRef}>
       <div className="sf-media-zoom-top">
         <p>{caption}</p>
         <button type="button" className="sf-media-zoom-close" ref={closeRef} onClick={closeZoom} aria-label={copy.galleryClose}>×</button>
@@ -185,11 +191,11 @@ export function ProductGallery({ frames, name, label, counter, sizes = "(max-wid
             lastTapRef.current = now;
           }}
         >
-          {pictureMarkup(zoomSrc, <img src={current.url} srcSet={zoomSrc.sources.length === 0 ? zoomSrc.srcSet : undefined} sizes="100vw" style={placeholderStyle(current.placeholder)} alt={current.alt || name} loading="lazy" decoding="async" width="1600" height="2000" />)}
+          {pictureMarkup(zoomSrc, <img src={preferRasterRendition(current.url)} srcSet={zoomSrc.sources.length === 0 ? zoomSrc.srcSet : undefined} sizes="100vw" style={placeholderStyle(current.placeholder)} alt={current.alt || name} loading="lazy" decoding="async" width="1600" height="2000" />)}
         </div>
         {imageIndices.length > 1 && <button type="button" className="sf-media-zoom-nav" onClick={() => step(1)} aria-label={copy.galleryNext}>›</button>}
       </div>
       <p className="sf-media-zoom-hint">{copy.galleryZoomHint}</p>
-    </div>}
+    </div>, document.body)}
   </div>;
 }

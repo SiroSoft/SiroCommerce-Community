@@ -6,6 +6,7 @@ import { fill, getCopy, type Locale } from "@/lib/i18n";
 import { localizeCategoryName } from "@/lib/navigation";
 import { HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, srcSetFor } from "@/lib/product-image";
 import { useThemeProductImage } from "@/theme/ThemeMediaContext";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export function CampaignHero({ product, locale, hero }: { product: Product; locale?: Locale; hero?: Record<string, unknown> }) {
   const copy = getCopy(locale);
@@ -28,7 +29,7 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
   const propsImage = typeof hero?.image === "string" && (hero.image.startsWith("/") || /^https?:\/\//.test(hero.image)) ? hero.image.slice(0, 500) : undefined;
   const propsImageAlt = typeof hero?.image_alt === "string" && hero.image_alt.trim() ? hero.image_alt.trim().slice(0, 200) : undefined;
   const themeImage = useThemeProductImage(product.slug, "");
-  const heroImage = propsImage || themeImage || product.image || "/placeholder-product.svg";
+  const heroImage = preferRasterRendition(propsImage || themeImage || product.image || "/placeholder-product.svg");
   const heroSrc = propsImage || themeImage ? undefined : srcSetFor(heroImage, HERO_IMAGE_WIDTHS, HERO_IMAGE_SIZES);
   return <section className="hero hero-campaign" aria-labelledby="campaign-title">
     <div className="hero-mesh" aria-hidden="true" />

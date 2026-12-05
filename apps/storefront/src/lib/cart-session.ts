@@ -1,4 +1,5 @@
 import type { CommerceScope } from "@sirocommerce/scope";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export const CART_COOKIE = "siro_cart_id";
 export const CART_TOKEN_COOKIE = "siro_cart_token";
@@ -48,7 +49,7 @@ export function toCartSnapshot(cartId: string, data: Record<string, unknown>, fa
       productId: String(line.product_id ?? line.variant_id ?? ""),
       slug: typeof line.slug === "string" ? line.slug : undefined,
       name: String(line.name ?? ""),
-      image: typeof line.image === "string" && line.image ? line.image : undefined,
+      image: typeof line.image === "string" && line.image ? preferRasterRendition(line.image) : undefined,
       quantity,
       unitPriceMinor,
       lineTotalMinor,
@@ -67,7 +68,7 @@ export function toDisplayCart(snapshot: CartSnapshot): { id: string; token?: str
       product_id: line.productId,
       slug: line.slug ?? "",
       name: line.name,
-      ...(line.image ? { image: line.image } : {}),
+      ...(line.image ? { image: preferRasterRendition(line.image) } : {}),
       unit_price: { amount_minor: line.unitPriceMinor, currency: snapshot.currency },
       quantity: line.quantity,
       line_total: { amount_minor: line.lineTotalMinor, currency: snapshot.currency },

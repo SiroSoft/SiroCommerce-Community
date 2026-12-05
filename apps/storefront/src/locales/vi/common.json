@@ -778,7 +778,7 @@
   "account": {
     "buyerSpace": "Không gian mua sắm",
     "dashboard": "Bảng điều khiển tài khoản",
-    "dashboardCopy": "Đơn hàng, tiến độ giao hàng và gói dùng đọc từ hợp đồng cửa hàng.",
+    "dashboardCopy": "Đơn hàng, tiến độ giao hàng và gói dùng của bạn tại một nơi.",
     "signOut": "Đăng xuất",
     "overview": "Tổng quan",
     "signedIn": "Đã đăng nhập",
@@ -814,7 +814,7 @@
     "navEngagement": "Yêu thích & điểm",
     "navPrivacy": "Riêng tư",
     "accountIntro": "Xem lại mua sắm, giữ món ưng ý gần bên và quản lý tùy chọn.",
-    "accountNote": "Đăng nhập và dữ liệu tài khoản do dịch vụ cửa hàng liên kết xử lý.",
+    "accountNote": "Đăng nhập để xem đơn hàng, sản phẩm đã lưu và tùy chọn của bạn.",
     "guestLoaded": "Đã xác minh quyền xem đơn vãng lai.",
     "guestLinkInvalid": "Liên kết đơn vãng lai không hợp lệ hoặc đã hết hạn.",
     "guestTokenPrompt": "Nhập mã truy cập đơn vãng lai",

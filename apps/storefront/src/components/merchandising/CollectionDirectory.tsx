@@ -3,6 +3,7 @@ import type { CatalogFacet, Product } from "@/types";
 import { fill, getCopy, type Locale } from "@/lib/i18n";
 import { localizeCategoryName } from "@/lib/navigation";
 import { Reveal } from "@/components/Reveal";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export function CollectionDirectory({ products, facets, locale }: { products: Product[]; facets?: CatalogFacet[]; locale?: Locale }) {
   const fullCopy = getCopy(locale);
@@ -45,7 +46,7 @@ export function CollectionDirectory({ products, facets, locale }: { products: Pr
         const count = countFor(collection.slug);
         const note = copy.notes[collection.slug as keyof typeof copy.notes] ?? copy.title;
         return <Link className="collection-tile" href={`/category/${collection.slug}`} key={collection.slug} aria-label={`${copy.explore} ${collection.name}, ${count} ${piece(count)}`}>
-          {feature && <div className="collection-media"><img src={feature.image || "/placeholder-product.svg"} alt={feature.imageAlt || feature.name} loading="lazy" decoding="async" width="900" height="600" /></div>}
+          {feature && <div className="collection-media"><img src={feature.image ? preferRasterRendition(feature.image) : "/placeholder-product.svg"} alt={feature.imageAlt || feature.name} loading="lazy" decoding="async" width="900" height="600" /></div>}
           <div className="collection-body">
             <span className="eyebrow">{collection.name}</span>
             <strong>{note}</strong>

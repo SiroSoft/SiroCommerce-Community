@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, LOGIN_REDIRECT_TIMEOUT_MS, type Page } from "./fixtures";
 
 const TOKEN = "eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.signature";
 const USER = { id: 1, name: "Admin User", email: "admin@example.test", role: "admin", status: "active" };
@@ -59,18 +59,23 @@ async function mockOperationalApi(page: Page) {
   await page.getByLabel(/email/i).fill(USER.email);
   await page.getByRole("textbox", { name: /password/i }).fill("password123");
   await page.getByRole("button", { name: "Login" }).click();
-  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 test.describe("Admin operational surface accessibility", () => {
-  test.setTimeout(120_000);
+  // 13 surfaces × (goto + first render + axe) on a dev server sharing a
+  // 1.5-CPU cell: measured ~22s/surface at load 10–14, so 120s expired
+  // on the last surface and 240s on the 11th, even though every
+  // per-surface wait was within budget. 360s is a ceiling, not a target:
+  // at load 2–3 the whole sweep finishes in well under a minute.
+  test.setTimeout(360_000);
 
   test("all operational surfaces have no axe violations", async ({ page }) => {
     await mockOperationalApi(page);
     for (const surface of surfaces) {
       await page.goto(surface.path);
-      await expect(page.locator("main")).toBeVisible({ timeout: 15000 });
-      await expect(page.locator("main h1")).toHaveText(surface.heading, { timeout: 15000 });
+      await expect(page.locator("main")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+      await expect(page.locator("main h1")).toHaveText(surface.heading, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
       const results = await new AxeBuilder({ page }).disableRules(["color-contrast", "empty-table-header"]).analyze();
       expect(results.violations, `axe violations on ${surface.path}`).toEqual([]);
     }
@@ -82,9 +87,9 @@ test.describe("Admin operational surface accessibility", () => {
     await page.goto("/admin/");
     const menu = page.getByRole("button", { name: /open navigation/i });
     await menu.click();
-    await expect(page.locator('aside[aria-label*="mobile navigation" i]')).toBeVisible();
+    await expect(page.locator('aside[aria-label*="mobile navigation" i]')).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
     await page.keyboard.press("Escape");
-    await expect(page.locator('aside[aria-label*="mobile navigation" i]')).toHaveClass(/-translate-x-full/);
-    await expect(menu).toBeFocused();
+    await expect(page.locator('aside[aria-label*="mobile navigation" i]')).toHaveClass(/-translate-x-full/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+    await expect(menu).toBeFocused({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 });

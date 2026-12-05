@@ -525,6 +525,9 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       const result = await service.place({ checkout_id: checkout.id, payment_method: paymentMethod, idempotency_key: key, ...(voucher ? { coupon_code: voucher.code } : {}) });
       if (flowGeneration.current !== generation) return;
       setOrder(result); setPaymentState(result.payment.status); if (sessionToken) setHistory((current) => current.some((item) => item.id === result.id) ? current : [result, ...current]);
+      // The order consumed the bag: clear local cart state and the header
+      // badge instead of leaving the placed items counted.
+      setCart(undefined); publishBagCount(undefined);
       if (result.payment_redirect_url) { window.location.assign(result.payment_redirect_url); return; }
       navigate("order-result");
       if (params.has("timeout")) setNotice(testMode ? copy.purchase.reconciledFixture : copy.purchase.reconciledLive);

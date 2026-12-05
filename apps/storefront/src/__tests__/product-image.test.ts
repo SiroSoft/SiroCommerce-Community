@@ -6,6 +6,7 @@ import {
   isInternalRasterAsset,
   isSvgUrl,
   nextImageUrl,
+  preferRasterRendition,
   srcSetFor,
 } from "@/lib/product-image";
 
@@ -47,7 +48,7 @@ describe("product image srcset contract", () => {
   });
 
   it("keeps SVG resolution independent even when variants are supplied", () => {
-    const result = srcSetFor("/catalog/b2c/frame.svg", [320, 640], "50vw", [{ w: 320, url: "/storage/frame_320.webp" }]);
+    const result = srcSetFor("/media/frame.svg", [320, 640], "50vw", [{ w: 320, url: "/storage/frame_320.webp" }]);
     expect(result.sources).toEqual([]);
     expect(result.srcSet).toBeUndefined();
     expect(result.sizes).toBe("50vw");
@@ -62,7 +63,7 @@ describe("product image srcset contract", () => {
   });
 
   it("never fabricates variants for SVG catalog art but still returns sizes", () => {
-    const result = srcSetFor("/catalog/b2c/linen-mandarin-shirt-front.svg", [320, 800], "(max-width: 700px) 100vw, 50vw");
+    const result = srcSetFor("/media/linen-mandarin-shirt-front.svg", [320, 800], "(max-width: 700px) 100vw, 50vw");
     expect(result.srcSet).toBeUndefined();
     expect(result.sizes).toBe("(max-width: 700px) 100vw, 50vw");
     expect(isSvgUrl("/only.svg?rev=2")).toBe(true);
@@ -113,6 +114,19 @@ describe("product image srcset contract", () => {
   it("ignores non-image and malformed candidates", () => {
     expect(srcSetFor("data:image/png;base64,abc", [320]).srcSet).toBeUndefined();
     expect(srcSetFor("https://cdn.example.test/media/photo.jpg?w=800", [0, -1, Number.NaN]).srcSet).toBeUndefined();
+  });
+
+  it("repoints seeded b2c svg art at the real webp photo rendition", () => {
+    expect(preferRasterRendition("/catalog/b2c/wildflower-honey-jar-front.svg")).toBe(
+      "/catalog/b2c/wildflower-honey-jar-front.webp",
+    );
+    expect(preferRasterRendition("/brand/logo.svg")).toBe("/brand/logo.svg");
+    expect(preferRasterRendition("/catalog/b2c/wildflower-honey-jar-front.webp")).toBe(
+      "/catalog/b2c/wildflower-honey-jar-front.webp",
+    );
+    const result = srcSetFor("/catalog/b2c/wildflower-honey-jar-front.svg", [320, 640]);
+    expect(result.src).toBe("/catalog/b2c/wildflower-honey-jar-front.webp");
+    expect(result.srcSet).toContain("wildflower-honey-jar-front.webp");
   });
 
   it("allow-lists every emitted optimizer width in the Next image config", () => {

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ProductDecisionPanel } from "@/components/ProductDecisionPanel";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import Loading from "@/app/loading";
+import Loading from "@/components/CatalogLoading";
 import type { Product } from "@/types";
 
 const product: Product = {

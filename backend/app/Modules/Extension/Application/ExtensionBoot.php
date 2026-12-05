@@ -39,6 +39,21 @@ final class ExtensionBoot
         }
     }
 
+    /**
+     * Enabled extension ids, best effort: a missing extensions table (fresh
+     * install) reads as none enabled rather than breaking the caller.
+     *
+     * @return list<string>
+     */
+    public static function enabledExtensionIds(): array
+    {
+        try {
+            return self::enabledIds();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
     /** @return list<string> */
     private static function enabledIds(): array
     {

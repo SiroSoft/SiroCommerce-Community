@@ -7,7 +7,7 @@ import { CatalogState } from "@/components/CatalogState";
 import { CatalogControls } from "@/components/CatalogControls";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard } from "@/components/ProductCard";
-import Loading from "@/app/loading";
+import Loading from "@/components/CatalogLoading";
 import Home from "@/app/page";
 import Category, { generateMetadata as categoryMetadata } from "@/app/category/[slug]/page";
 import ProductDetail, { generateMetadata as productMetadata } from "@/app/product/[slug]/page";

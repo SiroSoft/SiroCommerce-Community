@@ -50,7 +50,7 @@ describe("catalog coverage gaps", () => {
     const fetch = vi.fn(async () => envelope(RICH_PRODUCT));
     const product = await apiCatalog(fetch as typeof globalThis.fetch).getProduct("deluxe-kit");
     expect(product?.images).toEqual([
-      { url: "/catalog/b2c/linen-mandarin-shirt-front.svg", alt: "Deluxe kit" },
+      { url: "/catalog/b2c/linen-mandarin-shirt-front.webp", alt: "Deluxe kit" },
       { url: "https://www.youtube.com/watch?v=abc123", alt: "Demo video", type: "youtube" },
       { url: "https://cdn.example.test/clip.mp4", alt: "Deluxe kit", type: "video" },
       { url: "clip2.webm", alt: "Deluxe kit", type: "video" },

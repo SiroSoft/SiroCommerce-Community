@@ -23,7 +23,7 @@ final class StorefrontConfigDefaults
             'homepage' => ['sections' => self::defaultSections()],
             'presentation' => ['product_card_variant' => 'editorial', 'product_detail_variant' => 'editorial', 'purchase_variant' => 'standard'],
             'purchase' => ['quote_mode' => 'required'],
-            'policies' => ['shipping_url' => '/shipping', 'returns_url' => '/returns', 'support_url' => '/contact'],
+            'policies' => ['shipping_url' => '/pages/shipping', 'returns_url' => '/pages/returns', 'support_url' => '/pages/contact'],
             'experiments' => [],
             'version' => 1,
         ];

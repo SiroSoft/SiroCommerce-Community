@@ -27,7 +27,7 @@ describe("storefront theme/config foundation", () => {
     expect(config.presentation.productCardVariant).toBe("minimal");
     expect(config.presentation.productDetailVariant).toBe("editorial");
     expect(config.presentation.purchaseVariant).toBe("compact");
-    expect(config.policies.shippingUrl).toBe("/shipping");
+    expect(config.policies.shippingUrl).toBe("/pages/shipping");
     expect(config.version).toBe(4);
   });
   it("keeps batch-1 layouts and coerces unknown keys to defaults", () => {

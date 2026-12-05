@@ -8,6 +8,7 @@ import type { Product } from "@/types";
 import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import { formatMinor } from "@/lib/money";
+import { preferRasterRendition } from "@/lib/product-image";
 
 type WishlistRow = { item: WishlistItem; product?: Product };
 
@@ -122,7 +123,7 @@ export function AccountWishlist({ isAuthenticated }: { isAuthenticated: boolean 
             return (
               <li className="wishlist-item" key={key}>
                 {row.product?.image ? (
-                  <img className="cart-item-image" src={row.product.image} alt="" width="96" height="96" loading="lazy" decoding="async" />
+                  <img className="cart-item-image" src={preferRasterRendition(row.product.image)} alt="" width="96" height="96" loading="lazy" decoding="async" />
                 ) : (
                   <span className="cart-item-image cart-item-image-missing" aria-hidden="true" />
                 )}

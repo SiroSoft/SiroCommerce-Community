@@ -1,3 +1,5 @@
+import { preferRasterRendition } from "@/lib/product-image";
+
 export type RecentlyViewedProduct = {
   slug: string;
   name: string;
@@ -38,7 +40,7 @@ function safeName(value: unknown): string | undefined {
 function safeImage(value: unknown): string {
   if (typeof value !== "string") return "";
   const image = value.trim();
-  if (image.startsWith("/") && !image.startsWith("//")) return image.slice(0, 2048);
+  if (image.startsWith("/") && !image.startsWith("//")) return preferRasterRendition(image.slice(0, 2048));
   if (/^https?:\/\//i.test(image)) return image.slice(0, 2048);
   return "";
 }

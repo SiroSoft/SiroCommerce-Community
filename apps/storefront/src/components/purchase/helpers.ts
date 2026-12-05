@@ -36,8 +36,9 @@ export const scope: CommerceScope = createCommerceScope({
 
 export const formatMoney = (amount: number | undefined, currency: string, locale: string, pendingLabel = "Calculated by store") => {
   if (amount === undefined) return pendingLabel;
-  const formatted = formatMinor(amount, currency, locale);
-  return formatted.includes("₫") ? `${formatted.replace("₫", "").trim()} VND` : formatted;
+  // One money format shop-wide: cards/PDP render formatMinor directly, so
+  // cart/checkout must not rewrite ₫ into a "VND" suffix style.
+  return formatMinor(amount, currency, locale);
 };
 
 export const sessionGet = (key: string) => { try { return window.sessionStorage.getItem(scopedStorageKey(scope, key)); } catch { return null; } };

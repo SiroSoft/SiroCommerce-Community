@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "./fixtures";
+import { test, expect, LOGIN_REDIRECT_TIMEOUT_MS, type Page } from "./fixtures";
 
 // REQ-4 mapping coverage: settings shape, product filters, dashboard
 // orders_by_status, health badge version. All API mocked; asserts the
@@ -38,7 +38,7 @@ async function setupAuth(page: Page) {
   await page.locator('input[type="email"]').fill(FAKE_USER.email);
   await page.locator('input[type="password"]').fill("password123");
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/admin\/?$/);
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 async function mockBase(page: Page) {
@@ -73,7 +73,7 @@ test.describe("REQ-4 mapping", () => {
       await route.fulfill({ json: MOCK_PAGINATED });
     });
     await page.goto("/admin/products");
-    await expect(page.locator("text=Products").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("text=Products").first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
     // click the "Active" status filter button and assert the outgoing query
     const activeBtn = page.locator("button", { hasText: "Active" }).first();
     if (await activeBtn.count()) {
@@ -88,13 +88,13 @@ test.describe("REQ-4 mapping", () => {
     await mockBase(page);
     await setupAuth(page);
     await page.goto("/admin/");
-    await expect(page.locator("text=141").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("text=141").first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 
   test("health badge shows api_status version", async ({ page }) => {
     await mockBase(page);
     await setupAuth(page);
     await page.goto("/admin/");
-    await expect(page.locator("text=1.0.1").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("text=1.0.1").first()).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
   });
 });

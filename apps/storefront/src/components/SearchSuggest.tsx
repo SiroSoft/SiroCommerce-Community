@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCopy } from "@/lib/i18n-client";
 import { trackStorefrontEvent } from "@/services/storefront-events";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export type QuerySuggestion = { query: string; submits: number; clicks: number };
 export type ProductSuggestion = { product_id: string; variant_id: string; name: string; slug: string; price_minor: number; currency: string; image: string };
@@ -123,7 +124,7 @@ export function SearchSuggest({ inputId, onPick }: { inputId: string; onPick: (q
     {items.map((item, index) => <button key={item.query} type="button" role="option" aria-selected={index === active} className={index === active ? "is-active" : undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => onPick(item.query, index)} onMouseEnter={() => setActive(index)}>{item.query}</button>)}
     {products.map((product, index) => {
       const position = items.length + index;
-      return <a key={product.product_id} role="option" aria-selected={position === active} className={position === active ? "is-active suggest-product" : "suggest-product"} href={productHref(product.slug)} onMouseDown={(event) => event.preventDefault()} onClick={() => trackSuggestionClick(product.name, position)} onMouseEnter={() => setActive(position)}>{product.image !== "" ? <img src={product.image} alt="" width={32} height={32} decoding="async" /> : null}<span>{product.name}</span></a>;
+      return <a key={product.product_id} role="option" aria-selected={position === active} className={position === active ? "is-active suggest-product" : "suggest-product"} href={productHref(product.slug)} onMouseDown={(event) => event.preventDefault()} onClick={() => trackSuggestionClick(product.name, position)} onMouseEnter={() => setActive(position)}>{product.image !== "" ? <img src={preferRasterRendition(product.image)} alt="" width={32} height={32} decoding="async" /> : null}<span>{product.name}</span></a>;
     })}
   </div>;
 }

@@ -60,10 +60,10 @@ self::assertSame(10, (int) $pdo->query("SELECT COUNT(*) FROM products WHERE stat
         self::assertSame('["linen","summer","bestseller"]', $pdo->query("SELECT tags_json FROM products WHERE id = 'b2c-prod-01'")->fetchColumn());
         self::assertSame('Linen Mandarin-Collar Shirt | Default Store', $pdo->query("SELECT meta_title FROM products WHERE id = 'b2c-prod-01'")->fetchColumn());
         self::assertSame(4, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'b2c-prod-01'")->fetchColumn());
-        self::assertSame('/catalog/b2c/linen-mandarin-shirt-alt.svg', $pdo->query("SELECT url FROM product_images WHERE id = 'b2c-prod-01-img-alt'")->fetchColumn());
+        self::assertSame('/catalog/b2c/linen-mandarin-shirt-alt.webp', $pdo->query("SELECT url FROM product_images WHERE id = 'b2c-prod-01-img-alt'")->fetchColumn());
         self::assertSame('Linen Mandarin-Collar Shirt - front view', $pdo->query("SELECT alt FROM product_images WHERE id = 'b2c-prod-01-img-front'")->fetchColumn());
-        self::assertSame('/catalog/b2c/linen-mandarin-shirt-front.svg', $pdo->query("SELECT url FROM product_images WHERE id = 'b2c-prod-01-img-front'")->fetchColumn());
-        self::assertSame('/catalog/b2c/linen-mandarin-shirt-detail.svg', $pdo->query("SELECT url FROM product_images WHERE id = 'b2c-prod-01-img-detail'")->fetchColumn());
+        self::assertSame('/catalog/b2c/linen-mandarin-shirt-front.webp', $pdo->query("SELECT url FROM product_images WHERE id = 'b2c-prod-01-img-front'")->fetchColumn());
+        self::assertSame('/catalog/b2c/linen-mandarin-shirt-detail.webp', $pdo->query("SELECT url FROM product_images WHERE id = 'b2c-prod-01-img-detail'")->fetchColumn());
         self::assertSame('b2c-prod-01', $pdo->query("SELECT id FROM products WHERE slug = 'linen-mandarin-shirt'")->fetchColumn());
     }
 

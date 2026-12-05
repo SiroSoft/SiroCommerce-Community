@@ -33,7 +33,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     // X-Cart-Token: the storefront sends the cart access token when the
     // loyalty burn form reserves points for an unclaimed cart (PLATFORM-BUG-4:
     // without it the browser blocks the burn POST at the preflight).
-    $safeHeaders = ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id', 'X-Store-Id', 'X-Channel-Id', 'X-Locale', 'X-Currency', 'X-Cart-Token', 'X-Siro-FE', 'X-Correlation-Id', 'X-Causation-Id', 'X-Siro-Trace-Id', 'Idempotency-Key'];
+    $safeHeaders = ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id', 'X-Store-Id', 'X-Channel-Id', 'X-Locale', 'X-Currency', 'X-Cart-Token', 'X-Order-Token', 'X-Session-Id', 'X-Siro-FE', 'X-Correlation-Id', 'X-Causation-Id', 'X-Siro-Trace-Id', 'Idempotency-Key'];
     $echoHeaders = [];
     foreach (array_filter(array_map('trim', explode(',', $requestedHeaders))) as $requestedHeader) {
         foreach ($safeHeaders as $safeHeader) {

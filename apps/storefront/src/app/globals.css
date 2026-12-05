@@ -64,7 +64,7 @@
   --success: var(--theme-success, #35664a);
   --danger: var(--theme-danger, #a13f35);
   --serif: var(--theme-font-display, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, "Times New Roman", serif);
-  --sans: var(--theme-font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --sans: var(--theme-font-body, var(--font-inter, "Inter"), "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
   --content-width: var(--theme-content-width, 1380px);
   --reading-width: var(--theme-reading-width, 760px);
   --radius-sm: var(--theme-radius-sm, 3px);
@@ -154,7 +154,7 @@ div[data-density] {
   --success: var(--theme-success);
   --danger: var(--theme-danger);
   --serif: var(--theme-font-display, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, "Times New Roman", serif);
-  --sans: var(--theme-font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --sans: var(--theme-font-body, var(--font-inter, "Inter"), "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
   --content-width: var(--theme-content-width, 1380px);
   --reading-width: var(--theme-reading-width, 760px);
   --radius-sm: var(--theme-radius-sm, 3px);
@@ -220,7 +220,10 @@ p { text-wrap: pretty; }
 .brand-copy { display: flex; flex-direction: column; gap: .12rem; min-width: 0; }
 .wordmark { font-family: var(--serif); font-size: 1.32rem; font-weight: 500; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
 .brand-name { color: var(--muted); font-size: var(--text-xs); letter-spacing: var(--track-wide); overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.primary-navigation { align-items: center; align-self: stretch; display: flex; flex-wrap: nowrap; gap: clamp(.9rem, 1.7vw, 1.9rem); justify-content: center; min-width: 0; }
+/* safe center + clip: when long-label locales make the nav row wider than
+   its grid track, plain centering overflows symmetrically and paints over
+   the brand lockup (logo clipped to "o/commerce") and the actions. */
+.primary-navigation { align-items: center; align-self: stretch; display: flex; flex-wrap: nowrap; gap: clamp(.65rem, 1.15vw, 1.9rem); justify-content: safe center; min-width: 0; overflow: hidden; }
 .primary-navigation a { align-items: center; display: inline-flex; font-size: var(--text-sm); font-weight: 550; height: var(--control-h); letter-spacing: var(--track-mid); text-transform: uppercase; white-space: nowrap; }
 .primary-navigation a, .header-action { position: relative; }
 .primary-navigation a::after, .header-action::after { background: var(--accent); bottom: calc(50% - 1.05rem); content: ""; height: 1px; left: 0; position: absolute; transform: scaleX(0); transform-origin: right; transition: transform .22s ease; width: 100%; }
@@ -250,11 +253,18 @@ p { text-wrap: pretty; }
 
 .main { margin: auto; max-width: var(--content-width); min-height: 60vh; padding: 0 var(--gutter) 7rem; }
 .eyebrow { color: var(--accent); font-size: var(--text-xs); font-weight: 650; letter-spacing: var(--track-wide); margin-bottom: .85rem; text-transform: uppercase; }
-.button { align-items: center; background: var(--accent); border: 1px solid var(--accent); border-radius: 999px; color: var(--on-accent); display: inline-flex; font-size: var(--text-sm); font-weight: 600; gap: .5rem; justify-content: center; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.5rem; text-transform: uppercase; }
+/* One button system (enterprise): the geometry lives on the shared
+   `.button, .secondary-button` selector, so `.secondary-button` renders as
+   a proper pill button BOTH combined (`button secondary-button`, e.g. Buy
+   now) and alone (consent banner, account privacy, delivery retry) — it
+   used to be a colour-only modifier, so the alone usages rendered as
+   unstyled native buttons (0px radius, 44px tall, weight 400). */
+.button, .secondary-button { align-items: center; border: 1px solid var(--accent); border-radius: 999px; display: inline-flex; font-size: var(--text-sm); font-weight: 600; gap: .5rem; justify-content: center; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.5rem; text-transform: uppercase; }
+.button { background: var(--accent); color: var(--on-accent); }
 .button, button, select, input { touch-action: manipulation; }
 .button:hover, .button:focus-visible { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); transform: translateY(-1px); }
 .secondary-button { background: transparent; border-color: var(--line-strong); color: var(--ink); }
-.secondary-button:hover, .secondary-button:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.secondary-button:hover, .secondary-button:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--surface); transform: translateY(-1px); }
 .section { padding-top: var(--section-gap); }
 .section-heading { align-items: flex-end; border-bottom: 1px solid var(--line); display: flex; gap: clamp(1.5rem, 4vw, 4rem); justify-content: space-between; margin-bottom: clamp(1.75rem, 3vw, 2.75rem); padding-bottom: 1.35rem; }
 .section-heading h2 { margin-bottom: .6rem; }
@@ -273,12 +283,16 @@ p { text-wrap: pretty; }
 .product-image img { height: 100%; inset: 0; object-fit: contain; padding: clamp(.9rem, 3.5vw, 2rem); position: absolute; transition: transform .6s cubic-bezier(.2,.7,.2,1); width: 100%; }
 .product-card a:hover img { transform: scale(1.045); }
 .product-badge { background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink); font-size: var(--text-xs); font-weight: 600; left: .75rem; letter-spacing: var(--track-mid); padding: .4rem .55rem; position: absolute; text-transform: uppercase; top: .75rem; z-index: 1; }
-.product-meta { border-top: 1px solid var(--line); display: flex; gap: 1rem; justify-content: space-between; padding: 1.05rem 1.15rem 1.15rem; }
-.product-meta h3 { font-size: .97rem; font-weight: 550; letter-spacing: -.01em; margin: 0; }
+/* Title block owns the full card width; price sits on its own row below.
+   Side-by-side squeezed long names into a ~110px column beside the nowrap
+   price (3-5 line wraps, hyphen breaks) in rails and grids. */
+.product-meta { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .45rem; padding: 1.05rem 1.15rem 1.15rem; }
+.product-meta-main { min-width: 0; }
+.product-meta h3 { display: -webkit-box; font-size: .97rem; font-weight: 550; hyphens: none; letter-spacing: -.01em; margin: 0; overflow: hidden; overflow-wrap: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .product-meta p { color: var(--muted); font-size: var(--text-xs); margin: .2rem 0 0; }
 .product-meta strong { font-size: .95rem; font-weight: 600; white-space: nowrap; }
 .product-availability { color: var(--success) !important; font-size: var(--text-xs) !important; letter-spacing: .02em; }
-.compare-price { color: var(--muted); font-weight: 400; margin-left: .5rem; }
+.compare-price { color: var(--muted); font-weight: 400; margin-left: var(--space-2); }
 .product-actions { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-top: auto; padding: .8rem 1.15rem 1rem; }
 .product-actions .wishlist-button { font-size: var(--text-xs); padding: .4rem 0; }
 .product-add { font-size: var(--text-sm); min-height: 2.35rem; padding: .5rem 1.05rem; }
@@ -300,7 +314,7 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .filter-actions, .state-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .filter-actions .button { cursor: pointer; }
 .detail-gallery, .detail-purchase-column { min-width: 0; }
-.price del { color: var(--muted); font-size: .85em; margin-left: .75rem; }
+.price del { color: var(--muted); font-size: .85em; margin-left: var(--space-2); }
 .description { color: var(--muted); font-size: 1.03rem; margin-bottom: 2rem; }
 .review-summary { align-items: center; color: var(--muted); display: flex; font-size: .78rem; gap: .65rem; margin: -1rem 0 1.5rem; }
 .review-summary span:first-child, .review-stars { color: var(--accent); letter-spacing: .12em; }
@@ -610,10 +624,12 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
   /* P1: the sticky bar lives ONLY in this <=700px query (display: flex +
      form rules used to sit unconditionally near the end of the file and
      overrode the base `display: none`, duplicating ADD TO CART / BUY NOW
-     on desktop). P6: right: 4.75rem leaves the fixed Ask toggle its own
-     corner instead of covering BUY NOW; nowrap + text-xs keeps the
-     "ADD TO CART · price" label on one line. */
-  .mobile-add { background: rgba(245, 245, 240, .94); bottom: 0; display: flex; gap: .5rem; left: 0; padding: .7rem 1.25rem calc(.7rem + var(--safe-bottom)); position: fixed; right: 4.75rem; z-index: 5; box-shadow: 0 -10px 28px rgba(30, 36, 32, .1); }
+     on desktop). P6: right: 6.5rem leaves the fixed Ask toggle its own
+     corner instead of covering BUY NOW — measured 4.75rem (76px) against
+     the real Ask button (82px wide, 98px from the right edge), leaving a
+     2px sliver of BUY NOW tucked under it at 390px. 6.5rem (104px) clears
+     it; nowrap + text-xs keeps the "ADD TO CART · price" label on one line. */
+  .mobile-add { background: rgba(245, 245, 240, .94); bottom: 0; display: flex; gap: .5rem; left: 0; padding: .7rem 1.25rem calc(.7rem + var(--safe-bottom)); position: fixed; right: 6.5rem; z-index: 5; box-shadow: 0 -10px 28px rgba(30, 36, 32, .1); }
   .mobile-add form { display: flex; flex: 1; gap: .5rem; }
   .mobile-add form .button { flex: 1; font-size: var(--text-xs); white-space: nowrap; }
   .main { padding-bottom: calc(8rem + var(--safe-bottom)); }
@@ -886,10 +902,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .purchase-flow[data-step="cart"] > .order-review { align-self: start; grid-column: 2; position: sticky; top: 6.75rem; }
 .purchase-flow[data-step="cart"] > .purchase-primary-action { background: none; bottom: auto; grid-column: 2; margin: 0; padding: 0; position: static; }
 .cart-items { border-top: 1px solid var(--line); list-style: none; margin: 1.25rem 0; padding: 0; }
-.cart-item { align-items: baseline; border-bottom: 1px solid var(--line); display: flex; gap: 1rem; justify-content: space-between; padding: .95rem 0; }
-.cart-item-main { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.cart-item { align-items: flex-start; border-bottom: 1px solid var(--line); display: flex; gap: 1rem; justify-content: space-between; padding: 1rem .25rem; }
+.cart-item-main { display: flex; flex: 1 1 auto; flex-direction: column; gap: .2rem; min-width: 0; padding-top: .15rem; }
 .cart-item-main strong { font-weight: 600; }
-.cart-item-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cart-item-total { font-variant-numeric: tabular-nums; padding-top: .15rem; white-space: nowrap; }
 .cart-item-image { border-radius: var(--radius-sm); flex: 0 0 auto; height: 6rem; object-fit: cover; width: 6rem; }
 .cart-item-image-missing { background: var(--surface-alt); display: block; }
 .cart-line-controls { align-items: center; display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .55rem; }
@@ -902,7 +918,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .cart-empty { color: var(--muted); margin: 1.25rem 0; }
 .cart-subtotal { align-items: baseline; border-top: 1px solid var(--line); display: flex; font-size: 1.05rem; justify-content: space-between; margin: 1.25rem 0 0; padding-top: 1rem; }
 .cart-subtotal strong { font-variant-numeric: tabular-nums; }
-.detail-add-form { margin: 0; }
+/* Buybox action stack: the form (ATC + Buy now) sits directly under the
+   quantity stepper with a token gap. It used to have margin 0 while the
+   (dead, always-overridden) `.detail-add { margin-top: 1.25rem }` below
+   pretended to provide the gap — the measured stepper→ATC gap was 0px. */
+.detail-add-form { margin: var(--space-2) 0 0; }
 .detail-add-form .button, .product-actions form .button { width: 100%; }
 .product-actions form { flex: 0 1 auto; margin: 0; min-width: 9rem; }
 
@@ -930,8 +950,14 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
   .cart-layout, .account-layout { grid-template-columns: minmax(0, 1fr); }
   .cart-side, .account-sidebar { position: static; }
   .account-sidebar { display: flex; flex-wrap: wrap; }
-  .purchase-flow[data-step="quote"], .purchase-flow[data-step="checkout"] { grid-template-columns: minmax(0, 1fr); }
-  .purchase-flow[data-step="quote"] > .order-review, .purchase-flow[data-step="checkout"] > .order-review { grid-column: 1; position: static; }
+  /* Cart collapses like quote/checkout: without it the cart keeps
+     minmax(0, 1.55fr) minmax(300px, 1fr) and at 390px the items panel
+     is squeezed to ~10px (vertical letter-by-letter text) under the
+     300px-minimum summary. The cart primary action must move to
+     column 1 too, or it forces an implicit second track. */
+  .purchase-flow[data-step="quote"], .purchase-flow[data-step="checkout"], .purchase-flow[data-step="cart"] { grid-template-columns: minmax(0, 1fr); }
+  .purchase-flow[data-step="quote"] > .order-review, .purchase-flow[data-step="checkout"] > .order-review, .purchase-flow[data-step="cart"] > .order-review { grid-column: 1; position: static; }
+  .purchase-flow[data-step="cart"] > .purchase-primary-action { grid-column: 1; }
 }
 
 @media (max-width: 700px) {
@@ -948,6 +974,18 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
   .site-footer { display: block; }
   .account-stats { gap: .75rem; }
   .cart-side, .account-main { gap: 1rem; }
+  /* Cart line item: the base row is a no-wrap flex (96px image + nowrap
+     total), which at 390px leaves ~56px for the product name — it wraps
+     letter-by-letter and the remove button to 125px tall. Let the row
+     wrap, shrink the thumb, and give the name a real flex basis; the
+     nowrap total then drops to its own right-aligned line instead of
+     crushing the name. Break words only when a single word exceeds the
+     line (the panel-wide `overflow-wrap: anywhere` above breaks
+     "Ceremonial" mid-word even when it would fit). */
+  .cart-item { flex-wrap: wrap; gap: .75rem 1rem; }
+  .cart-item-image { height: 4rem; width: 4rem; }
+  .cart-item-main { flex: 1 1 10rem; overflow-wrap: break-word; }
+  .cart-item-total { margin-left: auto; }
   .purchase-flow[data-step="cart"] > div.purchase-panel, .purchase-flow[data-step="cart"] > .order-review { flex-basis: 100%; }
   .purchase-flow[data-step="cart"] > .purchase-primary-action { flex-basis: 100%; margin-inline: 0; position: sticky; top: auto; bottom: calc(.75rem + var(--safe-bottom)); }
 }
@@ -1010,7 +1048,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .quantity-control { border: 1px solid var(--line); border-radius: 999px; display: inline-flex; max-width: none; overflow: hidden; }
 .quantity-control button { background: var(--surface); border: 0; min-width: var(--control-h); }
 .quantity-control input { border: 0; border-left: 1px solid var(--line); border-radius: 0; border-right: 1px solid var(--line); width: 4rem; }
-.detail-add { margin-top: 1.25rem; width: 100%; }
+.detail-add { width: 100%; }
 .buy-trust { border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; list-style: none; margin: 1.35rem 0 0; padding: 1rem 0 0; }
 .buy-trust li { display: flex; gap: .55rem; }
 .buy-trust li + li { margin-top: .45rem; }
@@ -1059,7 +1097,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 }
 
 /* --- Product detail refinements ------------------------------------------ */
-.detail-purchase-column .wishlist-button { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); font-size: var(--text-sm); padding: .85rem 1.15rem; text-align: center; width: 100%; }
+/* Buybox wishlist: a secondary button like Buy now (pill, control height,
+   600/uppercase) — it used to be a card-style box (radius-md, 50px tall,
+   weight 400), the third different button treatment in one buybox. */
+.detail-purchase-column .wishlist-button { background: transparent; border: 1px solid var(--line-strong); border-radius: 999px; box-shadow: none; font-size: var(--text-sm); font-weight: 600; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.15rem; text-align: center; text-transform: uppercase; width: 100%; }
 .detail-purchase-column .wishlist-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-dark); }
 .detail-supporting .review-panel .account-section-heading { align-items: baseline; }
 .detail-supporting .review-panel .review-stars { color: var(--accent); font-size: 1rem; letter-spacing: .14em; }

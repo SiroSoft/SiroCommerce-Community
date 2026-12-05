@@ -2,6 +2,15 @@ import { expect, test as base } from "@playwright/test";
 
 export type { Page, Route } from "@playwright/test";
 
+// Shared budget for mocked-login redirects and the first render after
+// navigation. The admin runs as a Next dev server on a shared 1.5-CPU
+// cell: warm route hits measured 6–19s and a login redirect exceeded
+// even 15s when load spiked mid-login (5 Dec 2026), though login itself
+// succeeds. Every spec that waits on a redirect or a first heading uses
+// this instead of a literal; it is a ceiling, not a wait — on a fast
+// runner the assertions return as soon as the page lands.
+export const LOGIN_REDIRECT_TIMEOUT_MS = 30_000;
+
 export const test = base.extend({
   page: async ({ page }, use) => {
     const messages: string[] = [];

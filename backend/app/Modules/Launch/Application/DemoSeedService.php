@@ -348,8 +348,8 @@ final class DemoSeedService
         $items = [
             ['label' => 'Home', 'target' => '/', 'sort' => 1],
             ['label' => 'Products', 'target' => '/products', 'sort' => 2],
-            ['label' => 'Shipping', 'target' => '/shipping', 'sort' => 3],
-            ['label' => 'Contact', 'target' => '/contact', 'sort' => 4],
+            ['label' => 'Shipping', 'target' => '/pages/shipping', 'sort' => 3],
+            ['label' => 'Contact', 'target' => '/pages/contact', 'sort' => 4],
         ];
 
         $menuId = $this->id('lmenu', 'primary');

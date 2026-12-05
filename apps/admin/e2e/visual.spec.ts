@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "./fixtures";
+import { test, expect, LOGIN_REDIRECT_TIMEOUT_MS, type Page } from "./fixtures";
 
 const TOKEN = "eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.signature";
 
@@ -28,7 +28,7 @@ async function mockLogin(page: Page) {
   await page.getByLabel(/email/i).fill("admin@example.test");
   await page.getByRole("textbox", { name: /password/i }).fill("password123");
   await page.getByRole("button", { name: "Login" }).click();
-  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: 15000 });
+  await expect(page).toHaveURL(/\/admin\/?$/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 // Navigate client-side through the sidebar instead of page.goto: a full
@@ -43,16 +43,16 @@ async function gotoParity(page: Page) {
   // mobile drawer), so the bare button selector is ambiguous.
   await page.locator('nav button[aria-label="Expand System"]').click();
   await page.locator('nav a:has-text("Parity diagnostics")').click();
-  await expect(page).toHaveURL(/\/admin\/parity/, { timeout: 15000 });
-  await expect(page.locator("main")).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText("Jobs parity")).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/\/admin\/parity/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+  await expect(page.locator("main")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+  await expect(page.getByText("Jobs parity")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 async function gotoFinance(page: Page) {
   await page.locator('nav a:has-text("Finance")').first().click();
-  await expect(page).toHaveURL(/\/admin\/finance/, { timeout: 15000 });
-  await expect(page.locator("main")).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText("Invoice operations")).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/\/admin\/finance/, { timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+  await expect(page.locator("main")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
+  await expect(page.getByText("Invoice operations")).toBeVisible({ timeout: LOGIN_REDIRECT_TIMEOUT_MS });
 }
 
 test.describe("visual regression — admin", () => {

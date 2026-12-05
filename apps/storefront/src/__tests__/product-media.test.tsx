@@ -115,12 +115,14 @@ describe("product media presentation", () => {
   it("toggles zoom on the overlay image without a dependency", () => {
     const { container } = render(<ProductGallery frames={frames} name="Piece" label="Gallery" counter="{index}/{total}" />);
     fireEvent.click(screen.getByRole("button", { name: /open image 1 larger/i }));
-    const frame = container.querySelector(".sf-media-zoom-frame");
+    const frame = document.querySelector(".sf-media-zoom-frame");
     expect(frame).not.toBeNull();
     fireEvent.doubleClick(frame!);
     expect(frame).toHaveClass("is-zoomed");
     fireEvent.doubleClick(frame!);
     expect(frame).not.toHaveClass("is-zoomed");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("hides thumbnails and disables zoom for a single image", () => {

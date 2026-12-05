@@ -27,8 +27,8 @@ describe("campaign hero", () => {
     const { container } = render(<CampaignHero product={products[0]!} />);
 
     const image = container.querySelector("img");
-    expect(image?.getAttribute("src")).toBe("/catalog/b2c/linen-mandarin-shirt-front.svg");
-    expect(image?.getAttribute("alt")).toBe("Natural linen shirt illustration");
+    expect(image?.getAttribute("src")).toBe("/catalog/b2c/linen-mandarin-shirt-front.webp");
+    expect(image?.getAttribute("alt")).toBe("Natural linen shirt");
   });
 
   it("renders the section props (H1) instead of the generic hero copy", () => {
@@ -50,8 +50,8 @@ describe("campaign hero", () => {
     const { container } = render(<CampaignHero product={products[0]!} hero={{ title: "The noir collection", image: "assets/hero.jpg", image_alt: "Black couture gown" }} />);
 
     const image = container.querySelector("img");
-    expect(image?.getAttribute("src")).toBe("/catalog/b2c/linen-mandarin-shirt-front.svg");
-    expect(image?.getAttribute("alt")).toBe("Natural linen shirt illustration");
+    expect(image?.getAttribute("src")).toBe("/catalog/b2c/linen-mandarin-shirt-front.webp");
+    expect(image?.getAttribute("alt")).toBe("Natural linen shirt");
   });
 
   it("uses a servable absolute hero image when the section provides one", () => {

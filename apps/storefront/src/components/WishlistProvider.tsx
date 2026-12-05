@@ -10,6 +10,7 @@ import { hasStoredSession } from "@/lib/session-hint";
 import { catalog } from "@/services/catalog";
 import type { Product } from "@/types";
 import { useWishlist, type WishlistEntry } from "./wishlist-store";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export { useWishlist } from "./wishlist-store";
 export type { WishlistEntry, WishlistProductRef, WishlistToggleResult } from "./wishlist-store";
@@ -83,7 +84,7 @@ function LocalWishlistPanel() {
             return (
               <li className="wishlist-item" key={row.entry.slug}>
                 {row.product?.image ? (
-                  <img className="cart-item-image" src={row.product.image} alt="" width="96" height="96" loading="lazy" decoding="async" />
+                  <img className="cart-item-image" src={preferRasterRendition(row.product.image)} alt="" width="96" height="96" loading="lazy" decoding="async" />
                 ) : (
                   <span className="cart-item-image cart-item-image-missing" aria-hidden="true" />
                 )}

@@ -207,7 +207,7 @@ describe("guided tour cross-route polling", () => {
     });
     expect(pushMock).toHaveBeenCalledWith("/orders");
     await act(async () => {
-      vi.advanceTimersByTime(3100);
+      vi.advanceTimersByTime(6100);
     });
     expect(screen.getByText("Sidebar step")).toBeVisible();
     expect(screen.queryByText("Ghost step")).toBeNull();

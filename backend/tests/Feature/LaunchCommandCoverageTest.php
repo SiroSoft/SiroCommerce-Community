@@ -125,7 +125,7 @@ final class LaunchCommandCoverageTest extends TestCase
         $firstOutput = (string) ob_get_clean();
         self::assertSame(0, $first);
         self::assertStringContainsString('pages created', $firstOutput);
-        self::assertSame(42, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published'"));
+        self::assertSame(84, $this->countRows("SELECT COUNT(*) FROM cms_pages WHERE status = 'published'"));
         self::assertSame(0, $this->countRows("SELECT COUNT(*) FROM products WHERE slug LIKE 'demo-%'"));
 
         ob_start();

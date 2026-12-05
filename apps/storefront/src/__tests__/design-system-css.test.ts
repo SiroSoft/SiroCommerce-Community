@@ -82,6 +82,20 @@ describe("storefront craft-floor design system", () => {
     expect(css).not.toContain('"Segoe UI Variable Text"');
   });
 
+  it("keeps one font system: --serif falls back to self-hosted Playfair, never a system serif first", () => {
+    // The default display stack used to name "Iowan Old Style"/Palatino/
+    // Georgia: a different serif per visitor OS, with no guaranteed
+    // Vietnamese coverage. Both token blocks (:root and the density
+    // scope) must resolve the same self-hosted Playfair stack.
+    const serif = '--serif: var(--theme-font-display, var(--font-playfair-display, "Playfair Display"), "Playfair Display", Georgia, "Times New Roman", serif);';
+    expect(css.split(serif).length - 1).toBe(2);
+    expect(css).not.toContain("Iowan Old Style");
+    expect(css).not.toContain("Palatino");
+    // Form controls inherit the UI font; textarea was missing and fell
+    // back to the UA monospace-ish default.
+    expect(css).toContain("button, input, select, textarea { color: inherit; font: inherit; }");
+  });
+
   it("keeps the buybox action stack gapped and the price pair spaced (enterprise)", () => {
     // The stepper→ATC gap measured 0px: .detail-add-form had margin 0 while
     // a dead `.detail-add { margin-top: 1.25rem }` (always overridden by the

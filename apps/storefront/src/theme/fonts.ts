@@ -14,49 +14,115 @@
  *   fnb                    display "Nunito"           -> Nunito
  *   all 5 themes           body "Inter"               -> Inter
  *
- * Subsets: the storefront ships en/vi/ja/de/zh locales, so the three
- * fonts that offer a vietnamese subset carry it (otherwise Vietnamese
- * copy falls back to a system sans). Bodoni Moda has no vietnamese
- * subset on Google Fonts, so it carries latin + latin-ext. No italics:
- * the storefront CSS uses no font-style: italic.
+ * Subsets: the storefront ships en/vi/ja/de/zh locales, so every font
+ * that offers a vietnamese subset carries it (otherwise Vietnamese copy
+ * falls back to a system font mid-word). Bodoni Moda has no vietnamese
+ * subset on Google Fonts, so it carries latin + latin-ext and its stack
+ * falls through to Playfair Display for Vietnamese glyphs (see
+ * webfont-stacks.ts). No italics: the CSS uses no font-style: italic.
+ * Loaders omit `weight` where Google Fonts ships a variable axis, so
+ * the intermediate CSS weights (550/650/750) render as designed instead
+ * of snapping to the nearest static file; Barlow and IBM Plex Sans are
+ * static-only families and pin 400-700.
  *
  * SERVER ONLY: next/font loaders must live outside client components —
  * import this module from the root layout (a server component) only.
  */
-import { Bodoni_Moda, Inter, Nunito, Source_Sans_3 } from "next/font/google";
+import {
+  Barlow,
+  Bodoni_Moda,
+  Cormorant_Garamond,
+  IBM_Plex_Sans,
+  Inter,
+  Nunito,
+  Playfair_Display,
+  Quicksand,
+  Source_Sans_3,
+  Source_Serif_4,
+} from "next/font/google";
 
 export const bodoniModa = Bodoni_Moda({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-bodoni-moda",
   display: "swap",
 });
 
 export const sourceSans3 = Source_Sans_3({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700"],
   variable: "--font-source-sans-3",
   display: "swap",
 });
 
 export const nunito = Nunito({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700", "800"],
   variable: "--font-nunito",
   display: "swap",
 });
 
 export const inter = Inter({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
 });
 
-/** All four variable classes, applied to <html> by the root layout. */
+/**
+ * Default editorial display serif. The shipped default theme used to name
+ * a system serif stack ("Iowan Old Style", Palatino, Georgia) that is not
+ * installed consistently across visitor machines and has no guaranteed
+ * Vietnamese coverage, so headlines rendered in a different serif per OS
+ * and Vietnamese diacritics fell back mid-word. Playfair Display is
+ * self-hosted with the vietnamese subset and is what legacy
+ * Iowan/Palatino-first stacks now resolve to (see webfont-stacks.ts).
+ */
+export const playfairDisplay = Playfair_Display({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-playfair-display",
+  display: "swap",
+});
+
+/** Preset display families named by the vertical preset catalog. */
+export const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-cormorant-garamond",
+  display: "swap",
+});
+
+export const sourceSerif4 = Source_Serif_4({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-source-serif-4",
+  display: "swap",
+});
+
+export const barlow = Barlow({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-barlow",
+  display: "swap",
+});
+
+export const quicksand = Quicksand({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-quicksand",
+  display: "swap",
+});
+
+export const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-sans",
+  display: "swap",
+});
+
+/** All variable classes, applied to <html> by the root layout. */
 export const storefrontFontVariables = [
   bodoniModa.variable,
   sourceSans3.variable,
   nunito.variable,
   inter.variable,
+  playfairDisplay.variable,
+  cormorantGaramond.variable,
+  sourceSerif4.variable,
+  barlow.variable,
+  quicksand.variable,
+  ibmPlexSans.variable,
 ].join(" ");

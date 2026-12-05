@@ -18,10 +18,30 @@ final class ReportingController extends Controller
 {
     public function __construct(private readonly ReportingService $reports) {}
 
+    /**
+     * Query params win; otherwise the admin scope headers define the report scope.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function scopeIds(Request $request): array
+    {
+        $storeId = $request->queryString('store_id'); $channelId = $request->queryString('channel_id');
+        if ($storeId === '' || $channelId === '') {
+            try {
+                $scope = CommerceScope::fromRequest($request);
+                if ($storeId === '') $storeId = $scope->storeId;
+                if ($channelId === '') $channelId = $scope->channelId;
+            } catch (\Throwable) {
+                // No scope anywhere: cross-store aggregate (legacy callers).
+            }
+        }
+        return [$storeId, $channelId];
+    }
+
     public function overview(Request $request): Response
     {
         $from = $request->queryString('from'); $to = $request->queryString('to');
-        $storeId = $request->queryString('store_id'); $channelId = $request->queryString('channel_id');
+        [$storeId, $channelId] = $this->scopeIds($request);
         try { return $this->success(ReportResource::make($this->reports->overview($from === '' ? null : $from, $to === '' ? null : $to, $storeId === '' ? null : $storeId, $channelId === '' ? null : $channelId)), 'Operations report'); }
         catch (\InvalidArgumentException $e) { return $this->error($e->getMessage(), 422, [], 'INVALID_REPORTING_SCOPE'); }
     }
@@ -52,7 +72,8 @@ final class ReportingController extends Controller
     {
         $dimension = trim($request->queryString('dimension', 'widgets'));
         try {
-            $data = $this->reports->advanced($dimension, $request->queryString('from'), $request->queryString('to'), $request->queryString('store_id'), $request->queryString('channel_id'));
+            [$storeId, $channelId] = $this->scopeIds($request);
+            $data = $this->reports->advanced($dimension, $request->queryString('from'), $request->queryString('to'), $storeId, $channelId);
             $snapshotData = is_array($data['snapshot'] ?? null) ? $data['snapshot'] : [];
             $snapshot = is_string($snapshotData['id'] ?? null) ? $snapshotData['id'] : hash('sha256', json_encode($data, JSON_THROW_ON_ERROR));
             $etag = '"' . $snapshot . '"';

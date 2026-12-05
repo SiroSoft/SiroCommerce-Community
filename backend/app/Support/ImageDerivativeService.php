@@ -164,13 +164,37 @@ final class ImageDerivativeService
         }
     }
 
-    /** True when this GD build can encode AVIF derivatives. */
+    /** Cached result of the AVIF encode probe; null until first probed. */
+    private static ?bool $avifProbe = null;
+
+    /**
+     * True when this GD build can encode AVIF derivatives.
+     *
+     * Capability flags alone lie: some builds expose imageavif() and
+     * IMG_AVIF yet disable AVIF at encode time ("AVIF image support has
+     * been disabled", zero bytes out). Probe one tiny encode and cache it.
+     */
     public static function supportsAvif(): bool
     {
-        if (!function_exists('imageavif') || !defined('IMG_AVIF')) {
-            return false;
+        if (self::$avifProbe !== null) {
+            return self::$avifProbe;
         }
-        return (imagetypes() & (int) constant('IMG_AVIF')) !== 0;
+        if (!function_exists('imageavif') || !defined('IMG_AVIF')
+            || (imagetypes() & (int) constant('IMG_AVIF')) === 0) {
+            return self::$avifProbe = false;
+        }
+        $probe = imagecreatetruecolor(2, 2);
+        if (!$probe instanceof \GdImage) {
+            return self::$avifProbe = false;
+        }
+        try {
+            ob_start();
+            $ok = @imageavif($probe, null, self::AVIF_QUALITY);
+            $bytes = ob_get_clean();
+        } finally {
+            imagedestroy($probe);
+        }
+        return self::$avifProbe = $ok && is_string($bytes) && $bytes !== '';
     }
 
     /**
@@ -250,7 +274,7 @@ final class ImageDerivativeService
                 ob_end_clean();
                 return null;
             }
-            $ok = imageavif($image, null, self::AVIF_QUALITY);
+            $ok = @imageavif($image, null, self::AVIF_QUALITY);
         } else {
             $ok = imagewebp($image, null, self::QUALITY);
         }

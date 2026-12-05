@@ -8,14 +8,15 @@ use PDO;
 use RuntimeException;
 
 /**
- * Adds a generated `<slug>-alt.svg` gallery frame to every active product that
- * still only advertises the seeded `<slug>-front.svg` frame.
+ * Adds the real `<slug>-alt.webp` gallery photo to every active product that
+ * still only advertises a seeded front frame (legacy `-front.svg` rows and
+ * current `-front.webp` rows alike). Never reintroduces SVG art.
  */
 final class CatalogAltImageAttacher
 {
     private const URL_PREFIX = '/catalog/b2c/';
-    private const FRONT_SUFFIX = '-front.svg';
-    private const ALT_SUFFIX = '-alt.svg';
+    private const FRONT_SUFFIXES = ['-front.webp', '-front.svg'];
+    private const ALT_SUFFIX = '-alt.webp';
 
     /**
      * @return array{scanned:int,inserted:int,would_insert:int,existing:int,missing_file:int,unsafe_url:int,dry_run:bool}
@@ -95,7 +96,7 @@ final class CatalogAltImageAttacher
                     $row['name'] . ' alternate view',
                     $sort,
                     'image',
-                    'image/svg+xml',
+                    'image/webp',
                     'gallery',
                     $now,
                     $now,
@@ -126,7 +127,7 @@ final class CatalogAltImageAttacher
         $statement = $pdo->query(
             "SELECT p.id AS product_id, p.name AS name, i.url AS url "
             . 'FROM products p INNER JOIN product_images i ON i.product_id = p.id '
-            . "WHERE p.status = 'active' AND i.url LIKE '/catalog/b2c/%-front.svg' "
+            . "WHERE p.status = 'active' AND (i.url LIKE '/catalog/b2c/%-front.webp' OR i.url LIKE '/catalog/b2c/%-front.svg') "
             . 'ORDER BY p.id, i.sort, i.id'
         );
         if ($statement === false) {
@@ -151,14 +152,24 @@ final class CatalogAltImageAttacher
 
     private function slugFromFrontUrl(string $url): ?string
     {
-        if (!str_starts_with($url, self::URL_PREFIX) || !str_ends_with($url, self::FRONT_SUFFIX)) {
+        if (!str_starts_with($url, self::URL_PREFIX)) {
+            return null;
+        }
+        $suffix = null;
+        foreach (self::FRONT_SUFFIXES as $candidate) {
+            if (str_ends_with($url, $candidate)) {
+                $suffix = $candidate;
+                break;
+            }
+        }
+        if ($suffix === null) {
             return null;
         }
         $path = substr($url, strlen(self::URL_PREFIX));
         if ($path === '' || str_contains($path, '/') || str_contains($path, '\\') || str_contains($path, '..')) {
             return null;
         }
-        $slug = substr($path, 0, -strlen(self::FRONT_SUFFIX));
+        $slug = substr($path, 0, -strlen($suffix));
         return preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) === 1 ? $slug : null;
     }
 

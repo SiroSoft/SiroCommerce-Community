@@ -15,7 +15,15 @@ import api from "@/services/api";
 
 function ActionCenterContent() {
   const { data, isLoading, isError, error, refetch } = useActionCenter();
-  const actions = Array.isArray(data) ? data : (data as { actions?: unknown[] } | undefined)?.actions ?? [];
+  // API shape: { urgent: [], important: [], growth: [] } buckets of
+  // { title, action, evidence }. Flatten with severity for display.
+  const buckets = (data ?? {}) as Record<string, unknown>;
+  const actions = (["urgent", "important", "growth"] as const).flatMap((severity) =>
+    (Array.isArray(buckets[severity]) ? (buckets[severity] as unknown[]) : []).map((item) => ({
+      ...(typeof item === "object" && item !== null ? (item as Record<string, unknown>) : { title: String(item) }),
+      severity,
+    })),
+  );
   const [command, setCommand] = useState("");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -120,8 +128,8 @@ function ActionCenterContent() {
               return (
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4" key={String(item.id ?? index)}>
                   <div>
-                    <p className="font-medium">{String(item.title ?? item.name ?? item.type ?? "Action")}</p>
-                    <p className="text-sm text-muted-foreground">{String(item.description ?? item.message ?? "Review this operational action.")}</p>
+                    <p className="font-medium"><span className="mr-2 rounded bg-muted px-1.5 py-0.5 text-xs font-semibold uppercase">{String(item.severity ?? "")}</span>{String(item.title ?? item.name ?? item.type ?? "Action")}</p>
+                    {item.description || item.message ? <p className="text-sm text-muted-foreground">{String(item.description ?? item.message)}</p> : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {id && (
@@ -143,7 +151,7 @@ function ActionCenterContent() {
         <Card>
           <CardHeader>
             <CardTitle>Execute command</CardTitle>
-            <CardDescription>POST /api/admin/smart/execute with confirmation.</CardDescription>
+            <CardDescription>Run a maintenance command against the backend, with confirmation.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <Input aria-label="Smart command" value={command} onChange={(e) => setCommand(e.target.value)} placeholder="e.g. reconcile-payments" />
@@ -158,7 +166,7 @@ function ActionCenterContent() {
         <Card>
           <CardHeader>
             <CardTitle>Search operations</CardTitle>
-            <CardDescription>GET /api/admin/smart/search.</CardDescription>
+            <CardDescription>Search orders, products and customers across the store.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <Input aria-label="Search query" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search orders, customers..." />

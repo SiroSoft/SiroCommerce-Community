@@ -170,7 +170,7 @@ describe("products page gaps", () => {
     fireEvent.change(screen.getByLabelText("Filter by product lifecycle"), { target: { value: "draft" } });
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ status: "draft" }) })));
     fireEvent.change(screen.getByLabelText("Filter by category"), { target: { value: "1" } });
-    await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ category_id: 1 }) })));
+    await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ category_id: "1" }) })));
     fireEvent.change(screen.getByLabelText("Minimum price"), { target: { value: "10" } });
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ min_price: 10 }) })));
     fireEvent.change(screen.getByLabelText("Maximum price"), { target: { value: "100" } });
@@ -215,7 +215,7 @@ describe("products page gaps", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
       "/api/admin/products",
-      expect.objectContaining({ name: "New Widget", sku: "NW-1", price: 25, description: "<p>A fine widget</p>", category_id: 1, vendor_id: "v-1", min_tier: "bronze", is_active: false, is_featured: true, is_preorder: true }),
+      expect.objectContaining({ name: "New Widget", sku: "NW-1", price: 25, description: "<p>A fine widget</p>", category_id: "1", vendor_id: "v-1", min_tier: "bronze", is_active: false, is_featured: true, is_preorder: true }),
       expect.objectContaining({ idempotencyKey: expect.any(String) }),
     ));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Create Product" })).toBeNull());

@@ -368,6 +368,32 @@ describe("AuthSessionCoordinator coverage", () => {
     missing.dispose();
   });
 
+  it("keeps the session on transient refresh failure, clears on definitive rejection", async () => {
+    const transient = memoryStorage({ access: "old", refresh: "refresh" });
+    const aborted = new AuthSessionCoordinator(transient, {
+      refresh: async () => { throw new DOMException("aborted", "AbortError"); },
+    });
+    expect(await aborted.refresh()).toBe(false);
+    expect(transient.values).toEqual({ access: "old", refresh: "refresh" });
+    aborted.dispose();
+
+    const serverError = memoryStorage({ access: "old", refresh: "refresh" });
+    const fivexx = new AuthSessionCoordinator(serverError, {
+      refresh: async () => { throw Object.assign(new Error("boom"), { status: 503 }); },
+    });
+    expect(await fivexx.refresh()).toBe(false);
+    expect(serverError.values).toEqual({ access: "old", refresh: "refresh" });
+    fivexx.dispose();
+
+    const rejected = memoryStorage({ access: "old", refresh: "refresh" });
+    const unauthorized = new AuthSessionCoordinator(rejected, {
+      refresh: async () => { throw Object.assign(new Error("expired"), { status: 401 }); },
+    });
+    expect(await unauthorized.refresh()).toBe(false);
+    expect(rejected.values).toEqual({ access: null, refresh: null });
+    unauthorized.dispose();
+  });
+
   it("does not let a stale refresh response overwrite a rotated token", async () => {
     const state = memoryStorage({ access: "old", refresh: "old-refresh" });
     let resolve!: (value: AuthTokens) => void;

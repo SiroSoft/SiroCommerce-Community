@@ -106,7 +106,7 @@ describe("theme catalog gallery", () => {
         license_required: true,
         license_sku: "siro-theme-atelier-noir",
         license_status: "missing",
-        preview_url: "/media/theme-previews/fashion.jpg",
+        preview_url: "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg",
       }),
       item({
         id: "siro/unsafe",
@@ -119,7 +119,7 @@ describe("theme catalog gallery", () => {
 
     const gallery = await screen.findByRole("list", { name: "Theme gallery" });
     expect(within(gallery).getByAltText("Aurora preview")).toHaveAttribute("src", "https://cdn.example.com/aurora.jpg");
-    expect(within(gallery).getByAltText("Atelier Noir preview")).toHaveAttribute("src", "/media/theme-previews/fashion.jpg");
+    expect(within(gallery).getByAltText("Atelier Noir preview")).toHaveAttribute("src", "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg");
     expect(within(gallery).queryByAltText("Unsafe preview")).not.toBeInTheDocument();
     expect(within(gallery).getByTestId("theme-preview-fallback-siro/unsafe")).toBeInTheDocument();
 
@@ -133,7 +133,7 @@ describe("theme catalog gallery", () => {
     const previewLinks = within(gallery).getAllByRole("link", { name: /^preview/i });
     expect(previewLinks).toHaveLength(2);
     expect(previewLinks[0]).toHaveAttribute("href", "https://cdn.example.com/aurora.jpg");
-    expect(previewLinks[1]).toHaveAttribute("href", "/media/theme-previews/fashion.jpg");
+    expect(previewLinks[1]).toHaveAttribute("href", "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg");
 
     const links = within(gallery).getAllByRole("link");
     expect(links.some((link) => link.getAttribute("href")?.startsWith("javascript:"))).toBe(false);
@@ -177,8 +177,8 @@ describe("theme catalog gallery", () => {
     renderPage();
 
     const gallery = await screen.findByRole("list", { name: "Theme gallery" });
-    expect(within(gallery).getByAltText("Fashion preview")).toHaveAttribute("src", "/media/theme-previews/fashion.jpg");
-    expect(within(gallery).getByRole("link", { name: /^preview/i })).toHaveAttribute("href", "/media/theme-previews/fashion.jpg");
+    expect(within(gallery).getByAltText("Fashion preview")).toHaveAttribute("src", "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg");
+    expect(within(gallery).getByRole("link", { name: /^preview/i })).toHaveAttribute("href", "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg");
   });
 
   it("applies and publishes a free core theme after confirmation", async () => {

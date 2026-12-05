@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { SlotProps } from "@/slots";
 import { formatMinor } from "@/lib/money";
+import { preferRasterRendition } from "@/lib/product-image";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import { trackStorefrontEvent } from "@/services/storefront-events";
 import { fetchFbtPublicSettings, type FbtPublicSettings } from "./publicSettings";
@@ -212,7 +213,7 @@ export function FbtCartBlock({ locale: slotLocale, data }: SlotProps) {
     <ul className="sf-fbt-list">
       {items.map((item) => <li className="sf-fbt-card" key={item.variantId}>
         <Link className="sf-fbt-link" href={`/product/${encodeURIComponent(item.slug)}`}>
-          <img className="sf-fbt-image" src={item.image || "/placeholder-product.svg"} alt={item.imageAlt} loading="lazy" decoding="async" width="160" height="200" />
+          <img className="sf-fbt-image" src={item.image ? preferRasterRendition(item.image) : "/placeholder-product.svg"} alt={item.imageAlt} loading="lazy" decoding="async" width="160" height="200" />
           <span className="sf-fbt-name">{item.name}</span>
           <span className="sf-fbt-price">{formatMinor(item.priceMinor, item.currency, locale)}</span>
         </Link>

@@ -45,14 +45,14 @@ final class CatalogAltImageAttacherTest extends TestCase
         self::assertSame(0, $first['missing_file']);
         self::assertSame(0, $second['inserted']);
         self::assertSame(1, $second['existing']);
-        self::assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'b2c-prod-22' AND url = '/catalog/b2c/jasmine-oolong-tea-alt.svg'")->fetchColumn());
+        self::assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'b2c-prod-22' AND url = '/catalog/b2c/jasmine-oolong-tea-alt.webp'")->fetchColumn());
 
-        $row = $pdo->query("SELECT alt, sort, type, mime_type, role FROM product_images WHERE product_id = 'b2c-prod-22' AND url = '/catalog/b2c/jasmine-oolong-tea-alt.svg'")->fetch(PDO::FETCH_ASSOC);
+        $row = $pdo->query("SELECT alt, sort, type, mime_type, role FROM product_images WHERE product_id = 'b2c-prod-22' AND url = '/catalog/b2c/jasmine-oolong-tea-alt.webp'")->fetch(PDO::FETCH_ASSOC);
         self::assertIsArray($row);
         self::assertSame('Jasmine Oolong Tea alternate view', $row['alt']);
         self::assertSame(3, (int) $row['sort']);
         self::assertSame('image', $row['type']);
-        self::assertSame('image/svg+xml', $row['mime_type']);
+        self::assertSame('image/webp', $row['mime_type']);
         self::assertSame('gallery', $row['role']);
     }
 
@@ -111,7 +111,7 @@ final class CatalogAltImageAttacherTest extends TestCase
 
         self::assertSame(1, $summary['scanned']);
         self::assertSame(1, $summary['inserted']);
-        self::assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'prod-dup' AND url = '/catalog/b2c/tea-b-alt.svg'")->fetchColumn());
+        self::assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'prod-dup' AND url = '/catalog/b2c/tea-b-alt.webp'")->fetchColumn());
     }
 
     public function testUppercaseFrontUrlCountsUnsafe(): void
@@ -156,7 +156,7 @@ final class CatalogAltImageAttacherTest extends TestCase
 
         self::assertSame(1, $summary['inserted']);
         $expectedId = 'alt-' . substr(hash('sha256', $productId . '|long-id-tea'), 0, 22);
-        self::assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE id = '$expectedId' AND url = '/catalog/b2c/long-id-tea-alt.svg'")->fetchColumn());
+        self::assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE id = '$expectedId' AND url = '/catalog/b2c/long-id-tea-alt.webp'")->fetchColumn());
     }
 
     public function testCollidingImageIdFallsBackToHash(): void
@@ -166,7 +166,7 @@ final class CatalogAltImageAttacherTest extends TestCase
         $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-a', 'Collide Tea', 'active')");
         $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-a-img-front', 'prod-a', '/catalog/b2c/collide-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
         // The natural candidate id is already owned by another product.
-        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-a-img-alt', 'prod-other', '/catalog/b2c/other-alt.svg', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-a-img-alt', 'prod-other', '/catalog/b2c/other-alt.webp', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
 
         $summary = (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
 
@@ -210,9 +210,9 @@ final class CatalogAltImageAttacherTest extends TestCase
         $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-b-img-front', 'prod-b', '/catalog/b2c/rollback-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
         // Both the natural candidate and its hash fallback are taken, so
         // the insert violates the primary key inside attach()'s transaction.
-        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-b-img-alt', 'prod-other', '/catalog/b2c/other-alt.svg', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-b-img-alt', 'prod-other', '/catalog/b2c/other-alt.webp', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
         $fallbackId = 'alt-' . substr(hash('sha256', 'prod-b|rollback-tea|prod-b-img-alt'), 0, 22);
-        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$fallbackId', 'prod-other', '/catalog/b2c/other2-alt.svg', 'Other2', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$fallbackId', 'prod-other', '/catalog/b2c/other2-alt.webp', 'Other2', 0, 'image', 'image/svg+xml', 'gallery')");
 
         try {
             (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
@@ -220,7 +220,7 @@ final class CatalogAltImageAttacherTest extends TestCase
         } catch (\PDOException $e) {
             self::assertStringContainsString('UNIQUE constraint failed', $e->getMessage());
         }
-        self::assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'prod-b' AND url = '/catalog/b2c/rollback-tea-alt.svg'")->fetchColumn());
+        self::assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE product_id = 'prod-b' AND url = '/catalog/b2c/rollback-tea-alt.webp'")->fetchColumn());
         // The pre-existing rows (committed before attach) survive the rollback.
         self::assertSame(3, (int) $pdo->query('SELECT COUNT(*) FROM product_images')->fetchColumn());
     }
@@ -234,9 +234,9 @@ final class CatalogAltImageAttacherTest extends TestCase
         $this->writeImage('rollback2-tea');
         $pdo->exec("INSERT INTO products (id, name, status) VALUES ('prod-c', 'Rollback2 Tea', 'active')");
         $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-c-img-front', 'prod-c', '/catalog/b2c/rollback2-tea-front.svg', 'Front', 0, 'image', 'image/svg+xml', 'gallery')");
-        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-c-img-alt', 'prod-other', '/catalog/b2c/other-alt.svg', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('prod-c-img-alt', 'prod-other', '/catalog/b2c/other-alt.webp', 'Other', 0, 'image', 'image/svg+xml', 'gallery')");
         $fallbackId = 'alt-' . substr(hash('sha256', 'prod-c|rollback2-tea|prod-c-img-alt'), 0, 22);
-        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$fallbackId', 'prod-other', '/catalog/b2c/other2-alt.svg', 'Other2', 0, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('$fallbackId', 'prod-other', '/catalog/b2c/other2-alt.webp', 'Other2', 0, 'image', 'image/svg+xml', 'gallery')");
 
         try {
             (new CatalogAltImageAttacher())->attach($pdo, $this->publicRoot);
@@ -259,7 +259,7 @@ final class CatalogAltImageAttacherTest extends TestCase
     private function writeImage(string $slug): void
     {
         file_put_contents(
-            $this->publicRoot . DIRECTORY_SEPARATOR . 'catalog' . DIRECTORY_SEPARATOR . 'b2c' . DIRECTORY_SEPARATOR . $slug . '-alt.svg',
+            $this->publicRoot . DIRECTORY_SEPARATOR . 'catalog' . DIRECTORY_SEPARATOR . 'b2c' . DIRECTORY_SEPARATOR . $slug . '-alt.webp',
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100"></svg>'
         );
     }

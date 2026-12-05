@@ -4,6 +4,10 @@ import { useEffect, useId, useState } from "react";
 import type { SlotProps } from "@/slots";
 import { Modal } from "@/components/ui-primitives";
 import { getCustomerAccessToken } from "@/services/customer";
+import { fill, type StorefrontCopy } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
+
+type PhotoReviewsCopy = StorefrontCopy["photoReviews"];
 
 // Gallery grid styles stay local (no shared grid primitive exists); the
 // lightbox dialog is the shared Modal primitive from the Experience lane.
@@ -92,13 +96,14 @@ function createIdempotencyKey(): string {
   return `photo-reviews-${Date.now().toString(36)}-${random}`.slice(0, 128);
 }
 
-function photoAlt(item: PhotoItem, index: number): string {
-  const rating = item.rating > 0 ? `${item.rating}-star review` : "customer review";
+function photoAlt(copy: PhotoReviewsCopy, item: PhotoItem, index: number): string {
+  const rating = item.rating > 0 ? fill(copy.starReview, { rating: item.rating }) : copy.customerReview;
   const title = item.title ? `: ${item.title}` : "";
-  return `Photo ${index + 1} from a ${rating}${title}`;
+  return `${fill(copy.photoAlt, { index: index + 1, rating })}${title}`;
 }
 
 export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
+  const copy = useCopy().photoReviews;
   const headingId = useId();
   const productId = readString(data, "productId");
   const [items, setItems] = useState<PhotoItem[]>([]);
@@ -187,16 +192,16 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
     if (!files || files.length === 0 || !sessionToken) return;
     const picked = Array.from(files);
     if (photos.length + picked.length > MAX_PHOTOS) {
-      setError(`You can attach at most ${MAX_PHOTOS} photos per review.`);
+      setError(fill(copy.errMaxPhotos, { max: MAX_PHOTOS }));
       return;
     }
     for (const file of picked) {
       if (!file.type.startsWith("image/")) {
-        setError(`"${file.name}" is not an image file.`);
+        setError(fill(copy.errNotImage, { name: file.name }));
         return;
       }
       if (file.size > MAX_FILE_BYTES) {
-        setError(`"${file.name}" is larger than 8 MB.`);
+        setError(fill(copy.errTooLarge, { name: file.name }));
         return;
       }
     }
@@ -214,12 +219,12 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
         });
         const payload: unknown = await response.json().catch(() => null);
         const url = isRecord(payload) && isRecord(payload.data) && typeof payload.data.url === "string" ? payload.data.url : "";
-        if (!response.ok || !url) throw new Error(`"${file.name}" could not be uploaded.`);
+        if (!response.ok || !url) throw new Error(fill(copy.errUpload, { name: file.name }));
         uploaded.push({ name: file.name, url });
       }
       setPhotos((current) => [...current, ...uploaded]);
     } catch (caught) {
-      setError(caught instanceof Error && caught.message ? caught.message : "A photo could not be uploaded.");
+      setError(caught instanceof Error && caught.message ? caught.message : copy.errUploadGeneric);
     } finally {
       setUploading(false);
     }
@@ -229,20 +234,20 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
     event.preventDefault();
     if (submitting) return;
     if (!orderId.trim() || !orderLineId.trim()) {
-      setError("Please enter your order ID and order line ID.");
+      setError(copy.errOrder);
       return;
     }
     const parsedRating = Number(rating);
     if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
-      setError("Please enter a rating from 1 to 5.");
+      setError(copy.errRating);
       return;
     }
     if (!body.trim()) {
-      setError("Please write a few words about the product.");
+      setError(copy.errBody);
       return;
     }
     if (photos.length === 0) {
-      setError("Please attach at least one photo.");
+      setError(copy.errPhotos);
       return;
     }
     setSubmitting(true);
@@ -269,9 +274,9 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
       });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok || !isRecord(payload) || payload.success !== true) {
-        throw new Error(readMessage(payload) || "Your review could not be submitted.");
+        throw new Error(readMessage(payload) || copy.errSubmit);
       }
-      setNotice("Thanks! Your review with photos was submitted and is awaiting moderation.");
+      setNotice(copy.submitted);
       setOrderId("");
       setOrderLineId("");
       setRating("");
@@ -279,7 +284,7 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
       setBody("");
       setPhotos([]);
     } catch (caught) {
-      setError(caught instanceof Error && caught.message ? caught.message : "Your review could not be submitted.");
+      setError(caught instanceof Error && caught.message ? caught.message : copy.errSubmit);
     } finally {
       setSubmitting(false);
     }
@@ -291,11 +296,11 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
     <section className="product-photo-reviews" data-testid="product-photo-reviews" aria-labelledby={headingId}>
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Customer photos</p>
-          <h2 id={headingId}>Photos from reviews</h2>
+          <p className="eyebrow">{copy.eyebrow}</p>
+          <h2 id={headingId}>{copy.title}</h2>
         </div>
       </div>
-      {loadState === "loading" && <p className="muted" role="status">Loading review photos...</p>}
+      {loadState === "loading" && <p className="muted" role="status">{copy.loading}</p>}
       {loadState === "ready" && items.length > 0 && (
         <>
           <ul
@@ -308,12 +313,12 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
                   type="button"
                   data-testid={`photo-review-thumb-${index}`}
                   onClick={() => openPhoto(index)}
-                  aria-label={`Open ${photoAlt(item, index)}`}
+                  aria-label={fill(copy.openPhoto, { alt: photoAlt(copy, item, index) })}
                   style={{ display: "block", width: "100%", padding: 0, border: 0, background: "transparent", cursor: "pointer" }}
                 >
                   <img
                     src={item.url}
-                    alt={photoAlt(item, index)}
+                    alt={photoAlt(copy, item, index)}
                     loading="lazy"
                     decoding="async"
                     style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }}
@@ -326,27 +331,27 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
             <Modal
               open={openIndex !== null}
               onClose={() => setOpenIndex(null)}
-              title={`Photo ${openIndex + 1} of ${items.length}`}
-              description={openItem.rating > 0 ? `${openItem.rating} out of 5 stars` : undefined}
+              title={fill(copy.photoOf, { current: openIndex + 1, total: items.length })}
+              description={openItem.rating > 0 ? fill(copy.stars, { rating: openItem.rating }) : undefined}
               size="lg"
-              closeLabel="Close photo viewer"
+              closeLabel={copy.closeViewer}
             >
               <div data-testid="photo-review-lightbox" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
                 <img
                   src={openItem.url}
-                  alt={photoAlt(openItem, openIndex)}
+                  alt={photoAlt(copy, openItem, openIndex)}
                   style={{ maxWidth: "100%", maxHeight: "75vh", objectFit: "contain" }}
                 />
                 <p className="muted" style={{ margin: 0 }}>
-                  Photo {openIndex + 1} of {items.length}
-                  {openItem.rating > 0 ? ` — ${openItem.rating} out of 5 stars` : ""}
+                  {fill(copy.photoOf, { current: openIndex + 1, total: items.length })}
+                  {openItem.rating > 0 ? ` — ${fill(copy.stars, { rating: openItem.rating })}` : ""}
                 </p>
                 <div style={{ display: "flex", gap: "8px" }}>
-                  <button type="button" className="button" data-testid="photo-review-prev" onClick={() => setOpenIndex((openIndex - 1 + items.length) % items.length)} aria-label="Previous photo">
-                    Previous
+                  <button type="button" className="button" data-testid="photo-review-prev" onClick={() => setOpenIndex((openIndex - 1 + items.length) % items.length)} aria-label={copy.previousPhoto}>
+                    {copy.previous}
                   </button>
-                  <button type="button" className="button" data-testid="photo-review-next" onClick={() => setOpenIndex((openIndex + 1) % items.length)} aria-label="Next photo">
-                    Next
+                  <button type="button" className="button" data-testid="photo-review-next" onClick={() => setOpenIndex((openIndex + 1) % items.length)} aria-label={copy.nextPhoto}>
+                    {copy.next}
                   </button>
                 </div>
               </div>
@@ -356,29 +361,29 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
       )}
       {signedIn ? (
         <form className="product-photo-reviews-form" data-testid="photo-review-form" onSubmit={(event) => void submitReview(event)} noValidate>
-          <p className="muted">Bought this product? Add photos to your review. Photos appear here after moderation.</p>
+          <p className="muted">{copy.invite}</p>
           <label htmlFor={`photo-review-order-${headingId}`}>
-            Order ID
+            {copy.orderId}
             <input id={`photo-review-order-${headingId}`} value={orderId} onChange={(event) => setOrderId(event.target.value)} autoComplete="off" required />
           </label>
           <label htmlFor={`photo-review-line-${headingId}`}>
-            Order line ID
+            {copy.orderLineId}
             <input id={`photo-review-line-${headingId}`} value={orderLineId} onChange={(event) => setOrderLineId(event.target.value)} autoComplete="off" required />
           </label>
           <label htmlFor={`photo-review-rating-${headingId}`}>
-            Rating (1–5)
+            {copy.ratingLabel}
             <input id={`photo-review-rating-${headingId}`} type="number" min={1} max={5} value={rating} onChange={(event) => setRating(event.target.value)} required />
           </label>
           <label htmlFor={`photo-review-title-${headingId}`}>
-            Title
+            {copy.titleLabel}
             <input id={`photo-review-title-${headingId}`} value={title} onChange={(event) => setTitle(event.target.value)} autoComplete="off" />
           </label>
           <label htmlFor={`photo-review-body-${headingId}`}>
-            Your review
+            {copy.reviewLabel}
             <textarea id={`photo-review-body-${headingId}`} rows={4} value={body} onChange={(event) => setBody(event.target.value)} required />
           </label>
           <label htmlFor={`photo-review-files-${headingId}`}>
-            Photos (up to {MAX_PHOTOS})
+            {fill(copy.photosLabel, { max: MAX_PHOTOS })}
             <input
               id={`photo-review-files-${headingId}`}
               type="file"
@@ -396,23 +401,23 @@ export function ProductPhotoReviewsSlot({ locale, data }: SlotProps) {
                   <button
                     type="button"
                     onClick={() => setPhotos((current) => current.filter((entry) => entry.url !== photo.url))}
-                    aria-label={`Remove ${photo.name}`}
+                    aria-label={fill(copy.removePhoto, { name: photo.name })}
                   >
-                    Remove
+                    {copy.remove}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          {uploading && <p className="muted" role="status">Uploading photos...</p>}
+          {uploading && <p className="muted" role="status">{copy.uploading}</p>}
           <button className="button" type="submit" disabled={submitting || uploading}>
-            {submitting ? "Submitting..." : "Submit review with photos"}
+            {submitting ? copy.submitting : copy.submit}
           </button>
           {notice ? <p className="form-notice" role="status">{notice}</p> : null}
           {error ? <p className="form-error" role="alert">{error}</p> : null}
         </form>
       ) : (
-        <p className="muted" data-testid="photo-review-signin-note">Sign in to add photos to your review.</p>
+        <p className="muted" data-testid="photo-review-signin-note">{copy.signInNote}</p>
       )}
     </section>
   );

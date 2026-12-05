@@ -62,8 +62,8 @@ export const productsService = {
     return collectAllPages((page) => this.list({ ...params, page, per_page: 100 }));
   },
 
-  async get(id: number) {
-    const res = await api.get<components["schemas"]["SuccessResponse_Product"]>(`/api/products/${id}`);
+  async get(id: string | number) {
+    const res = await api.get<components["schemas"]["SuccessResponse_Product"]>(`/api/admin/products/${encodeURIComponent(String(id))}`);
     const product = mapProductFromApi(res.data.data);
     if (!product) throw new Error("The catalog returned invalid product data.");
     return product;
@@ -76,13 +76,13 @@ export const productsService = {
     return product;
   },
 
-  async update(id: number, data: components["schemas"]["UpdateProductRequest"], idempotencyKey: string) {
-    const res = await api.put<components["schemas"]["SuccessResponse_Product"]>(`/api/products/${id}`, mapProductToApi(data), { idempotencyKey });
+  async update(id: string | number, data: components["schemas"]["UpdateProductRequest"], idempotencyKey: string) {
+    const res = await api.put<components["schemas"]["SuccessResponse_Product"]>(`/api/admin/products/${encodeURIComponent(String(id))}`, mapProductToApi(data), { idempotencyKey });
     return mapProductFromApi(res.data.data);
   },
 
-  async delete(id: number, idempotencyKey: string) {
-    await api.delete(`/api/admin/products/${id}`, { idempotencyKey });
+  async delete(id: string | number, idempotencyKey: string) {
+    await api.delete(`/api/admin/products/${encodeURIComponent(String(id))}`, { idempotencyKey });
   },
 
   /** C3 bulk edit: one patch for many products (Woo-style Bulk Edit). */
@@ -130,8 +130,8 @@ export const productsService = {
     return res.data.data;
   },
 
-  async transition(id: number, state: "draft" | "scheduled" | "published" | "archived", version: number | undefined, idempotencyKey: string) {
-    const res = await api.post<components["schemas"]["SuccessResponse_Product"]>(`/api/admin/products/${id}/lifecycle`, { state, version }, { idempotencyKey });
+  async transition(id: string | number, state: "draft" | "scheduled" | "published" | "archived", version: number | undefined, idempotencyKey: string) {
+    const res = await api.post<components["schemas"]["SuccessResponse_Product"]>(`/api/admin/products/${encodeURIComponent(String(id))}/lifecycle`, { state, version }, { idempotencyKey });
     return mapProductFromApi(res.data.data);
   },
 };

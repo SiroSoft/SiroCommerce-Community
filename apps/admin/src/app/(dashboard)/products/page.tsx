@@ -15,6 +15,7 @@ import { useCreateProduct, useBulkUpdateProducts, useUpdateProduct } from "@/hoo
 import { useI18n } from "@/providers/i18n-provider";
 import { productsService } from "@/services/products.service";
 import { downloadCsv } from "@/lib/csv";
+import { toMinor } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import type { components } from "@/types/api";
 import type { CreateProductFormData, UpdateProductFormData } from "@/modules/products/schemas/product.schema";
@@ -23,6 +24,8 @@ import { useCategories } from "@/hooks/use-categories";
 import { QuickFilters } from "@/modules/quick-filters/quick-filters";
 
 type Product = components["schemas"]["Product"];
+
+const scopeCurrency = () => (typeof window === "undefined" ? "VND" : window.localStorage.getItem("siro_currency") || "VND");
 
 export default function ProductsPage() {
   const { t } = useI18n();
@@ -41,7 +44,7 @@ export default function ProductsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showBulkEdit, setShowBulkEdit] = useState(false);
 
   const createMutation = useCreateProduct();
@@ -49,7 +52,7 @@ export default function ProductsPage() {
   const bulkEditMutation = useBulkUpdateProducts();
   const { categories } = useCategories({ per_page: 100 });
 
-  const params = { page, search: search || undefined, sort, order, status: status || undefined, category_id: categoryId ? Number(categoryId) : undefined, min_price: minPrice ? Number(minPrice) : undefined, max_price: maxPrice ? Number(maxPrice) : undefined, per_page: perPage };
+  const params = { page, search: search || undefined, sort, order, status: status || undefined, category_id: categoryId || undefined, min_price: minPrice ? toMinor(Number(minPrice), scopeCurrency()) : undefined, max_price: maxPrice ? toMinor(Number(maxPrice), scopeCurrency()) : undefined, per_page: perPage };
 
   // Sync list state to the URL with Next's router (not raw
   // history.replaceState: the App Router intercepts raw history writes and
@@ -73,7 +76,7 @@ export default function ProductsPage() {
   const handleSearchChange = useCallback((value: string) => { setSearch(value); setPage(1); }, []);
 
   const exportRows = useCallback(async () => {
-    return productsService.listAll({ search: search || undefined, status: status || undefined, category_id: categoryId ? Number(categoryId) : undefined, min_price: minPrice ? Number(minPrice) : undefined, max_price: maxPrice ? Number(maxPrice) : undefined });
+    return productsService.listAll({ search: search || undefined, status: status || undefined, category_id: categoryId || undefined, min_price: minPrice ? toMinor(Number(minPrice), scopeCurrency()) : undefined, max_price: maxPrice ? toMinor(Number(maxPrice), scopeCurrency()) : undefined });
   }, [categoryId, maxPrice, minPrice, search, status]);
 
   const handleExport = useCallback(async () => {
@@ -109,8 +112,8 @@ export default function ProductsPage() {
     if (isExporting || selectedIds.length === 0) return;
     setIsExporting(true);
     try {
-      const rows = await productsService.listAll({ search: search || undefined, status: status || undefined, category_id: categoryId ? Number(categoryId) : undefined, min_price: minPrice ? Number(minPrice) : undefined, max_price: maxPrice ? Number(maxPrice) : undefined });
-      const selected = rows.filter((product) => selectedIds.includes(product.id));
+      const rows = await productsService.listAll({ search: search || undefined, status: status || undefined, category_id: categoryId || undefined, min_price: minPrice ? toMinor(Number(minPrice), scopeCurrency()) : undefined, max_price: maxPrice ? toMinor(Number(maxPrice), scopeCurrency()) : undefined });
+      const selected = rows.filter((product) => selectedIds.includes(String(product.id)));
       downloadCsv(`products-selected-${new Date().toISOString().slice(0, 10)}.csv`, [["ID", "Name", "SKU", "Price", "Stock", "Status"], ...selected.map((product) => [product.id, product.name, product.sku ?? "", product.price ?? "", product.stock ?? "", product.status ?? ""])]);
       toast({ title: "Selection exported", description: `${selected.length} products exported.` });
     } catch {
@@ -157,7 +160,7 @@ export default function ProductsPage() {
       <div className="flex flex-wrap items-end gap-2" aria-label="Product filters">
         <SearchInput value={search} onChange={handleSearchChange} placeholder={t("common.search") + " " + t("products.title") + "..."} />
         <label className="grid gap-1 text-sm">Status<select className="h-10 rounded-md border bg-background px-3" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Filter by product lifecycle"><option value="">All statuses</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-        <label className="grid gap-1 text-sm">Category<select className="h-10 w-full max-w-56 rounded-md border bg-background px-3" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(1); }} aria-label="Filter by category"><option value="">All categories</option>{categories.filter((category, index, values) => category.id != null && values.findIndex((item) => item.id === category.id) === index).map((category) => <option key={category.id} value={String(category.id)}>{category.name}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">Category<select className="h-10 w-full max-w-56 rounded-md border bg-background px-3" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(1); }} aria-label="Filter by category"><option value="">All categories</option>{categories.filter((category, index, values) => category.id != null && values.findIndex((item) => item.id === category.id) === index).map((category) => <option key={category.id} value={String((category as { real_id?: string }).real_id ?? category.id)}>{category.name}</option>)}</select></label>
         <label className="grid gap-1 text-sm">Min price<input className="h-10 w-28 rounded-md border bg-background px-3" type="number" min="0" step="0.01" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1); }} aria-label="Minimum price" /></label>
         <label className="grid gap-1 text-sm">Max price<input className="h-10 w-28 rounded-md border bg-background px-3" type="number" min="0" step="0.01" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} aria-label="Maximum price" /></label>
       </div>
@@ -185,7 +188,7 @@ export default function ProductsPage() {
           if ("sort" in p) setSort(p.sort as string | undefined);
           if ("order" in p) setOrder(p.order as string | undefined); }}
         selectedIds={selectedIds}
-        onSelectionChange={setSelectedIds}
+        onSelectionChange={(ids: (string | number)[]) => setSelectedIds(ids.map(String))}
       />
 
       <ProductBulkEditDialog

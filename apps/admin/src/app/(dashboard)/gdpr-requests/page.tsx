@@ -21,13 +21,15 @@ import { toast } from "@/hooks/use-toast";
 type Tab = "queue" | "direct" | "settings";
 
 function QueueTab() {
-  const { data: overview, isLoading: overviewLoading, isError: overviewError } = useGdprOverview();
+  const { data: overview, isLoading: overviewLoading, isError: overviewError, error: overviewErrorDetail } = useGdprOverview();
   const { data: queue, isLoading, isError } = useGdprRequests();
 
   return (
     <div className="space-y-6">
       {overviewError ? (
-        <p role="alert" className="text-sm text-destructive">Failed to load GDPR overview.</p>
+        <p role="alert" className="text-sm text-destructive">{(overviewErrorDetail as { status?: number } | null)?.status === 404
+          ? "The GDPR requests extension is not installed or enabled. Install it from Extensions to manage data requests."
+          : "Failed to load GDPR overview."}</p>
       ) : overviewLoading ? (
         <p className="text-sm text-muted-foreground">Loading overview…</p>
       ) : (

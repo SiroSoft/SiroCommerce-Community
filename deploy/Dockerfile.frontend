@@ -28,7 +28,8 @@ FROM node:20-alpine
 ARG APP_NAME
 WORKDIR /app
 ENV NODE_ENV=production \
-    HOME=/home/node
+    HOME=/home/node \
+    APP_NAME=${APP_NAME}
 # Non-root runtime: copy with node ownership so .next/cache and npm state are
 # writable without running the server as root.
 COPY --from=build --chown=node:node /app ./

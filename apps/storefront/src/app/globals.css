@@ -63,7 +63,12 @@
   --accent-wash: color-mix(in srgb, var(--accent) 11%, var(--surface));
   --success: var(--theme-success, #35664a);
   --danger: var(--theme-danger, #a13f35);
-  --serif: var(--theme-font-display, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, "Times New Roman", serif);
+  /* Type system (one voice, two roles): --serif is the display face for
+     headings only (h1/h2, section titles, wordmark); --sans carries all
+     UI, body, product names and every number/price. Both resolve to
+     self-hosted webfonts with Vietnamese subsets so headlines and body
+     never mix system fallbacks per OS. */
+  --serif: var(--theme-font-display, var(--font-playfair-display, "Playfair Display"), "Playfair Display", Georgia, "Times New Roman", serif);
   --sans: var(--theme-font-body, var(--font-inter, "Inter"), "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
   --content-width: var(--theme-content-width, 1380px);
   --reading-width: var(--theme-reading-width, 760px);
@@ -153,7 +158,7 @@ div[data-density] {
   --accent-wash: color-mix(in srgb, var(--accent) 11%, var(--surface));
   --success: var(--theme-success);
   --danger: var(--theme-danger);
-  --serif: var(--theme-font-display, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, "Times New Roman", serif);
+  --serif: var(--theme-font-display, var(--font-playfair-display, "Playfair Display"), "Playfair Display", Georgia, "Times New Roman", serif);
   --sans: var(--theme-font-body, var(--font-inter, "Inter"), "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
   --content-width: var(--theme-content-width, 1380px);
   --reading-width: var(--theme-reading-width, 760px);
@@ -182,9 +187,9 @@ div[data-density] {
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paper); font-size: max(var(--theme-font-size, 100%), 15px); scroll-behavior: smooth; scrollbar-color: color-mix(in srgb, var(--ink) 34%, var(--paper)) var(--paper); scrollbar-width: thin; }
 body { margin: 0; overflow-x: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: var(--text-base); font-synthesis: none; line-height: var(--leading-loose); }
-body, button, input, select { -webkit-font-smoothing: antialiased; }
+body, button, input, select, textarea { -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
-button, input, select { color: inherit; font: inherit; }
+button, input, select, textarea { color: inherit; font: inherit; }
 button, .button, nav a, .header-actions a { min-height: 2.75rem; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .52; }
@@ -423,7 +428,7 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
    matches the UA h2 block-end margin the base reset leaves in place. */
 .account-heading-title { font-family: var(--serif); font-size: clamp(1.85rem, 3.5vw, 3rem); font-weight: 400; letter-spacing: -.03em; line-height: var(--leading-snug); margin-bottom: .83em; text-wrap: balance; }
 .account-stats div { display: flex; flex-direction: column; gap: .25rem; }
-.account-stats strong, .loyalty-balance strong { font: 400 2.2rem var(--serif); }
+.account-stats strong, .loyalty-balance strong { font: 600 2.2rem var(--sans); letter-spacing: -.02em; }
 .account-stats span, .order-row small { color: var(--muted); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; }
 .account-nav { border-bottom: 1px solid var(--line); display: flex; gap: 1.5rem; margin: auto; max-width: 900px; overflow: auto; padding: 1rem 0; }
 .account-nav a { font-size: var(--text-sm); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
@@ -439,7 +444,7 @@ select { appearance: none; -webkit-appearance: none; background: var(--surface);
 .plan-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 1.25rem; }
 .plan-card { background: var(--surface-alt); border: 1px solid var(--line); padding: 1.25rem; }
 .plan-card h4 { margin: 0; }
-.plan-price { font: 400 1.5rem var(--serif); margin: 1rem 0 .25rem; }
+.plan-price { font: 600 1.5rem var(--sans); letter-spacing: -.01em; margin: 1rem 0 .25rem; }
 .plan-price span { color: var(--muted); font: .8rem var(--sans); }
 .subscription-list { display: grid; gap: 1rem; margin-top: 1.25rem; }
 .subscription-card h3 { margin: 0; }
@@ -745,7 +750,7 @@ article.context-strip p:last-child { color: var(--muted); font-size: .86rem; mar
 .trust-item:first-child { border-left: 0; }
 .trust-item h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; letter-spacing: -.01em; margin: .75rem 0 .5rem; }
 .trust-item p { color: var(--muted); margin: 0; }
-.trust-index { color: var(--accent); font-family: var(--serif); font-size: 1.35rem; }
+.trust-index { color: var(--accent); font-family: var(--sans); font-size: 1.35rem; font-weight: 600; }
 
 /* --- Footer -------------------------------------------------------------- */
 .site-footer { background: var(--ink); color: var(--on-dark); display: grid; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); margin-top: 4rem; padding: clamp(3.5rem, 6.5vw, 5.5rem) max(var(--gutter), calc((100vw - var(--content-width)) / 2)); }
@@ -858,7 +863,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .cart-items { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
 .cart-line { align-items: center; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) auto; padding: 1.15rem 1.35rem; }
 .cart-line + .cart-line { border-top: 1px solid var(--line); }
-.cart-line strong { font-family: var(--serif); font-size: 1.08rem; font-weight: 400; }
+.cart-line strong { font-family: var(--sans); font-size: 1.08rem; font-weight: 550; letter-spacing: -.01em; }
 .cart-line-meta { color: var(--muted); display: block; font-size: .8rem; margin-top: .2rem; }
 .summary-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); padding: clamp(1.25rem, 3vw, 1.75rem); }
 .summary-card .price-breakdown { margin-top: .5rem; }
@@ -1039,7 +1044,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 .availability-pill { border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted); font-size: var(--text-xs); letter-spacing: .1em; margin: 0; padding: .35rem .8rem; text-transform: uppercase; }
 .availability-pill.is-available { background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 32%, transparent); color: color-mix(in srgb, var(--success) 88%, var(--ink)); }
 .price-block { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); margin: 0 0 1.4rem; padding: 1.15rem 0; }
-.price { font-family: var(--serif); font-size: clamp(1.6rem, 2.4vw, 2.1rem); margin: 0; }
+.price { font-family: var(--sans); font-size: clamp(1.6rem, 2.4vw, 2.1rem); font-weight: 600; letter-spacing: -.02em; margin: 0; }
 .price small { color: var(--muted); display: block; font-size: var(--text-xs); margin-top: .35rem; }
 .detail-info .description { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; max-width: min(100%, var(--measure)); }
 .decision-section, .bundle-summary, .purchase-controls { border-top: 1px solid var(--line); margin: 0; padding-top: 1.35rem; }
@@ -1159,7 +1164,7 @@ details.filters[open] .facet-groups { animation: filter-expand .28s ease both; }
 .detail-heading p:not(.eyebrow) { color: var(--muted); margin: 0; }
 .detail-supporting { border-top: 0; margin-top: 0; padding-top: 0; }
 .rating-summary { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: clamp(1rem, 3vw, 1.75rem); margin-bottom: 1.35rem; padding-bottom: 1.35rem; }
-.rating-summary .rating-score { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 3.6rem); letter-spacing: -.04em; line-height: 1; margin: 0; }
+.rating-summary .rating-score { font-family: var(--sans); font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; margin: 0; }
 .rating-summary .review-stars { color: var(--accent); font-size: 1.05rem; letter-spacing: .16em; }
 .rating-caption { color: var(--muted); font-size: .8rem; margin: .4rem 0 0; }
 

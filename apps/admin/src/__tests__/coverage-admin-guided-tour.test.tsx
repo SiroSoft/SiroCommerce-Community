@@ -27,7 +27,7 @@ describe("tourForPath", () => {
   it("returns the staff-assistant tour for encoded and plain extension paths", () => {
     const encoded = tourForPath("/extensions/siro%2Fstaff-assistant");
     expect(encoded.id).toBe("admin-staff-assistant");
-    expect(encoded.steps).toHaveLength(2);
+    expect(encoded.steps).toHaveLength(3);
     expect(encoded.steps[1].target).toBe('[data-tour="staff-assistant-panel"]');
     const plain = tourForPath("/extensions/siro/staff-assistant");
     expect(plain.id).toBe("admin-staff-assistant");
@@ -38,7 +38,7 @@ describe("tourForPath", () => {
     expect(tour.id).toBe("admin-page-finance-reports");
     expect(tour.steps).toHaveLength(3);
     expect(tour.steps[0].target).toBe('[data-tour="sidebar"]');
-    expect(tourForPath("/customers/42").id).toBe("admin-page-customers-42");
+    expect(tourForPath("/customers/42").id).toBe("admin-customer-detail");
   });
 });
 

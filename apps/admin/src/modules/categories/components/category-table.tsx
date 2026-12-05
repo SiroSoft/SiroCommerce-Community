@@ -15,7 +15,6 @@ import { ListPager } from "@/modules/list-controls/list-pager";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { EmptyState } from "@/components/empty-state";
@@ -79,12 +78,6 @@ export function CategoryTable({ onEdit, onCreate, params, onParamsChange }: Cate
       columnHelper.accessor("sort_order", {
         header: "Order",
         cell: (info) => <span className="text-xs">{info.getValue()}</span>,
-      }),
-      columnHelper.accessor("created_at", {
-        header: t("users.createdAt"),
-        cell: (info) => (
-          <span className="text-muted-foreground text-xs">{formatDate(info.getValue() ?? "")}</span>
-        ),
       }),
       columnHelper.display({
         id: "actions",

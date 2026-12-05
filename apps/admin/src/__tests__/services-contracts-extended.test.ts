@@ -154,7 +154,7 @@ describe("productsService transfer and mapping contract", () => {
 
     apiMock.put.mockResolvedValueOnce(envelope({ id: 1, name: "One", price: 10, image: "/x.jpg" }));
     const updated = await productsService.update(1, { name: "One", price: 10, image: "/x.jpg" } as never, "k2");
-    expect(apiMock.put).toHaveBeenCalledWith("/api/products/1", { name: "One", price: 10 }, { idempotencyKey: "k2" });
+    expect(apiMock.put).toHaveBeenCalledWith("/api/admin/products/1", { name: "One", price: 10 }, { idempotencyKey: "k2" });
     expect(updated?.name).toBe("One");
 
     apiMock.delete.mockResolvedValueOnce({});

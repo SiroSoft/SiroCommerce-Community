@@ -14,6 +14,6 @@ describe("product detail route", () => {
     const element = await ProductDetailRoute({ params: Promise.resolve({ id: "42" }) });
     render(element);
     expect(screen.getByText("Product 42")).toBeVisible();
-    expect(detailMock).toHaveBeenCalledWith({ id: 42 }, undefined);
+    expect(detailMock).toHaveBeenCalledWith({ id: "42" }, undefined);
   });
 });

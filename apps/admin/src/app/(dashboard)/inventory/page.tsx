@@ -8,6 +8,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PageHeader } from "@/components/page-header";
 import { CapabilityGate } from "@/components/capability-gate";
 import { useInventory, useInventoryMutation, useInventorySources } from "@/hooks/use-merchant";
+import { useProducts } from "@/hooks/use-products";
+import api from "@/services/api";
 import { ApiState, PermissionState } from "@/modules/merchant/api-state";
 import { useAuth } from "@/hooks/use-auth";
 import { canOperateMerchant } from "@/modules/merchant/permissions";
@@ -46,7 +48,8 @@ function InventoryContent() {
   return <div className="space-y-5">
     <PageHeader title="Inventory" description="Inspect live stock for a variant." />
     <Card><CardHeader><CardTitle>Variant stock</CardTitle></CardHeader><CardContent className="space-y-4">
-      <div className="flex flex-wrap gap-2"><Input className="max-w-sm" aria-label="Variant ID" value={variant} onChange={(event) => { setVariant(event.target.value); }} placeholder="Enter variant ID" /></div>
+      <VariantPicker onPick={setVariant} />
+      <div className="flex flex-wrap gap-2"><Input className="max-w-sm" aria-label="Variant ID" value={variant} onChange={(event) => { setVariant(event.target.value); }} placeholder="Or enter a variant ID directly" /></div>
       {query.isLoading ? <p role="status" className="py-8 text-center text-sm text-muted-foreground">Loading inventory...</p> : query.isError ? <ApiState error={query.error} onRetry={() => query.refetch()} /> : item && currentAvailable !== null ? <InventoryTable variant={item.variant_id} source={item.source_id} onHand={item.on_hand} reserved={item.reserved} available={currentAvailable} /> : item ? <p role="alert" className="py-8 text-center text-sm text-destructive">Inventory data violates the on-hand and reserved invariant.</p> : <p className="py-8 text-center text-sm text-muted-foreground">Enter a variant ID to load live inventory.</p>}
     </CardContent></Card>
     <Card><CardHeader><CardTitle>Stock by store / source</CardTitle></CardHeader><CardContent>
@@ -74,6 +77,47 @@ function InventoryContent() {
       }}
     />
   </div>;
+}
+
+/** Search a product, then pick one of its variants — no raw IDs to memorize. */
+function VariantPicker({ onPick }: { onPick: (variantId: string) => void }) {
+  const [search, setSearch] = useState("");
+  const [variants, setVariants] = useState<{ id: string; sku?: string }[] | null>(null);
+  const [pickedProduct, setPickedProduct] = useState("");
+  const { products, isLoading } = useProducts({ search: search.trim(), per_page: 8 }, { enabled: search.trim().length > 0 });
+  const pickProduct = (productId: string, name: string) => {
+    setPickedProduct(name);
+    setVariants(null);
+    api.get<{ data?: { id: string; sku?: string }[] }>(`/api/admin/products/${encodeURIComponent(productId)}/variants`)
+      .then((res) => setVariants(res.data.data ?? []))
+      .catch(() => setVariants([]));
+  };
+  return (
+    <div className="space-y-2">
+      <Input className="max-w-sm" aria-label="Search products" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products by name or SKU" />
+      {search.trim() && (
+        <div className="flex flex-wrap gap-2">
+          {isLoading ? <p role="status" className="text-sm text-muted-foreground">Searching...</p>
+            : products.length === 0 ? <p className="text-sm text-muted-foreground">No products match.</p>
+            : products.map((product) => (
+              <Button key={String(product.id)} size="sm" variant="outline" onClick={() => pickProduct(String(product.id), product.name ?? "")}>
+                {product.name}{product.sku ? ` · ${product.sku}` : ""}
+              </Button>
+            ))}
+        </div>
+      )}
+      {pickedProduct && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">{pickedProduct} variants:</span>
+          {variants === null ? <span role="status" className="text-sm text-muted-foreground">Loading...</span>
+            : variants.length === 0 ? <span className="text-sm text-muted-foreground">No variants.</span>
+            : variants.map((entry) => (
+              <Button key={entry.id} size="sm" variant="secondary" onClick={() => onPick(entry.id)}>{entry.sku || entry.id}</Button>
+            ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function StockAlertsCard() {

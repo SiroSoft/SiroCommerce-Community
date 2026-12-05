@@ -58,6 +58,8 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/configuration": "settings scope",
   "/settings": "preferences",
   "/operations": "jobs reconcile scheduled",
+  "/help": "help guide tour faq shortcuts support docs",
+  "/api-docs": "api docs openapi swagger reference endpoints developer",
   "/admin-workbench": "bulk workflows approvals",
   "/parity": "health checks diagnostics",
 };
@@ -146,6 +148,8 @@ export const PALETTE_QUICK_ACTIONS: readonly PaletteQuickAction[] = [
   { id: "open-extensions", label: "Open extensions", keywords: "extensions plugins modules install", href: "/extensions", roles: ["owner", "admin"] },
   { id: "open-theme-builder", label: "Open theme builder", keywords: "theme builder design storefront publish", href: "/storefront/theme", capability: "cms" },
   { id: "guided-tour", label: "Start guided tour", keywords: "tour guide walkthrough help onboarding", tour: true },
+  { id: "open-help", label: "Open help center", keywords: "help guide faq shortcuts support", href: "/help" },
+  { id: "open-api-docs", label: "Open API reference", keywords: "api docs openapi swagger endpoints developer", href: "/api-docs", roles: ["owner", "admin"] },
 ];
 
 export function fuzzyMatch(haystack: string, needle: string): boolean {

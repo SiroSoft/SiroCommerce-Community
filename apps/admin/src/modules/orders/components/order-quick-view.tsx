@@ -40,7 +40,7 @@ export function OrderQuickView({ orderId, open, onOpenChange, canOperate }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{order ? `Order #${order.id}` : "Order preview"}</DialogTitle>
+          <DialogTitle>{order ? `Order ${(order as { order_number?: string }).order_number || `#${order.id}`}` : "Order preview"}</DialogTitle>
           <DialogDescription>
             {order ? `${order.customer_email || order.user_name || "Customer unavailable"} • ${formatDate(order.created_at)}` : "Loading order…"}
           </DialogDescription>
@@ -58,7 +58,7 @@ export function OrderQuickView({ orderId, open, onOpenChange, canOperate }: {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={order.status} />
-              <span className="text-sm font-semibold">{formatCurrency(order.total ?? 0)}</span>
+              <span className="text-sm font-semibold">{formatCurrency(order.total ?? 0, (order as { currency?: string }).currency || "USD")}</span>
             </div>
             {order.items?.length ? (
               <div className="divide-y rounded-md border">
@@ -68,7 +68,7 @@ export function OrderQuickView({ orderId, open, onOpenChange, canOperate }: {
                       <span className="block truncate font-medium">{item.product_name || `Product #${item.product_id}`}</span>
                       <span className="text-xs text-muted-foreground">Qty {item.quantity ?? 0}</span>
                     </span>
-                    <span className="shrink-0">{formatCurrency(item.subtotal ?? item.unit_price ?? 0)}</span>
+                    <span className="shrink-0">{formatCurrency(item.subtotal ?? item.unit_price ?? 0, (order as { currency?: string }).currency || "USD")}</span>
                   </div>
                 ))}
               </div>
@@ -82,14 +82,14 @@ export function OrderQuickView({ orderId, open, onOpenChange, canOperate }: {
                   disabled={!canTransition || transition.isPending}
                   onClick={() => transition.mutate(next, {
                     onSuccess: () => query.refetch(),
-                    onError: () => toast({ title: "Order was not updated", description: `Could not move order #${order.id} to ${next}.`, variant: "destructive" }),
+                    onError: () => toast({ title: "Order was not updated", description: `Could not move order ${(order as { order_number?: string }).order_number || `#${order.id}`} to ${next}.`, variant: "destructive" }),
                   })}
                 >
                   {transition.isPending ? "Updating..." : transitionLabels[next] ?? next}
                 </Button>
               )}
               <Button asChild size="sm" variant="outline">
-                <Link href={`/orders/${order.id}`}>Open full order <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                <Link href={`/orders/${(order as { order_id?: string }).order_id ?? order.id}`}>Open full order <ArrowRight className="ml-1 h-4 w-4" /></Link>
               </Button>
             </div>
           </div>

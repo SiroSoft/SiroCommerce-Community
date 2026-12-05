@@ -154,10 +154,21 @@ final class ImageDerivativeServiceGapTest extends TestCase
         }
     }
 
-    public function testSupportsAvifIsFalseWithoutAnAvifCapableGdBuild(): void
+    public function testSupportsAvifMatchesActualEncodeCapability(): void
     {
-        self::assertFalse(function_exists('imageavif'));
-        self::assertFalse(ImageDerivativeService::supportsAvif());
+        // Capability flags lie on some GD builds (imageavif exists and
+        // IMG_AVIF is set, yet encoding is disabled and yields no bytes),
+        // so supportsAvif() must agree with a real probe encode.
+        $probe = imagecreatetruecolor(2, 2);
+        self::assertInstanceOf(\GdImage::class, $probe);
+        try {
+            ob_start();
+            $ok = function_exists('imageavif') && @imageavif($probe, null, ImageDerivativeService::AVIF_QUALITY);
+            $bytes = ob_get_clean();
+        } finally {
+            imagedestroy($probe);
+        }
+        self::assertSame($ok && is_string($bytes) && $bytes !== '', ImageDerivativeService::supportsAvif());
     }
 
     public function testLoadReturnsNullForUnknownImageType(): void
@@ -188,14 +199,22 @@ final class ImageDerivativeServiceGapTest extends TestCase
         }
     }
 
-    public function testEncodeAvifReturnsNullWithoutAnAvifCapableGdBuild(): void
+    public function testEncodeAvifMatchesEncodeCapability(): void
     {
         $image = imagecreatetruecolor(10, 10);
         self::assertInstanceOf(\GdImage::class, $image);
         $encode = new \ReflectionMethod(ImageDerivativeService::class, 'encode');
         $encode->setAccessible(true);
         try {
-            self::assertNull($encode->invoke(new ImageDerivativeService(), $image, ImageDerivativeService::FORMAT_AVIF));
+            $bytes = $encode->invoke(new ImageDerivativeService(), $image, ImageDerivativeService::FORMAT_AVIF);
+            if (ImageDerivativeService::supportsAvif()) {
+                self::assertIsString($bytes);
+                $info = getimagesizefromstring($bytes);
+                self::assertIsArray($info);
+                self::assertSame(IMAGETYPE_AVIF, $info[2]);
+            } else {
+                self::assertNull($bytes);
+            }
         } finally {
             imagedestroy($image);
         }

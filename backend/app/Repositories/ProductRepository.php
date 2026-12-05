@@ -683,6 +683,7 @@ final class ProductRepository
         $vendorId = Arr::str($row, 'vendor_id');
         $row['vendor_id'] = $vendorId === '' ? null : $vendorId;
         $row['vendor'] = $vendorId !== '' ? ($vendors[$vendorId] ?? null) : null;
+        $row['sku'] = Arr::str($variant, 'sku');
         $row['price'] = Arr::int($variant, 'price_minor');
         $row['compare_at_price'] = array_key_exists('compare_price_minor', $variant) ? Arr::int($variant, 'compare_price_minor') : null;
         $row['price_minor'] = $row['price'];
@@ -953,6 +954,19 @@ final class ProductRepository
     {
         $row = Product::query()->where('id', $id)->where('store_id', $scope->storeId)->where('channel_id', $scope->channelId)->where('locale', $scope->locale)->where('currency', $scope->currency)->first();
         return $row === null ? null : Arr::row($row);
+    }
+
+    /**
+     * Enriched single-product row, same shape as paginateAdmin list items.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findAdminInScope(string $id, CommerceScope $scope): ?array
+    {
+        $row = $this->findInScope($id, $scope);
+        if ($row === null) return null;
+        $projected = $this->catalogProjections([$row]);
+        return $projected[0] ?? $row;
     }
 
     public function optionBelongsToProduct(string $optionId, string $productId): bool

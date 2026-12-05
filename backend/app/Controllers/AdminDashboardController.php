@@ -35,7 +35,10 @@ final class AdminDashboardController extends Controller
         $activeUsers = $count($pdo, "SELECT COUNT(*) FROM users WHERE status='active'");
         $totalOrders = $count($pdo, 'SELECT COUNT(*) FROM orders WHERE 1=1' . $scopeWhere, $scopeParams);
         $totalProducts = $count($pdo, "SELECT COUNT(*) FROM products WHERE status='active' AND store_id = ? AND channel_id = ?", $scopeParams);
-        $revenue = $count($pdo, "SELECT COALESCE(SUM(grand_total_minor),0) FROM orders WHERE state='completed'" . $scopeWhere, $scopeParams);
+        // Revenue-earning states per OrderStateMachine. There is no
+        // 'completed' state; filtering on it pinned revenue at 0 forever.
+        $revenueStates = "'paid','processing','ready_to_ship','shipped','ready_for_pickup','picked_up','delivered','partially_refunded'";
+        $revenue = $count($pdo, "SELECT COALESCE(SUM(grand_total_minor),0) FROM orders WHERE state IN ({$revenueStates})" . $scopeWhere, $scopeParams);
         $byStatus = [];
         $statusQuery = $pdo->prepare('SELECT state,COUNT(*) AS c FROM orders WHERE 1=1' . $scopeWhere . ' GROUP BY state');
         $statusQuery->execute($scopeParams);
@@ -44,8 +47,8 @@ final class AdminDashboardController extends Controller
         }
         $monthly = [];
         $cutoff = date('Y-m-d H:i:s', strtotime('-6 months'));
-        $statement = $pdo->prepare('SELECT created_at,grand_total_minor FROM orders WHERE state=? AND created_at>=?' . $scopeWhere);
-        $statement->execute(['completed', $cutoff, ...$scopeParams]);
+        $statement = $pdo->prepare("SELECT created_at,grand_total_minor FROM orders WHERE state IN ({$revenueStates}) AND created_at>=?" . $scopeWhere);
+        $statement->execute([$cutoff, ...$scopeParams]);
         $buckets = [];
         foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
             $month = substr((string) $row['created_at'], 0, 7);
@@ -65,8 +68,8 @@ final class AdminDashboardController extends Controller
         $ranges = [];
         foreach (['today' => date('Y-m-d 00:00:00'), 'week' => date('Y-m-d H:i:s', strtotime('-7 days'))] as $name => $since) {
             $rangeOrders = $count($pdo, 'SELECT COUNT(*) FROM orders WHERE created_at>=?' . $scopeWhere, [$since, ...$scopeParams]);
-            $rangeCompleted = $count($pdo, "SELECT COUNT(*) FROM orders WHERE state='completed' AND created_at>=?" . $scopeWhere, [$since, ...$scopeParams]);
-            $rangeRevenue = $count($pdo, "SELECT COALESCE(SUM(grand_total_minor),0) FROM orders WHERE state='completed' AND created_at>=?" . $scopeWhere, [$since, ...$scopeParams]);
+            $rangeCompleted = $count($pdo, "SELECT COUNT(*) FROM orders WHERE state IN ({$revenueStates}) AND created_at>=?" . $scopeWhere, [$since, ...$scopeParams]);
+            $rangeRevenue = $count($pdo, "SELECT COALESCE(SUM(grand_total_minor),0) FROM orders WHERE state IN ({$revenueStates}) AND created_at>=?" . $scopeWhere, [$since, ...$scopeParams]);
             $rangeRefunds = 0;
             try {
                 $refundQuery = $pdo->prepare('SELECT COALESCE(SUM(r.amount_minor),0) FROM refunds r INNER JOIN orders o ON o.id=r.order_id WHERE o.created_at>=?' . str_replace('store_id = ?', 'o.store_id = ?', str_replace('channel_id = ?', 'o.channel_id = ?', $scopeWhere)));

@@ -42,7 +42,7 @@ export default async function Category({ params, searchParams }: { params: Promi
   if (canonical !== slug) redirect(`/category/${canonical}`);
   const locale = await requestLocale(); const copy = getCopy(locale);
   const key = categoryNameKeys[slug as keyof typeof categoryNameKeys]; const name = key ? copy.category.names[key] : undefined; if (!name) notFound();
-  const paramsValue = await searchParams; const sort = parseSort(paramsValue?.sort); const page = parsePage(paramsValue?.page); const perPage = parsePerPage(paramsValue?.per_page); const facetsQuery = parseFacets(paramsValue); const vendor = parseVendor(paramsValue?.vendor); const source = catalog(await requestScope()); let result;
+  const paramsValue = await searchParams; const sort = parseSort(paramsValue?.sort); const page = parsePage(paramsValue?.page); const perPage = parsePerPage(paramsValue?.per_page); const facetsQuery = parseFacets(paramsValue); const vendor = parseVendor(paramsValue?.vendor); const source = catalog(await requestScope(), locale); let result;
   try {
     const combined = await Promise.all([slug].map((category) => source.listProductsResult ? source.listProductsResult({ category, vendor: vendor || undefined, sort, page, perPage, facets: facetsQuery }) : source.listProducts({ category, vendor: vendor || undefined, sort, page, perPage, facets: facetsQuery }).then((products) => ({ products, facets: [] as never[], total: products.length }))));
     const merged = combined.flatMap((entry) => entry.products);

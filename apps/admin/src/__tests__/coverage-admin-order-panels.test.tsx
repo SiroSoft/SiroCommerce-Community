@@ -26,7 +26,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   authState.role = "admin";
   apiMock.get.mockImplementation((path: string) => {
-    if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1" });
+    if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1", lines: [{ id: "l1", name: "Widget", qty: 3 }] });
     if (path === "/api/v2/payments/pay-1/status") return body({ provider: "bank", state: "paid", proof_reference: "REF-1", proof_url: "https://cdn.example.com/receipt.jpg" });
     if (path === "/api/admin/orders/o-1/timeline") return body([{ id: "e1", event_type: "order.created", created_at: "2026-01-01", actor: "system" }]);
     return body({});
@@ -42,8 +42,8 @@ function renderWithProviders(ui: React.ReactElement) {
   return render(<I18nProvider>{ui}</I18nProvider>);
 }
 
-function refundLinesBox() {
-  return screen.getByLabelText("Lines JSON", { exact: false });
+async function setRefundQty(value: string) {
+  fireEvent.change(await screen.findByLabelText("Refund quantity for Widget"), { target: { value } });
 }
 
 describe("OrderPaymentProofPanel", () => {
@@ -67,7 +67,7 @@ describe("OrderPaymentProofPanel", () => {
 
   it("falls back to the timeline proof event when the payment has no reference", async () => {
     apiMock.get.mockImplementation((path: string) => {
-      if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1" });
+      if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1", lines: [{ id: "l1", name: "Widget", qty: 3 }] });
       if (path === "/api/v2/payments/pay-1/status") return body({ provider: "cod", state: "pending" });
       if (path === "/api/admin/orders/o-1/timeline") return body([{ id: "e9", event_type: "payment_proof.submitted", reference: "TL-9" }]);
       return body({});
@@ -79,14 +79,14 @@ describe("OrderPaymentProofPanel", () => {
 
   it("shows the error state and retries when the payment status fails", async () => {
     apiMock.get.mockImplementation((path: string) => {
-      if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1" });
+      if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1", lines: [{ id: "l1", name: "Widget", qty: 3 }] });
       if (path === "/api/v2/payments/pay-1/status") return Promise.reject(Object.assign(new Error("status down"), { status: 404 }));
       return body({});
     });
     renderWithProviders(<OrderPaymentProofPanel orderId={"o-1" as never} />);
     expect(await screen.findByText("Not found")).toBeVisible();
     apiMock.get.mockImplementation((path: string) => {
-      if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1" });
+      if (path === "/api/admin/orders/o-1") return body({ id: "o-1", payment_id: "pay-1", lines: [{ id: "l1", name: "Widget", qty: 3 }] });
       if (path === "/api/v2/payments/pay-1/status") return body({ provider: "bank", state: "paid" });
       return body({});
     });
@@ -138,11 +138,11 @@ describe("OrderTimelinePanel", () => {
 describe("OrderRefundLinesPanel", () => {
   it("refunds lines after confirmation, including the reason", async () => {
     renderWithProviders(<OrderRefundLinesPanel orderId={"o-1" as never} />);
-    fireEvent.change(refundLinesBox(), { target: { value: '[{"line_id":"l1","qty":2}]' } });
+    await setRefundQty("2");
     fireEvent.change(screen.getByLabelText("Reason (optional)"), { target: { value: "Damaged" } });
     fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Refund 1 line(s) on order o-1?")).toBeVisible();
+    expect(within(dialog).getByText("Refund 1 line(s) on this order?")).toBeVisible();
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
       "/api/admin/orders/o-1/refund-lines",
@@ -152,15 +152,11 @@ describe("OrderRefundLinesPanel", () => {
     expect(await screen.findByText("Order lines refunded.")).toBeVisible();
   });
 
-  it("validates JSON and non-empty lines, and cancels the confirmation", async () => {
+  it("requires a quantity and cancels the confirmation", async () => {
     renderWithProviders(<OrderRefundLinesPanel orderId={"o-1" as never} />);
-    fireEvent.change(refundLinesBox(), { target: { value: "{not json" } });
-    fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
-    expect(await screen.findByText("Lines must be valid JSON.")).toBeVisible();
-    fireEvent.change(refundLinesBox(), { target: { value: "[]" } });
-    fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
-    expect(await screen.findByText("Provide at least one line with line_id and qty.")).toBeVisible();
-    fireEvent.change(refundLinesBox(), { target: { value: '[{"line_id":"l1","qty":1}]' } });
+    await screen.findByLabelText("Refund quantity for Widget");
+    expect(screen.getByRole("button", { name: "Refund lines" })).toBeDisabled();
+    await setRefundQty("1");
     fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
@@ -171,10 +167,11 @@ describe("OrderRefundLinesPanel", () => {
   it("reports a rejected refund", async () => {
     apiMock.post.mockRejectedValueOnce(Object.assign(new Error("refund refused"), { status: 422 }));
     renderWithProviders(<OrderRefundLinesPanel orderId={"o-1" as never} />);
+    await setRefundQty("1");
     fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
-    expect(await screen.findByText("Refund was not accepted. Refresh before retrying.")).toBeVisible();
+    expect(await screen.findByText("refund refused")).toBeVisible();
     expect(screen.getByText("Validation failed")).toBeVisible();
   });
 

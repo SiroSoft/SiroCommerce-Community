@@ -18,7 +18,7 @@ import { ProductMediaManager } from "@/modules/products/components/product-media
 import { ProductVariantsManager } from "@/modules/products/components/product-variants-manager";
 import { BookingSlotsManager } from "@/modules/products/components/booking-slots-manager";
 
-export function ProductDetail({ id }: { id: number }) {
+export function ProductDetail({ id }: { id: string | number }) {
   const { t } = useI18n();
   const router = useRouter();
   const query = useProduct(id);

@@ -12,7 +12,7 @@ final class StorefrontConfigDefaults
             'scope' => ['store_id' => $storeId, 'channel_id' => $channelId, 'locale' => $locale, 'currency' => $currency],
             'theme' => ['key' => 'editorial', 'version' => '1.0.0', 'schema_version' => 1, 'tokens' => [
                 'colors' => ['ink' => '#1E2420', 'muted' => '#536057', 'paper' => '#F5F5F0', 'surface' => '#FFFEFA', 'accent' => '#883C29', 'accent_dark' => '#693021'],
-                'typography' => ['display' => 'editorial', 'body' => 'system', 'density' => 'comfortable', 'display_stack' => '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif', 'body_stack' => '"Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif', 'base_size' => 16],
+                'typography' => ['display' => 'editorial', 'body' => 'system', 'density' => 'comfortable', 'display_stack' => '"Playfair Display", Georgia, "Times New Roman", serif', 'body_stack' => '"Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif', 'base_size' => 16],
                 'shape' => ['radius' => 'soft', 'card' => 'bordered'],
             ]],
             'vertical' => ['key' => 'general', 'version' => '1.0.0'],

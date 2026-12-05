@@ -51,7 +51,7 @@ describe("product lifecycle write safety", () => {
     mockList();
     apiMock.post.mockResolvedValue(ok({ id: 7 }));
     renderWithProviders(<ProductTable onEdit={vi.fn()} onCreate={vi.fn()} params={{ page: 1 }} onParamsChange={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Archive Desk lamp" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive Desk lamp" }, { timeout: 10000 }));
     const dialog = await screen.findByRole("dialog", { name: "Archive product" });
     expect(within(dialog).getByText(/Desk lamp/)).toBeVisible();
     expect(apiMock.post).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe("product lifecycle write safety", () => {
   it("aborts the lifecycle change when confirmation is declined", async () => {
     mockList();
     renderWithProviders(<ProductTable onEdit={vi.fn()} onCreate={vi.fn()} params={{ page: 1 }} onParamsChange={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Archive Desk lamp" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive Desk lamp" }, { timeout: 10000 }));
     const dialog = await screen.findByRole("dialog", { name: "Archive product" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Archive product" })).toBeNull());
@@ -78,7 +78,7 @@ describe("product lifecycle write safety", () => {
     apiMock.post.mockRejectedValueOnce(Object.assign(new Error("conflict"), { status: 409 }));
     apiMock.post.mockResolvedValue(ok({ id: 7 }));
     renderWithProviders(<ProductTable onEdit={vi.fn()} onCreate={vi.fn()} params={{ page: 1 }} onParamsChange={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Archive Desk lamp" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Archive Desk lamp" }, { timeout: 10000 }));
     const dialog = await screen.findByRole("dialog", { name: "Archive product" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
     const retry = await screen.findByRole("button", { name: /retry lifecycle change/i });

@@ -310,13 +310,39 @@ final class OrderRepository
     {
         $query = OrderTimelineEvent::query()->where('order_id', $orderId)->orderBy('created_at', 'asc')->orderBy('id', 'asc');
         if ($scope !== null) $query->where('store_id', $scope->storeId)->where('channel_id', $scope->channelId);
-        return array_map(static fn ($row): array => $row->toArray(), $query->get());
+        $events = array_map(static fn ($row): array => $row->toArray(), $query->get());
+        // State transitions live in order_transitions, not the timeline table;
+        // without merging them a fresh order's audit timeline reads empty.
+        foreach (OrderTransitionRecord::query()->where('order_id', $orderId)->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get() as $transition) {
+            /** @var array<string, mixed> $row */
+            $row = $transition->toArray();
+            $events[] = [
+                'id' => $row['id'] ?? null,
+                'order_id' => $orderId,
+                'event_type' => 'order.' . \App\Support\Arr::str($row, 'to_state', 'transitioned'),
+                'state' => $row['to_state'] ?? null,
+                'actor' => $row['actor'] ?? null,
+                'payload_json' => json_encode(['from' => $row['from_state'] ?? null, 'to' => $row['to_state'] ?? null, 'reason' => $row['reason'] ?? null], JSON_THROW_ON_ERROR),
+                'created_at' => $row['created_at'] ?? null,
+            ];
+        }
+        usort($events, static fn (array $a, array $b): int => strcmp(self::timelineStamp($a), self::timelineStamp($b)));
+        return $events;
+    }
+
+    /** @param array<string, mixed> $event */
+    private static function timelineStamp(array $event): string
+    {
+        $value = $event['created_at'] ?? '';
+        if ($value instanceof \DateTimeInterface) return $value->format('Y-m-d H:i:s');
+        if (is_array($value)) return \App\Support\Arr::str(\App\Support\Arr::row($value), 'date');
+        return is_string($value) ? $value : (is_numeric($value) ? (string) $value : '');
     }
 
     /** @param array<string, string> $filters
      * @return array{data: array<int, array<string, mixed>>, meta: array{page: int, per_page: int, total: int, last_page: int}}
      */
-    public function paginateLatest(int $page, int $perPage, ?CommerceScope $scope = null, array $filters = []): array
+    public function paginateLatest(int $page, int $perPage, ?CommerceScope $scope = null, array $filters = [], bool $withCustomerIdentity = false): array
     {
         $page = PaginationBounds::page($page);
         $perPage = PaginationBounds::perPage($perPage);
@@ -337,10 +363,38 @@ final class OrderRepository
             /** @var array<string, mixed> $row */
             $row = $m->toArray();
             unset($row['guest_access_token']);
-            $identity = (string) ($row['customer_id'] ?? $row['guest_email'] ?? '');
+            $customerId = $row['customer_id'] ?? null;
+            $identity = is_string($customerId) ? $customerId : (is_numeric($customerId) ? (string) $customerId : \App\Support\Arr::str($row, 'guest_email'));
             $row['customer_ref'] = $identity === '' ? null : substr(hash('sha256', $identity), 0, 12);
-            unset($row['guest_email'], $row['customer_email'], $row['user_name']);
+            if (!$withCustomerIdentity) {
+                unset($row['guest_email'], $row['customer_email'], $row['user_name']);
+            }
             $data[] = $row;
+        }
+        if ($withCustomerIdentity && $data !== []) {
+            // Staff console surface: resolve member name/email in one query so
+            // the orders list never reads "Unknown customer" for member orders.
+            $ids = [];
+            foreach ($data as $row) {
+                $cid = $row['customer_id'] ?? null;
+                if (is_numeric($cid)) $ids[(int) $cid] = true;
+            }
+            $users = [];
+            if ($ids !== []) {
+                $placeholders = implode(',', array_fill(0, count($ids), '?'));
+                $statement = Database::connection()->prepare("SELECT id, name, email FROM users WHERE id IN ({$placeholders})");
+                $statement->execute(array_keys($ids));
+                foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $user) {
+                    $userRow = \App\Support\Arr::row($user);
+                    $users[\App\Support\Arr::int($userRow, 'id')] = $userRow;
+                }
+            }
+            foreach ($data as $i => $row) {
+                $cid = $row['customer_id'] ?? null;
+                $user = is_numeric($cid) ? ($users[(int) $cid] ?? null) : null;
+                $data[$i]['user_name'] = is_array($user) ? \App\Support\Arr::str($user, 'name') : '';
+                $data[$i]['customer_email'] = is_array($user) ? \App\Support\Arr::str($user, 'email') : \App\Support\Arr::str($row, 'guest_email');
+            }
         }
         /** @var array<string, mixed> $meta */
         $meta = $result['meta'];

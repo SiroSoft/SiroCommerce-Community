@@ -19,7 +19,7 @@ vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: { role: "admin" }, 
 const body = (data: unknown) => Promise.resolve({ data: { data }, status: 200, headers: new Headers() });
 const order = {
   id: 11,
-  status: "pending",
+  status: "awaiting_payment",
   customer_email: "buyer@example.test",
   user_name: "Buyer",
   total: 250000,
@@ -31,6 +31,7 @@ const order = {
   ],
   payments: [{ id: "pay-1", provider: "stripe", state: "captured", amount: 250000, captured: 250000, refunded: 0 }],
   payment_id: "pay-1",
+  lines: [{ id: "l1", name: "Desk lamp", qty: 2 }],
 };
 
 function renderWithProviders(ui: React.ReactElement) {
@@ -53,7 +54,7 @@ beforeEach(() => {
     return body({});
   });
   apiMock.post.mockImplementation((path: string) => {
-    if (path === "/api/admin/orders/11/transition") return body({ ...order, status: "confirmed" });
+    if (path === "/api/admin/orders/11/transition") return body({ ...order, status: "paid" });
     if (path === "/api/admin/orders/11/refund-to-credit") return body({ order: { id: "11" }, credit: { id: "gc-9", code: "GC-009" } });
     if (path === "/api/v2/admin/workbench/bulk-orders") return body({ succeeded: [{ id: 11 }], failed: [] });
     return body({ id: "ok" });
@@ -68,7 +69,7 @@ describe("order detail route", () => {
   it("renders order items, payments, pickup lane and payment proof", async () => {
     renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "11" }) }));
     expect(await screen.findByText("Order #11")).toBeVisible();
-    expect(screen.getByText("Desk lamp")).toBeVisible();
+    expect(screen.getAllByText("Desk lamp").length).toBeGreaterThan(0);
     expect(screen.getAllByText("stripe").length).toBeGreaterThan(0);
     expect(screen.getByText(/Store pickup at/)).toBeVisible();
     expect(await screen.findByText(/BANK-REF/)).toBeVisible();
@@ -97,13 +98,13 @@ describe("order detail route", () => {
   it("transitions and cancels the order through backend-authoritative routes", async () => {
     renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "11" }) }));
     await screen.findByText("Order #11");
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mark paid" }));
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
       "/api/admin/orders/11/transition",
-      { to: "confirmed" },
+      { to: "paid" },
       expect.objectContaining({ idempotencyKey: expect.any(String) }),
     ));
-    expect(await screen.findByText(/Order updated to confirmed/)).toBeVisible();
+    expect(await screen.findByText(/Order updated to paid/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     const cancel = await screen.findByRole("dialog", { name: "Cancel order" });
     fireEvent.click(within(cancel).getByRole("button", { name: "Confirm" }));
@@ -148,6 +149,7 @@ describe("order detail route", () => {
   it("refunds lines, requests returns and issues digital downloads from the panels", async () => {
     renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "11" }) }));
     await screen.findByText("Order #11");
+    fireEvent.change(await screen.findByLabelText("Refund quantity for Desk lamp"), { target: { value: "1" } });
     fireEvent.change(screen.getByLabelText("Reason (optional)", { selector: "#refund-lines-reason-11" }), { target: { value: "damaged" } });
     fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
     const refundLines = await screen.findByRole("dialog", { name: "Refund order lines" });
@@ -179,15 +181,11 @@ describe("order detail route", () => {
     expect(await screen.findByText("Download issued.")).toBeVisible();
   });
 
-  it("validates refund line JSON and required return fields", async () => {
+  it("requires a refund quantity and required return fields", async () => {
     renderWithProviders(await OrderDetailRoute({ params: Promise.resolve({ id: "11" }) }));
     await screen.findByText("Order #11");
-    fireEvent.change(screen.getByLabelText("Lines JSON", { selector: "#refund-lines-11" }), { target: { value: "not-json" } });
-    fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
-    expect(await screen.findByText("Lines must be valid JSON.")).toBeVisible();
-    fireEvent.change(screen.getByLabelText("Lines JSON", { selector: "#refund-lines-11" }), { target: { value: "[]" } });
-    fireEvent.click(screen.getByRole("button", { name: "Refund lines" }));
-    expect(await screen.findByText(/Provide at least one line/)).toBeVisible();
+    await screen.findByLabelText("Refund quantity for Desk lamp");
+    expect(screen.getByRole("button", { name: "Refund lines" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Request return" }));
     expect(await screen.findByText(/Fulfillment ID and at least one line/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Issue download" }));
@@ -200,14 +198,14 @@ describe("orders list page", () => {
     renderWithProviders(<OrdersPage />);
     expect((await screen.findAllByText("#11")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Buyer").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getAllByRole("checkbox", { name: "Select order 11" })[0]);
-    fireEvent.change(screen.getByRole("combobox", { name: "Bulk target status" }), { target: { value: "confirmed" } });
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Select order #11" })[0]);
+    fireEvent.change(screen.getByRole("combobox", { name: "Bulk target status" }), { target: { value: "paid" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply to selected" }));
     const dialog = await screen.findByRole("dialog", { name: "Bulk order transition" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
       "/api/v2/admin/workbench/bulk-orders",
-      { ids: ["11"], to: "confirmed" },
+      { ids: ["11"], to: "paid" },
       expect.objectContaining({ idempotencyKey: expect.any(String) }),
     ));
     expect(await screen.findByText(/1 succeeded, 0 failed/)).toBeVisible();

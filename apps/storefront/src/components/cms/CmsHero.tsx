@@ -1,5 +1,6 @@
 import type { CmsBlock } from "@/lib/cms";
 import { readCmsHero } from "@/lib/cms";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export function CmsHero({ block, title }: { block: CmsBlock; title: string }) {
   const hero = readCmsHero(block, title);
@@ -12,6 +13,6 @@ export function CmsHero({ block, title }: { block: CmsBlock; title: string }) {
         : <span className="sf-cms-cta-label">{hero.ctaLabel}</span>
         : null}
     </div>
-    {hero.image ? <figure className="sf-cms-hero-media"><img src={hero.image} alt={hero.imageAlt ?? ""} loading="lazy" /></figure> : null}
+    {hero.image ? <figure className="sf-cms-hero-media"><img src={preferRasterRendition(hero.image)} alt={hero.imageAlt ?? ""} loading="lazy" /></figure> : null}
   </section>;
 }

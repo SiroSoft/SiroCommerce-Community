@@ -212,7 +212,7 @@ describe("theme catalog page", () => {
         license_required: true,
         license_sku: "siro-theme-atelier-noir",
         license_status: "missing",
-        preview_url: "/media/theme-previews/fashion.jpg",
+        preview_url: "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg",
         changelog_url: "javascript:alert(1)",
         changelog: atelierChangelog,
       }),
@@ -249,8 +249,8 @@ describe("theme catalog page", () => {
 
     const previewLinks = screen.getAllByRole("link", { name: /^preview/i });
     expect(previewLinks).toHaveLength(2);
-    expect(previewLinks[0]).toHaveAttribute("href", "/media/theme-previews/fashion.jpg");
-    expect(previewLinks[1]).toHaveAttribute("href", "/media/theme-previews/pharmacy.jpg");
+    expect(previewLinks[0]).toHaveAttribute("href", "https://ecommerce.sirophp.com/media/theme-previews/fashion.jpg");
+    expect(previewLinks[1]).toHaveAttribute("href", "https://ecommerce.sirophp.com/media/theme-previews/pharmacy.jpg");
     expect(screen.getAllByRole("link", { name: /^changelog/i })).toHaveLength(1);
     const links = Array.from(container.querySelectorAll("a"));
     expect(links.some((link) => link.getAttribute("href")?.startsWith("javascript:"))).toBe(false);

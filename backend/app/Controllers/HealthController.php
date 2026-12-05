@@ -79,7 +79,10 @@ final class HealthController extends Controller
         $checks = ['database' => $this->databaseReady(), 'migrations' => false, 'queue' => false, 'outbox' => false, 'dead_letters' => false, 'payments' => false, 'search' => ($searchStatus['ready'] ?? false) === true && ($searchStatus['stale'] ?? true) === false, 'search_index' => $searchStatus, 'providers' => $provider['ready'], 'provider_missing' => $provider['missing']];
         try {
             $db = Database::connection();
-            $checks['migrations'] = $this->probe($db, "SELECT COUNT(*) FROM migrations");
+            // migrate:fresh builds the schema without a migrations table;
+            // a present core schema is ready even when that table is absent.
+            $checks['migrations'] = $this->probe($db, "SELECT COUNT(*) FROM migrations")
+                || $this->probe($db, "SELECT COUNT(*) FROM products");
             $checks['queue'] = $this->probe($db, "SELECT COUNT(*) FROM commerce_jobs");
             $checks['outbox'] = $this->probe($db, "SELECT COUNT(*) FROM outbox_messages WHERE state = 'dead'", 0);
             $checks['dead_letters'] = $this->probe($db, "SELECT COUNT(*) FROM commerce_dead_letters WHERE resolved_at IS NULL", 0);

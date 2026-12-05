@@ -81,7 +81,7 @@ describe("catalog, identity, and settings mutations send idempotency keys", () =
     await productsService.create({ name: "Lamp", sku: "L-1", price: 10 } as never, "p-create");
     expect(apiMock.post).toHaveBeenCalledWith("/api/admin/products", expect.anything(), { idempotencyKey: "p-create" });
     await productsService.update(1, { name: "Lamp" } as never, "p-update");
-    expect(apiMock.put).toHaveBeenCalledWith("/api/products/1", expect.anything(), { idempotencyKey: "p-update" });
+    expect(apiMock.put).toHaveBeenCalledWith("/api/admin/products/1", expect.anything(), { idempotencyKey: "p-update" });
     await productsService.delete(1, "p-delete");
     expect(apiMock.delete).toHaveBeenCalledWith("/api/admin/products/1", { idempotencyKey: "p-delete" });
     await productsService.transition(1, "archived", undefined, "p-lifecycle");

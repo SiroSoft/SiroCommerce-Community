@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { formatCurrency, formatDate, formatNumber } from "@/lib/utils";
+import { formatDate, formatMinor, formatNumber } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -33,8 +33,8 @@ interface ProductTableProps {
   onCreate: () => void;
   params: Record<string, unknown>;
   onParamsChange: (params: Record<string, unknown>) => void;
-  selectedIds?: number[];
-  onSelectionChange?: (ids: number[]) => void;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
 }
 
 const columnHelper = createColumnHelper<Product>();
@@ -85,17 +85,17 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
   };
 
   const selectable = Boolean(onSelectionChange);
-  const pageIds = useMemo(() => products.map((product) => product.id).filter((id): id is number => typeof id === "number"), [products]);
+  const pageIds = useMemo(() => products.map((product) => String(product.id)), [products]);
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id));
   const toggleAll = useCallback((checked: boolean) => onSelectionChange?.(checked ? [...new Set([...selectedIds, ...pageIds])] : selectedIds.filter((id) => !pageIds.includes(id))), [onSelectionChange, pageIds, selectedIds]);
-  const toggleOne = useCallback((id: number, checked: boolean) => onSelectionChange?.(checked ? [...new Set([...selectedIds, id])] : selectedIds.filter((value) => value !== id)), [onSelectionChange, selectedIds]);
+  const toggleOne = useCallback((id: string, checked: boolean) => onSelectionChange?.(checked ? [...new Set([...selectedIds, id])] : selectedIds.filter((value) => value !== id)), [onSelectionChange, selectedIds]);
 
   const columns = useMemo(
     () => [
       ...(selectable ? [columnHelper.display({
         id: "select",
         header: () => <Checkbox checked={allSelected} onCheckedChange={(value) => toggleAll(value === true)} aria-label="Select all products" />,
-        cell: (info) => <Checkbox checked={selectedIds.includes(info.row.original.id)} onCheckedChange={(value) => toggleOne(info.row.original.id, value === true)} aria-label={`Select ${info.row.original.name}`} />,
+        cell: (info) => <Checkbox checked={selectedIds.includes(String(info.row.original.id))} onCheckedChange={(value) => toggleOne(String(info.row.original.id), value === true)} aria-label={`Select ${info.row.original.name}`} />,
         enableSorting: false,
       })] : []),
       columnHelper.accessor("name", {
@@ -115,7 +115,7 @@ export function ProductTable({ onEdit, onCreate, params, onParamsChange, selecte
       }),
       columnHelper.accessor("price", {
         header: t("products.price"),
-        cell: (info) => <span className="font-mono">{formatCurrency(info.getValue() ?? 0)}</span>,
+        cell: (info) => <span className="font-mono">{formatMinor(info.row.original.price_minor ?? info.getValue() ?? 0, info.row.original.currency || "VND")}</span>,
       }),
       columnHelper.accessor("stock", {
         header: t("products.stock"),

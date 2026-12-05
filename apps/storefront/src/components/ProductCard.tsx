@@ -7,7 +7,7 @@ import { formatMinor } from "@/lib/money";
 import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import { localizeCategoryName } from "@/lib/navigation";
-import { CARD_IMAGE_SIZES, CARD_IMAGE_WIDTHS, srcSetFor, type ImageSources } from "@/lib/product-image";
+import { CARD_IMAGE_SIZES, CARD_IMAGE_WIDTHS, preferRasterRendition, srcSetFor, type ImageSources } from "@/lib/product-image";
 import { WishlistButton } from "./WishlistButton";
 import { Slot } from "@/slots";
 import { useThemeProductImage } from "@/theme/ThemeMediaContext";
@@ -64,8 +64,8 @@ export function ProductCard({ product, priority = false, recommendationId, recom
   const themeImage = useThemeProductImage(product.slug, "");
   const primarySrc = themeImage ? undefined : srcSetFor(product.image || "/placeholder-product.svg", CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES, primaryFrame?.variants);
   const secondarySrc = !themeImage && secondaryImage ? srcSetFor(secondaryImage.url, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES, secondaryImage.variants) : undefined;
-  const primaryImage = <img className="sf-media-card-image sf-media-card-image-primary" src={themeImage || product.image || "/placeholder-product.svg"} srcSet={primarySrc && primarySrc.sources.length === 0 ? primarySrc.srcSet : undefined} sizes={primarySrc?.sizes} style={themeImage ? undefined : placeholderStyle(primaryFrame?.placeholder)} alt={product.imageAlt || product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" width="800" height="1000" />;
-  const secondaryMarkup = !themeImage && secondaryImage && secondarySrc ? <img className="sf-media-card-image sf-media-card-image-alt" src={secondaryImage.url} srcSet={secondarySrc.sources.length === 0 ? secondarySrc.srcSet : undefined} sizes={secondarySrc.sizes ?? CARD_IMAGE_SIZES} style={placeholderStyle(secondaryImage.placeholder)} alt="" aria-hidden="true" loading="lazy" decoding="async" width="800" height="1000" /> : undefined;
+  const primaryImage = <img className="sf-media-card-image sf-media-card-image-primary" src={preferRasterRendition(themeImage || product.image || "/placeholder-product.svg")} srcSet={primarySrc && primarySrc.sources.length === 0 ? primarySrc.srcSet : undefined} sizes={primarySrc?.sizes} style={themeImage ? undefined : placeholderStyle(primaryFrame?.placeholder)} alt={product.imageAlt || product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" width="800" height="1000" />;
+  const secondaryMarkup = !themeImage && secondaryImage && secondarySrc ? <img className="sf-media-card-image sf-media-card-image-alt" src={preferRasterRendition(secondaryImage.url)} srcSet={secondarySrc.sources.length === 0 ? secondarySrc.srcSet : undefined} sizes={secondarySrc.sizes ?? CARD_IMAGE_SIZES} style={placeholderStyle(secondaryImage.placeholder)} alt="" aria-hidden="true" loading="lazy" decoding="async" width="800" height="1000" /> : undefined;
   const track = () => trackStorefrontEvent(recommendationId ? "recommendation_click" : "product_click", { product_id: product.id, ...(recommendationId ? { recommendation_id: recommendationId, recommendation_source: recommendationSource, position: recommendationPosition } : {}) });
   async function quickAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

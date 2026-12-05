@@ -28,6 +28,13 @@ export const test = base.extend({
     });
     page.on("pageerror", (error) => messages.push(`[pageerror] ${error.message}`));
     await page.route("**/api/**", apiFallback);
+    // The first-run guided tour auto-starts on curated pages and its overlay
+    // intercepts every click; e2e operates the console, not the tour.
+    await page.addInitScript(() => {
+      for (const id of ["admin-welcome", "admin-orders", "admin-extensions", "admin-theme", "admin-staff-assistant"]) {
+        try { window.localStorage.setItem(`siro-tour-seen-${id}`, "1"); } catch {}
+      }
+    });
 
     try {
       await use(page);

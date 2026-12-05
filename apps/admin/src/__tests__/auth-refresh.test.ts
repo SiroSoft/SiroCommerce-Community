@@ -53,4 +53,33 @@ describe("admin 401 refresh", () => {
     ]);
     expect(localStorage.getItem("siro_refresh_token")).toBe("refresh-2");
   });
+
+  it("restores the session before the first request after a hard reload", async () => {
+    // Access token is memory-only: a fresh module graph (page reload) has
+    // no access token, only the persisted refresh token. The first request
+    // must refresh first instead of firing unauthenticated and taking a 401.
+    vi.resetModules();
+    const fresh = await import("@/services/api");
+    const now = Math.floor(Date.now() / 1000);
+    const newToken = jwt(now + 7200);
+    localStorage.setItem("siro_refresh_token", "refresh-1");
+    expect(fresh.session.accessToken).toBeUndefined();
+
+    const protectedCalls: Array<string | null> = [];
+    const transport = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/api/auth/refresh")) {
+        return envelope({ token: newToken, refresh_token: "refresh-2", token_type: "bearer" });
+      }
+      protectedCalls.push(new Headers(init?.headers).get("Authorization"));
+      return envelope({ ok: true });
+    });
+    vi.stubGlobal("fetch", transport);
+
+    const response = await fresh.fetchWithAuth("/api/v2/admin/notification-events?limit=5&unread_only=1");
+
+    expect(response.status).toBe(200);
+    expect(protectedCalls).toEqual([`Bearer ${newToken}`]);
+    expect(localStorage.getItem("siro_refresh_token")).toBe("refresh-2");
+  });
 });

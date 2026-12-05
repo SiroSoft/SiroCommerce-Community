@@ -286,7 +286,7 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
         <input type="hidden" name="quantity" value={quantity} />
         {isBooking && selectedSlot && <input type="hidden" name="slot_start" value={selectedSlot} />}
         <button className={adding ? "button detail-add is-loading" : "button detail-add"} type="submit" aria-busy={adding} disabled={adding || (isBooking && !selectedSlot)}>{adding ? copy.addingToBag : product.status === "backorder" ? copy.backorderBtn : copy.addToCart}</button>
-        <button className="button secondary-button detail-buy-now" type="submit" formAction="/cart/add?redirect=checkout" disabled={adding || (isBooking && !selectedSlot)}>Buy now</button>
+        <button className="button secondary-button detail-buy-now" type="submit" formAction="/cart/add?redirect=checkout" disabled={adding || (isBooking && !selectedSlot)}>{copy.buyNow}</button>
       </form>
       <ul className="buy-trust">
         <li>{copy.buyTrust1}</li>
@@ -313,7 +313,7 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
       <input type="hidden" name="quantity" value={quantity} />
       {isBooking && selectedSlot && <input type="hidden" name="slot_start" value={selectedSlot} />}
       <button className={adding ? "button is-loading" : "button"} type="submit" aria-busy={adding} disabled={adding || (isBooking && !selectedSlot)} aria-label={copy.stickyAdd}>{adding ? copy.addingToBag : <>{copy.addToCart} · {formatMinor(displayPrice * quantity, lineCurrency, locale)}</>}</button>
-      <button className="button secondary-button" type="submit" formAction="/cart/add?redirect=checkout" disabled={adding || (isBooking && !selectedSlot)}>Buy now</button>
+      <button className="button secondary-button" type="submit" formAction="/cart/add?redirect=checkout" disabled={adding || (isBooking && !selectedSlot)}>{copy.buyNow}</button>
     </form></div>}
   </div>;
 }

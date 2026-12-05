@@ -64,7 +64,7 @@ async function CartCrossSell({ exclude }: { exclude: string[] }) {
   const scope = await requestScope();
   let products: Product[] = [];
   try {
-    const source = catalog(scope);
+    const source = catalog(scope, locale);
     const result = source.listProductsResult ? await source.listProductsResult({ perPage: 8 }) : { products: await source.listProducts({ perPage: 8 }) };
     products = result.products.filter((product) => !exclude.includes(product.id) && !exclude.includes(product.slug)).slice(0, 3);
   } catch {

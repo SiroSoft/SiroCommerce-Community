@@ -105,8 +105,11 @@ describe("generated catalog adapter", () => {
       price: 149.95,
       compareAtPrice: 179.95,
       currency: "USD",
-       image: "/placeholder-product.svg",
+       // Merchant CDN photos are real content: kept, not dropped to the
+       // placeholder illustration.
+       image: "https://cdn.example.test/wool.jpg",
       imageAlt: "Wool overshirt",
+      images: [{ url: "https://cdn.example.test/wool.jpg", alt: "Wool overshirt" }],
       rating: 4.4,
       reviewCount: 31,
        tags: ["wool", "layer"],

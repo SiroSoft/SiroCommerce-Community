@@ -32,7 +32,7 @@ export default async function Home() {
   const copy = (await import("@/lib/i18n")).getCopy(locale);
   const apiScope = await requestScope();
   let products;
-  try { products = await catalog(apiScope).listProducts(); } catch (error) { if (error instanceof CatalogRequestError) return <CatalogState error={error} locale={locale} />; throw error; }
+  try { products = await catalog(apiScope, locale).listProducts(); } catch (error) { if (error instanceof CatalogRequestError) return <CatalogState error={error} locale={locale} />; throw error; }
   if (products.length === 0) return <section className="page-intro catalog-empty" aria-labelledby="empty-catalog-title"><p className="eyebrow">{copy.emptyCatalog.eyebrow}</p><h1 id="empty-catalog-title">{copy.emptyCatalog.title}</h1><p>{copy.emptyCatalog.copy}</p><div className="state-actions"><a className="text-link" href="/search">{copy.emptyCatalog.search}</a></div></section>;
   const favorites = [...products].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount || a.id.localeCompare(b.id)).slice(0, 4);
   const newEdit = products.filter((product) => product.tags.includes("new")).slice(0, 4);

@@ -4,7 +4,10 @@ import { usersToCsv } from "@/modules/users/csv";
 
 describe("Agent 3 operational boundaries", () => {
   it("accepts only the named order transition matrix", () => {
-    expect(canTransitionOrder("pending", "confirmed")).toBe(true);
+    expect(canTransitionOrder("pending", "awaiting_payment")).toBe(true);
+    expect(canTransitionOrder("awaiting_payment", "paid")).toBe(true);
+    expect(canTransitionOrder("paid", "processing")).toBe(true);
+    expect(canTransitionOrder("pending", "confirmed" as never)).toBe(false);
     expect(canTransitionOrder("pending", "shipped")).toBe(false);
     expect(canTransitionOrder("delivered", "cancelled")).toBe(false);
   });

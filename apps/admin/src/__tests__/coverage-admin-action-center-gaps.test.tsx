@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   useAuthStore.setState({ user: { role: "admin" } as never, isAuthenticated: true });
   apiMock.get.mockImplementation((path: string) => {
-    if (path === "/api/admin/smart/action-center") return body([{ id: "a-1", title: "Failed payment", description: "Retry capture" }]);
+    if (path === "/api/admin/smart/action-center") return body({ urgent: [{ id: "a-1", title: "Failed payment", description: "Retry capture", action: "Retry capture", evidence: "1 order" }], important: [], growth: [] });
     return body({});
   });
   apiMock.post.mockResolvedValue(body({ ok: true }));
@@ -44,7 +44,7 @@ describe("action center gaps", () => {
     renderWithProviders(<ActionCenterPage />);
     expect(await screen.findByText("Not found")).toBeVisible();
     apiMock.get.mockImplementation((path: string) => {
-      if (path === "/api/admin/smart/action-center") return body([{ id: "a-1", title: "Failed payment", description: "Retry capture" }]);
+      if (path === "/api/admin/smart/action-center") return body({ urgent: [{ id: "a-1", title: "Failed payment", description: "Retry capture", action: "Retry capture", evidence: "1 order" }], important: [], growth: [] });
       return body({});
     });
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));

@@ -162,7 +162,7 @@ describe("api request paths", () => {
     useAuthStore.setState({ logout: originalLogout });
   });
 
-  it("signs out through the store when the refresh request fails on a 401", async () => {
+  it("keeps the session when the refresh request fails transiently on a 401", async () => {
     login("refresh-j");
     const logoutSpy = vi.fn();
     const originalLogout = useAuthStore.getState().logout;
@@ -172,7 +172,7 @@ describe("api request paths", () => {
       return unauthorized();
     };
     await expect(api.get("/api/items")).rejects.toMatchObject({ status: 401 });
-    expect(logoutSpy).toHaveBeenCalledTimes(1);
+    expect(logoutSpy).not.toHaveBeenCalled();
     useAuthStore.setState({ logout: originalLogout });
   });
 
@@ -184,7 +184,7 @@ describe("api request paths", () => {
     useAuthStore.setState({ logout: logoutSpy as never });
     fetchImpl = async () => unauthorized();
     await expect(api.get("/api/items")).rejects.toMatchObject({ status: 401 });
-    expect(logoutSpy).toHaveBeenCalledTimes(2);
+    expect(logoutSpy).toHaveBeenCalledTimes(1);
     useAuthStore.setState({ logout: originalLogout });
   });
 

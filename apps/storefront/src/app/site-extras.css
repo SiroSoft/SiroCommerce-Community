@@ -1605,7 +1605,10 @@
 }
 
 .sf-sec-banner-body h3 {
+  font-family: var(--serif);
   font-size: var(--text-md);
+  font-weight: 400;
+  letter-spacing: -.01em;
   margin: 0;
 }
 

@@ -35,9 +35,13 @@ describe("AuthSessionCoordinator", () => {
     expect(await Promise.all([one.refresh(), two.refresh()])).toEqual([true, true]);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
-  it("handles absent and failed refresh tokens by logging out", async () => {
+  it("handles absent refresh tokens and keeps the session on transient refresh failure", async () => {
     const absent = storage(); expect(await new AuthSessionCoordinator(absent, { refresh: vi.fn() }).refresh()).toBe(false);
-    const failed = storage({ access: "old", refresh: "refresh" }); const auth = new AuthSessionCoordinator(failed, { refresh: async () => { throw new Error("expired"); } }); expect(await auth.refresh()).toBe(false); expect(failed.values).toEqual({ access: null, refresh: null });
+    // A network/abort/5xx failure must not destroy a valid session: a page
+    // navigation aborting the refresh request used to log the operator out.
+    const failed = storage({ access: "old", refresh: "refresh" }); const auth = new AuthSessionCoordinator(failed, { refresh: async () => { throw new Error("network down"); } }); expect(await auth.refresh()).toBe(false); expect(failed.values).toEqual({ access: "old", refresh: "refresh" });
+    // A definitive auth rejection still clears the session.
+    const rejected = storage({ access: "old", refresh: "refresh" }); const rejectedAuth = new AuthSessionCoordinator(rejected, { refresh: async () => { throw Object.assign(new Error("expired"), { status: 401 }); } }); expect(await rejectedAuth.refresh()).toBe(false); expect(rejected.values).toEqual({ access: null, refresh: null });
   });
   it("does not let a refresh response replay after logout or replace a newer session", async () => {
     const state = storage({ access: "old", refresh: "old-refresh" });

@@ -98,6 +98,15 @@ final class AdminProductController extends Controller
         return $this->created($product, Lang::get('commerce.product.detail'));
     }
 
+    public function show(Request $request): Response
+    {
+        Lang::setLocale(LocaleResolver::resolve($request));
+        try { $scope = CommerceScope::fromRequest($request); } catch (CommerceScopeException $e) { return $this->error($e->getMessage(), 400); }
+        $product = $this->productRows->findAdminInScope(Arr::requiredParam($request, 'id'), $scope);
+        if ($product === null) return $this->error(Lang::get('commerce.product.not_found'), 404);
+        return $this->success($product, Lang::get('commerce.product.detail'));
+    }
+
     public function component(Request $request): Response
     {
         $data = $request->validate(['product_id' => 'required|string', 'component_variant_id' => 'required|string', 'qty' => 'required|integer']);
@@ -120,13 +129,52 @@ final class AdminProductController extends Controller
             'name' => 'nullable|string',
             'slug' => 'nullable|string',
             'status' => 'nullable|string',
+            'description' => 'nullable|string',
+            'category_id' => 'nullable|string',
             'vendor_id' => 'nullable|string',
             'version' => 'nullable|integer',
             'min_tier' => 'nullable|string',
             'is_preorder' => 'nullable|boolean',
+            'price' => 'nullable|numeric',
+            'compare_price' => 'nullable|numeric',
+            'price_minor' => 'nullable|integer',
+            'compare_price_minor' => 'nullable|integer',
+            'stock' => 'nullable|integer',
+            'sku' => 'nullable|string',
             'subscription_plan_ids' => 'nullable|array',
         ]);
-        try { $scope = CommerceScope::fromRequest($request); $id = Arr::requiredParam($request, 'id'); if ($this->productRows->findInScope($id, $scope) === null) return $this->error('Product not found', 404); $updated = $this->products->update($id, $data); }
+        try {
+            $scope = CommerceScope::fromRequest($request);
+            $id = Arr::requiredParam($request, 'id');
+            if ($this->productRows->findInScope($id, $scope) === null) return $this->error('Product not found', 404);
+            // Variant-level fields (price/stock/sku) ride the same path as
+            // bulk edit; silently dropping them made form edits no-op.
+            $minorUnit = Currency::minorUnit($scope->currency);
+            $variantPatch = [];
+            if (is_numeric($data['price'] ?? null)) $variantPatch['price_minor'] = (int) round((float) $data['price'] * (10 ** $minorUnit));
+            if (is_numeric($data['compare_price'] ?? null)) $variantPatch['compare_price_minor'] = (int) round((float) $data['compare_price'] * (10 ** $minorUnit));
+            if (is_numeric($data['price_minor'] ?? null)) $variantPatch['price_minor'] = (int) $data['price_minor'];
+            if (is_numeric($data['compare_price_minor'] ?? null)) $variantPatch['compare_price_minor'] = (int) $data['compare_price_minor'];
+            if (is_numeric($data['stock'] ?? null)) $variantPatch['stock'] = (int) $data['stock'];
+            unset($data['price'], $data['compare_price'], $data['price_minor'], $data['compare_price_minor'], $data['stock']);
+            $sku = array_key_exists('sku', $data) ? trim(is_string($data['sku'] ?? null) ? $data['sku'] : '') : null;
+            unset($data['sku']);
+            if (($variantPatch['price_minor'] ?? 0) < 0) return $this->error('Price cannot be negative', 422, ['price' => ['Must be zero or greater']]);
+            if (($variantPatch['stock'] ?? 0) < 0) return $this->error('Stock cannot be negative', 422, ['stock' => ['Must be zero or greater']]);
+            if ($sku !== null && $sku !== '') {
+                $variant = \App\Models\ProductVariant::query()->where('product_id', $id)->orderBy('id', 'asc')->first();
+                if ($variant !== null && Arr::str(Arr::row($variant), 'sku') !== $sku) {
+                    $taken = \App\Models\ProductVariant::query()->where('sku', $sku)->first();
+                    if ($taken !== null) return $this->error('SKU is already in use', 422, ['sku' => ['SKU is already in use']]);
+                    $variant->update(['sku' => $sku]);
+                }
+            }
+            if ($variantPatch !== []) {
+                $result = $this->products->bulkUpdate([$id], $variantPatch);
+                foreach ($result['failed'] as $failure) return $this->error($failure['message'], 422);
+            }
+            $updated = $this->products->update($id, $data);
+        }
         catch (CommerceScopeException $e) { return $this->error($e->getMessage(), 400); }
         catch (CatalogConflict $e) { return $this->error($e->getMessage(), 409, ['version' => [$e->actualVersion]]); }
         catch (\InvalidArgumentException $e) { return $this->error($e->getMessage(), 422); }

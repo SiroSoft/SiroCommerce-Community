@@ -307,8 +307,8 @@ function SettingsContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t("common.settings")}</CardTitle>
-            <CardDescription>{t("settings.general")}</CardDescription>
+            <CardTitle>Appearance</CardTitle>
+            <CardDescription>Theme for this browser</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex gap-2">
@@ -333,7 +333,7 @@ function SettingsContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t("settings.title")}</CardTitle>
+            <CardTitle>Store</CardTitle>
             <CardDescription>{t("settings.general")}</CardDescription>
           </CardHeader>
           <CardContent>

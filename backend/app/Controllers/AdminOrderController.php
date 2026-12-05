@@ -45,7 +45,9 @@ final class AdminOrderController extends Controller
             if ($filters[$dateKey] !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters[$dateKey]) !== 1) return $this->error('Invalid ' . $dateKey . ' date', 422, [$dateKey => ['Use YYYY-MM-DD.']]);
         }
         /** @var array{data: array<int, mixed>, meta: array{page: int, per_page: int, total: int, last_page: int}} $result */
-        $result = $this->orderRows->paginateLatest($page, $perPage, $scope, $filters);
+        // Staff-only surface: resolve member name/email so the list never
+        // reads "Unknown customer" (same identity /api/orders carries).
+        $result = $this->orderRows->paginateLatest($page, $perPage, $scope, $filters, true);
         return $this->paginated($result['data'], $result['meta'], 'Orders list');
     }
 

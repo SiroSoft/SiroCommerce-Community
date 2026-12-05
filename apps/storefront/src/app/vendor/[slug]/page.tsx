@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const copy = getCopy(await requestLocale()).vendorPage;
   const { slug } = await params;
   try {
-    const source = catalog(await requestScope());
+    const source = catalog(await requestScope(), await requestLocale());
     const vendor = source.getVendor ? await source.getVendor(slug) : undefined;
     if (!vendor) return { title: copy.notFoundTitle };
     return { title: vendor.name, description: vendor.description ?? undefined, alternates: { canonical: `/vendor/${vendor.slug}` } };
@@ -28,7 +28,7 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const locale = await requestLocale();
   const copy = getCopy(locale).vendorPage;
-  const source = catalog(await requestScope());
+  const source = catalog(await requestScope(), locale);
   let vendor;
   try {
     vendor = source.getVendor ? await source.getVendor(slug) : undefined;

@@ -15,8 +15,10 @@ describe("T2 webfont stacks", () => {
   it("maps each theme display stack to its self-hosted webfont first", () => {
     // fashion + atelier-noir: Bodoni 72 / Didot are not on Google Fonts,
     // so the closest Google Didone (Bodoni Moda) stands in.
+    // Bodoni Moda has no vietnamese subset, so Playfair Display (which
+    // does) is inserted as the glyph fallback before the system stack.
     expect(resolveWebfontStack(STACKS.fashionDisplay)).toBe(
-      `var(--font-bodoni-moda, "Bodoni Moda"), ${STACKS.fashionDisplay}`,
+      `var(--font-bodoni-moda, "Bodoni Moda"), var(--font-playfair-display, "Playfair Display"), ${STACKS.fashionDisplay}`,
     );
     // pharmacy + apothecary-calm: Source Sans 3, self-hosted.
     expect(resolveWebfontStack(STACKS.pharmacyDisplay)).toBe(
@@ -34,10 +36,10 @@ describe("T2 webfont stacks", () => {
 
   it("maps a Didot-first stack to Bodoni Moda and matches case-insensitively", () => {
     expect(resolveWebfontStack('"Didot", "Times New Roman", serif')).toBe(
-      'var(--font-bodoni-moda, "Bodoni Moda"), "Didot", "Times New Roman", serif',
+      'var(--font-bodoni-moda, "Bodoni Moda"), var(--font-playfair-display, "Playfair Display"), "Didot", "Times New Roman", serif',
     );
     expect(resolveWebfontStack('"BODONI 72", serif')).toBe(
-      'var(--font-bodoni-moda, "Bodoni Moda"), "BODONI 72", serif',
+      'var(--font-bodoni-moda, "Bodoni Moda"), var(--font-playfair-display, "Playfair Display"), "BODONI 72", serif',
     );
   });
 
@@ -71,7 +73,7 @@ describe("T2 webfont stacks", () => {
       },
     });
     expect(themeCss(theme)["--theme-font-display"]).toBe(
-      `var(--font-bodoni-moda, "Bodoni Moda"), ${STACKS.fashionDisplay}`,
+      `var(--font-bodoni-moda, "Bodoni Moda"), var(--font-playfair-display, "Playfair Display"), ${STACKS.fashionDisplay}`,
     );
     expect(themeCss(theme)["--theme-font-body"]).toBe(
       `var(--font-inter, "Inter"), ${STACKS.body}`,
@@ -81,6 +83,32 @@ describe("T2 webfont stacks", () => {
   it("covers every family the five themes name", () => {
     for (const family of ["Bodoni 72", "Didot", "Source Sans 3", "Nunito", "Inter"]) {
       expect(WEBFONT_BY_FAMILY[family.toLowerCase()]).toBeDefined();
+    }
+  });
+
+  it("heals legacy system-serif display stacks to self-hosted Playfair", () => {
+    // Already-published configs carry the old default stack; it must not
+    // keep rendering a per-OS system serif after deploy.
+    const legacy = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
+    expect(resolveWebfontStack(legacy)).toBe(
+      `var(--font-playfair-display, "Playfair Display"), ${legacy}`,
+    );
+    expect(resolveWebfontStack("Palatino, Georgia, serif")).toBe(
+      'var(--font-playfair-display, "Playfair Display"), Palatino, Georgia, serif',
+    );
+  });
+
+  it("self-hosts every display family the vertical presets name", () => {
+    const cases: Array<[string, string]> = [
+      ['"Playfair Display", Georgia, serif', "--font-playfair-display"],
+      ['"Cormorant Garamond", Georgia, serif', "--font-cormorant-garamond"],
+      ['"Source Serif 4", Georgia, serif', "--font-source-serif-4"],
+      ['"Barlow", Arial, sans-serif', "--font-barlow"],
+      ['"Quicksand", Arial, sans-serif', "--font-quicksand"],
+      ['"IBM Plex Sans", Arial, sans-serif', "--font-ibm-plex-sans"],
+    ];
+    for (const [stack, variable] of cases) {
+      expect(resolveWebfontStack(stack)).toContain(`var(${variable},`);
     }
   });
 });

@@ -17,6 +17,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { SlotProps } from "@/slots";
 import { hasStoredSession } from "@/lib/session-hint";
+import { fill, type StorefrontCopy } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { getCustomerAccessToken } from "@/services/customer";
 import {
   cancelRequest,
@@ -51,61 +53,64 @@ function formatDate(value: string | null | undefined, locale = "en"): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
-function stateLabel(state: string): string {
+type GdprCopy = StorefrontCopy["gdpr"];
+
+function stateLabel(state: string, copy: GdprCopy): string {
   switch (state) {
     case "received":
-      return "Received";
+      return copy.states.received;
     case "identity_pending":
-      return "Awaiting verification";
+      return copy.states.identityPending;
     case "under_review":
-      return "Under review";
+      return copy.states.underReview;
     case "approved":
-      return "Approved";
+      return copy.states.approved;
     case "fulfilling":
-      return "Fulfilling";
+      return copy.states.fulfilling;
     case "fulfilled":
-      return "Fulfilled";
+      return copy.states.fulfilled;
     case "closed":
-      return "Closed";
+      return copy.states.closed;
     case "rejected":
-      return "Rejected";
+      return copy.states.rejected;
     case "cancelled":
-      return "Cancelled";
+      return copy.states.cancelled;
     case "blocked":
-      return "Blocked";
+      return copy.states.blocked;
     case "expired":
-      return "Expired";
+      return copy.states.expired;
     default:
       return state === "" ? "—" : state;
   }
 }
 
-function typeLabel(type: string): string {
+function typeLabel(type: string, copy: GdprCopy): string {
   switch (type) {
     case "export":
-      return "Download my data";
+      return copy.typeExport;
     case "erasure":
-      return "Delete my account";
+      return copy.typeErasureAccount;
     case "rectification":
-      return "Correct my data";
+      return copy.typeRectification;
     default:
       return type === "" ? "—" : type;
   }
 }
 
 const RECTIFICATION_FIELDS = [
-  { value: "name", label: "Name" },
-  { value: "email", label: "Email" },
-  { value: "phone", label: "Phone" },
-  { value: "address.label", label: "Address label" },
-  { value: "address.line1", label: "Address line 1" },
-  { value: "address.city", label: "Address city" },
-  { value: "address.phone", label: "Address phone" },
+  { value: "name", labelKey: "name" },
+  { value: "email", labelKey: "email" },
+  { value: "phone", labelKey: "phone" },
+  { value: "address.label", labelKey: "addressLabel" },
+  { value: "address.line1", labelKey: "addressLine1" },
+  { value: "address.city", labelKey: "addressCity" },
+  { value: "address.phone", labelKey: "addressPhone" },
 ] as const;
 
 // ------------------------------------------------------------ my-account
 
 export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
+  const copy = useCopy().gdpr;
   const sessionVersion = useSessionVersion();
   const [signedIn, setSignedIn] = useState(false);
   const [requests, setRequests] = useState<GdprRequest[] | null>(null);
@@ -156,12 +161,10 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
       setValue("");
       setNote("");
       setSubmitMessage(
-        type === "erasure"
-          ? "Erasure request submitted. Our team reviews it before anything is deleted — you can track it below."
-          : "Request submitted. You can track it below.",
+        type === "erasure" ? copy.submittedErasure : copy.submitted,
       );
     } catch {
-      setSubmitError("Could not submit the request. Please try again.");
+      setSubmitError(copy.submitFailed);
     } finally {
       setSubmitting(false);
     }
@@ -173,7 +176,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
       const updated = await cancelRequest(id);
       setRequests((current) => (current ?? []).map((row) => (row.id === id ? updated : row)));
     } catch {
-      setSubmitError("Could not cancel the request. Please try again.");
+      setSubmitError(copy.cancelFailed);
     } finally {
       setBusyId(null);
     }
@@ -185,7 +188,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
       const updated = await confirmRequest(id);
       setRequests((current) => (current ?? []).map((row) => (row.id === id ? updated : row)));
     } catch {
-      setSubmitError("Could not confirm the request. Please try again.");
+      setSubmitError(copy.confirmFailed);
     } finally {
       setBusyId(null);
     }
@@ -196,54 +199,46 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
     try {
       await downloadMyExport(id);
     } catch {
-      setSubmitError("Could not download the export. Please try again.");
+      setSubmitError(copy.downloadFailed);
     } finally {
       setBusyId(null);
     }
   };
 
   return (
-    <section aria-label="Your data" data-testid="gdpr-requests-account" className="sf-gdpr-account">
-      <h2>Your data</h2>
-      <p>
-        Download a copy of your personal data, correct something wrong, or ask us to delete your
-        account. We respond within 30 days.
-      </p>
+    <section aria-label={copy.title} data-testid="gdpr-requests-account" className="sf-gdpr-account">
+      <h2>{copy.title}</h2>
+      <p>{copy.accountIntro}</p>
       <form onSubmit={handleSubmit} data-testid="gdpr-request-form" className="sf-gdpr-form">
         <label>
-          Request type
+          {copy.requestType}
           <select
             value={type}
             onChange={(event) => setType(event.target.value as GdprRequestType)}
             data-testid="gdpr-request-type"
           >
-            <option value="export">Download my data</option>
-            <option value="erasure">Delete my account</option>
-            <option value="rectification">Correct my data</option>
+            <option value="export">{copy.typeExport}</option>
+            <option value="erasure">{copy.typeErasureAccount}</option>
+            <option value="rectification">{copy.typeRectification}</option>
           </select>
         </label>
         {type === "erasure" ? (
-          <p data-testid="gdpr-erasure-summary">
-            Deleting your account anonymises your personal data. Orders, invoices and payment
-            records are kept as financial evidence, and reviews stay visible without your name.
-            Gift credit with a remaining balance and legal holds block deletion until they are
-            resolved. An admin reviews every deletion before it runs.
-          </p>
+          <p data-testid="gdpr-erasure-summary">{copy.erasureSummary}</p>
         ) : null}
         {type === "rectification" ? (
           <>
             <label>
-              Field to correct
+              {copy.fieldToCorrect}
               <select value={field} onChange={(event) => setField(event.target.value)} data-testid="gdpr-rectification-field">
                 {RECTIFICATION_FIELDS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {copy.fields[option.labelKey]}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Correct value
+              {copy.correctValue}
               <input
                 type="text"
                 value={value}
@@ -255,7 +250,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
           </>
         ) : (
           <label>
-            Note (optional)
+            {copy.noteOptional}
             <input
               type="text"
               value={note}
@@ -265,22 +260,22 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
           </label>
         )}
         <button type="submit" disabled={submitting} data-testid="gdpr-request-submit" className="button">
-          {submitting ? "Submitting…" : "Submit request"}
+          {submitting ? copy.submitting : copy.submitRequest}
         </button>
       </form>
       {submitError !== "" ? <p role="alert">{submitError}</p> : null}
       {submitMessage !== "" ? <p data-testid="gdpr-request-message">{submitMessage}</p> : null}
-      <h3>My requests</h3>
-      {loadError ? <p role="alert">Could not load your requests. Please refresh the page.</p> : null}
-      {requests === null && !loadError ? <p>Loading…</p> : null}
-      {requests !== null && requests.length === 0 ? <p>No data requests yet.</p> : null}
+      <h3>{copy.myRequests}</h3>
+      {loadError ? <p role="alert">{copy.loadFailed}</p> : null}
+      {requests === null && !loadError ? <p>{copy.loading}</p> : null}
+      {requests !== null && requests.length === 0 ? <p>{copy.noRequests}</p> : null}
       {requests !== null && requests.length > 0 ? (
         <ul data-testid="gdpr-request-list">
           {requests.map((request) => (
             <li key={request.id} data-testid={`gdpr-request-${request.id}`}>
-              <strong>{typeLabel(request.type)}</strong> — {stateLabel(request.state)}
-              <span> · Due {formatDate(request.sla_due_at, locale)}</span>
-              {request.blocked_reason ? <span> · Blocked: {request.blocked_reason}</span> : null}
+              <strong>{typeLabel(request.type, copy)}</strong> — {stateLabel(request.state, copy)}
+              <span> · {fill(copy.due, { date: formatDate(request.sla_due_at, locale) })}</span>
+              {request.blocked_reason ? <span> · {fill(copy.blocked, { reason: request.blocked_reason })}</span> : null}
               {request.rejection_reason ? <span> · {request.rejection_reason}</span> : null}
               {request.download_available ? (
                 <button
@@ -290,7 +285,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
                   onClick={() => void handleDownload(request.id)}
                   data-testid={`gdpr-download-${request.id}`}
                 >
-                  Download export
+                  {copy.downloadExport}
                 </button>
               ) : null}
               {request.state === "fulfilled" ? (
@@ -301,7 +296,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
                   onClick={() => void handleConfirm(request.id)}
                   data-testid={`gdpr-confirm-${request.id}`}
                 >
-                  Confirm receipt
+                  {copy.confirmReceipt}
                 </button>
               ) : null}
               {["received", "identity_pending", "under_review", "approved"].includes(request.state) ? (
@@ -312,7 +307,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
                   onClick={() => void handleCancel(request.id)}
                   data-testid={`gdpr-cancel-${request.id}`}
                 >
-                  Cancel
+                  {copy.cancel}
                 </button>
               ) : null}
             </li>
@@ -326,6 +321,7 @@ export function GdprRequestsAccount({ locale = "en" }: SlotProps) {
 // ----------------------------------------------------------------- footer
 
 export function GdprFooterLink() {
+  const copy = useCopy().gdpr;
   const [open, setOpen] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -345,7 +341,7 @@ export function GdprFooterLink() {
       const created = await submitGuestRequest(orderNumber.trim(), email.trim(), type);
       setSubmitted(created);
     } catch {
-      setError("No order matches that number and email. Please check both and try again.");
+      setError(copy.guestNoMatch);
     } finally {
       setSubmitting(false);
     }
@@ -357,9 +353,9 @@ export function GdprFooterLink() {
     setResentMessage("");
     try {
       await resendGuestVerify(submitted.id, email.trim());
-      setResentMessage("Verification email resent. Please check your inbox.");
+      setResentMessage(copy.resent);
     } catch {
-      setResentMessage("Could not resend yet — please wait a minute and try again.");
+      setResentMessage(copy.resendFailed);
     } finally {
       setResending(false);
     }
@@ -375,20 +371,17 @@ export function GdprFooterLink() {
   return (
     <div data-testid="gdpr-footer-link">
       <button type="button" onClick={() => setOpen(true)} data-testid="gdpr-footer-open" className="sf-gdpr-footer-link">
-        Your data
+        {copy.title}
       </button>
       {open ? (
         <div className="sf-gdpr-overlay" role="presentation">
-          <div role="dialog" aria-label="Your data" data-testid="gdpr-guest-modal" className="sf-gdpr-modal">
-          <h2>Your data</h2>
+          <div role="dialog" aria-label={copy.title} data-testid="gdpr-guest-modal" className="sf-gdpr-modal">
+          <h2>{copy.title}</h2>
           {submitted === null ? (
             <form onSubmit={handleSubmit} data-testid="gdpr-guest-form" className="sf-gdpr-form">
-              <p>
-                Bought as a guest? Enter your order number and the email on that order to request
-                a copy of your data or its deletion. We will email you a verification link first.
-              </p>
+              <p>{copy.guestIntro}</p>
               <label>
-                Order number
+                {copy.orderNumber}
                 <input
                   type="text"
                   value={orderNumber}
@@ -398,7 +391,7 @@ export function GdprFooterLink() {
                 />
               </label>
               <label>
-                Email on the order
+                {copy.orderEmail}
                 <input
                   type="email"
                   value={email}
@@ -408,38 +401,35 @@ export function GdprFooterLink() {
                 />
               </label>
               <label>
-                Request type
+                {copy.requestType}
                 <select
                   value={type}
                   onChange={(event) => setType(event.target.value as "export" | "erasure")}
                   data-testid="gdpr-guest-type"
                 >
-                  <option value="export">Download my data</option>
-                  <option value="erasure">Delete my data</option>
+                  <option value="export">{copy.typeExport}</option>
+                  <option value="erasure">{copy.typeErasureGuest}</option>
                 </select>
               </label>
               {error !== "" ? <p role="alert">{error}</p> : null}
               <div className="sf-gdpr-actions">
                 <button type="submit" disabled={submitting} data-testid="gdpr-guest-submit" className="button">
-                  {submitting ? "Submitting…" : "Submit request"}
+                  {submitting ? copy.submitting : copy.submitRequest}
                 </button>
                 <button type="button" onClick={close} className="sf-gdpr-close">
-                  Close
+                  {copy.close}
                 </button>
               </div>
             </form>
           ) : (
             <div data-testid="gdpr-guest-submitted">
-              <p>
-                Request submitted. We emailed a verification link to {email} — click it within 7
-                days to confirm your request.
-              </p>
+              <p>{fill(copy.guestSubmitted, { email })}</p>
               <div className="sf-gdpr-actions">
                 <button type="button" disabled={resending} onClick={() => void handleResend()} data-testid="gdpr-guest-resend" className="button">
-                  {resending ? "Resending…" : "Resend verification email"}
+                  {resending ? copy.resending : copy.resendEmail}
                 </button>
                 <button type="button" onClick={close} className="sf-gdpr-close">
-                  Close
+                  {copy.close}
                 </button>
               </div>
               {resentMessage !== "" ? <p>{resentMessage}</p> : null}

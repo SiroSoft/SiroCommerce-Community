@@ -298,7 +298,7 @@ final class B2cCatalogSeeder
         }
         foreach ((array) ($meta['digital'] ?? []) as $asset) {
             [$assetName, $limit] = $asset;
-            $this->upsert($pdo, 'digital_assets', ['id' => $productId . '-std-pdf', 'variant_id' => $productId . '-std', 'name' => (string) $assetName, 'url' => '/catalog/b2c/' . $slug . '-front.svg', 'access_key' => substr(hash('sha256', $productId . $assetName), 0, 32), 'download_limit' => (int) $limit]);
+            $this->upsert($pdo, 'digital_assets', ['id' => $productId . '-std-pdf', 'variant_id' => $productId . '-std', 'name' => (string) $assetName, 'url' => '/catalog/b2c/' . $slug . '-front.webp', 'access_key' => substr(hash('sha256', $productId . $assetName), 0, 32), 'download_limit' => (int) $limit]);
         }
     }
 

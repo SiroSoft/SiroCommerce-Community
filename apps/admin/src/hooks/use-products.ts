@@ -10,10 +10,11 @@ import { isRetryableQueryError, retryDelay } from "@/services/api-errors";
 import { idempotencyKey } from "@/services/merchant.service";
 import { scopedQueryKey } from "@/services/query-keys";
 
-export function useProducts(params?: Record<string, unknown>) {
+export function useProducts(params?: Record<string, unknown>, options?: { enabled?: boolean }) {
   const query = useQuery({
     queryKey: scopedQueryKey("products", params),
     queryFn: () => productsService.list(params),
+    enabled: options?.enabled ?? true,
     retry: isRetryableQueryError,
     retryDelay,
   });
@@ -28,7 +29,7 @@ export function useProducts(params?: Record<string, unknown>) {
   };
 }
 
-export function useProduct(id: number) {
+export function useProduct(id: string | number) {
   return useQuery({
     queryKey: scopedQueryKey("products", id),
     queryFn: () => productsService.get(id),
@@ -53,7 +54,7 @@ export function useCreateProduct() {
   });
 }
 
-export function useUpdateProduct(id: number) {
+export function useUpdateProduct(id: string | number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: components["schemas"]["UpdateProductRequest"]) => productsService.update(id, data, idempotencyKey()),
@@ -71,7 +72,7 @@ export function useUpdateProduct(id: number) {
 export function useDeleteProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => productsService.delete(id, idempotencyKey()),
+    mutationFn: (id: string | number) => productsService.delete(id, idempotencyKey()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       toast({ title: "Product deleted", description: "Product has been deleted successfully." });
@@ -128,7 +129,7 @@ export function useImportProducts() {
 export function useTransitionProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, state, version }: { id: number; state: "draft" | "scheduled" | "published" | "archived"; version?: number }) => productsService.transition(id, state, version, idempotencyKey()),
+    mutationFn: ({ id, state, version }: { id: string | number; state: "draft" | "scheduled" | "published" | "archived"; version?: number }) => productsService.transition(id, state, version, idempotencyKey()),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       toast({ title: variables.state === "archived" ? "Product archived" : "Product restored", description: "The product lifecycle state was updated.", variant: "success" });

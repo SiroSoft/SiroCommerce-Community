@@ -22,7 +22,8 @@ describe("CMS block rendering", () => {
     expect(screen.getByText("A slower edit")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Shop now" })).toHaveAttribute("href", "/search");
     expect(screen.getByText("Hello").tagName).toBe("P");
-    expect(screen.getByAltText("Tea")).toHaveAttribute("src", "/catalog/b2c/jasmine-oolong-tea-front.svg");
+    // Legacy seeded .svg art heals to the real .webp photo on render.
+    expect(screen.getByAltText("Tea")).toHaveAttribute("src", "/catalog/b2c/jasmine-oolong-tea-front.webp");
     expect(screen.getByText("Brewed slowly")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/pages/contact");
     expect(screen.getByText("How long?")).toBeInTheDocument();

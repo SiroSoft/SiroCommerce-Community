@@ -1232,6 +1232,8 @@ export interface Request_post_api_admin_products_id_voucher_codes {
 }
 export interface Request_get_api_admin_products_id_voucher_codes {
 }
+export interface Request_get_api_admin_products_id {
+}
 export interface Request_put_api_admin_products_id {
   name?: string;
   slug?: string;
@@ -2572,6 +2574,7 @@ export class SiroCommerceClient {
   get_api_admin_pages_id_preview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/pages/{id}/preview', options); }
   get_api_admin_products(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/products', options); }
   get_api_admin_products_export_csv(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/products/export.csv', options); }
+  get_api_admin_products_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/products/{id}', options); }
   get_api_admin_products_id_booking_slots(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/products/{id}/booking-slots', options); }
   get_api_admin_products_id_media(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/products/{id}/media', options); }
   get_api_admin_products_id_options(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/admin/products/{id}/options', options); }

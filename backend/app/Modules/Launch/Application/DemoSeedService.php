@@ -62,12 +62,19 @@ final class DemoSeedService
         $pdo = $this->pdo();
         $created = $this->emptyCounts();
         $skipped = $this->emptyCounts();
-        $pdo->beginTransaction();
+        // Transaction-aware: the CMS locale migration calls this inside the
+        // migrator's own transaction on some drivers.
+        $ownTransaction = !$pdo->inTransaction();
+        if ($ownTransaction) {
+            $pdo->beginTransaction();
+        }
         try {
             $this->seedPages($pdo, $created, $skipped);
-            $pdo->commit();
+            if ($ownTransaction) {
+                $pdo->commit();
+            }
         } catch (\Throwable $error) {
-            if ($pdo->inTransaction()) {
+            if ($ownTransaction && $pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             throw $error;
@@ -89,6 +96,7 @@ final class DemoSeedService
 
         $pdo->beginTransaction();
         try {
+            $this->seedScope($pdo, $created, $skipped);
             $this->seedTheme($pdo, $created, $skipped);
             $categoryIds = $this->seedCategories($pdo, $created, $skipped);
             $this->seedProducts($pdo, $categoryIds, $created, $skipped);
@@ -109,6 +117,8 @@ final class DemoSeedService
     private function emptyCounts(): array
     {
         return [
+            'stores' => 0,
+            'channels' => 0,
             'theme' => 0,
             'categories' => 0,
             'products' => 0,
@@ -119,6 +129,33 @@ final class DemoSeedService
             'menus' => 0,
             'menu_items' => 0,
         ];
+    }
+
+    /**
+     * The seeded catalog lives in store "default" / channels "default"+"web";
+     * without matching store/channel records the admin scope list is empty
+     * and scope-validated surfaces (reporting) reject the demo scope.
+     *
+     * @param array<string, int> $created
+     * @param array<string, int> $skipped
+     * @param-out array<string, int> $created
+     * @param-out array<string, int> $skipped
+     */
+    private function seedScope(PDO $pdo, array &$created, array &$skipped): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $store = $this->insertIfMissing($pdo, 'stores', ['id' => 'default'], [
+            'code' => 'default', 'name' => 'Default Store', 'status' => 'active',
+            'is_default' => 1, 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $store ? $created['stores']++ : $skipped['stores']++;
+        foreach ([['default', 'Default Channel', 1], ['web', 'Web Storefront', 0]] as [$id, $name, $isDefault]) {
+            $inserted = $this->insertIfMissing($pdo, 'channels', ['id' => $id], [
+                'store_id' => 'default', 'code' => $id, 'name' => $name, 'status' => 'active',
+                'is_default' => $isDefault, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $inserted ? $created['channels']++ : $skipped['channels']++;
+        }
     }
 
     /**
@@ -312,18 +349,35 @@ final class DemoSeedService
             'warranty' => ['Warranty', '<p>Products are covered against manufacturing defects for 12 months from delivery.</p><p>If an item fails under normal use, contact support with your order number and photos of the fault for a repair, replacement, or refund.</p>'],
             'about-us' => ['About us', '<p>SiroCommerce is a demo storefront for everyday essentials: apparel, home and living, personal care, and food and beverage, chosen for quality materials and honest pricing.</p><p>We believe good products should be easy to find, easy to understand, and easy to return.</p>'],
         ];
-        foreach ($pages as $slug => [$title, $body]) {
+        $pagesVi = [
+            'about' => ['Về SiroCommerce', '<p>SiroCommerce là cửa hàng demo cho những món thiết yếu hằng ngày: thời trang, nhà cửa và đời sống, chăm sóc cá nhân, thực phẩm và đồ uống, được chọn vì chất liệu tốt và giá cả trung thực.</p><p>Mỗi trang sản phẩm đều ghi rõ chất liệu, hướng dẫn bảo quản và kích thước, để bạn mua một lần và mua đúng.</p>'],
+            'shipping' => ['Chính sách vận chuyển', '<p>Đơn hàng được gửi đi trong hai ngày làm việc. Mã theo dõi được gửi qua email ngay khi kiện hàng rời kho.</p><p>Hầu hết đơn có sẵn hàng đến nơi trong 2-5 ngày làm việc. Thời gian giao tùy thuộc địa chỉ của bạn và phương thức vận chuyển chọn khi thanh toán.</p>'],
+            'returns' => ['Chính sách đổi trả', '<p>Sản phẩm đủ điều kiện có thể đổi trả trong 30 ngày kể từ khi giao, với tình trạng nguyên vẹn.</p><p>Bắt đầu đổi trả từ lịch sử đơn hàng trong tài khoản. Tiền hoàn về phương thức thanh toán gốc sau khi hàng trả được nhận và kiểm tra.</p>'],
+            'contact' => ['Liên hệ', '<p>Có câu hỏi về đơn hàng? Hãy trả lời email xác nhận hoặc dùng biểu mẫu liên hệ.</p><p>Chúng tôi trả lời vào ngày làm việc, thường trong một ngày. Hãy kèm số đơn hàng để được hỗ trợ nhanh hơn.</p>'],
+            'support' => ['Hỗ trợ', '<p>Cần hỗ trợ về đơn hàng, đổi trả hay sản phẩm? Hãy bắt đầu với trang vận chuyển và đổi trả, hoặc liên hệ kèm số đơn hàng.</p><p>Hỗ trợ trả lời vào ngày làm việc, thường trong một ngày.</p>'],
+            'faq' => ['Câu hỏi thường gặp', '<h2>Giao hàng mất bao lâu?</h2><p>Hầu hết đơn có sẵn hàng đến nơi trong 2-5 ngày làm việc.</p><h2>Tôi có thể đổi trả sản phẩm không?</h2><p>Sản phẩm đủ điều kiện có thể đổi trả trong 30 ngày kể từ khi giao, với tình trạng nguyên vẹn.</p><h2>Làm sao liên hệ hỗ trợ?</h2><p>Dùng trang liên hệ hoặc liên kết hỗ trợ ở chân trang, và kèm số đơn hàng.</p>'],
+            'privacy' => ['Chính sách riêng tư', '<p>Chúng tôi chỉ lưu những gì cần để hoàn thành đơn hàng và hỗ trợ tài khoản của bạn. Lựa chọn đồng ý được ghi dưới dạng mã băm phiên ẩn danh, không bao giờ là địa chỉ IP thô hay dữ liệu cá nhân.</p><p>Chúng tôi không bao giờ bán dữ liệu cá nhân của bạn. Bạn có thể yêu cầu xuất hoặc xóa dữ liệu tài khoản từ cài đặt tài khoản.</p>'],
+            'terms' => ['Điều khoản dịch vụ', '<p>Khi đặt hàng từ SiroCommerce, bạn đồng ý với các điều khoản này. Giá và tình trạng hàng có thể thay đổi trước khi thanh toán; giá xác nhận khi thanh toán là giá bạn trả.</p><p>Sản phẩm được bán đúng mô tả trên trang sản phẩm. Nếu sản phẩm đến nơi bị hư hỏng hoặc lỗi, hãy liên hệ hỗ trợ trong 30 ngày để đổi hoặc hoàn tiền.</p>'],
+            'cookie-policy' => ['Chính sách cookie', '<p>Lưu trữ cần thiết giữ giỏ hàng và phiên hoạt động. Lưu trữ phân tích và tiếp thị tắt cho đến khi bạn chủ động đồng ý. Thay đổi lựa chọn bất cứ lúc nào từ chân trang.</p>'],
+            'journal' => ['Nhật ký', '<p>Ghi chép từ đội SiroCommerce: sản phẩm được làm thế nào, cách bảo quản, và những gì mới trong cửa hàng.</p><p>Bài mới xuất hiện tại đây trước, trước khi lên trang chủ.</p>'],
+            'size-guide' => ['Hướng dẫn chọn cỡ', '<p>Đo số đo của bạn và so với bảng trên từng trang sản phẩm. Nếu ở giữa hai cỡ, chúng tôi khuyên chọn lớn hơn cho phom thoải mái và nhỏ hơn cho phom ôm.</p><p>Vẫn chưa chắc? Liên hệ hỗ trợ kèm tên sản phẩm và số đo, chúng tôi sẽ tư vấn.</p>'],
+            'delivery' => ['Thông tin giao hàng', '<p>Đơn hàng được gửi đi trong hai ngày làm việc. Mã theo dõi được gửi qua email ngay khi kiện hàng rời kho.</p><p>Hầu hết đơn có sẵn hàng đến nơi trong 2-5 ngày làm việc. Thời gian giao tùy thuộc địa chỉ của bạn và phương thức vận chuyển chọn khi thanh toán.</p>'],
+            'warranty' => ['Bảo hành', '<p>Sản phẩm được bảo hành lỗi sản xuất trong 12 tháng kể từ ngày giao.</p><p>Nếu sản phẩm lỗi khi sử dụng bình thường, hãy liên hệ hỗ trợ kèm số đơn hàng và ảnh lỗi để sửa chữa, đổi mới hoặc hoàn tiền.</p>'],
+            'about-us' => ['Về chúng tôi', '<p>SiroCommerce là cửa hàng demo cho những món thiết yếu hằng ngày: thời trang, nhà cửa và đời sống, chăm sóc cá nhân, thực phẩm và đồ uống, được chọn vì chất liệu tốt và giá cả trung thực.</p><p>Chúng tôi tin sản phẩm tốt phải dễ tìm, dễ hiểu và dễ đổi trả.</p>'],
+        ];
+        foreach (['en' => $pages, 'vi' => $pagesVi] as $locale => $localizedPages) {
+        foreach ($localizedPages as $slug => [$title, $body]) {
             foreach (self::PAGE_SCOPES as [$storeId, $channelId, $currency]) {
                 // Lookup is scope-aware: the cms_pages identity is
                 // (store_id, channel_id, slug, locale, currency), so the
                 // same slug legitimately exists once per scope.
-                $inserted = $this->insertIfMissing($pdo, 'cms_pages', ['slug' => $slug, 'locale' => 'en', 'store_id' => $storeId, 'channel_id' => $channelId, 'currency' => $currency], [
-                    'id' => $this->id('lpage', $storeId . '/' . $channelId . '/' . $currency . '/' . $slug),
+                $inserted = $this->insertIfMissing($pdo, 'cms_pages', ['slug' => $slug, 'locale' => $locale, 'store_id' => $storeId, 'channel_id' => $channelId, 'currency' => $currency], [
+                    'id' => $this->id('lpage', $storeId . '/' . $channelId . '/' . $currency . '/' . $locale . '/' . $slug),
                     'slug' => $slug,
                     'title' => $title,
                     'body' => $body,
                     'status' => 'published',
-                    'locale' => 'en',
+                    'locale' => $locale,
                     'published_at' => $now,
                     'version' => 1,
                     'store_id' => $storeId,
@@ -334,6 +388,7 @@ final class DemoSeedService
                 ]);
                 $this->bump($inserted, $created, $skipped, 'pages');
             }
+        }
         }
     }
 

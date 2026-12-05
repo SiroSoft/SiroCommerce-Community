@@ -111,7 +111,7 @@ describe("GDPR requests list page", () => {
     gdprServiceMock.overview.mockRejectedValue(nonRetryable());
     gdprServiceMock.list.mockRejectedValue(nonRetryable());
     renderWithProviders(<GdprRequestsPage />);
-    expect(await screen.findByText("Failed to load GDPR overview.")).toBeVisible();
+    expect(await screen.findByText(/GDPR requests extension is not installed or enabled/)).toBeVisible();
     expect(await screen.findByText("Failed to load the request queue.")).toBeVisible();
   });
 

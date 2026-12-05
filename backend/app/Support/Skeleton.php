@@ -30,20 +30,21 @@ final class Skeleton
         return null;
     }
 
-    public static function major(int $minor): float
+    public static function major(int $minor, int $exponent = 2): float
     {
-        return round($minor / 100, 2);
+        return round($minor / (10 ** $exponent), $exponent);
     }
 
-    public static function minor(mixed $major): ?int
+    public static function minor(mixed $major, int $exponent = 2): ?int
     {
         if (!is_numeric($major)) return null;
-        $minor = (int) round((float) $major * 100);
+        $minor = (int) round((float) $major * (10 ** $exponent));
         return $minor < 0 ? null : $minor;
     }
 
     public static function date(mixed $value): ?string
     {
+        if ($value instanceof \DateTimeInterface) return $value->format('Y-m-d H:i:s');
         if (is_string($value) && $value !== '') return substr($value, 0, 19);
         if (is_array($value) && is_string($value['date'] ?? null)) return substr($value['date'], 0, 19);
         return null;

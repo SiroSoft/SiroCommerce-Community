@@ -32,8 +32,12 @@ export function licenseAllowsItem(item: Pick<CatalogItem, "license_required" | "
   return item.license_status === "valid" || item.license_status === "grace";
 }
 
+const STOREFRONT_URL = (process.env.NEXT_PUBLIC_STOREFRONT_URL || "https://ecommerce.sirophp.com").replace(/\/+$/, "");
+
 export function safeCatalogHref(url: string | null): string | null {
   if (!url) return null;
+  // Catalog preview art is served from the storefront media library.
+  if (url.startsWith("/media/")) return `${STOREFRONT_URL}${url}`;
   if (url.startsWith("/") && !url.startsWith("//")) return url;
   if (/^https:\/\//i.test(url)) return url;
   return null;

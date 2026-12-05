@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cartLineKey } from "./helpers";
+import { preferRasterRendition } from "@/lib/product-image";
 import type { PurchaseController } from "./usePurchaseFlow";
 
 const FLASH_COPY = { added: "addedToBag", updated: "updatedBag", removed: "removedFromBag" } as const;
@@ -19,7 +20,7 @@ export function CartStep({ flow }: { flow: PurchaseController }) {
         const key = cartLineKey(line);
         const busy = lineBusy[key] ?? false;
         return <li className="cart-item" key={key}>
-          {line.image ? <img className="cart-item-image" src={line.image} alt="" width="96" height="96" loading="lazy" /> : <span className="cart-item-image cart-item-image-missing" aria-hidden="true" />}
+          {line.image ? <img className="cart-item-image" src={preferRasterRendition(line.image)} alt="" width="96" height="96" loading="lazy" /> : <span className="cart-item-image cart-item-image-missing" aria-hidden="true" />}
           <div className="cart-item-main">
             <strong>{line.slug ? <Link className="text-link" href={`/product/${line.slug}`}>{line.name}</Link> : line.name}</strong>
             <span className="muted">{money(line.unit_price.amount_minor, line.unit_price.currency)} {copy.purchase.each}</span>

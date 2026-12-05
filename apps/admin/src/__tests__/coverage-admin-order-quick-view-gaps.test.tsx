@@ -13,7 +13,7 @@ vi.mock("next/link", () => ({ default: ({ children, href, ...props }: { children
 
 const order = {
   id: 7,
-  status: "pending",
+  status: "awaiting_payment",
   customer_email: "ada@example.test",
   created_at: "2026-09-23T10:00:00Z",
   total: 5000,
@@ -54,9 +54,9 @@ describe("order quick view gaps", () => {
 
   it("runs the next transition and refetches on success", async () => {
     const { refetch, mutate } = renderView();
-    const confirmButton = await screen.findByRole("button", { name: "Confirm" });
+    const confirmButton = await screen.findByRole("button", { name: "Mark paid" });
     fireEvent.click(confirmButton);
-    expect(mutate).toHaveBeenCalledWith("confirmed", expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) }));
+    expect(mutate).toHaveBeenCalledWith("paid", expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) }));
     const options = mutate.mock.calls[0]![1] as { onSuccess: () => void; onError: () => void };
     options.onSuccess();
     expect(refetch).toHaveBeenCalledTimes(1);
@@ -64,10 +64,10 @@ describe("order quick view gaps", () => {
 
   it("toasts when the transition fails", async () => {
     const { mutate } = renderView();
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Mark paid" }));
     const options = mutate.mock.calls[0]![1] as { onSuccess: () => void; onError: () => void };
     options.onError();
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ title: "Order was not updated", variant: "destructive" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Confirm" })).toBeVisible());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Mark paid" })).toBeVisible());
   });
 });

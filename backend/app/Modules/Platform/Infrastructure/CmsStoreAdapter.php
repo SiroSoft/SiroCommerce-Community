@@ -24,11 +24,20 @@ final class CmsStoreAdapter implements CmsStore
     {
         $key = $this->publishedKey($slug, $locale, $scope);
         $cached = Cache::remember($key, 60, function () use ($slug, $locale, $scope): ?array {
-            $query = CmsPage::with('blocks')->where('slug', $slug)->where('locale', $locale)->where('status', 'published');
-            if ($scope !== null) $query->where('store_id', $scope->storeId)->where('channel_id', $scope->channelId)->where('currency', $scope->currency);
-            $page = $query->first();
-            $pageRow = $page === null ? null : Arr::row($page);
-            if ($page !== null && Arr::str($pageRow ?? [], 'scheduled_at') !== '' && Arr::str($pageRow ?? [], 'scheduled_at') > date('Y-m-d H:i:s')) $page = null;
+            // Locale fallback: CMS pages are seeded per locale and the demo
+            // catalog ships English pages, so an exact-locale miss used to
+            // 404 every policy page for vi/ja/de/zh shoppers (footer links
+            // included). Serve the English page until a localized row
+            // exists; exact locale always wins when present.
+            $page = null;
+            foreach (array_unique([$locale, 'en']) as $candidateLocale) {
+                $query = CmsPage::with('blocks')->where('slug', $slug)->where('locale', $candidateLocale)->where('status', 'published');
+                if ($scope !== null) $query->where('store_id', $scope->storeId)->where('channel_id', $scope->channelId)->where('currency', $scope->currency);
+                $candidate = $query->first();
+                $candidateRow = $candidate === null ? null : Arr::row($candidate);
+                if ($candidate !== null && Arr::str($candidateRow ?? [], 'scheduled_at') !== '' && Arr::str($candidateRow ?? [], 'scheduled_at') > date('Y-m-d H:i:s')) $candidate = null;
+                if ($candidate !== null) { $page = $candidate; break; }
+            }
             if ($page === null) return null;
             $out = Arr::row($page);
             $blocks = $page->getRelation('blocks');

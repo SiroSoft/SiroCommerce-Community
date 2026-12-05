@@ -77,7 +77,7 @@ final class AdminDashboardUsersTest extends TestCase
         // SUM(grand_total_minor) — MINOR units, not a major-unit amount.
         // The admin must format it with formatMinor, never formatCurrency.
         $orders = new \App\Repositories\OrderRepository();
-        $orders->createOrder(['id' => 'dash-rev-1', 'number' => 'DASH-1', 'currency' => 'VND', 'subtotal_minor' => 1250000, 'grand_total_minor' => 1250000, 'state' => 'completed', 'store_id' => 'default', 'channel_id' => 'default', 'idempotency_key' => 'dash-rev-1', 'created_at' => date('Y-m-d H:i:s')]);
+        $orders->createOrder(['id' => 'dash-rev-1', 'number' => 'DASH-1', 'currency' => 'VND', 'subtotal_minor' => 1250000, 'grand_total_minor' => 1250000, 'state' => 'delivered', 'store_id' => 'default', 'channel_id' => 'default', 'idempotency_key' => 'dash-rev-1', 'created_at' => date('Y-m-d H:i:s')]);
         // A pending order must not count toward revenue.
         $orders->createOrder(['id' => 'dash-rev-2', 'number' => 'DASH-2', 'currency' => 'VND', 'subtotal_minor' => 999999, 'grand_total_minor' => 999999, 'state' => 'pending', 'store_id' => 'default', 'channel_id' => 'default', 'idempotency_key' => 'dash-rev-2', 'created_at' => date('Y-m-d H:i:s')]);
         $stats = $this->call('GET', '/api/dashboard/stats', [], $this->adminHeaders());

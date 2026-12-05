@@ -3,14 +3,17 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { PAGE_TOURS, tourForPath, type TourStep } from "@/components/page-tours";
 
-export interface TourStep {
-  target: string;
-  title: string;
-  body: string;
-  href?: string;
-}
+export type { TourStep } from "@/components/page-tours";
+export {
+  PAGE_TOURS,
+  PAGE_TOUR_CATALOG,
+  WELCOME_TOUR_ID,
+  WELCOME_TOUR_STEPS,
+  tourForPath,
+} from "@/components/page-tours";
+export type { PageTour } from "@/components/page-tours";
 
 interface TourState {
   tourId: string | null;
@@ -71,6 +74,10 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const waitTimer = useRef(0);
+  // Index of the step currently being resolved. While a step polls for its
+  // target, stepIndex still shows the previous step — Next must advance
+  // past the resolving step, not re-resolve it forever.
+  const resolvingIndex = useRef(0);
 
   const stop = useCallback(
     (completed: boolean) => {
@@ -87,6 +94,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
 
   const resolve = useCallback(
     (index: number, list: TourStep[]) => {
+      resolvingIndex.current = index;
       const step = list[index];
       if (!step) {
         stop(true);
@@ -102,27 +110,28 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
         }
         return;
       }
-      // Target on another route: navigate once, then resolve again.
-      if (step.href && window.location.pathname !== step.href) {
+      // Target not in the DOM yet: it may live on another route (navigate
+      // once) or simply render after async data lands (page headers do).
+      // Poll briefly before giving up on the step; only a target that never
+      // appears is skipped, rather than stranding the user.
+      const currentPath = window.location.pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
+      if (step.href && currentPath !== step.href) {
         router.push(step.href);
-        window.clearTimeout(waitTimer.current);
-        let attempts = 0;
-        const poll = () => {
-          attempts += 1;
-          const next = rectOf(step.target);
-          if (next) {
-            setStepIndex(index);
-            setRect(next);
-            return;
-          }
-          if (attempts < 20) waitTimer.current = window.setTimeout(poll, 150);
-          else resolve(index + 1, list);
-        };
-        waitTimer.current = window.setTimeout(poll, 150);
-        return;
       }
-      // Missing target: skip the step rather than stranding the user.
-      resolve(index + 1, list);
+      window.clearTimeout(waitTimer.current);
+      let attempts = 0;
+      const poll = () => {
+        attempts += 1;
+        const next = rectOf(step.target);
+        if (next) {
+          setStepIndex(index);
+          setRect(next);
+          return;
+        }
+        if (attempts < 24) waitTimer.current = window.setTimeout(poll, 250);
+        else resolve(index + 1, list);
+      };
+      waitTimer.current = window.setTimeout(poll, 250);
     },
     [router, stop],
   );
@@ -139,17 +148,22 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   );
 
   const next = useCallback(() => {
-    if (stepIndex + 1 >= steps.length) stop(true);
-    else resolve(stepIndex + 1, steps);
+    const from = Math.max(stepIndex, resolvingIndex.current);
+    if (from + 1 >= steps.length) stop(true);
+    else resolve(from + 1, steps);
   }, [stepIndex, steps, resolve, stop]);
 
   const back = useCallback(() => {
-    if (stepIndex > 0) resolve(stepIndex - 1, steps);
+    const from = Math.max(stepIndex, resolvingIndex.current);
+    if (from > 0) resolve(from - 1, steps);
   }, [stepIndex, steps, resolve]);
 
-  // Re-anchor on route change while a tour is active.
+  // Re-anchor on route change while a tour is active — but never while a
+  // different step is resolving: that step caused the navigation, and
+  // re-resolving the previous step would navigate straight back.
   useEffect(() => {
     if (!tourId || steps.length === 0) return;
+    if (resolvingIndex.current !== stepIndex) return;
     resolve(stepIndex, steps);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
@@ -219,106 +233,58 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const WELCOME_TOUR_ID = "admin-welcome";
+const PENDING_TOUR_KEY = "siro-tour-pending";
 
-export const WELCOME_TOUR_STEPS: TourStep[] = [
-  {
-    target: '[data-tour="sidebar"]',
-    title: "Navigation, scoped by role",
-    body: "Every section here respects your role. You only see what you are allowed to operate — owners see all 26 sections.",
-  },
-  {
-    target: '[data-tour="global-search"]',
-    title: "Search orders, products, customers",
-    body: "Type at least 2 characters to search live records. Tip: press Ctrl+K anywhere to jump here instantly.",
-    href: "/",
-  },
-  {
-    target: '[data-tour="dashboard-stats"]',
-    title: "Store health at a glance",
-    body: "Revenue, orders and refunds update live. Click any card to drill into the underlying workspace.",
-    href: "/",
-  },
-  {
-    target: '[data-tour="orders-table"]',
-    title: "Orders with bulk power",
-    body: "Select many orders to transition, refund or print them together. Open one for payments, timeline and returns.",
-    href: "/orders",
-  },
-  {
-    target: '[data-tour="staff-assistant-panel"]',
-    title: "AI staff assistant",
-    body: "Open Extensions -> Staff Assistant, enter a product/order ID and ask in natural language. Read-only, role-gated and owner-only for customer PII.",
-    href: "/extensions/siro%2Fstaff-assistant",
-  },
-  {
-    target: '[data-tour="theme-builder"]',
-    title: "Theme builder",
-    body: "Change any storefront look without a deploy: edit tokens, preview, then publish. Revisions let you roll back.",
-    href: "/storefront/theme",
-  },
-];
-export const PAGE_TOURS: Record<string, { id: string; steps: TourStep[] }> = {
-  "/": { id: WELCOME_TOUR_ID, steps: WELCOME_TOUR_STEPS },
-  "/orders": {
-    id: "admin-orders",
-    steps: [
-      { target: '[data-tour="sidebar"]', title: "Orders in the admin", body: "Use the sidebar to move between order, fulfillment and customer surfaces. Your role controls what is visible." },
-      { target: '[data-tour="page-content"]', title: "Orders workspace", body: "This page lists orders in the active store/channel scope. Search, filter and open an order to manage payment, timeline, returns and fulfillment." },
-      { target: '[data-tour="orders-table"]', title: "Bulk order actions", body: "Select multiple orders to transition, refund or print them together. Open one order for its full timeline." },
-    ],
-  },
-  "/extensions": {
-    id: "admin-extensions",
-    steps: [
-      { target: '[data-tour="sidebar"]', title: "Extensions", body: "Install, enable and update first-party plugins and themes from this workspace." },
-      { target: '[data-tour="page-content"]', title: "Plugin catalog", body: "Open Staff Assistant to use the read-only AI assistant with a product or order ID." },
-    ],
-  },
-  "/storefront/theme": {
-    id: "admin-theme",
-    steps: [
-      { target: '[data-tour="sidebar"]', title: "Theme builder", body: "Theme changes are scoped and revisioned." },
-      { target: '[data-tour="theme-builder"]', title: "Edit and publish safely", body: "Change tokens, preview the storefront, then publish. Revisions let you roll back." },
-    ],
-  },
-};
-
-export function tourForPath(pathname: string): { id: string; steps: TourStep[] } {
-  const clean = pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
-  if (clean === "/") return PAGE_TOURS["/"];
-  if (clean.startsWith("/extensions/siro%2Fstaff-assistant") || clean.startsWith("/extensions/siro/staff-assistant")) {
-    return {
-      id: "admin-staff-assistant",
-      steps: [
-        { target: '[data-tour="sidebar"]', title: "Staff assistant", body: "This extension is enabled for the current store/channel." },
-        { target: '[data-tour="staff-assistant-panel"]', title: "AI staff assistant", body: "Enter a product or order ID and ask in natural language. Read-only; owner-only for customer PII." },
-      ],
-    };
+/**
+ * Ask for a page tour to start on arrival (Help page "Start tour" buttons).
+ * The flag survives the navigation; PageTourAutoStart consumes it and
+ * starts the tour even if it was already seen.
+ */
+export function requestTour(tourId: string): void {
+  try {
+    sessionStorage.setItem(PENDING_TOUR_KEY, tourId);
+  } catch {
+    // private mode — the page tour simply won't auto-start
   }
-  if (clean === "/extensions") return PAGE_TOURS["/extensions"];
-  if (clean === "/orders") return PAGE_TOURS["/orders"];
-  if (clean === "/storefront/theme") return PAGE_TOURS["/storefront/theme"];
-  return {
-    id: "admin-page-" + clean.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, ""),
-    steps: [
-      { target: '[data-tour="sidebar"]', title: "Navigation", body: "Every section is scoped to your role and the active store/channel." },
-      { target: '[data-tour="page-content"]', title: "Current workspace", body: "Use the controls on this page to operate the selected admin surface." },
-      { target: '[data-tour="global-search"]', title: "Jump anywhere", body: "Search orders, products and customers, or press Ctrl+K." },
-    ],
-  };
+}
+
+function consumePendingTour(): string | null {
+  try {
+    const pending = sessionStorage.getItem(PENDING_TOUR_KEY);
+    if (pending) sessionStorage.removeItem(PENDING_TOUR_KEY);
+    return pending;
+  } catch {
+    return null;
+  }
 }
 
 export function PageTourAutoStart(): null {
   const pathname = usePathname() || "/";
   const tour = useTour();
+  const tourRef = useRef(tour);
+  tourRef.current = tour;
   const started = useRef("");
+  // Depend on pathname only: the tour context value changes identity on
+  // every provider render, and dashboard pages re-render while data loads.
+  // With `tour` in the deps, the cleanup kept clearing the 800ms timer
+  // after `started` was already marked, so the tour never opened.
   useEffect(() => {
+    // Auto-start only curated page tours. The generic fallback tour stays
+    // available from global search; auto-starting it gave every page (and
+    // every order detail, whose id is in the path) its own popover.
+    const clean = pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
+    if (!(clean in PAGE_TOURS)) return;
     const pageTour = tourForPath(pathname);
-    if (started.current === pageTour.id || hasSeenTour(pageTour.id) || tour.tourId !== null) return;
-    started.current = pageTour.id;
-    const timer = window.setTimeout(() => tour.start(pageTour.id, pageTour.steps), 800);
+    const pending = consumePendingTour();
+    const forced = pending === pageTour.id;
+    if (!forced && (started.current === pageTour.id || hasSeenTour(pageTour.id))) return;
+    if (tourRef.current.tourId !== null) return;
+    const timer = window.setTimeout(() => {
+      if (tourRef.current.tourId !== null) return;
+      started.current = pageTour.id;
+      tourRef.current.start(pageTour.id, pageTour.steps);
+    }, 800);
     return () => window.clearTimeout(timer);
-  }, [pathname, tour]);
+  }, [pathname]);
   return null;
 }

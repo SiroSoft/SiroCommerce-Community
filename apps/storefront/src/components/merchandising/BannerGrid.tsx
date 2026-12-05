@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCopy, type Locale } from "@/lib/i18n";
 import { readBannerItems, readTextProp } from "@/homepage/section-data";
+import { preferRasterRendition } from "@/lib/product-image";
 
 export function BannerGrid({ props, locale }: { props?: Record<string, unknown>; locale?: Locale }) {
   const copy = getCopy(locale);
@@ -17,7 +18,7 @@ export function BannerGrid({ props, locale }: { props?: Record<string, unknown>;
       {items.map((item, index) => <li key={`${item.href ?? item.title}-${index}`}>
         <article className={`sf-sec-banner-card${item.image ? " has-media" : ""}`}>
           {item.image && <div className="sf-sec-banner-media">
-            <img src={item.image} alt={item.imageAlt ?? ""} loading="lazy" decoding="async" />
+            <img src={preferRasterRendition(item.image)} alt={item.imageAlt ?? ""} loading="lazy" decoding="async" />
           </div>}
           <div className="sf-sec-banner-body">
             <h3>{item.title}</h3>

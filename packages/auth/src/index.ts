@@ -75,11 +75,17 @@ export class AuthSessionCoordinator {
     try {
       const tokens = await this.transport.refresh(token, signal);
       if (generation !== this.generation || this.storage.getRefreshToken() !== token) return false;
-       if (!tokens?.token || !tokens.refresh_token || !isValidJwt(tokens.token)) throw new Error("Invalid refresh response");
+       if (!tokens?.token || !tokens.refresh_token || !isValidJwt(tokens.token)) throw Object.assign(new Error("Invalid refresh response"), { status: 401 });
       this.storage.setTokens(tokens);
       return true;
-    } catch {
-      if (generation === this.generation && this.storage.getRefreshToken() === token) this.storage.clear();
+    } catch (error) {
+      // Only a definitive auth rejection (400/401/403/422 from the refresh
+      // endpoint) ends the session. A navigation abort, network drop or 5xx
+      // is transient: wiping the refresh token here logged operators out
+      // when they clicked away mid-refresh.
+      const status = (error as { status?: unknown } | null)?.status;
+      const definitive = typeof status === "number" && [400, 401, 403, 422].includes(status);
+      if (definitive && generation === this.generation && this.storage.getRefreshToken() === token) this.storage.clear();
       return false;
     }
   }

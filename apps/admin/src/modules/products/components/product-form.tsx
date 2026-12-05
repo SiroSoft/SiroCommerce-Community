@@ -21,6 +21,15 @@ import { useCategories } from "@/hooks/use-categories";
 import { useVendors } from "@/hooks/use-vendors";
 import { useSubscriptionPlans } from "@/hooks/use-subscription-plans";
 import { useI18n } from "@/providers/i18n-provider";
+import { fromMinor } from "@/lib/utils";
+
+function currencySymbol(currency: string): string {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).formatToParts(0).find((part) => part.type === "currency")?.value ?? currency;
+  } catch {
+    return currency;
+  }
+}
 import type { components } from "@/types/api";
 
 type Product = components["schemas"]["Product"];
@@ -60,9 +69,9 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrol
       name: product?.name ?? "",
       description: product?.description ?? "",
       short_description: product?.short_description ?? "",
-      price: product?.price ?? 0,
-      compare_price: product?.compare_price ?? undefined,
-      cost_price: product?.cost_price ?? undefined,
+      price: product ? fromMinor(product.price_minor ?? product.price ?? 0, product.currency || "VND") : 0,
+      compare_price: product?.compare_at_price ? fromMinor(product.compare_at_price, product.currency || "VND") : product?.compare_price || undefined,
+      cost_price: product?.cost_price || undefined,
       sku: product?.sku ?? "",
       barcode: product?.barcode ?? "",
       stock: product?.stock ?? 0,
@@ -75,7 +84,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrol
       is_featured: product?.is_featured ?? false,
       is_preorder: (product as { is_preorder?: unknown })?.is_preorder === true,
       min_tier: ((product as { min_tier?: unknown })?.min_tier ?? undefined) as string | undefined,
-      category_id: product?.category_id ?? undefined,
+      category_id: product?.category_id != null ? String(product.category_id) : undefined,
       vendor_id: product?.vendor_id ?? null,
       subscription_plan_ids: product?.subscription_plan_ids ?? [],
     },
@@ -112,7 +121,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrol
         <div className="space-y-2">
           <Label htmlFor="price">{t("products.price")} *</Label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(product?.currency || (typeof window !== "undefined" ? localStorage.getItem("siro_currency") : null) || "VND")}</span>
             <Input id="price" type="number" step="0.01" className="pl-7" {...register("price")} disabled={isPending} />
           </div>
           {errors.price && <p className="text-sm text-destructive">{errors.price.message}</p>}
@@ -120,7 +129,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrol
         <div className="space-y-2">
           <Label htmlFor="compare_price">Compare-at price</Label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(product?.currency || (typeof window !== "undefined" ? localStorage.getItem("siro_currency") : null) || "VND")}</span>
             <Input id="compare_price" type="number" step="0.01" className="pl-7" {...register("compare_price", { setValueAs: emptyToUndefined })} disabled={isPending} />
           </div>
           {errors.compare_price && <p className="text-sm text-destructive">{errors.compare_price.message}</p>}
@@ -128,7 +137,7 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrol
         <div className="space-y-2">
           <Label htmlFor="cost_price">Cost price</Label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(product?.currency || (typeof window !== "undefined" ? localStorage.getItem("siro_currency") : null) || "VND")}</span>
             <Input id="cost_price" type="number" step="0.01" className="pl-7" {...register("cost_price", { setValueAs: emptyToUndefined })} disabled={isPending} />
           </div>
         </div>
@@ -171,13 +180,13 @@ export function ProductForm({ product, onSubmit, isPending, onDirtyChange, scrol
         </div>
         <div className="space-y-2">
             <Label>{t("products.category")}</Label>
-<Select value={String(watch("category_id") ?? "")} onValueChange={(v) => setValue("category_id", v ? Number(v) : undefined, { shouldDirty: true, shouldValidate: true })} disabled={isPending}>
+<Select value={String(watch("category_id") ?? "")} onValueChange={(v) => setValue("category_id", v || undefined, { shouldDirty: true, shouldValidate: true })} disabled={isPending}>
             <SelectTrigger>
               <SelectValue placeholder={t("forms.selectCategory")} />
             </SelectTrigger>
             <SelectContent>
               {categories.map((cat, index) => (
-                <SelectItem key={`${cat.id}-${index}`} value={String(cat.id)}>{cat.name}</SelectItem>
+                <SelectItem key={`${cat.id}-${index}`} value={String((cat as { real_id?: string }).real_id ?? cat.id)}>{cat.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>

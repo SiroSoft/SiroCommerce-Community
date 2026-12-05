@@ -10,7 +10,9 @@ import {
   Boxes,
   Building2,
   ChevronDown,
+  CircleHelp,
   ClipboardList,
+  Code2,
   CreditCard,
   FileText,
   Image,
@@ -138,6 +140,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/admin-workbench", label: "Admin workbench", icon: Workflow, capability: "admin_workbench" },
       { href: "/gdpr-requests", label: "GDPR requests", icon: ShieldCheck, roles: ["owner", "admin"] },
       { href: "/parity", label: "Parity diagnostics", icon: ShieldCheck },
+      { href: "/help", label: "Help center", icon: CircleHelp },
+      { href: "/api-docs", label: "API reference", icon: Code2, roles: ["owner", "admin"] },
     ],
   },
 ];

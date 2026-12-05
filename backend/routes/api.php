@@ -459,6 +459,7 @@ $app->router->post('/api/admin/products/bulk', [AdminProductController::class, '
 $app->router->post('/api/admin/products/{id}/lifecycle', [ProductLifecycleController::class, 'transition'])->middleware($staff);
 $app->router->post('/api/admin/products/{id}/voucher-codes', [ProductLifecycleController::class, 'voucher'])->middleware(array_merge($fe, ['auth:admin,owner,marketer', DemoGuardMiddleware::class]));
 $app->router->get('/api/admin/products/{id}/voucher-codes', [ProductLifecycleController::class, 'vouchers'])->middleware($staff);
+$app->router->get('/api/admin/products/{id}', [AdminProductController::class, 'show'])->middleware($staff);
 $app->router->put('/api/admin/products/{id}', [AdminProductController::class, 'update'])->middleware($staff);
 $app->router->delete('/api/admin/products/{id}', [AdminProductController::class, 'destroy'])->middleware($staff);
 $app->router->get('/api/admin/products/{id}/options', [AdminCatalogController::class, 'listOptions'])->middleware($staff);

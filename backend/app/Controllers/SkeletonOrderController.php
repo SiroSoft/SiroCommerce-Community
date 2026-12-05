@@ -43,7 +43,7 @@ final class SkeletonOrderController extends Controller
         if ($search !== '') $filters['q'] = $search;
         if ($status !== '') $filters['status'] = $status;
         if ($customerId !== '') $filters['customer_id'] = $customerId;
-        $result = $this->orders->paginateLatest($page, $perPage, $scope, $filters);
+        $result = $this->orders->paginateLatest($page, $perPage, $scope, $filters, true);
         return $this->paginated(array_map(self::row(...), $result['data']), $result['meta'], 'Orders list');
     }
 
@@ -63,36 +63,49 @@ final class SkeletonOrderController extends Controller
     public static function row(array $row, bool $detail = false): array
     {
         $id = Arr::str($row, 'id');
+        $exponent = (int) ($row['minor_unit'] ?? 2);
         $lines = OrderLine::query()->where('order_id', $id)->orderBy('id', 'asc')->get();
-        $items = array_map(static function ($line): array {
+        $items = array_map(static function ($line) use ($exponent): array {
             /** @var array<string, mixed> $lineRow */
             $lineRow = $line->toArray();
             $qty = (int) ($lineRow['qty'] ?? 0);
             $unit = (int) ($lineRow['unit_price_minor'] ?? 0);
             return [
                 'name' => Arr::str($lineRow, 'name'), 'product_name' => Arr::str($lineRow, 'name'),
-                'quantity' => $qty, 'price' => Skeleton::major($unit), 'unit_price' => Skeleton::major($unit),
-                'subtotal' => Skeleton::major($unit * $qty),
+                'quantity' => $qty, 'price' => Skeleton::major($unit, $exponent), 'unit_price' => Skeleton::major($unit, $exponent),
+                'subtotal' => Skeleton::major($unit * $qty, $exponent),
             ];
         }, $lines);
-        $email = Arr::str($row, 'guest_email', '');
+        $email = Arr::str($row, 'customer_email', '') ?: Arr::str($row, 'guest_email', '');
+        $name = Arr::str($row, 'user_name', '');
+        if ($email === '' && $name === '' && is_numeric($row['customer_id'] ?? null)) {
+            $user = \App\Models\User::find(Arr::int($row, 'customer_id'));
+            if ($user !== null) {
+                /** @var array<string, mixed> $userRow */
+                $userRow = $user->toArray();
+                $name = Arr::str($userRow, 'name', '');
+                $email = Arr::str($userRow, 'email', '');
+            }
+        }
         $payments = [];
         if ($detail) {
             foreach (Payment::query()->where('order_id', $id)->orderBy('id', 'asc')->get() as $payment) {
                 /** @var array<string, mixed> $pay */
                 $pay = $payment->toArray();
-                $payments[] = ['id' => Arr::str($pay, 'id'), 'provider' => Arr::str($pay, 'provider'), 'state' => Arr::str($pay, 'state'), 'amount' => Skeleton::major((int) ($pay['amount_minor'] ?? 0)), 'captured' => Skeleton::major((int) ($pay['captured_amount_minor'] ?? 0)), 'refunded' => Skeleton::major((int) ($pay['refunded_amount_minor'] ?? 0))];
+                $payments[] = ['id' => Arr::str($pay, 'id'), 'provider' => Arr::str($pay, 'provider'), 'state' => Arr::str($pay, 'state'), 'amount' => Skeleton::major((int) ($pay['amount_minor'] ?? 0), $exponent), 'captured' => Skeleton::major((int) ($pay['captured_amount_minor'] ?? 0), $exponent), 'refunded' => Skeleton::major((int) ($pay['refunded_amount_minor'] ?? 0), $exponent)];
             }
         }
         return [
-            'id' => Skeleton::num($id), 'status' => Arr::str($row, 'state', 'pending'),
+            'id' => Skeleton::num($id), 'order_id' => $id, 'status' => Arr::str($row, 'state', 'pending'),
             'order_number' => Arr::str($row, 'number'),
-            'customer' => $email === '' ? null : ['email' => $email],
+            'customer' => $email === '' && $name === '' ? null : ['name' => $name, 'email' => $email],
+            'user_name' => $name,
             'customer_email' => $email, 'payment_status' => Arr::str($row, 'state', 'pending'),
-            'total' => Skeleton::major((int) ($row['grand_total_minor'] ?? 0)),
+            'currency' => Arr::str($row, 'currency', 'USD'),
+            'total' => Skeleton::major((int) ($row['grand_total_minor'] ?? 0), $exponent),
             'items' => $items,
             'created_at' => Skeleton::date($row['created_at'] ?? null), 'updated_at' => Skeleton::date($row['created_at'] ?? null),
-        ] + ($detail ? ['subtotal' => Skeleton::major((int) ($row['subtotal_minor'] ?? 0)), 'discount' => Skeleton::major((int) ($row['discount_minor'] ?? 0)), 'shipping' => Skeleton::major((int) ($row['shipping_minor'] ?? 0)), 'tax' => Skeleton::major((int) ($row['tax_minor'] ?? 0)), 'payments' => $payments] : []);
+        ] + ($detail ? ['subtotal' => Skeleton::major(Arr::int($row, 'subtotal_minor'), $exponent), 'discount' => Skeleton::major(Arr::int($row, 'discount_minor'), $exponent), 'shipping' => Skeleton::major(Arr::int($row, 'shipping_minor'), $exponent), 'tax' => Skeleton::major(Arr::int($row, 'tax_minor'), $exponent), 'payments' => $payments] : []);
     }
 
     /** @return array<string, mixed>|null */

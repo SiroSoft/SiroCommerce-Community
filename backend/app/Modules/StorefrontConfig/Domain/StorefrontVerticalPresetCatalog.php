@@ -43,7 +43,7 @@ final class StorefrontVerticalPresetCatalog
             'beauty' => [
                 'name' => 'Beauty & Personal Care',
                 'description' => 'Soft, editorial beauty storefront with routine-led collections, trust proof and FAQ.',
-                'preview' => '/media/storefront/previews/beauty.svg',
+                'preview' => '/media/theme-previews/beauty.jpg',
                 'theme' => self::theme(
                     'beauty',
                     ['ink' => '#2A1F24', 'muted' => '#7A6470', 'paper' => '#FBF4F6', 'surface' => '#FFFCFD', 'accent' => '#C05A7A', 'accent_dark' => '#9A3F5E', 'success' => '#3F7A5A', 'danger' => '#B5443A'],
@@ -87,7 +87,7 @@ final class StorefrontVerticalPresetCatalog
             'pharmacy' => [
                 'name' => 'Pharmacy & Health',
                 'description' => 'Trust-first pharmacy layout: pharmacist proof, essential categories, refill banners and health FAQ.',
-                'preview' => '/media/storefront/previews/pharmacy.svg',
+                'preview' => '/media/theme-previews/pharmacy.jpg',
                 'theme' => self::theme(
                     'pharmacy',
                     ['ink' => '#14232B', 'muted' => '#4E6570', 'paper' => '#F2F7F8', 'surface' => '#FFFFFF', 'accent' => '#0F7C8A', 'accent_dark' => '#0A5A65', 'success' => '#2E7D4F', 'danger' => '#B23B3B'],
@@ -136,7 +136,7 @@ final class StorefrontVerticalPresetCatalog
             'fashion' => [
                 'name' => 'Fashion & Apparel',
                 'description' => 'Editorial fashion storefront with lookbook banners, new-season collections and size/returns FAQ.',
-                'preview' => '/media/storefront/previews/fashion.svg',
+                'preview' => '/media/theme-previews/fashion.jpg',
                 'theme' => self::theme(
                     'fashion',
                     ['ink' => '#111111', 'muted' => '#6B6B6B', 'paper' => '#F7F6F3', 'surface' => '#FFFFFF', 'accent' => '#9B2C2C', 'accent_dark' => '#742020', 'success' => '#35664A', 'danger' => '#A13F35'],
@@ -183,7 +183,7 @@ final class StorefrontVerticalPresetCatalog
             'fnb' => [
                 'name' => 'Food & Beverage',
                 'description' => 'Appetite-led food and beverage layout with category shortcuts, banners and delivery FAQ.',
-                'preview' => '/media/storefront/previews/fnb.svg',
+                'preview' => '/media/theme-previews/fnb.jpg',
                 'theme' => self::theme(
                     'fnb',
                     ['ink' => '#2B1D14', 'muted' => '#6F5A48', 'paper' => '#FFF8EE', 'surface' => '#FFFCF6', 'accent' => '#C4551F', 'accent_dark' => '#9C3F14', 'success' => '#3E7D3A', 'danger' => '#B23B2E'],
@@ -232,7 +232,7 @@ final class StorefrontVerticalPresetCatalog
             'electronics' => [
                 'name' => 'Electronics & Technology',
                 'description' => 'Spec-first electronics storefront with compare banners, warranty proof and technical FAQ.',
-                'preview' => '/media/storefront/previews/electronics.svg',
+                'preview' => '/media/theme-previews/electronics.jpg',
                 'theme' => self::theme(
                     'electronics',
                     ['ink' => '#0E1622', 'muted' => '#536274', 'paper' => '#F4F7FA', 'surface' => '#FFFFFF', 'accent' => '#0B6BCB', 'accent_dark' => '#084F97', 'success' => '#1F7A4D', 'danger' => '#B3261E'],
@@ -278,7 +278,7 @@ final class StorefrontVerticalPresetCatalog
             'b2b' => [
                 'name' => 'B2B & Wholesale',
                 'description' => 'Company-first wholesale layout with quote request, bulk pricing proof and procurement FAQ.',
-                'preview' => '/media/storefront/previews/b2b.svg',
+                'preview' => '/media/theme-previews/b2b.jpg',
                 'theme' => self::theme(
                     'b2b',
                     ['ink' => '#12202F', 'muted' => '#4F6273', 'paper' => '#F3F5F8', 'surface' => '#FFFFFF', 'accent' => '#1E4E79', 'accent_dark' => '#143A5A', 'success' => '#2E6B4F', 'danger' => '#A33A32'],
@@ -323,7 +323,7 @@ final class StorefrontVerticalPresetCatalog
             'grocery' => [
                 'name' => 'Grocery & Everyday Essentials',
                 'description' => 'Bright, value-led grocery storefront with aisle shortcuts, promo banners and price/trust proof.',
-                'preview' => '/media/storefront/previews/grocery.svg',
+                'preview' => '/media/theme-previews/grocery.jpg',
                 'theme' => self::theme(
                     'grocery',
                     ['ink' => '#16301F', 'muted' => '#5C6E60', 'paper' => '#F4FAF2', 'surface' => '#FFFFFF', 'accent' => '#2E8B57', 'accent_dark' => '#1F6B40', 'success' => '#2E7D32', 'danger' => '#C0392B'],
@@ -367,7 +367,7 @@ final class StorefrontVerticalPresetCatalog
             'cosmetics' => [
                 'name' => 'Cosmetics & Skincare',
                 'description' => 'Pastel skincare and makeup storefront with routine-led collections, ingredient proof and review-led FAQ.',
-                'preview' => '/media/storefront/previews/cosmetics.svg',
+                'preview' => '/media/theme-previews/cosmetics.jpg',
                 'theme' => self::theme(
                     'cosmetics',
                     ['ink' => '#3B2C33', 'muted' => '#7E6A72', 'paper' => '#FBF3F4', 'surface' => '#FFFDFE', 'accent' => '#D98A9A', 'accent_dark' => '#B56A7C', 'success' => '#4E7C5C', 'danger' => '#B04A4A'],
@@ -411,7 +411,7 @@ final class StorefrontVerticalPresetCatalog
             'footwear' => [
                 'name' => 'Footwear & Sneakers',
                 'description' => 'Size-first footwear storefront with lookbook banners, fit guidance and size/returns FAQ.',
-                'preview' => '/media/storefront/previews/footwear.svg',
+                'preview' => '/media/theme-previews/footwear.jpg',
                 'theme' => self::theme(
                     'footwear',
                     ['ink' => '#1C1C1C', 'muted' => '#616161', 'paper' => '#F6F4EF', 'surface' => '#FFFFFF', 'accent' => '#D9480F', 'accent_dark' => '#A93A0B', 'success' => '#3C7A4E', 'danger' => '#B23A2E'],
@@ -455,7 +455,7 @@ final class StorefrontVerticalPresetCatalog
             'jewelry' => [
                 'name' => 'Jewelry & Fine Accessories',
                 'description' => 'Refined jewelry storefront with spotlight collections, certification proof and warranty FAQ.',
-                'preview' => '/media/storefront/previews/jewelry.svg',
+                'preview' => '/media/theme-previews/jewelry.jpg',
                 'theme' => self::theme(
                     'jewelry',
                     ['ink' => '#2A2119', 'muted' => '#766A5B', 'paper' => '#FBF7F0', 'surface' => '#FFFDF9', 'accent' => '#B08D57', 'accent_dark' => '#8A6A3A', 'success' => '#4F7A5B', 'danger' => '#A4483C'],
@@ -499,11 +499,11 @@ final class StorefrontVerticalPresetCatalog
             'furniture' => [
                 'name' => 'Furniture & Home Living',
                 'description' => 'Warm furniture storefront with large imagery, delivery and assembly guidance plus showroom FAQ.',
-                'preview' => '/media/storefront/previews/furniture.svg',
+                'preview' => '/media/theme-previews/furniture.jpg',
                 'theme' => self::theme(
                     'furniture',
                     ['ink' => '#2E241C', 'muted' => '#6E5D4C', 'paper' => '#F7F1E8', 'surface' => '#FFFCF7', 'accent' => '#B5653B', 'accent_dark' => '#8E4B29', 'success' => '#4F7351', 'danger' => '#A3453A'],
-                    ['display' => 'editorial', 'density' => 'comfortable', 'display_stack' => '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif', 'base_size' => 16],
+                    ['display' => 'editorial', 'density' => 'comfortable', 'display_stack' => '"Playfair Display", Georgia, "Times New Roman", serif', 'base_size' => 16],
                     ['radius' => 'soft', 'card' => 'elevated'],
                 ),
                 'brand' => ['name' => 'Hearth & Frame', 'wordmark' => 'hearth/frame', 'logo_url' => '/brand/hearth-frame.svg', 'favicon_url' => null],
@@ -544,7 +544,7 @@ final class StorefrontVerticalPresetCatalog
             'sports' => [
                 'name' => 'Sports & Performance',
                 'description' => 'High-energy sports storefront with performance collections, size guidance and warranty proof.',
-                'preview' => '/media/storefront/previews/sports.svg',
+                'preview' => '/media/theme-previews/sports.jpg',
                 'theme' => self::theme(
                     'sports',
                     ['ink' => '#0F1B2A', 'muted' => '#4E6178', 'paper' => '#F3F6FA', 'surface' => '#FFFFFF', 'accent' => '#1B6EF3', 'accent_dark' => '#1452B8', 'success' => '#21865A', 'danger' => '#C0302B'],
@@ -588,7 +588,7 @@ final class StorefrontVerticalPresetCatalog
             'pets' => [
                 'name' => 'Pets & Pet Supplies',
                 'description' => 'Playful pet storefront organised by species, with food subscription banners and vet FAQ.',
-                'preview' => '/media/storefront/previews/pets.svg',
+                'preview' => '/media/theme-previews/pets.jpg',
                 'theme' => self::theme(
                     'pets',
                     ['ink' => '#173B3A', 'muted' => '#4F6E6C', 'paper' => '#F1FAF8', 'surface' => '#FFFFFF', 'accent' => '#1F9E8F', 'accent_dark' => '#16766B', 'success' => '#3B8A4F', 'danger' => '#C05A2E'],
@@ -632,7 +632,7 @@ final class StorefrontVerticalPresetCatalog
             'baby' => [
                 'name' => 'Baby & Mother Care',
                 'description' => 'Gentle baby and mother storefront with safety proof, age-based sizing and certified products.',
-                'preview' => '/media/storefront/previews/baby.svg',
+                'preview' => '/media/theme-previews/baby.jpg',
                 'theme' => self::theme(
                     'baby',
                     ['ink' => '#2C3440', 'muted' => '#64707E', 'paper' => '#F3F8FB', 'surface' => '#FFFFFF', 'accent' => '#6FA8DC', 'accent_dark' => '#4F86B8', 'success' => '#4E8A67', 'danger' => '#B4544C'],
@@ -676,7 +676,7 @@ final class StorefrontVerticalPresetCatalog
             'books' => [
                 'name' => 'Books & Stationery',
                 'description' => 'Editorial books and stationery storefront with author and topic discovery plus stock FAQ.',
-                'preview' => '/media/storefront/previews/books.svg',
+                'preview' => '/media/theme-previews/books.jpg',
                 'theme' => self::theme(
                     'books',
                     ['ink' => '#241E18', 'muted' => '#6B5F52', 'paper' => '#F6F1E7', 'surface' => '#FFFCF5', 'accent' => '#7A5230', 'accent_dark' => '#5C3D22', 'success' => '#4C6B45', 'danger' => '#9E4237'],
@@ -720,7 +720,7 @@ final class StorefrontVerticalPresetCatalog
             'flowers' => [
                 'name' => 'Flowers & Gifts',
                 'description' => 'Romantic flower and gift storefront with same-day delivery, occasion edits and card messages.',
-                'preview' => '/media/storefront/previews/flowers.svg',
+                'preview' => '/media/theme-previews/flowers.jpg',
                 'theme' => self::theme(
                     'flowers',
                     ['ink' => '#3A2230', 'muted' => '#7B5E6C', 'paper' => '#FCF3F6', 'surface' => '#FFFDFE', 'accent' => '#C2557C', 'accent_dark' => '#9A3C60', 'success' => '#4F7A5B', 'danger' => '#A84444'],
@@ -765,7 +765,7 @@ final class StorefrontVerticalPresetCatalog
             'supplements' => [
                 'name' => 'Supplements & Wellness',
                 'description' => 'Trust-led supplement storefront with dosage guidance, certification proof and subscription options.',
-                'preview' => '/media/storefront/previews/supplements.svg',
+                'preview' => '/media/theme-previews/supplements.jpg',
                 'theme' => self::theme(
                     'supplements',
                     ['ink' => '#14221E', 'muted' => '#4F625B', 'paper' => '#F2F8F5', 'surface' => '#FFFFFF', 'accent' => '#2F7D5B', 'accent_dark' => '#215E44', 'success' => '#2E7D4F', 'danger' => '#B23B3B'],
@@ -810,7 +810,7 @@ final class StorefrontVerticalPresetCatalog
             'auto' => [
                 'name' => 'Auto Parts & Accessories',
                 'description' => 'Technical auto parts storefront with fitment guidance, specification proof and garage FAQ.',
-                'preview' => '/media/storefront/previews/auto.svg',
+                'preview' => '/media/theme-previews/auto.jpg',
                 'theme' => self::theme(
                     'auto',
                     ['ink' => '#15181C', 'muted' => '#59616B', 'paper' => '#F3F5F7', 'surface' => '#FFFFFF', 'accent' => '#C47A1E', 'accent_dark' => '#985C13', 'success' => '#2F7A4F', 'danger' => '#B02D25'],
@@ -863,7 +863,7 @@ final class StorefrontVerticalPresetCatalog
             'atelier-noir' => [
                 'name' => 'Atelier Noir',
                 'description' => 'Premium fashion editorial theme: monochrome lookbook, couture-scale typography, season-led collections and a refined size and returns service layer.',
-                'preview' => '/media/storefront/previews/atelier-noir.svg',
+                'preview' => '/media/theme-previews/atelier-noir.jpg',
                 'theme' => self::theme(
                     'atelier-noir',
                     ['ink' => '#0B0B0C', 'muted' => '#6E6A65', 'paper' => '#F4F1EC', 'surface' => '#FFFFFF', 'accent' => '#B8894A', 'accent_dark' => '#8C6532', 'success' => '#2F5D46', 'danger' => '#9B3A34'],
@@ -915,7 +915,7 @@ final class StorefrontVerticalPresetCatalog
             'apothecary-calm' => [
                 'name' => 'Apothecary Calm',
                 'description' => 'Premium pharmacy theme: calm apothecary palette, pharmacist-led trust proof, health-need categories, refill guidance and clear clinical FAQ.',
-                'preview' => '/media/storefront/previews/apothecary-calm.svg',
+                'preview' => '/media/theme-previews/apothecary-calm.jpg',
                 'theme' => self::theme(
                     'apothecary-calm',
                     ['ink' => '#1B2A2A', 'muted' => '#566B68', 'paper' => '#EEF3F0', 'surface' => '#FFFFFF', 'accent' => '#557A63', 'accent_dark' => '#3C5B47', 'success' => '#2E7D4F', 'danger' => '#A94442'],

@@ -74,8 +74,8 @@ vi.mock("@/services/api", () => ({ default: apiMock }));
 vi.mock("@/services/merchant.service", () => ({ merchantService: merchantServiceMock, idempotencyKey: () => "idem-1" }));
 
 const listOrders = [
-  { id: 1, user_name: "Ada", customer_email: "ada@example.com", status: "pending", total: 5500, created_at: "2026-11-20T10:00:00Z" },
-  { id: 2, user_name: "Bob", customer_email: "bob@example.com", status: "confirmed", total: 1200, created_at: "2026-11-21T10:00:00Z" },
+  { id: 1, user_name: "Ada", customer_email: "ada@example.com", status: "awaiting_payment", total: 5500, created_at: "2026-11-20T10:00:00Z" },
+  { id: 2, user_name: "Bob", customer_email: "bob@example.com", status: "paid", total: 1200, created_at: "2026-11-21T10:00:00Z" },
 ];
 
 const detailOrder = {
@@ -156,13 +156,13 @@ describe("order list row quick action", () => {
   it("toasts when a row transition fails", async () => {
     state.transitionMutate.mockImplementation((_status: unknown, options?: { onError?: () => void }) => options?.onError?.());
     renderList();
-    fireEvent.click(desktopTable().getByRole("button", { name: "Confirm" }));
+    fireEvent.click(desktopTable().getByRole("button", { name: "Mark paid" }));
     await waitFor(() =>
       expect(toastMock).toHaveBeenCalledWith(
         expect.objectContaining({ title: "Order was not updated", variant: "destructive" }),
       ),
     );
-    expect(state.transitionMutate).toHaveBeenCalledWith("confirmed", expect.any(Object));
+    expect(state.transitionMutate).toHaveBeenCalledWith("paid", expect.any(Object));
   });
 });
 
@@ -238,7 +238,7 @@ describe("order list filters", () => {
 
 describe("order list bulk transition", () => {
   function selectFirstOrder() {
-    fireEvent.click(desktopTable().getByRole("checkbox", { name: "Select order 1" }));
+    fireEvent.click(desktopTable().getByRole("checkbox", { name: "Select order #1" }));
     expect(screen.getByText("1 selected")).toBeInTheDocument();
   }
 
@@ -259,7 +259,7 @@ describe("order list bulk transition", () => {
     fireEvent.click(within(confirmDialog).getByRole("button", { name: "Confirm" }));
     await waitFor(() =>
       expect(state.bulkMutate).toHaveBeenCalledWith(
-        { ids: [1], to: "confirmed", useBulkEndpoint: expect.any(Boolean) },
+        { ids: ["1"], to: "paid", useBulkEndpoint: expect.any(Boolean) },
         expect.any(Object),
       ),
     );
@@ -294,7 +294,7 @@ describe("order list bulk transition", () => {
 describe("order list quick view", () => {
   it("opens and closes the quick view", async () => {
     renderList();
-    fireEvent.click(desktopTable().getByRole("button", { name: "Preview order 1" }));
+    fireEvent.click(desktopTable().getByRole("button", { name: "Preview order #1" }));
     expect(await screen.findByRole("dialog", { name: /Order #/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /Order #/ })).toBeNull());

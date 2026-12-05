@@ -135,6 +135,23 @@ final class AdminOrderControllerTest extends TestCase
         self::assertSame($pendingId, self::data($byCustomer)[0]['id']);
     }
 
+    public function testIndexResolvesMemberCustomerIdentity(): void
+    {
+        Database::table('users')->insert([
+            'id' => 4242, 'name' => 'Member Buyer', 'email' => 'member@example.test',
+            'password' => 'x', 'role' => 'customer', 'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        [$orderId] = $this->seedOrder('paid', '4242');
+
+        $response = $this->controller->index($this->req([], self::scopeHeaders()));
+        self::assertSame(200, $response->statusCode());
+        $row = self::data($response)[0];
+        self::assertSame($orderId, $row['id']);
+        self::assertSame('Member Buyer', $row['user_name']);
+        self::assertSame('member@example.test', $row['customer_email']);
+    }
+
     public function testIndexInvalidDateIs422AndMissingScopeIs400(): void
     {
         // The date guard is a format regex only, so the invalid value must

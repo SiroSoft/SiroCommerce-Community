@@ -29,6 +29,7 @@ import type { Product } from "@/types";
 import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import { formatMinor } from "@/lib/money";
+import { preferRasterRendition } from "@/lib/product-image";
 import { hasStoredSession } from "@/lib/session-hint";
 import {
   addAllToCart,
@@ -633,7 +634,7 @@ export function WishlistSharedView(_props: SlotProps) {
                   <li key={key} className="sf-wishlist-shared-row">
                     {row.product?.image ? (
                       <img
-                        src={row.product.image}
+                        src={preferRasterRendition(row.product.image)}
                         alt={row.product.imageAlt || name}
                         width={72}
                         height={72}

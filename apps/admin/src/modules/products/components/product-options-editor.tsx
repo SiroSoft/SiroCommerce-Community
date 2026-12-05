@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiState } from "@/modules/merchant/api-state";
 import { fe1Service, type RecordValue } from "@/services/fe1.service";
 
-export function ProductOptionsEditor({ productId }: { productId: number }) {
+export function ProductOptionsEditor({ productId }: { productId: string | number }) {
   const [options, setOptions] = useState<RecordValue[]>([]); const [name, setName] = useState(""); const [value, setValue] = useState(""); const [selected, setSelected] = useState(""); const [error, setError] = useState<unknown>(); const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const lock = useRef(false);
   const load = () => { setLoading(true); void fe1Service.options(productId).then((items) => { setOptions(items); setSelected((current) => current || String(items[0]?.id ?? "")); }).catch(setError).finally(() => setLoading(false)); };
   useEffect(load, [productId]);

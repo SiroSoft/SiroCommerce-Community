@@ -20,7 +20,7 @@ export const createProductSchema = z.object({
   min_tier: z.string().optional(),
   is_featured: z.boolean().default(false),
   is_preorder: z.boolean().optional(),
-  category_id: z.coerce.number().optional(),
+  category_id: z.string().optional(),
   vendor_id: z.string().nullable().optional(),
   subscription_plan_ids: z.array(z.string()).optional(),
 }).refine((value) => value.compare_price === undefined || value.compare_price >= value.price, {
@@ -46,7 +46,7 @@ export const updateProductSchema = z.object({
   is_featured: z.boolean().optional(),
   min_tier: z.string().optional(),
   is_preorder: z.boolean().optional(),
-  category_id: z.coerce.number().optional(),
+  category_id: z.string().optional(),
   vendor_id: z.string().nullable().optional(),
   subscription_plan_ids: z.array(z.string()).optional(),
 }).refine((value) => value.compare_price === undefined || value.price === undefined || value.compare_price >= value.price, {

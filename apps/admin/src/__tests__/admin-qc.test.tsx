@@ -34,7 +34,7 @@ vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: { role: "admin" }, 
 
 const order = {
   id: 42,
-  status: "pending",
+  status: "awaiting_payment",
   customer_email: "buyer@example.test",
   total: 129.5,
   created_at: "2026-09-23T10:00:00Z",
@@ -134,17 +134,17 @@ describe("Admin QC journey: login to operational workspaces", () => {
   it("renders order detail timeline, named available transition, and unavailable terminal transition", async () => {
     renderWithProviders(<OrderDetail id={42} />);
     expect(await screen.findByText("Blue shirt")).toBeVisible();
-    expect(screen.getByLabelText("Order status timeline")).toHaveTextContent(/pending/i);
-    expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
-    await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith("/api/admin/orders/42/transition", { to: "confirmed" }, expect.objectContaining({ idempotencyKey: expect.any(String) })));
+    expect(screen.getByLabelText("Order status timeline")).toHaveTextContent(/awaiting_payment/i);
+    expect(screen.getByRole("button", { name: "Mark paid" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Mark paid" }));
+    await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith("/api/admin/orders/42/transition", { to: "paid" }, expect.objectContaining({ idempotencyKey: expect.any(String) })));
   });
 
   it("renders a terminal order with no named transitions available", async () => {
     apiMock.get.mockImplementation((path: string) => path === "/api/orders/42" ? ok({ ...order, status: "delivered" }) : ok({ data: [] }));
     renderWithProviders(<OrderDetail id={42} />);
     expect(await screen.findByText(/no named transitions/i)).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark paid" })).not.toBeInTheDocument();
   });
 
   it("links refunds and returns to the working order panels instead of dead buttons", async () => {
@@ -161,7 +161,7 @@ describe("Admin QC journey: login to operational workspaces", () => {
     apiMock.post.mockRejectedValueOnce(failure(409));
     renderWithProviders(<OrderDetail id={42} />);
     await screen.findByText("Blue shirt");
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mark paid" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/conflict/i);
     expect(screen.getByText(/refresh before trying/i)).toBeVisible();
   });
@@ -212,7 +212,7 @@ describe("Admin QC boundary contracts and regressions", () => {
       return ok({ data: [], meta: {} });
     });
     renderWithProviders(<ProductsPage />);
-    expect(await screen.findByText("Desk lamp")).toBeVisible();
+    await waitFor(() => expect(screen.getByText("Desk lamp")).toBeVisible());
     fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith("/api/admin/products", expect.objectContaining({ params: expect.objectContaining({ page: 2 }) })));
     fireEvent.change(screen.getByRole("textbox", { name: /search/i }), { target: { value: "lamp" } });
@@ -241,7 +241,7 @@ describe("Admin QC boundary contracts and regressions", () => {
   });
 
   it("deduplicates repeated order IDs in bulk operations and ignores stale selections", async () => {
-    const duplicate = { ...order, status: "pending" };
+    const duplicate = { ...order, status: "awaiting_payment" };
     apiMock.get.mockImplementation((path: string) => path === "/api/orders" ? Promise.resolve({ data: { data: [duplicate, duplicate], meta: {} }, status: 200, headers: new Headers() }) : ok({ data: [] }));
     let resolvePost: (() => void) | undefined;
     apiMock.post.mockImplementation(() => new Promise((resolve) => { resolvePost = () => resolve(ok(order)); }));
@@ -270,20 +270,20 @@ describe("Admin QC boundary contracts and regressions", () => {
     await merchantService.transferInventory("sku-1", { source_id: "a", destination_id: "b", quantity: 2 } as any, "idem-transfer");
     await merchantService.ship("f-1", undefined, "idem-ship");
     await merchantService.deliver("f-1", "idem-deliver");
-    await ordersService.transition(42, { to: "confirmed" } as any, "idem-order");
+    await ordersService.transition(42, { to: "paid" } as any, "idem-order");
     expect(apiMock.get).toHaveBeenCalledWith("/api/admin/inventory/a%20variant%2Fwith%20spaces");
     expect(apiMock.put).toHaveBeenCalledWith("/api/admin/inventory/sku-1", { quantity: 3 }, { idempotencyKey: "idem-adjust" });
     expect(apiMock.post).toHaveBeenCalledWith("/api/admin/inventory/sku-1/transfer", { source_id: "a", destination_id: "b", quantity: 2 }, { idempotencyKey: "idem-transfer" });
     expect(apiMock.post).toHaveBeenCalledWith("/api/admin/fulfillment/f-1/ship", undefined, { idempotencyKey: "idem-ship" });
     expect(apiMock.post).toHaveBeenCalledWith("/api/admin/fulfillment/f-1/deliver", undefined, { idempotencyKey: "idem-deliver" });
-    expect(apiMock.post).toHaveBeenCalledWith("/api/admin/orders/42/transition", { to: "confirmed" }, { idempotencyKey: "idem-order" });
+    expect(apiMock.post).toHaveBeenCalledWith("/api/admin/orders/42/transition", { to: "paid" }, { idempotencyKey: "idem-order" });
   });
 
   it("unwraps the configured success envelopes for every live adapter", async () => {
     const inventory = { variant_id: "sku-1", source_id: "main", on_hand: 10, reserved: 2, available: 8 };
     const transfer = { variant_id: "sku-1", source_id: "a", destination_id: "b", quantity: 2 };
     const write = { id: "f-1", status: "allocated" };
-    const transitioned = { ...order, status: "confirmed" };
+    const transitioned = { ...order, status: "paid" };
     apiMock.get
       .mockResolvedValueOnce(ok(inventory))
       .mockResolvedValueOnce(ok({ id: "f-1", status: "allocated" }));
@@ -301,7 +301,7 @@ describe("Admin QC boundary contracts and regressions", () => {
     await expect(merchantService.allocate({ order_id: "42", lines: [{ variant_id: "sku-1", qty: 1 }] } as any, "idem-allocate")).resolves.toEqual(write);
     await expect(merchantService.ship("f-1", undefined, "idem-ship")).resolves.toEqual(write);
     await expect(merchantService.deliver("f-1", "idem-deliver")).resolves.toEqual(write);
-    await expect(ordersService.transition(42, { to: "confirmed" } as any, "idem-order")).resolves.toEqual(transitioned);
+    await expect(ordersService.transition(42, { to: "paid" } as any, "idem-order")).resolves.toEqual(transitioned);
     await expect(merchantService.track("f-1")).resolves.toEqual({ id: "f-1", status: "allocated" });
   });
 

@@ -1,6 +1,9 @@
 import { ApiClientError, RequestCoordinator } from "@sirocommerce/api-client";
 import type { CommerceScope } from "@sirocommerce/scope";
 import { preferRasterRendition } from "@/lib/product-image";
+import { productCopyFor } from "@/lib/product-copy";
+import { storefrontLocale, type StorefrontLocale } from "@/lib/locale";
+import { readScopeCookie } from "@/lib/scope-cookie";
 import type { BundleComponent, CatalogAdapter, CatalogFacet, CatalogResult, CommerceParty, CommerceSite, DeliveryContract, ImageVariant, Product, ProductImageFrame, ProductQuery, QuantityPrice, SubscriptionPlan, VendorProfile } from "@/types";
 
 export const products: Product[] = [
@@ -51,6 +54,9 @@ function throwIfAborted(signal?: AbortSignal): void {
 
 function localProductImage(value: unknown, slug: string): string {
   if (typeof value === "string" && value.startsWith("/")) return preferRasterRendition(value);
+  // Merchant CDN photos are real content: keep https raster URLs instead
+  // of dropping them to the placeholder illustration.
+  if (typeof value === "string" && /^https:\/\/[^\s]+\.(?:avif|webp|jpe?g|png|gif)(?:[?#].*)?$/i.test(value.trim())) return preferRasterRendition(value.trim());
   const localImages: Record<string, string> = {
     "linen-camp-shirt": "/catalog/b2c/linen-mandarin-shirt-front.webp",
     "everyday-canvas-tote": "/catalog/b2c/structured-canvas-tote-front.webp",
@@ -207,7 +213,7 @@ function productGallery(value: ApiProduct, slug: string): ProductImageFrame[] {
   return frames;
 }
 
-function productFromApi(value: ApiProduct): Product {
+function productFromApi(value: ApiProduct, uiLocale: StorefrontLocale = "en"): Product {
   const id = value.id ?? value.slug;
   const name = value.name;
   const slug = value.slug;
@@ -227,6 +233,10 @@ function productFromApi(value: ApiProduct): Product {
     throw new CatalogRequestError(502, "The catalog returned invalid product data.");
   }
   const category = typeof value.category === "string" && value.category.trim() ? value.category : "collection";
+  // Demo catalog copy overlay: seeded products exist only in English, so
+  // non-English UI locales read name/description from the slug overlay
+  // (same pattern as category names). Unknown slugs keep database copy.
+  const overlay = productCopyFor(slug, uiLocale);
   const stock = value.stock === undefined ? undefined : Number(value.stock);
   const rating = Number(value.rating ?? 0);
   const reviewCount = Number(value.review_count ?? value.reviewCount ?? 0);
@@ -255,14 +265,14 @@ function productFromApi(value: ApiProduct): Product {
   const allowBackorder = value.allow_backorder === true;
   return {
     id: String(id),
-    name,
+    name: overlay?.name ?? name,
     slug,
     status: value.status === "out_of_stock" || value.is_active === false ? "out_of_stock" : allowBackorder && stock === 0 ? "backorder" : stock === 0 ? "out_of_stock" : "active",
     productType,
     capability: productType === "unsupported" ? "unavailable" : "available",
     category,
     categoryName: value.category_name ?? value.categoryName ?? category,
-    description: value.description ?? "",
+    description: overlay?.description ?? value.description ?? "",
     price,
     compareAtPrice,
     currency: value.currency ?? "USD",
@@ -577,13 +587,14 @@ function apiScope(): CommerceScope | undefined {
   return value as CommerceScope;
 }
 
-export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetch; scope?: CommerceScope; cacheTtlMs?: number } ): CatalogAdapter {
+export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetch; scope?: CommerceScope; cacheTtlMs?: number; uiLocale?: StorefrontLocale } ): CatalogAdapter {
   const client = new RequestCoordinator({ baseUrl: options.baseUrl, fetch: options.fetch });
   const scope = options.scope ?? apiScope();
   const cache = new Map<string, { expiresAt: number; value: Product[] | Product | undefined; facets?: CatalogFacet[]; total?: number }>();
   const configuredTtl = options.cacheTtlMs ?? Number(process.env.STOREFRONT_CATALOG_CACHE_TTL_MS ?? 30_000);
   const cacheTtlMs = Number.isFinite(configuredTtl) ? Math.max(0, configuredTtl) : 30_000;
   const locale = scope?.locale ?? process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en";
+  const uiLocale = options.uiLocale ?? readScopeCookie().locale ?? storefrontLocale();
   const currency = scope?.currency ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "USD";
   const scopeKey = JSON.stringify({ ...(scope ?? {}), locale, currency });
   const key = (kind: string, value: unknown) => `${scopeKey}:${kind}:${JSON.stringify(value)}`;
@@ -617,7 +628,7 @@ export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetc
         const data = response.data;
        throwIfAborted(query.signal);
        if (!Array.isArray(data)) throw new CatalogRequestError(502, "The catalog returned invalid product data.");
-        let result = dedupeProducts(data.map(productFromApi));
+        let result = dedupeProducts(data.map((item) => productFromApi(item, uiLocale)));
       if (query.category) result = result.filter((product) => product.category === query.category);
       if (query.search) {
         const needle = query.search.toLowerCase();
@@ -647,7 +658,7 @@ export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetc
       try {
             const detailData = (await request<ApiProduct | unknown[]>(`/api/products/${encodeURIComponent(slug)}`, { locale, currency }, signal)).data;
           if (Array.isArray(detailData)) return undefined;
-          const product = productFromApi(detailData);
+          const product = productFromApi(detailData, uiLocale);
          throwIfAborted(signal);
          if (generation === cacheGeneration && !signal?.aborted) cache.set(cacheKey, { expiresAt: Date.now() + cacheTtlMs, value: product });
          return product;
@@ -677,7 +688,7 @@ export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetc
   };
 }
 
-export function catalog(scope?: CommerceScope): CatalogAdapter {
+export function catalog(scope?: CommerceScope, uiLocale?: StorefrontLocale): CatalogAdapter {
   if (process.env.STOREFRONT_CATALOG_SOURCE === "fixture") return fixtureCatalog;
-  return createApiCatalog({ baseUrl: process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? process.env.STOREFRONT_API_BASE_URL ?? "http://127.0.0.1:1", ...(scope ? { scope } : {}) });
+  return createApiCatalog({ baseUrl: process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? process.env.STOREFRONT_API_BASE_URL ?? "http://127.0.0.1:1", ...(scope ? { scope } : {}), ...(uiLocale ? { uiLocale } : {}) });
 }

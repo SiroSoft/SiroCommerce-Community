@@ -21,6 +21,12 @@ vi.mock("next/font/google", () => {
     Source_Sans_3: loader("source-sans-3"),
     Nunito: loader("nunito"),
     Inter: loader("inter"),
+    Playfair_Display: loader("playfair-display"),
+    Cormorant_Garamond: loader("cormorant-garamond"),
+    Source_Serif_4: loader("source-serif-4"),
+    Barlow: loader("barlow"),
+    Quicksand: loader("quicksand"),
+    IBM_Plex_Sans: loader("ibm-plex-sans"),
   };
 });
 

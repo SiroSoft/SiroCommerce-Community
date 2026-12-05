@@ -50,6 +50,9 @@ export interface Product extends Loose {
   image?: string | null;
   cover_image?: string | null;
   price?: number;
+  price_minor?: number;
+  compare_at_price?: number | null;
+  currency?: string;
   compare_price?: number | null;
   cost_price?: number | null;
   stock?: number | null;
@@ -62,7 +65,7 @@ export interface Product extends Loose {
   length?: number | null;
   is_active?: boolean;
   is_featured?: boolean;
-  category_id?: Id | null;
+  category_id?: string | null;
   vendor_id?: string | null;
   vendor?: { id: string; name: string; slug?: string } | null;
   subscription_plan_ids?: string[];
@@ -94,6 +97,8 @@ export interface Order extends Loose {
   id: OrderId;
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded" | string;
   order_number?: string;
+  order_id?: string;
+  currency?: string;
   customer?: User | null;
   user_name?: string;
   customer_email?: string;

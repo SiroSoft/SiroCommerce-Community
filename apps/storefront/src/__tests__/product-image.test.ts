@@ -129,6 +129,18 @@ describe("product image srcset contract", () => {
     expect(result.srcSet).toContain("wildflower-honey-jar-front.webp");
   });
 
+  it("heals absolute and cache-busted b2c svg urls too", () => {
+    expect(
+      preferRasterRendition("https://ecommerce.example.test/catalog/b2c/gift-wrapping-service-front.svg"),
+    ).toBe("https://ecommerce.example.test/catalog/b2c/gift-wrapping-service-front.webp");
+    expect(preferRasterRendition("/catalog/b2c/gift-wrapping-service-front.svg?v=3")).toBe(
+      "/catalog/b2c/gift-wrapping-service-front.webp?v=3",
+    );
+    expect(preferRasterRendition("https://cdn.example.test/brand/logo.svg")).toBe(
+      "https://cdn.example.test/brand/logo.svg",
+    );
+  });
+
   it("allow-lists every emitted optimizer width in the Next image config", () => {
     const allocated = [
       ...(nextConfig.images?.deviceSizes ?? []),

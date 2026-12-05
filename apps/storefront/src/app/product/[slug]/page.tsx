@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const copy = getCopy(await requestLocale()).product;
   try {
-    const product = await catalog(await requestScope()).getProduct((await params).slug);
+    const product = await catalog(await requestScope(), await requestLocale()).getProduct((await params).slug);
     if (!product) return { title: copy.notFoundTitle };
     const canonical = `/product/${product.slug}`;
     return { title: product.name, description: product.description, alternates: { canonical }, openGraph: { title: product.name, description: product.description, url: canonical, locale: await requestLocale(), images: [product.image] } };
@@ -48,7 +48,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
   const focused = presentation.productDetailVariant === "focused";
   const detailVariant = focused ? "focused" : presentation.productDetailVariant;
   let product;
-  try { product = await catalog(await requestScope()).getProduct((await params).slug); }
+  try { product = await catalog(await requestScope(), await requestLocale()).getProduct((await params).slug); }
   catch (error) { if (error instanceof CatalogRequestError) return <CatalogState error={error} locale={locale} />; throw error; }
   if (!product) notFound();
   const url = siteUrl(`/product/${product.slug}`);
@@ -57,7 +57,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
     let recommendationResult = resolveRecommendations(product, []);
     let recommendationCatalog: typeof products = [];
     try {
-      recommendationCatalog = await catalog(await requestScope()).listProducts({ category: product.category, perPage: 100 });
+      recommendationCatalog = await catalog(await requestScope(), await requestLocale()).listProducts({ category: product.category, perPage: 100 });
       recommendationResult = resolveRecommendations(product, recommendationCatalog);
     } catch {
       // Recommendations are non-critical; the detail page keeps its catalog truth.

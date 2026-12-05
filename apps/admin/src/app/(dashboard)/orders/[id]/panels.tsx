@@ -28,7 +28,8 @@ export function OrderPaymentProofPanel({ orderId }: { orderId: OrderId }) {
     api.get<{ data?: Record<string, unknown> }>(`/api/admin/orders/${encodeURIComponent(String(orderId))}`).then((res) => {
       const order = (res.data as { data?: Record<string, unknown> }).data;
       const paymentObj = (order as Record<string, unknown>)?.payment as Record<string, unknown> | undefined;
-      const pid = (order as Record<string, unknown>)?.payment_id ?? paymentObj?.id;
+      const payments = (order as Record<string, unknown>)?.payments as Record<string, unknown>[] | undefined;
+      const pid = (order as Record<string, unknown>)?.payment_id ?? paymentObj?.id ?? payments?.[0]?.id;
       if (!pid || typeof pid !== 'string') { setPayment(null); setLoading(false); return; }
       api.get<{ data?: Record<string, unknown> }>(`/api/v2/payments/${encodeURIComponent(pid)}/status`).then((r) => {
         const p = (r.data as { data?: Record<string, unknown> }).data;
@@ -92,7 +93,7 @@ export function OrderTimelinePanel({ orderId }: { orderId: OrderId }) {
     <Card>
       <CardHeader>
         <CardTitle>Audit timeline</CardTitle>
-        <CardDescription>GET /api/admin/orders/{orderId}/timeline.</CardDescription>
+        <CardDescription>Every state change and operator action recorded for this order.</CardDescription>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -124,28 +125,32 @@ export function OrderTimelinePanel({ orderId }: { orderId: OrderId }) {
 export function OrderRefundLinesPanel({ orderId }: { orderId: OrderId }) {
   const { user } = useAuth();
   const canRefund = canUseRoute(user, ["owner", "admin", "finance"]);
-  const [linesRaw, setLinesRaw] = useState('[{"line_id":"","qty":1}]');
+  const [orderLines, setOrderLines] = useState<{ id: string; name?: string; sku?: string; qty: number }[] | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    api.get<{ data?: { lines?: { id: string; name?: string; sku?: string; qty: number }[] } }>(`/api/admin/orders/${encodeURIComponent(String(orderId))}`)
+      .then((res) => setOrderLines(res.data.data?.lines ?? []))
+      .catch(() => setOrderLines([]));
+  }, [orderId]);
+
+  const selectedLines = (orderLines ?? [])
+    .map((line) => ({ line_id: line.id, qty: Number(quantities[line.id] ?? 0) }))
+    .filter((line) => Number.isInteger(line.qty) && line.qty > 0);
+
   const run = async (confirmed = false) => {
     if (!canRefund || busy) return;
-    let lines: unknown;
-    try {
-      lines = JSON.parse(linesRaw.trim() || "[]");
-    } catch {
-      setStatus("Lines must be valid JSON.");
-      return;
-    }
-    if (!Array.isArray(lines) || lines.length === 0) {
-      setStatus("Provide at least one line with line_id and qty.");
+    if (selectedLines.length === 0) {
+      setStatus("Enter a refund quantity for at least one line.");
       return;
     }
     if (!confirmed) {
-      setConfirmMessage(`Refund ${lines.length} line(s) on order ${orderId}?`);
+      setConfirmMessage(`Refund ${selectedLines.length} line(s) on this order?`);
       return;
     }
     setConfirmMessage(null);
@@ -155,13 +160,14 @@ export function OrderRefundLinesPanel({ orderId }: { orderId: OrderId }) {
     try {
       await api.post(
         `/api/admin/orders/${encodeURIComponent(String(orderId))}/refund-lines`,
-        { lines, ...(reason.trim() ? { reason: reason.trim() } : {}) },
+        { lines: selectedLines, ...(reason.trim() ? { reason: reason.trim() } : {}) },
         { idempotencyKey: idempotencyKey() },
       );
       setStatus("Order lines refunded.");
+      setQuantities({});
     } catch (cause) {
       setError(cause);
-      setStatus("Refund was not accepted. Refresh before retrying.");
+      setStatus(cause instanceof Error && cause.message ? cause.message : "Refund was not accepted. Refresh before retrying.");
     } finally {
       setBusy(false);
     }
@@ -171,19 +177,38 @@ export function OrderRefundLinesPanel({ orderId }: { orderId: OrderId }) {
     <Card>
       <CardHeader>
         <CardTitle>Line-item refunds</CardTitle>
-        <CardDescription>POST /api/admin/orders/{orderId}/refund-lines.</CardDescription>
+        <CardDescription>Refund specific line items instead of a flat amount.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="space-y-1">
-          <Label htmlFor={`refund-lines-${orderId}`}>Lines JSON</Label>
-          <Textarea id={`refund-lines-${orderId}`} value={linesRaw} onChange={(e) => setLinesRaw(e.target.value)} rows={3} />
-        </div>
+        {orderLines === null ? (
+          <p role="status" className="text-sm text-muted-foreground">Loading order lines...</p>
+        ) : orderLines.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No line items on this order.</p>
+        ) : (
+          <div className="space-y-2">
+            {orderLines.map((line) => (
+              <div key={line.id} className="flex items-center justify-between gap-3 text-sm">
+                <span>{line.name || line.sku || "Item"} <span className="text-muted-foreground">× {line.qty}</span></span>
+                <Input
+                  aria-label={`Refund quantity for ${line.name || line.sku || "item"}`}
+                  type="number"
+                  min="0"
+                  max={line.qty}
+                  step="1"
+                  className="w-24"
+                  value={quantities[line.id] ?? ""}
+                  onChange={(e) => setQuantities((current) => ({ ...current, [line.id]: e.target.value }))}
+                />
+              </div>
+            ))}
+          </div>
+        )}
         <div className="space-y-1">
           <Label htmlFor={`refund-lines-reason-${orderId}`}>Reason (optional)</Label>
           <Input id={`refund-lines-reason-${orderId}`} value={reason} onChange={(e) => setReason(e.target.value)} />
         </div>
         {!canRefund && <PermissionState />}
-        <Button disabled={!canRefund || busy} onClick={() => void run()}>
+        <Button disabled={!canRefund || busy || selectedLines.length === 0} onClick={() => void run()}>
           {busy ? "Refunding..." : "Refund lines"}
         </Button>
         {status && (
@@ -253,7 +278,7 @@ export function OrderReturnPanel({ orderId }: { orderId: OrderId }) {
     <Card>
       <CardHeader>
         <CardTitle>Request return</CardTitle>
-        <CardDescription>POST /api/admin/returns. Continue the lifecycle under Fulfillment.</CardDescription>
+        <CardDescription>Open a return for delivered items. Continue the lifecycle under Fulfillment.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-1">
@@ -333,7 +358,7 @@ export function OrderDownloadPanel({ orderId }: { orderId: OrderId }) {
     <Card>
       <CardHeader>
         <CardTitle>Digital downloads</CardTitle>
-        <CardDescription>POST /api/admin/orders/{orderId}/downloads with asset_id and order_id.</CardDescription>
+        <CardDescription>Issue a fresh download link for a digital asset on this order.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-1">

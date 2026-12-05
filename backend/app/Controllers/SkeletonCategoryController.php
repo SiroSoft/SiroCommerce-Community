@@ -114,7 +114,7 @@ final class SkeletonCategoryController extends Controller
         $id = Arr::str($row, 'id');
         $parentId = Arr::str($row, 'parent_id', '');
         return [
-            'id' => Skeleton::num($id), 'name' => Arr::str($row, 'name'), 'slug' => Arr::str($row, 'slug'),
+            'id' => Skeleton::num($id), 'real_id' => $id, 'name' => Arr::str($row, 'name'), 'slug' => Arr::str($row, 'slug'),
             'description' => Arr::str($row, 'description', ''), 'color' => Arr::str($row, 'color', '') === '' ? null : Arr::str($row, 'color'),
             'icon' => Arr::str($row, 'icon', '') === '' ? null : Arr::str($row, 'icon'),
             'parent_id' => $parentId === '' ? null : Skeleton::num($parentId),

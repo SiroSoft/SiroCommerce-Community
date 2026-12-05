@@ -61,11 +61,18 @@ export function themeApplyTarget(item: Pick<EcosystemCatalogItem, "id" | "editio
  * themes provide preview_url; use the bundled preview before falling back to
  * an empty tile.
  */
+const STOREFRONT_URL = (process.env.NEXT_PUBLIC_STOREFRONT_URL || "https://ecommerce.sirophp.com").replace(/\/+$/, "");
+
+/** Preview art lives in the storefront media library, not the admin origin. */
+function storefrontMedia(path: string): string {
+  return path.startsWith("/media/") ? `${STOREFRONT_URL}${path}` : path;
+}
+
 export function themePreviewUrl(item: Pick<EcosystemCatalogItem, "id" | "preview_url">): string | null {
   const direct = safeThemeUrl(item.preview_url);
-  if (direct) return direct;
+  if (direct) return storefrontMedia(direct);
   const key = item.id.split("/").pop()?.toLowerCase() ?? "";
-  return CORE_THEME_PREVIEWS.has(key) ? `/media/theme-previews/${key}.jpg` : null;
+  return CORE_THEME_PREVIEWS.has(key) ? storefrontMedia(`/media/theme-previews/${key}.jpg`) : null;
 }
 
 export function safeThemeUrl(value: string | null | undefined): string | null {

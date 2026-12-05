@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-05] v0.3.10.18 Real-use audit follow-up
+
+### Added
+- Admin Help Center, API try-it-out reference and guided tours across admin
+  pages; Vietnamese CMS pages for existing stores.
+
+### Fixed
+- Admin session/orders/dashboard/product-edit/action-center flows and storefront
+  typography, imagery, localized copy, AVIF detection and CORS headers.
+- Frontend containers start only their configured application workspace.
+- Increase storefront proxy header buffers to handle larger HTML response
+  headers without a 502.
+
 ## [2026-12-04] v0.3.10.17 Storefront real-use polish
 
 ### Fixed

@@ -13,7 +13,7 @@ import { idempotencyKey } from "@/services/merchant.service";
 type Slot = { id: string; variant_id: string; starts_at: string; ends_at: string; capacity: number; price_minor?: number | null; currency?: string | null };
 type Variant = { id: string; sku?: string; price_minor?: number };
 
-export function BookingSlotsManager({ productId }: { productId: number }) {
+export function BookingSlotsManager({ productId }: { productId: string | number }) {
   const [variants, setVariants] = useState<Variant[]>([]);
   const [variantId, setVariantId] = useState("");
   const [slots, setSlots] = useState<Slot[]>([]);

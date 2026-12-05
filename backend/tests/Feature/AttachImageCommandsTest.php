@@ -34,7 +34,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachAltInsertsAlternateFrame(): void
     {
-        $this->buildRoot(withAltSvg: true, withWebp: false, seedAltRow: false);
+        $this->buildRoot(withAltFile: true, withWebp: false, seedAltRow: false);
         [$code, $output] = $this->runCommand(new AttachAltProductImagesCommand($this->basePath), []);
 
         self::assertSame(0, $code);
@@ -47,7 +47,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachAltDryRunReportsWithoutWriting(): void
     {
-        $this->buildRoot(withAltSvg: true, withWebp: false, seedAltRow: false);
+        $this->buildRoot(withAltFile: true, withWebp: false, seedAltRow: false);
         [$code, $output] = $this->runCommand(new AttachAltProductImagesCommand($this->basePath), ['--dry-run']);
 
         self::assertSame(0, $code);
@@ -61,7 +61,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachAltForceWorksWithoutPublicDir(): void
     {
-        $this->buildRoot(withAltSvg: false, withWebp: false, withPublicDir: false, seedAltRow: false);
+        $this->buildRoot(withAltFile: false, withWebp: false, withPublicDir: false, seedAltRow: false);
         [$code, $output] = $this->runCommand(new AttachAltProductImagesCommand($this->basePath), ['--force']);
 
         self::assertSame(0, $code);
@@ -72,7 +72,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachAltMissingPublicDirReturnsOne(): void
     {
-        $this->buildRoot(withAltSvg: false, withWebp: false, withPublicDir: false);
+        $this->buildRoot(withAltFile: false, withWebp: false, withPublicDir: false);
         [$code, $output] = $this->runCommand(new AttachAltProductImagesCommand($this->basePath), []);
 
         self::assertSame(1, $code);
@@ -81,7 +81,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachWebpRepointsSvgUrls(): void
     {
-        $this->buildRoot(withAltSvg: false, withWebp: true);
+        $this->buildRoot(withAltFile: false, withWebp: true);
         [$code, $output] = $this->runCommand(new AttachWebpProductImagesCommand($this->basePath), []);
 
         self::assertSame(0, $code);
@@ -95,7 +95,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachWebpDryRunReportsWithoutWriting(): void
     {
-        $this->buildRoot(withAltSvg: false, withWebp: true);
+        $this->buildRoot(withAltFile: false, withWebp: true);
         [$code, $output] = $this->runCommand(new AttachWebpProductImagesCommand($this->basePath), ['--dry-run']);
 
         self::assertSame(0, $code);
@@ -109,7 +109,7 @@ final class AttachImageCommandsTest extends TestCase
 
     public function testAttachWebpMissingPublicDirReturnsOne(): void
     {
-        $this->buildRoot(withAltSvg: false, withWebp: false, withPublicDir: false);
+        $this->buildRoot(withAltFile: false, withWebp: false, withPublicDir: false);
         [$code, $output] = $this->runCommand(new AttachWebpProductImagesCommand($this->basePath), []);
 
         self::assertSame(1, $code);
@@ -128,7 +128,7 @@ final class AttachImageCommandsTest extends TestCase
         return [$code, $output];
     }
 
-    private function buildRoot(bool $withAltSvg, bool $withWebp, bool $withPublicDir = true, bool $seedAltRow = true): void
+    private function buildRoot(bool $withAltFile, bool $withWebp, bool $withPublicDir = true, bool $seedAltRow = true): void
     {
         // The command treats basePath as the backend dir and derives the
         // storefront public root from its parent: <root>/apps/... .
@@ -154,8 +154,8 @@ final class AttachImageCommandsTest extends TestCase
         if ($withPublicDir) {
             $dir = $this->root . DIRECTORY_SEPARATOR . 'apps' . DIRECTORY_SEPARATOR . 'storefront' . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'catalog' . DIRECTORY_SEPARATOR . 'b2c';
             mkdir($dir, 0775, true);
-            if ($withAltSvg) {
-                file_put_contents($dir . DIRECTORY_SEPARATOR . 'jasmine-oolong-tea-alt.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100"></svg>');
+            if ($withAltFile) {
+                file_put_contents($dir . DIRECTORY_SEPARATOR . 'jasmine-oolong-tea-alt.webp', 'fake-webp');
             }
             if ($withWebp) {
                 file_put_contents($dir . DIRECTORY_SEPARATOR . 'jasmine-oolong-tea-front.webp', 'fake-webp');
@@ -167,7 +167,7 @@ final class AttachImageCommandsTest extends TestCase
     private function countAltRows(): int
     {
         $pdo = new PDO('sqlite:' . $this->dbFile);
-        return (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE url = '/catalog/b2c/jasmine-oolong-tea-alt.svg'")->fetchColumn();
+        return (int) $pdo->query("SELECT COUNT(*) FROM product_images WHERE url = '/catalog/b2c/jasmine-oolong-tea-alt.webp'")->fetchColumn();
     }
 
     private function urlFor(string $id): string

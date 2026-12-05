@@ -10,15 +10,15 @@ export const fe1Service = {
     const response = await api.get<{ data?: RecordValue[] }>("/api/v2/catalog/product-types");
     return envelope(response.data) ?? [];
   },
-  async options(productId: number) {
+  async options(productId: string | number) {
     const response = await api.get<{ data?: RecordValue[] }>(`/api/admin/products/${productId}/options`);
     return envelope(response.data) ?? [];
   },
-  async createOption(productId: number, body: { name: string; sort?: number }) {
+  async createOption(productId: string | number, body: { name: string; sort?: number }) {
     const response = await api.post<{ data?: RecordValue }>(`/api/admin/products/${productId}/options`, body, { idempotencyKey: `option_${productId}_${body.name.toLowerCase()}` });
     return envelope(response.data);
   },
-  async addOptionValue(productId: number, optionId: string, body: { value: string; sort?: number }) {
+  async addOptionValue(productId: string | number, optionId: string, body: { value: string; sort?: number }) {
     const response = await api.post<{ data?: RecordValue }>(`/api/admin/products/${productId}/options/${optionId}/values`, body, { idempotencyKey: `option-value_${productId}_${optionId}_${body.value.toLowerCase()}` });
     return envelope(response.data);
   },

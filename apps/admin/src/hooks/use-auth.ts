@@ -30,22 +30,15 @@ export function useAuth() {
     },
   });
 
-  const logoutMutation = useMutation({
-    mutationFn: ({ generation }: { generation: number }) => authService.logout(),
-    onSettled: (_data, _error, variables) => {
-      if (variables.generation !== authGeneration.current) return;
-      storeLogout();
-      router.push("/login");
-    },
-  });
-
   const sessionQuery = useQuery({
     queryKey: scopedQueryKey("auth", "session"),
     queryFn: async () => {
       setLoading(true);
       try {
         const userData = await authService.me();
-        useAuthStore.getState().setUser(userData ?? null);
+        // A logout during the in-flight session check must not be undone
+        // when the stale response lands.
+        if (useAuthStore.getState().isAuthenticated) useAuthStore.getState().setUser(userData ?? null);
         return userData;
       } catch (error) {
         // Only an authentication failure means the session is dead. Rate
@@ -73,9 +66,17 @@ export function useAuth() {
     },
     loginError: loginMutation.error,
     isLoginPending: loginMutation.isPending,
+    // Local sign-out must not wait on the server round-trip: on a slow API
+    // the operator clicked Logout and stayed signed in for tens of seconds.
+    // Clear locally and navigate immediately; revoke server-side in the
+    // background (access token is captured before storage is cleared).
     logout: () => {
       const generation = ++authGeneration.current;
-      logoutMutation.mutate({ generation });
+      void authService.logout().catch(() => undefined);
+      if (generation === authGeneration.current) {
+        storeLogout();
+        router.push("/login");
+      }
     },
     refetchSession: sessionQuery.refetch,
   };

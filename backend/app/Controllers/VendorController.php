@@ -28,7 +28,7 @@ final class VendorController extends Controller
         try {
             $scope = CommerceScope::fromRequest($request);
         } catch (CommerceScopeException) {
-            $scope = new CommerceScope('default', 'default', 'en', 'USD');
+            $scope = CommerceScope::seededDefault();
         }
         $vendor = $this->vendors->publicShow($slug, $scope);
         if ($vendor === null) return $this->error('Vendor not found', 404);

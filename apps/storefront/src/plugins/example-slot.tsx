@@ -1,5 +1,8 @@
+"use client";
+
 import type { SlotName, SlotProps, SlotRegistration } from "@/slots";
 import { registerSlotComponent } from "@/slots";
+import { useCopy } from "@/lib/i18n-client";
 
 export const EXAMPLE_SLOT_NAME: SlotName = "pdp";
 export const EXAMPLE_SLOT_ID = "example.notice@1";
@@ -9,14 +12,14 @@ export interface ExampleSlotData {
   tone?: "info" | "promo";
 }
 
-function readExampleData(data: SlotProps["data"]): ExampleSlotData {
+function readExampleData(data: SlotProps["data"], defaultMessage: string): ExampleSlotData {
   const message = data?.message;
   const tone = data?.tone;
 
   return {
     message: typeof message === "string" && message.trim().length > 0
       ? message
-      : "Example plugin notice is active.",
+      : defaultMessage,
     tone: tone === "promo" ? "promo" : "info",
   };
 }
@@ -26,7 +29,8 @@ function readExampleData(data: SlotProps["data"]): ExampleSlotData {
  * performs no network requests and only receives the typed `SlotProps`.
  */
 export function ExampleSlotNotice({ scope, locale, data }: SlotProps) {
-  const { message, tone } = readExampleData(data);
+  const copy = useCopy().exampleSlot;
+  const { message, tone } = readExampleData(data, copy.defaultMessage);
 
   return (
     <aside
@@ -36,7 +40,7 @@ export function ExampleSlotNotice({ scope, locale, data }: SlotProps) {
       data-scope={scope}
       data-locale={locale}
     >
-      <strong>Example plugin</strong>
+      <strong>{copy.title}</strong>
       <p>{message}</p>
     </aside>
   );

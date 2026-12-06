@@ -57,7 +57,7 @@ export function isSvgUrl(url: string): boolean {
   return SVG_PATTERN.test(url.trim());
 }
 
-const B2C_SVG_PATTERN = /^((?:https?:\/\/[^/?#]+)?\/catalog\/b2c\/[A-Za-z0-9._-]+)\.svg([?#].*)?$/i;
+const B2C_SVG_PATTERN = /^((?:.*\/)?catalog\/b2c\/[A-Za-z0-9._-]+)\.svg([?#].*)?$/i;
 
 /**
  * The seeded B2C catalog ships a real photo rendition next to every flat SVG
@@ -65,10 +65,12 @@ const B2C_SVG_PATTERN = /^((?:https?:\/\/[^/?#]+)?\/catalog\/b2c\/[A-Za-z0-9._-]
  * 4 angles), but older seeds/databases and browser snapshots still reference
  * the `.svg`. Repoint those known asset paths at the photo so every surface —
  * cards, category tiles, recently viewed, search, cart — shows the real
- * product photo instead of placeholder art. Absolute URLs and cache-busting
- * query strings heal too: published configs and API payloads have carried
- * both forms. Unknown SVG paths (brand marks, merchant uploads) are left
- * untouched.
+ * product photo instead of placeholder art. Any prefix heals — absolute URLs,
+ * storage-prefixed paths, relative paths, cache-busting query strings —
+ * because production data has carried the asset under more than one prefix
+ * and a prefix the pattern did not know leaked the flat illustration onto
+ * category tiles and the editorial story. Unknown SVG paths (brand marks,
+ * merchant uploads) are left untouched.
  */
 export function preferRasterRendition(url: string): string {
   const candidate = url.trim();

@@ -96,3 +96,17 @@ To add a locale:
   unless they are real and approved.
 - Payment and shipping integrations are code that requires the merchant's own
   credentials; keep that wording.
+
+## Landing v2 notes
+
+- Hero/use-case imagery is real screenshots of the live demo
+  (https://ecommerce.sirophp.com), stored as WebP in `public/media/screens/`.
+  Refresh them when the demo storefront changes materially.
+- The marketplace section renders `src/content/catalog.ts`, a snapshot of the
+  first-party ecosystem registry (31 plugins / 5 themes with free, Pro-license
+  and planned status). Update the snapshot when the registry changes; do not
+  hand-edit counts in copy without updating the catalog.
+- Intro video: Remotion composition in `video/` (own package, not a workspace
+  member). `npm run video:render` rewrites `public/media/intro.mp4`,
+  `intro.webm` and `intro-poster.webp`.
+- Fonts: Playfair Display + Inter via `next/font` (latin + vietnamese subsets).

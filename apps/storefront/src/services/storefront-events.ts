@@ -1,3 +1,4 @@
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 import { clearRecentlyViewed } from "./recently-viewed";
 import { storefrontSessionId } from "@/lib/storefront-session";
 
@@ -83,10 +84,10 @@ export function trackStorefrontEvent(event: StorefrontEventName, payload: EventP
   if (!baseUrl) return;
   const root = document.documentElement.dataset;
   const scope = {
-    store_id: root.storeId || process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID,
-    channel_id: root.channelId || process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID,
-    locale: root.locale || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE,
-    currency: root.currency || process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY,
+    store_id: root.storeId || storefrontStoreId(),
+    channel_id: root.channelId || storefrontChannelId(),
+    locale: root.locale || storefrontLocaleId(),
+    currency: root.currency || storefrontCurrencyId(),
   };
   const scoped = Object.values(scope).every((value) => typeof value === "string" && value.trim().length > 0);
   if (!scoped) return;

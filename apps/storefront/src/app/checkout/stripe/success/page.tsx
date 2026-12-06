@@ -1,4 +1,5 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
@@ -33,10 +34,10 @@ function ConfirmStripe() {
             Accept: "application/json",
             "Content-Type": "application/json",
             "Idempotency-Key": `stripe-confirm-${crypto.randomUUID()}`,
-            "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-            "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-            "X-Locale": process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-            "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD",
+            "X-Store-Id": storefrontStoreId(),
+            "X-Channel-Id": storefrontChannelId(),
+            "X-Locale": storefrontLocaleId(),
+            "X-Currency": storefrontCurrencyId(),
           },
           body: JSON.stringify({ session_id: sessionId }),
         });
@@ -50,10 +51,10 @@ function ConfirmStripe() {
               headers: {
                 Accept: "application/json",
                 "X-Order-Token": confirmed.guest_access_token,
-                "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-                "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-                "X-Locale": process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-                "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD",
+                "X-Store-Id": storefrontStoreId(),
+                "X-Channel-Id": storefrontChannelId(),
+                "X-Locale": storefrontLocaleId(),
+                "X-Currency": storefrontCurrencyId(),
               },
             });
             if (docsResponse.ok) {

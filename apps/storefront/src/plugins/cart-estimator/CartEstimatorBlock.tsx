@@ -1,4 +1,5 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontStoreId } from "@/lib/scope-env";
 
 import { useEffect, useRef, useState } from "react";
 import type { SlotProps } from "@/slots";
@@ -201,8 +202,8 @@ export function CartEstimatorBlock({ locale: slotLocale, data }: SlotProps) {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    const currency = process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND";
-    const scope = `${process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default"}/${process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web"}`;
+    const currency = storefrontCurrencyId();
+    const scope = `${storefrontStoreId()}/${storefrontChannelId()}`;
     const key = estimateCacheKey(dest, linesRef.current, currency, scope);
     setEstimate({ status: "loading" });
 
@@ -297,7 +298,7 @@ export function CartEstimatorBlock({ locale: slotLocale, data }: SlotProps) {
   // totals block still renders when the quote call fails; the quote's
   // subtotal is the fallback. Tax comes from the quote only, when shown.
   const subtotalMinor = cartSubtotalMinor ?? quote?.subtotalMinor;
-  const displayCurrency = merged?.currency ?? cartCurrency ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND";
+  const displayCurrency = merged?.currency ?? cartCurrency ?? storefrontCurrencyId();
   const taxMinor = showTax && quote ? quote.taxMinor : null;
   const totalMinor =
     merged && subtotalMinor !== undefined && shippingMinor !== undefined

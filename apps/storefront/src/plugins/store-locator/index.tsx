@@ -1,7 +1,9 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { useCopy } from "@/lib/i18n-client";
 import type { SlotProps } from "@/slots";
 
 export const STORE_LOCATOR_ID = "siro/store-locator";
@@ -81,10 +83,10 @@ function apiBase(): string {
 function scopeHeaders(scope: string | undefined, locale: string | undefined): Record<string, string> {
   return {
     Accept: "application/json",
-    "X-Store-Id": (scope ?? "").trim() || (process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default"),
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": (locale ?? "").trim() || (process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en"),
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": (scope ?? "").trim() || (storefrontStoreId()),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": (locale ?? "").trim() || (storefrontLocaleId()),
+    "X-Currency": storefrontCurrencyId(),
   };
 }
 
@@ -172,6 +174,7 @@ const itemStyle: CSSProperties = {
  * overlay or Escape.
  */
 export function StoreLocatorFooter({ scope, locale }: SlotProps) {
+  const copy = useCopy().storeLocator;
   const headingId = useId();
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -233,7 +236,7 @@ export function StoreLocatorFooter({ scope, locale }: SlotProps) {
         onClick={() => setOpen(true)}
         style={triggerStyle}
       >
-        Stores
+        {copy.stores}
       </button>
       {open ? (
         <div
@@ -251,12 +254,12 @@ export function StoreLocatorFooter({ scope, locale }: SlotProps) {
           >
             <div style={headerStyle}>
               <h2 id={headingId} style={{ margin: 0, fontSize: 18 }}>
-                Stores
+                {copy.stores}
               </h2>
               <button
                 ref={closeRef}
                 type="button"
-                aria-label="Close store list"
+                aria-label={copy.closeAria}
                 data-testid="store-locator-close"
                 onClick={close}
                 style={closeStyle}
@@ -287,7 +290,7 @@ export function StoreLocatorFooter({ scope, locale }: SlotProps) {
                         rel="noopener noreferrer"
                         style={{ display: "inline-block", marginTop: 4, fontSize: 13, fontWeight: 600 }}
                       >
-                        View on map
+                        {copy.viewOnMap}
                       </a>
                     ) : null}
                   </li>

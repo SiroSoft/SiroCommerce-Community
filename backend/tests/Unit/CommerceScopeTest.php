@@ -23,6 +23,13 @@ final class CommerceScopeTest extends TestCase
         CommerceScope::fromRequest(new Request('GET', '/api/pages/home', ['store_id' => 'store-a'], ['X-Store-Id' => 'store-b', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'VND']));
     }
 
+    public function testSeededDefaultMatchesTheSeededCatalogScope(): void
+    {
+        $scope = CommerceScope::seededDefault();
+        self::assertSame('default:web:en:USD', $scope->key());
+        self::assertSame(['store_id' => 'default', 'channel_id' => 'web', 'locale' => 'en', 'currency' => 'USD'], $scope->metadata());
+    }
+
     public function testScopeIsCanonicalAndStable(): void
     {
         $scope = CommerceScope::fromRequest(new Request('GET', '/api/pages/home', [], ['X-Store-Id' => 'store-a', 'X-Channel-Id' => 'web', 'X-Locale' => 'VI', 'X-Currency' => 'usd']));

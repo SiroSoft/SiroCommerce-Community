@@ -656,6 +656,8 @@ export interface Request_post_api_admin_channels_id_default {
 }
 export interface Request_get_api_version {
 }
+export interface Request_get_api_openapi_json {
+}
 export interface Request_post_api_auth_forgot_password {
   email: string;
 }
@@ -2714,6 +2716,7 @@ export class SiroCommerceClient {
   get_api_ext_siro_wishlist_sharing_shared_token(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wishlist-sharing/shared/{token}', options); }
   get_api_headless_schema(options: ApiRequestOptions = {}): Promise<ApiEnvelope<HeadlessSchemaEnvelope>> { return this.request<ApiEnvelope<HeadlessSchemaEnvelope>>('GET', '/api/headless/schema', options); }
   get_api_menus_key(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/menus/{key}', options); }
+  get_api_openapi_json(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/openapi.json', options); }
   get_api_orders(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders', options); }
   get_api_orders_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders/{id}', options); }
   get_api_orders_id_financial_documents(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/orders/{id}/financial-documents', options); }

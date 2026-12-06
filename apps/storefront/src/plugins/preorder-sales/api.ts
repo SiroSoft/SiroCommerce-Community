@@ -1,4 +1,5 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { CART_COOKIE, CART_TOKEN_COOKIE, readCartCookies } from "@/lib/cart-session";
 
@@ -187,10 +188,10 @@ export function apiBase(): string {
 export function scopeHeaders(locale?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": locale?.trim() || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE || "en",
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": locale?.trim() || storefrontLocaleId(),
+    "X-Currency": storefrontCurrencyId(),
   };
   const feToken = process.env.NEXT_PUBLIC_FE_TOKEN;
   if (feToken) headers["X-Siro-FE"] = feToken;
@@ -209,8 +210,8 @@ export function extensionBase(): string {
 }
 
 /** Human date for the slot UI: the ISO date as-is, or the TBC copy. */
-export function expectedDateLabel(expectedDate: string | null): string {
-  return expectedDate !== null && expectedDate !== "" ? expectedDate : "to be confirmed";
+export function expectedDateLabel(expectedDate: string | null, tbcLabel = "to be confirmed"): string {
+  return expectedDate !== null && expectedDate !== "" ? expectedDate : tbcLabel;
 }
 
 /**

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { deliverAtLabel, extensionBase, readCartGiftCards, readCurrentCart, scopeHeaders, type GiftCardCart } from "./api";
 
 /**
@@ -12,6 +14,7 @@ import { deliverAtLabel, extensionBase, readCartGiftCards, readCurrentCart, scop
  * cart session or when the cart holds no gift-card lines.
  */
 export function GiftCardCheckoutNotice({ locale }: { locale?: string }) {
+  const copy = useCopy().giftCards;
   const [payload, setPayload] = useState<GiftCardCart | null>(null);
 
   useEffect(() => {
@@ -39,12 +42,15 @@ export function GiftCardCheckoutNotice({ locale }: { locale?: string }) {
   if (payload === null || !payload.has_gift_cards || payload.lines.length === 0) return null;
 
   return (
-    <section className="gift-cards-checkout" aria-label="Gift cards in this order" data-testid="gift-cards-checkout">
+    <section className="gift-cards-checkout" aria-label={copy.checkoutAria} data-testid="gift-cards-checkout">
       <ul className="gift-cards-checkout__lines">
         {payload.lines.map((line) => (
           <li key={line.cart_line_id}>
-            Gift card for {line.recipient_name ?? line.recipient_email} will be emailed to {line.recipient_email}{" "}
-            {deliverAtLabel(line.deliver_at)}.
+            {fill(copy.checkoutLine, {
+              recipient: line.recipient_name ?? line.recipient_email,
+              email: line.recipient_email,
+              when: deliverAtLabel(line.deliver_at, copy.rightAfterPayment),
+            })}
           </li>
         ))}
       </ul>

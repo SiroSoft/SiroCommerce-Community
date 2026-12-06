@@ -1,3 +1,4 @@
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 import { readScopeCookie } from "@/lib/scope-cookie";
 
 export type ShippingDisclaimer = "estimated" | "live";
@@ -136,10 +137,10 @@ export async function requestShippingEstimate(
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-        "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-        "X-Locale": readScopeCookie().locale ?? process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-        "X-Currency": readScopeCookie().currency ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD",
+        "X-Store-Id": storefrontStoreId(),
+        "X-Channel-Id": storefrontChannelId(),
+        "X-Locale": readScopeCookie().locale ?? storefrontLocaleId(),
+        "X-Currency": readScopeCookie().currency ?? storefrontCurrencyId(),
       },
       cache: "no-store",
       signal,

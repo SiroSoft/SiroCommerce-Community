@@ -51,6 +51,24 @@ describe("ApiDocsExplorer", () => {
     expect(screen.getByText(/API version 0\.3\.10\.16/)).toBeInTheDocument();
   }, 30_000);
 
+  it("loads the contract from /api/openapi.json, falling back to the static path", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        urls.push(String(url));
+        return String(url).endsWith("/api/openapi.json")
+          ? { ok: false, status: 404, json: async () => ({}) }
+          : { ok: true, status: 200, json: async () => SPEC };
+      }),
+    );
+    render(<ApiDocsExplorer />);
+    expect(await screen.findByText("Admin · orders")).toBeInTheDocument();
+    expect(urls[0]).toMatch(/\/api\/openapi\.json$/);
+    expect(urls[1]).toMatch(/\/openapi\.json$/);
+    expect(urls[1]).not.toMatch(/\/api\/openapi\.json$/);
+  }, 30_000);
+
   it("searches endpoints and executes a GET with the admin session", async () => {
     render(<ApiDocsExplorer />);
     await screen.findByText("Admin · orders");

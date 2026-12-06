@@ -1,4 +1,5 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LiveRegion, Modal } from "@/components/ui-primitives";
@@ -41,10 +42,10 @@ function apiBase(): string {
 function scopeHeaders(): HeadersInit {
   return {
     Accept: "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": storefrontLocaleId(),
+    "X-Currency": storefrontCurrencyId(),
   };
 }
 

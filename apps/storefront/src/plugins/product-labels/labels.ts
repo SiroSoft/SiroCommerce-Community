@@ -1,3 +1,4 @@
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 export interface ProductLabel {
   rule_key: string;
   text: string;
@@ -60,9 +61,9 @@ export function labelsEndpoint(productSlug: string): string {
 export function labelsScopeHeaders(): HeadersInit {
   return {
     Accept: "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": storefrontLocaleId(),
+    "X-Currency": storefrontCurrencyId(),
   };
 }

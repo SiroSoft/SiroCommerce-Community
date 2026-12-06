@@ -1,4 +1,5 @@
 "use client";
+import { storefrontCurrencyId } from "@/lib/scope-env";
 
 import { useEffect, useRef, useState } from "react";
 import { browserAuthStorage, isValidJwt } from "@sirocommerce/auth";
@@ -63,7 +64,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
   const [quantity, setQuantity] = useState(1);
   const [quantityError, setQuantityError] = useState("");
   const [variant, setVariant] = useState(fixtureMode ? "siro-dao" : "");
-  const [selectedHandoff, setSelectedHandoff] = useState<ProductHandoff>(() => fixtureMode ? fixtureProduct : blankHandoff(process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD"));
+  const [selectedHandoff, setSelectedHandoff] = useState<ProductHandoff>(() => fixtureMode ? fixtureProduct : blankHandoff(storefrontCurrencyId()));
   useEffect(() => { trackStorefrontEvent("checkout_started"); }, []);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [email, setEmail] = useState(fixtureMode ? "buyer@example.com" : "");

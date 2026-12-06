@@ -1,7 +1,10 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import { fill, type StorefrontCopy } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import type { SlotProps } from "@/slots";
 
 export const SOCIAL_SHARE_ID = "siro/social-share";
@@ -10,14 +13,25 @@ const NETWORKS = ["facebook", "x", "whatsapp", "telegram", "email", "copy"] as c
 
 type Network = (typeof NETWORKS)[number];
 
-const NETWORK_LABELS: Record<Network, string> = {
-  facebook: "Facebook",
-  x: "X",
-  whatsapp: "WhatsApp",
-  telegram: "Telegram",
-  email: "Email",
-  copy: "Copy link",
-};
+type SocialShareCopy = StorefrontCopy["socialShare"];
+
+/** Brand names stay untranslated; email / copy-link follow the locale. */
+function networkLabel(network: Network, copy: SocialShareCopy): string {
+  switch (network) {
+    case "facebook":
+      return "Facebook";
+    case "x":
+      return "X";
+    case "whatsapp":
+      return "WhatsApp";
+    case "telegram":
+      return "Telegram";
+    case "email":
+      return copy.email;
+    case "copy":
+      return copy.copyLink;
+  }
+}
 
 const NETWORK_ICONS: Record<Network, string> = {
   facebook: "M13 3h4V0h-4a5 5 0 0 0-5 5v3H5v4h3v10h4V12h3l1-4h-4V5a2 2 0 0 1 2-2Z",
@@ -48,7 +62,7 @@ function readText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function parsePayload(raw: unknown): SocialShareConfig | null {
+function parsePayload(raw: unknown, defaultLabel: string): SocialShareConfig | null {
   if (!isRecord(raw)) return null;
   const payload = isRecord(raw.data) ? raw.data : raw;
   const networks: Network[] = [];
@@ -60,7 +74,7 @@ function parsePayload(raw: unknown): SocialShareConfig | null {
   return {
     enabled: payload.enabled === true,
     networks,
-    label: readText(payload.label) || "Share this product",
+    label: readText(payload.label) || defaultLabel,
   };
 }
 
@@ -150,6 +164,7 @@ function NetworkIcon({ network }: { network: Network }) {
  * a failed request.
  */
 export function SocialShare({ scope, locale }: SlotProps) {
+  const copy = useCopy().socialShare;
   const [config, setConfig] = useState<SocialShareConfig | null>(null);
   const [pageUrl, setPageUrl] = useState("");
   const [pageTitle, setPageTitle] = useState("");
@@ -162,9 +177,9 @@ export function SocialShare({ scope, locale }: SlotProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    const storeId = (scope ?? "").trim() || process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID || "default";
-    const channelId = process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web";
-    const requestLocale = (locale ?? "").trim() || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE || "en";
+    const storeId = (scope ?? "").trim() || storefrontStoreId();
+    const channelId = storefrontChannelId();
+    const requestLocale = (locale ?? "").trim() || storefrontLocaleId();
 
     fetch(`${apiBase()}/api/ext/siro/social-share/public`, {
       headers: {
@@ -172,21 +187,21 @@ export function SocialShare({ scope, locale }: SlotProps) {
         "X-Store-Id": storeId,
         "X-Channel-Id": channelId,
         "X-Locale": requestLocale,
-        "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+        "X-Currency": storefrontCurrencyId(),
       },
       cache: "no-store",
       signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((json: unknown) => {
-        if (!controller.signal.aborted) setConfig(parsePayload(json));
+        if (!controller.signal.aborted) setConfig(parsePayload(json, copy.defaultLabel));
       })
       .catch(() => {
         if (!controller.signal.aborted) setConfig(null);
       });
 
     return () => controller.abort();
-  }, [scope, locale]);
+  }, [scope, locale, copy.defaultLabel]);
 
   useEffect(() => {
     if (copyState === "idle") return;
@@ -221,8 +236,8 @@ export function SocialShare({ scope, locale }: SlotProps) {
     >
       <span style={labelStyle}>{config.label}</span>
       {config.networks.map((network) => {
-        const label = NETWORK_LABELS[network];
-        const accessibleLabel = `${config.label}: ${label}`;
+        const label = networkLabel(network, copy);
+        const accessibleLabel = fill(copy.accessibleLabel, { label: config.label, network: label });
         if (network === "copy") {
           return (
             <button
@@ -255,8 +270,8 @@ export function SocialShare({ scope, locale }: SlotProps) {
           </a>
         );
       })}
-      {copyState === "copied" ? <span role="status" aria-live="polite" style={feedbackStyle}>Link copied</span> : null}
-      {copyState === "error" ? <span role="status" aria-live="polite" style={{ ...feedbackStyle, color: "#b91c1c" }}>Copy failed</span> : null}
+      {copyState === "copied" ? <span role="status" aria-live="polite" style={feedbackStyle}>{copy.linkCopied}</span> : null}
+      {copyState === "error" ? <span role="status" aria-live="polite" style={{ ...feedbackStyle, color: "#b91c1c" }}>{copy.copyFailed}</span> : null}
     </nav>
   );
 }

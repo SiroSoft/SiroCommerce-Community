@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { SlotProps } from "@/slots";
 import { formatMinor } from "@/lib/money";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import {
   addCartLine,
   clearGiftCardScheduleDate,
@@ -36,6 +38,7 @@ function readString(data: SlotProps["data"], key: string): string {
  * read from the shared schedule-date store at submit time.
  */
 export function GiftCardPdpBlock({ locale, data }: SlotProps) {
+  const copy = useCopy().giftCards;
   const productId = readString(data, "productId");
   const [status, setStatus] = useState<GiftCardProductStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -86,7 +89,7 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
         className="gift-cards-pdp gift-cards-pdp--loading"
         style={{ minHeight: 96 }}
         aria-busy="true"
-        aria-label="Loading gift card options"
+        aria-label={copy.loadingOptions}
         data-testid="gift-cards-pdp-skeleton"
       />
     );
@@ -101,11 +104,11 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
   const addGiftCard = async () => {
     if (adding || !selected) return;
     if (recipientEmail.trim() === "" || !recipientEmail.includes("@")) {
-      setError("Enter the recipient's email address.");
+      setError(copy.errRecipientEmail);
       return;
     }
     if (message.length > 500) {
-      setError("The message must be 500 characters or fewer.");
+      setError(copy.errMessageTooLong);
       return;
     }
     setError("");
@@ -135,7 +138,7 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
         body: JSON.stringify(intentBody),
       });
       if (intentResponse.status === 429) {
-        setError("Too many attempts. Please try again later.");
+        setError(copy.errTooMany);
         return;
       }
       if (!intentResponse.ok) {
@@ -143,55 +146,57 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
         const detail =
           typeof body === "object" && body !== null && "message" in body && typeof body.message === "string"
             ? body.message
-            : "Could not save the gift card. Please try again.";
+            : copy.errSave;
         setError(detail);
         return;
       }
       const intent = readIntentResult(await intentResponse.json());
       if (intent === null) {
-        setError("Could not save the gift card. Please try again.");
+        setError(copy.errSave);
         return;
       }
       const addedLine = await addCartLine(intent.cart_id, intent.access_token, selected.variant_id, qty);
       if (!addedLine) {
-        setError("Could not add the gift card to your bag. Please try again.");
+        setError(copy.errAddBag);
         return;
       }
       setCartCookies(intent.cart_id, intent.access_token);
       clearGiftCardScheduleDate();
       setAdded(true);
     } catch {
-      setError("Could not add the gift card to your bag. Please try again.");
+      setError(copy.errAddBag);
     } finally {
       setAdding(false);
     }
   };
 
   return (
-    <section className="gift-cards-pdp" aria-label="Buy a gift card" data-testid="gift-cards-pdp">
-      <h2>Give a gift card</h2>
+    <section className="gift-cards-pdp" aria-label={copy.buyAria} data-testid="gift-cards-pdp">
+      <h2>{copy.title}</h2>
       <p className="muted">
-        Pick an amount, name the recipient, and the code is emailed to them after payment
-        {getGiftCardScheduleDate() !== null ? ` on ${getGiftCardScheduleDate()}` : ""}.
+        {fill(copy.intro, {
+          onDate:
+            getGiftCardScheduleDate() !== null ? fill(copy.introOnDate, { date: getGiftCardScheduleDate() ?? "" }) : "",
+        })}
       </p>
       <label>
-        Amount
+        {copy.amount}
         <select
           value={selected?.variant_id ?? ""}
           onChange={(event) => setVariantId(event.target.value)}
-          aria-label="Gift card amount"
+          aria-label={copy.amountAria}
         >
           {status.denominations.map((entry) => (
             <option key={entry.variant_id} value={entry.variant_id} disabled={!entry.purchasable}>
               {formatMinor(entry.price_minor, currency, locale)}
-              {!entry.purchasable ? " (unavailable)" : ""}
+              {!entry.purchasable ? copy.unavailable : ""}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Quantity
-        <select value={qty} onChange={(event) => setQty(Number(event.target.value))} aria-label="Gift card quantity">
+        {copy.quantity}
+        <select value={qty} onChange={(event) => setQty(Number(event.target.value))} aria-label={copy.quantityAria}>
           {[1, 2, 3, 4, 5].map((value) => (
             <option key={value} value={value}>
               {value}
@@ -200,17 +205,17 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
         </select>
       </label>
       <label>
-        Recipient&rsquo;s name
+        {copy.recipientName}
         <input
           type="text"
           value={recipientName}
           onChange={(event) => setRecipientName(event.target.value)}
-          placeholder="Friend's name"
+          placeholder={copy.recipientNamePlaceholder}
           autoComplete="off"
         />
       </label>
       <label>
-        Recipient&rsquo;s email
+        {copy.recipientEmail}
         <input
           type="email"
           value={recipientEmail}
@@ -221,13 +226,13 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
         />
       </label>
       <label>
-        Message (optional)
+        {copy.messageOptional}
         <textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           maxLength={500}
           rows={2}
-          placeholder="Happy birthday!"
+          placeholder={copy.messagePlaceholder}
         />
       </label>
       {error !== "" ? (
@@ -237,7 +242,7 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
       ) : null}
       {added ? (
         <p role="status" className="gift-cards-pdp__added">
-          Gift card added to your bag. <a href="/cart">View bag</a>
+          {copy.added} <a href="/cart">{copy.viewBag}</a>
         </p>
       ) : null}
       <button
@@ -247,7 +252,7 @@ export function GiftCardPdpBlock({ locale, data }: SlotProps) {
         disabled={adding || selected === undefined}
         aria-busy={adding}
       >
-        {adding ? "Adding…" : "Add gift card to bag"}
+        {adding ? copy.adding : copy.addToBag}
       </button>
     </section>
   );

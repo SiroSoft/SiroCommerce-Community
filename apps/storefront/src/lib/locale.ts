@@ -1,3 +1,5 @@
+import { storefrontLocaleId } from "@/lib/scope-env";
+
 export const supportedLocales = ["en", "vi", "ja", "de", "zh"] as const;
 export type StorefrontLocale = (typeof supportedLocales)[number];
 
@@ -22,7 +24,7 @@ export function negotiateLocale(...values: unknown[]): StorefrontLocale {
 }
 
 export function storefrontLocale(): StorefrontLocale {
-  return negotiateLocale(process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE);
+  return negotiateLocale(storefrontLocaleId());
 }
 
 export function siteUrl(path = ""): string {

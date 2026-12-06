@@ -289,13 +289,23 @@ export function ApiDocsExplorer() {
 
   const load = useCallback(async () => {
     setLoadError(null);
-    try {
-      const response = await fetch(`${API_URL.replace(/\/$/, "")}/openapi.json`);
-      if (!response.ok) throw new Error(`openapi.json returned ${response.status}`);
-      setDoc((await response.json()) as OpenApiDoc);
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Could not load the OpenAPI contract");
+    // The contract is served over the API surface (/api/openapi.json):
+    // production nginx routes only /api/* to the backend, so the static
+    // /openapi.json lands on the storefront and 404s. Fall back to the
+    // static path for older backends/rigs that only serve it there.
+    const base = API_URL.replace(/\/$/, "");
+    let lastError: Error | null = null;
+    for (const path of ["/api/openapi.json", "/openapi.json"]) {
+      try {
+        const response = await fetch(`${base}${path}`);
+        if (!response.ok) throw new Error(`openapi.json returned ${response.status}`);
+        setDoc((await response.json()) as OpenApiDoc);
+        return;
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error("Could not load the OpenAPI contract");
+      }
     }
+    setLoadError(lastError?.message ?? "Could not load the OpenAPI contract");
   }, []);
 
   useEffect(() => {
@@ -323,7 +333,7 @@ export function ApiDocsExplorer() {
           <AlertTriangle className="h-8 w-8 text-destructive" aria-hidden="true" />
           <p className="font-medium">Could not load the API contract</p>
           <p className="max-w-md text-sm text-muted-foreground">
-            {loadError}. The reference renders <span className="font-mono">{API_URL}/openapi.json</span> directly
+            {loadError}. The reference renders <span className="font-mono">{API_URL}/api/openapi.json</span> directly
             from the backend — check that the API is reachable, then retry.
           </p>
           <Button variant="outline" size="sm" onClick={() => void load()}>
@@ -359,7 +369,7 @@ export function ApiDocsExplorer() {
         </span>
         {doc.info?.version && <span>API version {doc.info.version}</span>}
         <a
-          href={`${API_URL.replace(/\/$/, "")}/openapi.json`}
+          href={`${API_URL.replace(/\/$/, "")}/api/openapi.json`}
           target="_blank"
           rel="noopener noreferrer"
           className="ml-auto inline-flex items-center gap-1 font-medium text-primary hover:underline"

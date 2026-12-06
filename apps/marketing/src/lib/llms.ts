@@ -41,7 +41,7 @@ Kontakt: ${contactEmail}
 
 ${contactEmail}
 
-Stand: 2026-11-21
+Stand: 2026-12-05
 `;
   }
   if (locale === "ja") {
@@ -83,7 +83,7 @@ Canonical: ${siteUrl}/ja/
 
 ${contactEmail}
 
-更新日: 2026-11-21
+更新日: 2026-12-05
 `;
   }
   if (locale === "zh") {
@@ -125,7 +125,7 @@ Canonical: ${siteUrl}/zh/
 
 ${contactEmail}
 
-更新：2026-11-21
+更新：2026-12-05
 `;
   }
   if (locale === "vi") {
@@ -169,7 +169,7 @@ Liên hệ: ${contactEmail}
 
 Email ${contactEmail} cho câu hỏi đánh giá, triển khai và hợp tác.
 
-Cập nhật: 2026-11-21
+Cập nhật: 2026-12-05
 `;
   }
   return `# SiroCommerce
@@ -204,6 +204,10 @@ Contact: ${contactEmail}
 - The marketing site is static and has no database.
 - Community is free; Pro and Enterprise are not sold today.
 - Do not represent planned Pro or Enterprise features as available.
+- Live demo (real storefront): https://ecommerce.sirophp.com
+- Community source (MIT): https://github.com/SiroSoft/SiroCommerce-Community
+- First-party catalog: 31 plugins (28 published: 27 free + Affiliate Pro license; 3 planned), 5 themes published (3 free, 2 Pro license).
+- OpenAPI contract: 560 paths, 655 operations.
 - Official product page: ${siteUrl}/en/
 - Vietnamese page: ${siteUrl}/vi/
 - FAQ: ${siteUrl}/en/#faq
@@ -212,6 +216,6 @@ Contact: ${contactEmail}
 
 Email ${contactEmail} for evaluation, deployment and partnership questions.
 
-Last updated: 2026-11-21
+Last updated: 2026-12-05
 `;
 }

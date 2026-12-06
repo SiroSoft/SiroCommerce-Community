@@ -1,4 +1,5 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,10 +20,10 @@ function adapter() {
   return new ApiPurchaseAdapter({
     baseUrl: process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? "http://127.0.0.1:1",
     scope: createCommerceScope({
-      store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-      channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-      locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-      currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD",
+      store_id: storefrontStoreId(),
+      channel_id: storefrontChannelId(),
+      locale: storefrontLocaleId(),
+      currency: storefrontCurrencyId(),
     }),
   });
 }

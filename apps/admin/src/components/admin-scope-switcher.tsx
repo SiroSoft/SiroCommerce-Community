@@ -4,64 +4,115 @@ import { useEffect, useState } from "react";
 import { Globe2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import api, { setApiScope } from "@/services/api";
+import {
+  FALLBACK_SCOPES,
+  SCOPE_CURRENCIES,
+  buildScopeOptions,
+  deriveDefaultScope,
+  orderScopeCandidates,
+  persistScope,
+  readPersistedScopeId,
+  scopeId,
+  type BackendChannel,
+  type BackendStore,
+  type DerivedScope,
+  type ScopeCandidate,
+  type ScopeOption,
+} from "@/lib/admin-scope";
 
-interface ScopeOption { id: string; label: string }
+/** Scope the API layer assumes before anything is persisted (services/api.ts). */
+const IMPLICIT_SCOPE_ID = "default:default:USD";
+/** One derivation reload per tab session, even if storage writes fail. */
+const DERIVE_RELOAD_FLAG = "siro_scope_derived_reload";
 
-// Fallback when the stores API is unreachable or empty (fresh install
-// before seeding). Real stores/channels from the backend merge ahead.
-const FALLBACK_SCOPES: ScopeOption[] = [
-  { id: "default:default:USD", label: "Default / default / USD" },
-  { id: "default:web:USD", label: "Default / web / USD" },
-  { id: "default:web:VND", label: "Default / web / VND" },
-  { id: "default:default:VND", label: "Default / default / VND" },
-  { id: "demo-store-main:demo-channel-1:USD", label: "Demo store / demo channel / USD" },
-];
+interface ListResponse<T> {
+  data?: T[];
+  meta?: { total?: number };
+}
 
-const CURRENCIES = ["VND", "USD"] as const;
-
-function persistedScopeId(): string {
-  if (typeof window === "undefined") return "default:default:USD";
-  const store = window.localStorage.getItem("siro_store_id") || "default";
-  const channel = window.localStorage.getItem("siro_channel_id") || "default";
-  const currency = window.localStorage.getItem("siro_currency") || "USD";
-  return `${store}:${channel}:${currency}`;
+/**
+ * Does this store/channel hold data, and in which currency? Products are
+ * scoped by currency, so probe each offered currency; orders ignore the
+ * currency header but carry their own, which covers order-only scopes.
+ * Throws on API errors so derivation aborts instead of guessing.
+ */
+async function probeScopeData(candidate: ScopeCandidate): Promise<string | null> {
+  const locale = window.localStorage.getItem("siro_locale") || "en";
+  for (const currency of SCOPE_CURRENCIES) {
+    const res = await api.get<ListResponse<unknown>>("/api/admin/products", {
+      params: { per_page: 1 },
+      scope: { store_id: candidate.storeId, channel_id: candidate.channelId, locale, currency },
+    });
+    const total = res.data.meta?.total ?? res.data.data?.length ?? 0;
+    if (total > 0) return currency;
+  }
+  const orders = await api.get<ListResponse<{ currency?: string }>>("/api/admin/orders", {
+    params: { per_page: 1 },
+    scope: {
+      store_id: candidate.storeId,
+      channel_id: candidate.channelId,
+      locale,
+      currency: SCOPE_CURRENCIES[0],
+    },
+  });
+  const first = orders.data.data?.[0];
+  if (!first) return null;
+  return (SCOPE_CURRENCIES as readonly string[]).includes(first.currency ?? "")
+    ? (first.currency as string)
+    : SCOPE_CURRENCIES[0];
 }
 
 export function AdminScopeSwitcher() {
   const [scopes, setScopes] = useState<ScopeOption[]>(FALLBACK_SCOPES);
-  const [scope, setScope] = useState<string>("default:default:USD");
+  const [scope, setScope] = useState<string>(IMPLICIT_SCOPE_ID);
 
   useEffect(() => {
-    const persisted = persistedScopeId();
-    setScope(FALLBACK_SCOPES.some((item) => item.id === persisted) ? persisted : "default:default:USD");
+    const persisted = readPersistedScopeId(window.localStorage);
+    if (persisted && FALLBACK_SCOPES.some((item) => item.id === persisted)) {
+      setScope(persisted);
+    }
     let cancelled = false;
     (async () => {
       try {
-        const storesRes = await api.get<{ data?: { id: string; name?: string }[] }>("/api/admin/stores");
+        const storesRes = await api.get<ListResponse<BackendStore>>("/api/admin/stores");
         const stores = storesRes.data.data ?? [];
         if (!stores.length) return;
-        const options: ScopeOption[] = [];
+        const channelsByStore = new Map<string, BackendChannel[]>();
         for (const store of stores) {
-          const channelsRes = await api.get<{ data?: { id: string; name?: string }[] }>(
+          const channelsRes = await api.get<ListResponse<BackendChannel>>(
             `/api/admin/stores/${encodeURIComponent(store.id)}/channels`,
           );
-          for (const channel of channelsRes.data.data ?? []) {
-            for (const currency of CURRENCIES) {
-              options.push({
-                id: `${store.id}:${channel.id}:${currency}`,
-                label: `${store.name || store.id} / ${channel.name || channel.id} / ${currency}`,
-              });
-            }
-          }
+          channelsByStore.set(store.id, channelsRes.data.data ?? []);
         }
+        const options = buildScopeOptions(stores, channelsByStore);
         if (cancelled || !options.length) return;
-        // Keep any fallback scope the operator may already be on selectable.
+        // Keep any fallback scope the operator may already be on
+        // selectable, plus a persisted scope the backend no longer lists
+        // so the switcher never displays a scope it is not sending.
         const merged = [...options];
         for (const fallback of FALLBACK_SCOPES) {
           if (!merged.some((item) => item.id === fallback.id)) merged.push(fallback);
         }
+        if (persisted && !merged.some((item) => item.id === persisted)) {
+          merged.push({ id: persisted, label: persisted.split(":").join(" / ") });
+        }
         setScopes(merged);
-        setScope(merged.some((item) => item.id === persisted) ? persisted : merged[0].id);
+
+        if (persisted) {
+          // Explicit operator choice: display it, never override it.
+          setScope(persisted);
+          return;
+        }
+
+        // First login: derive the default from the backend's real
+        // stores/channels and the scope that actually holds data,
+        // instead of leaving the operator on an empty hardcoded scope.
+        const derived = await deriveDefaultScope(
+          orderScopeCandidates(stores, channelsByStore),
+          probeScopeData,
+        );
+        if (cancelled || !derived) return;
+        applyDerivedScope(derived, setScope);
       } catch {
         // Keep fallback scopes; the switcher must never break the header.
       }
@@ -73,9 +124,7 @@ export function AdminScopeSwitcher() {
     const selected = scopes.find((item) => item.id === next);
     if (!selected) return;
     const [store_id, channel_id, currency] = selected.id.split(":");
-    window.localStorage.setItem("siro_store_id", store_id);
-    window.localStorage.setItem("siro_channel_id", channel_id);
-    window.localStorage.setItem("siro_currency", currency);
+    persistScope(window.localStorage, { storeId: store_id, channelId: channel_id, currency, hasData: true });
     setApiScope({ store_id, channel_id, locale: "en", currency });
     setScope(selected.id);
     window.location.reload();
@@ -94,4 +143,33 @@ export function AdminScopeSwitcher() {
       </Select>
     </div>
   );
+}
+
+/**
+ * Persist a derived first-login scope and reload once so every list
+ * refetches with the derived headers (the page already loaded under the
+ * implicit scope). No reload when the derived scope is the implicit one,
+ * when the write did not stick, or when this tab already reloaded once.
+ */
+function applyDerivedScope(derived: DerivedScope, setScope: (id: string) => void): void {
+  const id = scopeId(derived.storeId, derived.channelId, derived.currency);
+  persistScope(window.localStorage, derived);
+  setApiScope({
+    store_id: derived.storeId,
+    channel_id: derived.channelId,
+    locale: window.localStorage.getItem("siro_locale") || "en",
+    currency: derived.currency,
+  });
+  setScope(id);
+  if (id === IMPLICIT_SCOPE_ID) return;
+  if (readPersistedScopeId(window.localStorage) !== id) return;
+  try {
+    if (window.sessionStorage.getItem(DERIVE_RELOAD_FLAG)) return;
+    window.sessionStorage.setItem(DERIVE_RELOAD_FLAG, "1");
+  } catch {
+    // Session storage unavailable: the persisted scope still applies to
+    // every request from now on; skip the reload rather than risk a loop.
+    return;
+  }
+  window.location.reload();
 }

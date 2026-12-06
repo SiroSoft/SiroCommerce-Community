@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY, storefrontChannelId, storefrontCurrencyId, storefrontStoreId } from "@/lib/scope-env";
 import { cookies } from "next/headers";
 import type { CommerceScope } from "@sirocommerce/scope";
 import { normalizeLocale, storefrontLocale, type StorefrontLocale } from "@/lib/locale";
@@ -26,8 +27,7 @@ export async function requestCurrency(): Promise<StorefrontCurrency> {
     const fromCookie = normalizeCurrency(store.get(CURRENCY_COOKIE)?.value);
     if (fromCookie) return fromCookie;
   } catch { /* fall through to env default */ }
-  const env = (process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "VND").toUpperCase();
-  return normalizeCurrency(env) ?? "VND";
+  return normalizeCurrency(storefrontCurrencyId()) ?? DEFAULT_CURRENCY;
 }
 
 /**
@@ -38,8 +38,8 @@ export async function requestCurrency(): Promise<StorefrontCurrency> {
 export async function requestScope(): Promise<CommerceScope> {
   const currency = await requestCurrency();
   return {
-    store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID ?? "default",
-    channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID ?? "default",
+    store_id: storefrontStoreId(),
+    channel_id: storefrontChannelId(),
     locale: "en",
     currency,
   };

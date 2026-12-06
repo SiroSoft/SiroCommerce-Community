@@ -7,31 +7,36 @@ should expose at least a front frame and a visibly different second frame.
 
 ## Naming and conventions
 
-- `public/catalog/b2c/<slug>-front.svg` is the primary card/product frame.
-- `public/catalog/b2c/<slug>-alt.svg` is the generated alternate frame used by
-  hover and gallery views.
-- `-angle.svg` and `-detail.svg` are optional extra frames.
-- SVG canvas is `900 x 1100` (`viewBox="0 0 900 1100"`), no embedded raster
-  images, no external fonts, and no text except a small `DETAIL` label in the
-  generated alternate frame.
-- The alternate frame keeps the original product paths but changes the neutral
-  background palette, adds a frame/shadow/vignette, shifts the composition, and
-  zooms slightly. It must stay clean and recognizable as the same product.
+- `public/catalog/b2c/<slug>-front.webp` is the primary card/product frame.
+- `public/catalog/b2c/<slug>-alt.webp` is the alternate frame used by hover
+  and gallery views.
+- `-angle.webp` and `-detail.webp` are optional extra frames; every frame
+  also ships an `.avif` twin.
+- Frames are `900 x 1100`. The original flat SVG illustrations were removed
+  once every frame had WebP + AVIF renditions: legacy database rows that
+  still reference `/catalog/b2c/<slug>-<frame>.svg` are healed to the `.webp`
+  rendition at render time (`preferRasterRendition` in
+  `apps/storefront/src/lib/product-image.ts`, any URL prefix) and can be
+  rewritten in place with `catalog:attach-webp-images` (below). Brand marks,
+  `placeholder-product.svg`, PWA icons, and hero decor SVGs are not catalog
+  art and stay.
 
 ## Raster renditions (WebP + AVIF)
 
-The SVG originals stay in `public/catalog/b2c/`, but every frame also has a
-raster rendition so the media works with Open Graph cards, CDNs, and the Next
-image optimizer:
+Every frame ships raster renditions so the media works with Open Graph
+cards, CDNs, and the Next image optimizer:
 
 - `<slug>-<frame>.webp` — 900x1100, WebP quality 82.
 - `<slug>-<frame>.avif` — 900x1100, AVIF quality 60 (written only when the
   installed `sharp` build supports AVIF).
 
+If a future catalog drop arrives as SVG sources again, rasterize them before
+committing (the committed tree carries no catalog SVGs):
+
 ```bash
-node scripts/rasterize-images.mjs            # idempotent; skips outputs newer than the SVG
-node scripts/rasterize-images.mjs --force    # rebuild every rendition
-node scripts/rasterize-images.mjs --no-avif  # WebP only
+node scripts/rasterize-images.mjs --dir=<svg-source-dir>
+node scripts/rasterize-images.mjs --dir=<svg-source-dir> --force
+node scripts/rasterize-images.mjs --dir=<svg-source-dir> --no-avif  # WebP only
 ```
 
 The script uses `sharp` (already present through `next`); no extra dependency is
@@ -42,8 +47,9 @@ script exits non-zero without touching the tree.
 
 ## Responsive markup
 
-`apps/storefront/src/lib/product-image.ts` keeps SVGs unchanged (they are
-resolution independent). Local raster assets (`.webp`, `.avif`, `.jpg`, `.png`
+`apps/storefront/src/lib/product-image.ts` heals legacy catalog `.svg` URLs
+to their `.webp` rendition and leaves other SVGs (brand marks, merchant
+uploads) unchanged. Local raster assets (`.webp`, `.avif`, `.jpg`, `.png`
 under `/catalog/b2c/...` with no query string) are emitted as
 `/_next/image?url=<encoded>&w=<width>&q=75` candidates for the widths requested
 by the caller (cards use `320, 480, 640, 800`). The widths must be allow-listed
@@ -52,14 +58,12 @@ in `apps/storefront/next.config.ts` under `images.deviceSizes` /
 
 ## Generating alternate frames
 
-```bash
-node scripts/generate-alt-images.mjs
-node scripts/generate-alt-images.mjs --force   # explicitly rebuild existing -alt.svg files
-```
-
-The script reads every `*-front.svg`, writes a matching `*-alt.svg`, and never
-overwrites an existing alternate file unless `--force` is passed. The output is
-deterministic for a given slug and source file.
+Alternate frames ship as committed `-alt.webp` / `-alt.avif` renditions.
+`scripts/generate-alt-images.mjs` remains only for a future SVG source drop:
+pointed at a directory of `*-front.svg` sources it writes matching
+`*-alt.svg` files (deterministic per slug), which then go through
+`rasterize-images.mjs` like any other frame. Do not commit the SVG
+intermediates.
 
 ## Attaching frames to the catalog
 
@@ -72,8 +76,9 @@ php siro catalog:attach-alt-images
 ```
 
 The command is idempotent. For each active product whose image URL is
-`/catalog/b2c/<slug>-front.svg`, it inserts one row with URL
-`/catalog/b2c/<slug>-alt.svg`, alt text `<product name> alternate view`, and
+`/catalog/b2c/<slug>-front.webp` (or a legacy `-front.svg` row), it inserts
+one row with URL `/catalog/b2c/<slug>-alt.webp`, alt text
+`<product name> alternate view`, and
 `sort = max(sort) + 1`. It only inserts when the file exists under the
 storefront public directory, rejects unsafe or traversal-like URLs, and prints a
 summary (`scanned`, `inserted`, `would_insert`, `existing`, `missing_file`,

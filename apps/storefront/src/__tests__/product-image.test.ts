@@ -141,6 +141,25 @@ describe("product image srcset contract", () => {
     );
   });
 
+  it("heals b2c svg urls under any prefix production data has carried", () => {
+    // Category tiles and the editorial story take the first product image of
+    // a category; when that image arrived storage-prefixed or relative the
+    // old anchored pattern missed it and the flat illustration rendered.
+    expect(preferRasterRendition("/storage/catalog/b2c/gift-wrapping-service-front.svg")).toBe(
+      "/storage/catalog/b2c/gift-wrapping-service-front.webp",
+    );
+    expect(preferRasterRendition("catalog/b2c/home-brew-guide-ebook-front.svg")).toBe(
+      "catalog/b2c/home-brew-guide-ebook-front.webp",
+    );
+    expect(
+      preferRasterRendition("https://cdn.example.test/assets/catalog/b2c/refillable-bamboo-toothbrush-set-front.svg?v=2"),
+    ).toBe("https://cdn.example.test/assets/catalog/b2c/refillable-bamboo-toothbrush-set-front.webp?v=2");
+    expect(preferRasterRendition("/catalog/hero/ritual-mesh.svg")).toBe("/catalog/hero/ritual-mesh.svg");
+    expect(preferRasterRendition("/brand/beauty-studio.svg")).toBe(
+      "/brand/beauty-studio.svg",
+    );
+  });
+
   it("allow-lists every emitted optimizer width in the Next image config", () => {
     const allocated = [
       ...(nextConfig.images?.deviceSizes ?? []),

@@ -32,7 +32,7 @@ describe("storefront analytics boundary", () => {
     await expect(body.text()).resolves.toEqual(expect.stringContaining('"currency":"USD"'));
   });
 
-  it("does not send a malformed event when scope is unavailable", () => {
+  it("sends events under the seeded default scope when scope env is missing", async () => {
     const beacon = vi.fn(() => true);
     Object.defineProperty(navigator, "sendBeacon", { configurable: true, value: beacon });
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_API_BASE_URL", "https://api.example.test");
@@ -40,10 +40,18 @@ describe("storefront analytics boundary", () => {
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_CHANNEL_ID", "");
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_LOCALE", "");
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_CURRENCY", "");
+    delete document.documentElement.dataset.storeId;
+    delete document.documentElement.dataset.channelId;
+    delete document.documentElement.dataset.locale;
+    delete document.documentElement.dataset.currency;
 
     trackStorefrontEvent("product_view", { product_id: "p-1" });
 
-    expect(beacon).not.toHaveBeenCalled();
+    expect(beacon).toHaveBeenCalledOnce();
+    const [, body] = beacon.mock.calls[0] as unknown as [string, Blob];
+    await expect(body.text()).resolves.toEqual(expect.stringContaining('"store_id":"default"'));
+    await expect(body.text()).resolves.toEqual(expect.stringContaining('"channel_id":"web"'));
+    await expect(body.text()).resolves.toEqual(expect.stringContaining('"currency":"USD"'));
   });
 
   it("is a no-op when no analytics API is configured", () => {

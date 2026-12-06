@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { hasStoredSession } from "@/lib/session-hint";
 import { getCustomerAccessToken } from "@/services/customer";
 import { expectedDateLabel, extensionBase, readQueueRows, scopeHeaders, type PreorderQueueRow } from "./api";
@@ -31,16 +33,23 @@ export function useSessionVersion(): number {
 
 /** Shared queue-row rendering for the my-account and order-status slots. */
 export function PreorderQueueList({ rows }: { rows: PreorderQueueRow[] }) {
+  const copy = useCopy().preorder;
   return (
     <ul className="preorder-list">
       {rows.map((row) => (
         <li key={row.id} className="preorder-list__item" data-testid="preorder-list-item">
           <span>
-            {row.product !== "" ? row.product : row.variant_id} — order {row.order_number !== "" ? row.order_number : row.order_id}
+            {fill(copy.queueLine, {
+              product: row.product !== "" ? row.product : row.variant_id,
+              order: row.order_number !== "" ? row.order_number : row.order_id,
+            })}
           </span>
           <span className="muted">
-            {row.state} · Expected {expectedDateLabel(row.expected_date_current === "" ? null : row.expected_date_current)}
-            {row.queue_position !== "" ? ` · Queue position ${row.queue_position}` : ""}
+            {fill(copy.queueMeta, {
+              state: row.state,
+              date: expectedDateLabel(row.expected_date_current === "" ? null : row.expected_date_current, copy.toBeConfirmed),
+            })}
+            {row.queue_position !== "" ? fill(copy.queuePosition, { position: row.queue_position }) : ""}
           </span>
         </li>
       ))}
@@ -57,6 +66,7 @@ export function PreorderQueueList({ rows }: { rows: PreorderQueueRow[] }) {
  * position per preorder.
  */
 export function PreorderMyAccount({ locale }: { locale?: string }) {
+  const copy = useCopy().preorder;
   const [rows, setRows] = useState<PreorderQueueRow[] | null>(null);
   // Re-read the token whenever the session changes (B-03): a mount-time
   // read alone misses the async session restore and the in-page sign-in.
@@ -85,10 +95,10 @@ export function PreorderMyAccount({ locale }: { locale?: string }) {
   if (rows === null) return null;
 
   return (
-    <section className="preorder-account" aria-label="My pre-orders" data-testid="preorder-my-account">
-      <h2>Pre-orders</h2>
+    <section className="preorder-account" aria-label={copy.myAria} data-testid="preorder-my-account">
+      <h2>{copy.myTitle}</h2>
       {rows.length === 0 ? (
-        <p className="muted">You have no pre-orders.</p>
+        <p className="muted">{copy.empty}</p>
       ) : (
         <PreorderQueueList rows={rows} />
       )}

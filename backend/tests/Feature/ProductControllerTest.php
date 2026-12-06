@@ -147,6 +147,19 @@ final class ProductControllerTest extends TestCase
         self::assertSame(1, $response->payload()['meta']['total']);
     }
 
+    public function testIndexWithoutScopeHeadersUsesTheSeededWebChannel(): void
+    {
+        [$productId] = $this->seedProduct('seeded-web-widget');
+        Database::table('products')->where('id', $productId)->update([
+            'store_id' => 'default', 'channel_id' => 'web', 'locale' => 'en', 'currency' => 'USD',
+        ]);
+        $response = $this->controller->index($this->request('GET', '/products'));
+        self::assertSame(200, $response->statusCode());
+        $data = $response->payload()['data'];
+        self::assertCount(1, $data);
+        self::assertSame('seeded-web-widget', $data[0]['slug']);
+    }
+
     public function testIndexRejectsUnsupportedSort(): void
     {
         $response = $this->controller->index($this->request('GET', '/products', ['sort' => 'bogus'], [], $this->scopeHeaders()));

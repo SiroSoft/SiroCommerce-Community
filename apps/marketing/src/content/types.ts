@@ -35,36 +35,50 @@ export type Content = {
     switchTo: string;
     currentLanguage: string;
     arrow: string;
+    external: string;
   };
   nav: Array<{ label: string; href: string }>;
-  cta: { talk: string; features: string; emailSubject: string; waitlistSubject: string };
+  cta: {
+    talk: string;
+    features: string;
+    demo: string;
+    github: string;
+    getStarted: string;
+    emailSubject: string;
+    waitlistSubject: string;
+  };
   hero: {
     eyebrow: string;
     title: string;
     lead: string;
     notes: string[];
-    visual: {
-      label: string;
-      windowTitle: string;
-      storeName: string;
-      nav: string[];
-      heroTitle: string;
-      heroCopy: string;
-      products: Array<{ name: string; price: string; tone: "sand" | "olive" | "clay" }>;
-      cartTitle: string;
-      cartLines: Array<{ name: string; meta: string; price: string }>;
-      cartTotal: string;
-      checkout: string;
-      cartNote: string;
-      foot: string;
-    };
+    shotAlt: string;
+    shotCaption: string;
+    mobileAlt: string;
   };
   proof: Array<{ value: string; label: string }>;
-  platform: {
+  proofNote: string;
+  video: {
     eyebrow: string;
     title: string;
     lead: string;
-    cards: Array<{ no: string; title: string; copy: string; points: string[]; icon: IconName }>;
+    play: string;
+    pause: string;
+    caption: string;
+  };
+  usecases: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    tabs: Array<{
+      id: "d2c" | "b2b" | "marketplace";
+      label: string;
+      title: string;
+      copy: string;
+      points: string[];
+      shotAlt: string;
+      shotCaption: string;
+    }>;
   };
   capabilities: {
     eyebrow: string;
@@ -72,12 +86,25 @@ export type Content = {
     lead: string;
     items: Capability[];
   };
+  marketplace: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    filters: { all: string; plugins: string; themes: string; free: string; pro: string; planned: string };
+    badges: { free: string; pro: string; planned: string; plugin: string; theme: string };
+    empty: string;
+    countLabel: string;
+    note: string;
+  };
   industries: {
     eyebrow: string;
     title: string;
     lead: string;
     note: string;
     items: string[];
+    presetAlt: string;
   };
   operations: {
     eyebrow: string;
@@ -88,19 +115,30 @@ export type Content = {
     panelTag: string;
     panelRows: Array<{ label: string; value: string }>;
   };
+  proofSection: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    rows: Array<{ value: string; label: string; source: string }>;
+    note: string;
+  };
   editions: {
     eyebrow: string;
     title: string;
     lead: string;
-    community: { name: string; badge: string; price: string; copy: string; points: string[]; cta: string };
-    pro: { name: string; badge: string; price: string; copy: string; points: string[]; cta: string };
+    community: { name: string; badge: string; price: string; copy: string; cta: string };
+    pro: { name: string; badge: string; price: string; copy: string; cta: string };
+    tableHead: { feature: string; community: string; pro: string };
+    rows: Array<{ label: string; community: string; pro: string }>;
+    tcoTitle: string;
+    tco: string[];
     note: string;
   };
-  steps: {
+  getStarted: {
     eyebrow: string;
     title: string;
     lead: string;
-    items: Array<{ no: string; title: string; copy: string }>;
+    paths: Array<{ no: string; title: string; copy: string; cta: string; kind: "demo" | "github" | "contact" }>;
   };
   faq: {
     eyebrow: string;

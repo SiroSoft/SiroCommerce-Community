@@ -37,9 +37,26 @@ final class ApiSurfaceTest extends TestCase
         $versionBody = json_decode((string) ob_get_clean(), true);
         // Pinned to the vendored core's own version string: upgrades move this.
         self::assertSame(\Siro\Core\Console::VERSION, $versionBody['data']['core']);
-        self::assertSame('0.3.10.18', $versionBody['data']['commerce']);
+        self::assertSame('0.3.10.19', $versionBody['data']['commerce']);
         self::assertSame(['v1', 'v2'], $versionBody['data']['supported_apis']);
         self::assertSame(1, $versionBody['data']['contract']);
+    }
+
+    public function testOpenApiDocumentServedOverApiSurface(): void
+    {
+        // Production nginx routes only /api/* to the backend; the static
+        // /openapi.json lands on the storefront. The contract must answer
+        // on the API surface itself, unauthenticated, as the raw document.
+        $response = $this->router->dispatch(new Request('GET', '/api/openapi.json'));
+        self::assertSame(200, $response->statusCode());
+        ob_start();
+        $response->send();
+        $document = json_decode((string) ob_get_clean(), true);
+        self::assertIsArray($document);
+        self::assertArrayHasKey('openapi', $document);
+        self::assertArrayHasKey('paths', $document);
+        self::assertArrayHasKey('/api/version', $document['paths']);
+        self::assertGreaterThan(500, count($document['paths']));
     }
 
     public function testHeadlessGraphQlRejectsMutations(): void

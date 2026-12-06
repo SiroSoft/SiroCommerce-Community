@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const lastModified = new Date("2026-11-21");
+const lastModified = new Date("2026-12-06");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const languages = Object.fromEntries([

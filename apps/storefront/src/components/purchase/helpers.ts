@@ -1,3 +1,4 @@
+import { storefrontChannelId, storefrontCurrencyId, storefrontStoreId } from "@/lib/scope-env";
 import { createCommerceScope, type CommerceScope } from "@sirocommerce/scope";
 import { fixtureProduct } from "@/fixtures/purchase";
 import { products } from "@/services/catalog";
@@ -28,10 +29,10 @@ function cookieScope(): { locale?: string; currency?: string } {
 const remembered = cookieScope();
 
 export const scope: CommerceScope = createCommerceScope({
-  store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.NEXT_PUBLIC_STORE_ID ?? "default",
-  channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.NEXT_PUBLIC_CHANNEL_ID ?? "web",
+  store_id: storefrontStoreId(),
+  channel_id: storefrontChannelId(),
   locale: "en",
-  currency: remembered.currency ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD",
+  currency: remembered.currency ?? storefrontCurrencyId(),
 });
 
 export const formatMoney = (amount: number | undefined, currency: string, locale: string, pendingLabel = "Calculated by store") => {

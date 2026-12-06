@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { expectedDateLabel, extensionBase, readCartPreorders, readCurrentCart, scopeHeaders, type PreorderCartPayload } from "./api";
 
 /**
@@ -13,6 +15,7 @@ import { expectedDateLabel, extensionBase, readCartPreorders, readCurrentCart, s
  * its live expected date, plus the ship-when-whole line for mixed carts.
  */
 export function PreorderCartNotice({ locale }: { locale?: string }) {
+  const copy = useCopy().preorder;
   const [payload, setPayload] = useState<PreorderCartPayload | null>(null);
 
   useEffect(() => {
@@ -40,21 +43,21 @@ export function PreorderCartNotice({ locale }: { locale?: string }) {
   if (payload === null || !payload.has_preorder || payload.lines.length === 0) return null;
 
   return (
-    <section className="preorder-cart" aria-label="Pre-order items in your cart" data-testid="preorder-cart">
+    <section className="preorder-cart" aria-label={copy.cartAria} data-testid="preorder-cart">
       <ul className="preorder-cart__lines">
         {payload.lines.map((line) => (
           <li key={line.cart_line_id} className="preorder-cart__line">
-            <span className="preorder-cart__badge">Pre-order</span>
+            <span className="preorder-cart__badge">{copy.badge}</span>
             <span>
               {line.name} × {line.qty}
             </span>
-            <span className="muted">Expected {expectedDateLabel(line.expected_date)}</span>
+            <span className="muted">{fill(copy.expected, { date: expectedDateLabel(line.expected_date, copy.toBeConfirmed) })}</span>
             {line.expected_note !== null && line.expected_note !== "" ? <span className="muted">{line.expected_note}</span> : null}
           </li>
         ))}
       </ul>
       {payload.ship_when_whole ? (
-        <p className="muted">Your order ships when all items are ready — pre-order items ship together with the rest of your order.</p>
+        <p className="muted">{copy.shipWhenWhole}</p>
       ) : null}
     </section>
   );

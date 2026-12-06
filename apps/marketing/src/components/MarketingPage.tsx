@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { contactEmail } from "@/lib/site";
+import { contactEmail, demoUrl, githubUrl } from "@/lib/site";
 import { locales, type Content, type IconName, type Locale } from "@/content";
 import { localePath } from "@/content";
+import { IntroVideo, Marketplace, UseCases } from "./Islands";
+import { Chatbot, ContactForm } from "./ContactChat";
 
 function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -35,9 +37,12 @@ function SectionHead({ eyebrow, title, lead }: { eyebrow: string; title: string;
   );
 }
 
+const PRESET_IMAGES = ["fashion", "beauty", "pharmacy", "fnb", "electronics", "b2b", "grocery", "jewelry", "furniture"];
+
 export function MarketingPage({ locale, content }: { locale: Locale; content: Content }) {
   const mailto = (subject: string) => `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
   const href = (anchor: string) => `${localePath(locale)}${anchor}`;
+  const ext = { target: "_blank", rel: "noreferrer" } as const;
 
   return (
     <>
@@ -48,13 +53,11 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
             <span className="brand-slash" aria-hidden="true">/</span>
             <span className="brand-word">commerce</span>
           </a>
-
-          <nav className="desk-nav" aria-label={locale === "vi" ? "Điều hướng chính" : "Primary"}>
+          <nav className="desk-nav" aria-label={content.ui.menu}>
             {content.nav.map((item) => (
               <a key={item.href} href={href(item.href)}>{item.label}</a>
             ))}
           </nav>
-
           <div className="header-actions">
             <div className="lang-switch" role="group" aria-label={content.ui.language}>
               {locales.map((code) => (
@@ -63,7 +66,9 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
                 </a>
               ))}
             </div>
-            <a className="btn btn-solid btn-sm desk-cta" href={mailto(content.cta.emailSubject)}>{content.cta.talk}</a>
+            <a className="btn btn-solid btn-sm desk-cta" href={demoUrl} {...ext}>
+              {content.cta.demo}<span className="sr-only"> {content.ui.external}</span>
+            </a>
             <details className="mobile-menu">
               <summary>{content.ui.menu}</summary>
               <div className="mobile-panel">
@@ -71,7 +76,8 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
                   {content.nav.map((item) => (
                     <a key={item.href} href={href(item.href)}>{item.label}</a>
                   ))}
-                  <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(content.cta.emailSubject)}`}>{content.cta.talk}</a>
+                  <a href={demoUrl} {...ext}>{content.cta.demo}</a>
+                  <a href={githubUrl} {...ext}>{content.cta.github}</a>
                 </nav>
                 <div className="mobile-langs">
                   <span>{content.ui.language}</span>
@@ -97,8 +103,11 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
               <h1>{content.hero.title}</h1>
               <p className="lead">{content.hero.lead}</p>
               <div className="hero-actions">
-                <a className="btn btn-solid" href={mailto(content.cta.emailSubject)}>{content.cta.talk}</a>
-                <a className="btn btn-ghost" href={href("#capabilities")}>{content.cta.features} <span aria-hidden="true">{content.ui.arrow}</span></a>
+                <a className="btn btn-solid" href={demoUrl} {...ext}>
+                  {content.cta.demo} <span aria-hidden="true">{content.ui.arrow}</span>
+                  <span className="sr-only"> {content.ui.external}</span>
+                </a>
+                <a className="btn btn-ghost" href={href("#get-started")}>{content.cta.getStarted}</a>
               </div>
               <ul className="hero-notes">
                 {content.hero.notes.map((note) => (
@@ -106,89 +115,50 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
                 ))}
               </ul>
             </div>
-
-            <div className="hero-visual" role="img" aria-label={content.hero.visual.label}>
-              <div className="store-mock" aria-hidden="true">
-                <div className="mock-bar">
-                  <span className="mock-dots"><i /><i /><i /></span>
-                  <span className="mock-url">{content.hero.visual.windowTitle}</span>
+            <div className="hero-visual">
+              <figure className="browser-frame browser-frame-hero">
+                <div className="browser-bar" aria-hidden="true">
+                  <span className="browser-dots"><i /><i /><i /></span>
+                  <span className="browser-url">ecommerce.sirophp.com</span>
                 </div>
-                <div className="mock-body">
-                  <div className="mock-main">
-                    <div className="mock-top">
-                      <strong>{content.hero.visual.storeName}</strong>
-                      <span className="mock-nav">{content.hero.visual.nav.map((item) => <em key={item}>{item}</em>)}</span>
-                    </div>
-                    <div className="mock-hero">
-                      <div>
-                        <h3>{content.hero.visual.heroTitle}</h3>
-                        <p>{content.hero.visual.heroCopy}</p>
-                        <span className="mock-btn">{content.hero.visual.checkout}</span>
-                      </div>
-                      <div className="mock-vials">
-                        <span className="vial vial-a" /><span className="vial vial-b" /><span className="vial vial-c" />
-                      </div>
-                    </div>
-                    <div className="mock-products">
-                      {content.hero.visual.products.map((product) => (
-                        <div className="mock-card" key={product.name}>
-                          <span className={`mock-art tone-${product.tone}`} />
-                          <span className="mock-line">{product.name}</span>
-                          <span className="mock-price">{product.price}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="mock-foot">{content.hero.visual.foot}</p>
-                  </div>
-                  <aside className="mock-cart">
-                    <strong>{content.hero.visual.cartTitle}</strong>
-                    {content.hero.visual.cartLines.map((line) => (
-                      <div className="mock-cart-line" key={line.name}>
-                        <span>{line.name}<em>{line.meta}</em></span>
-                        <b>{line.price}</b>
-                      </div>
-                    ))}
-                    <div className="mock-total"><span>{content.hero.visual.cartTitle}</span><b>{content.hero.visual.cartTotal}</b></div>
-                    <span className="mock-btn mock-btn-full">{content.hero.visual.checkout}</span>
-                    <p className="mock-cart-note">{content.hero.visual.cartNote}</p>
-                  </aside>
-                </div>
-              </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/media/screens/storefront-home.webp" alt={content.hero.shotAlt} width={1680} height={1050} fetchPriority="high" />
+                <figcaption>{content.hero.shotCaption}</figcaption>
+              </figure>
+              <figure className="phone-frame" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/media/screens/storefront-mobile.webp" alt="" width={520} height={1125} loading="lazy" />
+              </figure>
             </div>
           </div>
-
-          <div className="wrap proof-strip">
-            {content.proof.map((item) => (
-              <div className="proof-item" key={item.label}>
-                <strong>{item.value}</strong>
-                <span>{item.label}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="section" id="platform">
           <div className="wrap">
-            <SectionHead eyebrow={content.platform.eyebrow} title={content.platform.title} lead={content.platform.lead} />
-            <div className="cards-3">
-              {content.platform.cards.map((card) => (
-                <article className="card platform-card" key={card.no}>
-                  <div className="card-top">
-                    <span className="icon-box"><Icon name={card.icon} /></span>
-                    <span className="card-no">{card.no}</span>
-                  </div>
-                  <h3>{card.title}</h3>
-                  <p>{card.copy}</p>
-                  <ul className="check-list">
-                    {card.points.map((point) => <li key={point}><Icon name="check" size={16} />{point}</li>)}
-                  </ul>
-                </article>
+            <div className="proof-strip">
+              {content.proof.map((item) => (
+                <div className="proof-item" key={item.label}>
+                  <strong>{item.value}</strong>
+                  <span>{item.label}</span>
+                </div>
               ))}
             </div>
+            <p className="proof-note">{content.proofNote}</p>
           </div>
         </section>
 
-        <section className="section section-alt" id="capabilities">
+        <section className="section" id="video">
+          <div className="wrap split-video">
+            <SectionHead eyebrow={content.video.eyebrow} title={content.video.title} lead={content.video.lead} />
+            <IntroVideo content={content} />
+          </div>
+        </section>
+
+        <section className="section section-alt" id="usecases">
+          <div className="wrap">
+            <SectionHead eyebrow={content.usecases.eyebrow} title={content.usecases.title} lead={content.usecases.lead} />
+            <UseCases content={content} />
+          </div>
+        </section>
+
+        <section className="section" id="capabilities">
           <div className="wrap">
             <SectionHead eyebrow={content.capabilities.eyebrow} title={content.capabilities.title} lead={content.capabilities.lead} />
             <div className="cards-4">
@@ -206,13 +176,34 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           </div>
         </section>
 
+        <section className="section section-alt" id="marketplace">
+          <div className="wrap">
+            <SectionHead eyebrow={content.marketplace.eyebrow} title={content.marketplace.title} lead={content.marketplace.lead} />
+            <Marketplace content={content} locale={locale} />
+          </div>
+        </section>
+
         <section className="section" id="industries">
           <div className="wrap">
             <SectionHead eyebrow={content.industries.eyebrow} title={content.industries.title} lead={content.industries.lead} />
-            <ul className="industry-list">
-              {content.industries.items.map((item, index) => (
+            <ul className="preset-grid">
+              {PRESET_IMAGES.map((img, i) => (
+                <li key={img}>
+                  <figure>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/media/presets/${img}.webp`} alt={`${content.industries.items[i]} ${content.industries.presetAlt}`} width={720} height={720} loading="lazy" />
+                    <figcaption>
+                      <span className="industry-no">{String(i + 1).padStart(2, "0")}</span>
+                      {content.industries.items[i]}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+            <ul className="industry-list industry-list-rest">
+              {content.industries.items.slice(PRESET_IMAGES.length).map((item, i) => (
                 <li key={item}>
-                  <span className="industry-no">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="industry-no">{String(i + PRESET_IMAGES.length + 1).padStart(2, "0")}</span>
                   {item}
                 </li>
               ))}
@@ -241,7 +232,23 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           </div>
         </section>
 
-        <section className="section" id="editions">
+        <section className="section" id="proof">
+          <div className="wrap">
+            <SectionHead eyebrow={content.proofSection.eyebrow} title={content.proofSection.title} lead={content.proofSection.lead} />
+            <div className="proof-table" role="table" aria-label={content.proofSection.title}>
+              {content.proofSection.rows.map((row) => (
+                <div className="proof-row" role="row" key={row.label}>
+                  <strong role="cell">{row.value}</strong>
+                  <span role="cell">{row.label}</span>
+                  <em role="cell">{row.source}</em>
+                </div>
+              ))}
+            </div>
+            <p className="note-box">{content.proofSection.note}</p>
+          </div>
+        </section>
+
+        <section className="section section-alt" id="editions">
           <div className="wrap">
             <SectionHead eyebrow={content.editions.eyebrow} title={content.editions.title} lead={content.editions.lead} />
             <div className="edition-grid">
@@ -252,10 +259,9 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
                 </div>
                 <p className="edition-price">{content.editions.community.price}</p>
                 <p>{content.editions.community.copy}</p>
-                <ul className="check-list">
-                  {content.editions.community.points.map((point) => <li key={point}><Icon name="check" size={16} />{point}</li>)}
-                </ul>
-                <a className="btn btn-solid btn-block" href={mailto(content.cta.emailSubject)}>{content.editions.community.cta}</a>
+                <a className="btn btn-solid btn-block" href={githubUrl} {...ext}>
+                  {content.editions.community.cta}<span className="sr-only"> {content.ui.external}</span>
+                </a>
               </article>
               <article className="card edition-card edition-pro">
                 <div className="card-top">
@@ -264,32 +270,66 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
                 </div>
                 <p className="edition-price">{content.editions.pro.price}</p>
                 <p>{content.editions.pro.copy}</p>
-                <ul className="check-list">
-                  {content.editions.pro.points.map((point) => <li key={point}><Icon name="check" size={16} />{point}</li>)}
-                </ul>
                 <a className="btn btn-outline btn-block" href={mailto(content.cta.waitlistSubject)}>{content.editions.pro.cta}</a>
               </article>
+            </div>
+            <div className="compare-wrap">
+              <table className="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{content.editions.tableHead.feature}</th>
+                    <th scope="col">{content.editions.tableHead.community}</th>
+                    <th scope="col">{content.editions.tableHead.pro}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {content.editions.rows.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.community}</td>
+                      <td>{row.pro}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="tco-box">
+              <h3>{content.editions.tcoTitle}</h3>
+              <ul className="check-list">
+                {content.editions.tco.map((line) => (
+                  <li key={line}><Icon name="check" size={16} />{line}</li>
+                ))}
+              </ul>
             </div>
             <p className="note-box">{content.editions.note}</p>
           </div>
         </section>
 
-        <section className="section section-alt" id="steps">
+        <section className="section" id="get-started">
           <div className="wrap">
-            <SectionHead eyebrow={content.steps.eyebrow} title={content.steps.title} lead={content.steps.lead} />
+            <SectionHead eyebrow={content.getStarted.eyebrow} title={content.getStarted.title} lead={content.getStarted.lead} />
             <ol className="steps">
-              {content.steps.items.map((step) => (
-                <li key={step.no}>
-                  <span className="step-no">{step.no}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.copy}</p>
+              {content.getStarted.paths.map((path) => (
+                <li key={path.no}>
+                  <span className="step-no">{path.no}</span>
+                  <h3>{path.title}</h3>
+                  <p>{path.copy}</p>
+                  {path.kind === "demo" && (
+                    <a className="btn btn-solid" href={demoUrl} {...ext}>{path.cta} <span aria-hidden="true">{content.ui.arrow}</span></a>
+                  )}
+                  {path.kind === "github" && (
+                    <a className="btn btn-outline" href={githubUrl} {...ext}>{path.cta} <span aria-hidden="true">{content.ui.arrow}</span></a>
+                  )}
+                  {path.kind === "contact" && (
+                    <a className="btn btn-outline" href={mailto(content.cta.emailSubject)}>{path.cta}</a>
+                  )}
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="section" id="faq">
+        <section className="section section-alt" id="faq">
           <div className="wrap narrow">
             <SectionHead eyebrow={content.faq.eyebrow} title={content.faq.title} lead={content.faq.lead} />
             <div className="faq">
@@ -309,11 +349,8 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
               <p className="eyebrow">{content.contact.eyebrow}</p>
               <h2>{content.contact.title}</h2>
               <p className="lead">{content.contact.lead}</p>
-              <div className="hero-actions">
-                <a className="btn btn-solid" href={mailto(content.cta.emailSubject)}>{content.contact.button}</a>
-                <a className="btn btn-ghost" href={`mailto:${contactEmail}`}>{contactEmail}</a>
-              </div>
-              <p className="muted">{content.contact.note}</p>
+              <p className="muted">{content.contact.note} · {contactEmail}</p>
+              <ContactForm locale={locale} />
             </div>
           </div>
         </section>
@@ -331,9 +368,13 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           {content.footer.columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <h3>{column.title}</h3>
-              {column.links.map((link) => (
-                <a key={link.label} href={link.href === "#contact" ? mailto(content.cta.emailSubject) : href(link.href)}>{link.label}</a>
-              ))}
+              {column.links.map((link) =>
+                link.href.startsWith("http") ? (
+                  <a key={link.label} href={link.href} {...ext}>{link.label}</a>
+                ) : (
+                  <a key={link.label} href={href(link.href)}>{link.label}</a>
+                ),
+              )}
             </nav>
           ))}
         </div>
@@ -342,6 +383,7 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           <span>{content.footer.madeIn}</span>
         </div>
       </footer>
+      <Chatbot locale={locale} />
     </>
   );
 }

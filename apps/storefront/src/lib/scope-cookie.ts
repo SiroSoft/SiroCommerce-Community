@@ -1,9 +1,11 @@
 import { normalizeLocale, type StorefrontLocale } from "@/lib/locale";
+import { SUPPORTED_CURRENCIES, type StorefrontCurrency } from "@/lib/scope-env";
+
+export { SUPPORTED_CURRENCIES };
+export type { StorefrontCurrency };
 
 export const LOCALE_COOKIE = "siro-locale";
 export const CURRENCY_COOKIE = "siro-currency";
-export const SUPPORTED_CURRENCIES = ["USD", "VND", "EUR", "JPY", "CNY"] as const;
-export type StorefrontCurrency = (typeof SUPPORTED_CURRENCIES)[number];
 
 export function readScopeCookie(): { locale?: StorefrontLocale; currency?: StorefrontCurrency } {
   try {

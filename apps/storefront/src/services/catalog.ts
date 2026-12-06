@@ -1,3 +1,4 @@
+import { envCommerceScope, storefrontCurrencyId, storefrontLocaleId } from "@/lib/scope-env";
 import { ApiClientError, RequestCoordinator } from "@sirocommerce/api-client";
 import type { CommerceScope } from "@sirocommerce/scope";
 import { preferRasterRendition } from "@/lib/product-image";
@@ -577,25 +578,16 @@ function dedupeProducts(values: Product[]): Product[] {
   });
 }
 
-function apiScope(): CommerceScope | undefined {
-  const value = {
-    store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID ?? "default",
-    channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID ?? "default",
-    locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en",
-    currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "VND",
-  };
-  return value as CommerceScope;
-}
 
 export function createApiCatalog(options: { baseUrl: string; fetch?: typeof fetch; scope?: CommerceScope; cacheTtlMs?: number; uiLocale?: StorefrontLocale } ): CatalogAdapter {
   const client = new RequestCoordinator({ baseUrl: options.baseUrl, fetch: options.fetch });
-  const scope = options.scope ?? apiScope();
+  const scope = options.scope ?? envCommerceScope();
   const cache = new Map<string, { expiresAt: number; value: Product[] | Product | undefined; facets?: CatalogFacet[]; total?: number }>();
   const configuredTtl = options.cacheTtlMs ?? Number(process.env.STOREFRONT_CATALOG_CACHE_TTL_MS ?? 30_000);
   const cacheTtlMs = Number.isFinite(configuredTtl) ? Math.max(0, configuredTtl) : 30_000;
-  const locale = scope?.locale ?? process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en";
+  const locale = scope?.locale ?? storefrontLocaleId();
   const uiLocale = options.uiLocale ?? readScopeCookie().locale ?? storefrontLocale();
-  const currency = scope?.currency ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "USD";
+  const currency = scope?.currency ?? storefrontCurrencyId();
   const scopeKey = JSON.stringify({ ...(scope ?? {}), locale, currency });
   const key = (kind: string, value: unknown) => `${scopeKey}:${kind}:${JSON.stringify(value)}`;
   let cacheGeneration = 0;

@@ -1,3 +1,4 @@
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 /**
  * Cart Estimator client helpers (spec §5.3, §7). Pure functions first so the
  * no-coupon rule, the method union, the cache key and the quote parsing are
@@ -51,10 +52,10 @@ function scopeHeaders(locale?: string): Record<string, string> {
   const scope = readScopeCookie();
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": locale?.trim() || scope.locale || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE || "en",
-    "X-Currency": scope.currency || process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY || "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": locale?.trim() || scope.locale || storefrontLocaleId(),
+    "X-Currency": scope.currency || storefrontCurrencyId(),
   };
   const feToken = process.env.NEXT_PUBLIC_FE_TOKEN;
   if (feToken) headers["X-Siro-FE"] = feToken;

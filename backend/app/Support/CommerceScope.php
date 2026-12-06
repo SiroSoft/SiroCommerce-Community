@@ -13,6 +13,15 @@ final class CommerceScope
     /** @var string[] */
     public const ALLOWED_CURRENCIES = ['VND', 'USD', 'EUR', 'JPY', 'CNY'];
 
+    // Seeded demo/B2C scope (B2cCatalogSeeder) and the storefront's
+    // env-less fallback (apps/storefront/src/lib/scope-env.ts). Keep the
+    // two in sync: a request without explicit scope must land on the
+    // channel that actually holds the seeded catalog, not an empty one.
+    public const DEFAULT_STORE_ID = 'default';
+    public const DEFAULT_CHANNEL_ID = 'web';
+    public const DEFAULT_LOCALE = 'en';
+    public const DEFAULT_CURRENCY = 'USD';
+
     public function __construct(
         public readonly string $storeId,
         public readonly string $channelId,
@@ -22,6 +31,11 @@ final class CommerceScope
         public readonly ?string $sellerId = null,
         public readonly ?string $siteId = null,
     ) {
+    }
+
+    public static function seededDefault(): self
+    {
+        return new self(self::DEFAULT_STORE_ID, self::DEFAULT_CHANNEL_ID, self::DEFAULT_LOCALE, self::DEFAULT_CURRENCY);
     }
 
     public static function fromRequest(Request $request): self

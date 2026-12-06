@@ -1,4 +1,5 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 /**
  * Loyalty Points slot components (siro/loyalty-points).
@@ -26,6 +27,8 @@ import { useEffect, useState } from "react";
 import type { SlotProps } from "@/slots";
 import { readCartCookies } from "@/lib/cart-session";
 import { formatMinor } from "@/lib/money";
+import { fill, type StorefrontCopy } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { readScopeCookie } from "@/lib/scope-cookie";
 import { hasStoredSession } from "@/lib/session-hint";
 import { catalog } from "@/services/catalog";
@@ -106,40 +109,44 @@ function useSessionVersion(): number {
 }
 
 function SignInPrompt() {
+  const copy = useCopy().loyaltyPoints;
   return (
     <p data-testid="loyalty-sign-in-prompt">
       <a className="text-link" href="/account">
-        Sign in
+        {copy.signIn}
       </a>{" "}
-      to see your loyalty points.
+      {copy.signInPrompt}
     </p>
   );
 }
 
-function operationLabel(operation: string): string {
+type LoyaltyCopy = StorefrontCopy["loyaltyPoints"];
+
+function operationLabel(operation: string, copy: LoyaltyCopy): string {
   switch (operation) {
     case "earn":
-      return "Earned";
+      return copy.opEarn;
     case "redeem":
-      return "Redeemed";
+      return copy.opRedeem;
     case "refund":
-      return "Refunded";
+      return copy.opRefund;
     case "expire":
-      return "Expired";
+      return copy.opExpire;
     default:
       return operation === "" ? "—" : operation;
   }
 }
 
-function formatDate(value: string | null | undefined): string {
+function formatDate(value: string | null | undefined, locale = "en"): string {
   if (!value) return "—";
   const date = new Date(value.replace(" ", "T"));
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" });
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 // ------------------------------------------------------------ my-account
 
 export function LoyaltyAccount({ locale = "en" }: SlotProps) {
+  const copy = useCopy().loyaltyPoints;
   const balance = useLoyaltyBalance();
   const [history, setHistory] = useState<LoyaltyHistoryRow[] | null>(null);
   const [settings, setSettings] = useState<LoyaltyPublicSettings | null>(null);
@@ -166,8 +173,8 @@ export function LoyaltyAccount({ locale = "en" }: SlotProps) {
 
   if (balance.status === "signed-out") {
     return (
-      <section aria-label="Loyalty points" data-testid="loyalty-account">
-        <h2>Loyalty points</h2>
+      <section aria-label={copy.title} data-testid="loyalty-account">
+        <h2>{copy.title}</h2>
         <SignInPrompt />
       </section>
     );
@@ -175,18 +182,18 @@ export function LoyaltyAccount({ locale = "en" }: SlotProps) {
 
   if (balance.status === "loading") {
     return (
-      <section aria-label="Loyalty points" data-testid="loyalty-account">
-        <h2>Loyalty points</h2>
-        <p>Loading your points…</p>
+      <section aria-label={copy.title} data-testid="loyalty-account">
+        <h2>{copy.title}</h2>
+        <p>{copy.loadingPoints}</p>
       </section>
     );
   }
 
   if (balance.status === "error") {
     return (
-      <section aria-label="Loyalty points" data-testid="loyalty-account">
-        <h2>Loyalty points</h2>
-        <p role="status">We couldn’t load your points. Please try again.</p>
+      <section aria-label={copy.title} data-testid="loyalty-account">
+        <h2>{copy.title}</h2>
+        <p role="status">{copy.loadError}</p>
       </section>
     );
   }
@@ -195,48 +202,47 @@ export function LoyaltyAccount({ locale = "en" }: SlotProps) {
     settings !== null ? balance.balance * settings.points_value_minor : null;
 
   return (
-    <section aria-label="Loyalty points" data-testid="loyalty-account">
-      <h2>Loyalty points</h2>
+    <section aria-label={copy.title} data-testid="loyalty-account">
+      <h2>{copy.title}</h2>
       <p data-testid="loyalty-balance">
-        You have <strong>{balance.balance} points</strong>
+        {copy.youHave} <strong>{fill(copy.pointsCount, { points: balance.balance })}</strong>
         {moneyValue !== null && moneyValue > 0
-          ? ` (worth about ${formatMinor(moneyValue, "VND", locale)} off a future order)`
+          ? fill(copy.worthAbout, { amount: formatMinor(moneyValue, "VND", locale) })
           : ""}
-        {balance.state !== "active" ? ` — account ${balance.state}` : ""}
+        {balance.state !== "active" ? fill(copy.accountState, { state: balance.state }) : ""}
       </p>
       <p className="muted">
-        You earn 1 point for every 100 minor spent once your payment settles. Guest
-        orders don’t earn points.
+        {copy.earnRule}
       </p>
       {historyError ? (
-        <p role="status">We couldn’t load your points history.</p>
+        <p role="status">{copy.historyError}</p>
       ) : history === null ? (
-        <p>Loading your history…</p>
+        <p>{copy.loadingHistory}</p>
       ) : history.length === 0 ? (
-        <p>No points activity yet.</p>
+        <p>{copy.noActivity}</p>
       ) : (
         <table data-testid="loyalty-history">
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Activity</th>
-              <th scope="col">Points</th>
-              <th scope="col">Order</th>
-              <th scope="col">Expires</th>
+              <th scope="col">{copy.colDate}</th>
+              <th scope="col">{copy.colActivity}</th>
+              <th scope="col">{copy.colPoints}</th>
+              <th scope="col">{copy.colOrder}</th>
+              <th scope="col">{copy.colExpires}</th>
             </tr>
           </thead>
           <tbody>
             {history.map((row, index) => (
               <tr key={String(row.id ?? `${row.operation}-${index}`)}>
-                <td>{formatDate(row.created_at)}</td>
-                <td>{operationLabel(row.operation)}</td>
+                <td>{formatDate(row.created_at, locale)}</td>
+                <td>{operationLabel(row.operation, copy)}</td>
                 <td>{row.points > 0 ? `+${row.points}` : String(row.points)}</td>
                 <td>{row.order_id ?? "—"}</td>
                 <td>
                   {row.operation === "earn" && row.expires_at
-                    ? `expires ${formatDate(row.expires_at)}`
+                    ? fill(copy.expiresOn, { date: formatDate(row.expires_at, locale) })
                     : row.expired_at
-                      ? `expired ${formatDate(row.expired_at)}`
+                      ? fill(copy.expiredOn, { date: formatDate(row.expired_at, locale) })
                       : "—"}
                 </td>
               </tr>
@@ -251,6 +257,7 @@ export function LoyaltyAccount({ locale = "en" }: SlotProps) {
 // ------------------------------------------------------------ pdp.below-atc
 
 export function LoyaltyEarnLine({ locale = "en", data }: SlotProps) {
+  const copy = useCopy().loyaltyPoints;
   const [points, setPoints] = useState<number | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
   const [settings, setSettings] = useState<LoyaltyPublicSettings | null>(null);
@@ -276,10 +283,10 @@ export function LoyaltyEarnLine({ locale = "en", data }: SlotProps) {
         // server resolves (cookie currency/locale, env store/channel).
         const cookieScope = readScopeCookie();
         const product = await catalog({
-          store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-          channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-          locale: cookieScope.locale ?? process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en",
-          currency: cookieScope.currency ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "USD",
+          store_id: storefrontStoreId(),
+          channel_id: storefrontChannelId(),
+          locale: cookieScope.locale ?? storefrontLocaleId(),
+          currency: cookieScope.currency ?? storefrontCurrencyId(),
         }).getProduct(slug, controller.signal);
         if (controller.signal.aborted || !product) return;
         const earned = Math.floor((product.price ?? 0) / 100);
@@ -308,12 +315,14 @@ export function LoyaltyEarnLine({ locale = "en", data }: SlotProps) {
   return (
     <p data-testid="loyalty-earn-line">
       {signedIn
-        ? `Earn ${points} points with this order${
-            moneyValue !== null && moneyValue > 0
-              ? ` (about ${formatMinor(moneyValue, currency ?? "USD", locale)} off a future order)`
-              : ""
-          }.`
-        : `Sign in to earn ${points} points with this order.`}
+        ? fill(copy.earnLine, {
+            points,
+            worth:
+              moneyValue !== null && moneyValue > 0
+                ? fill(copy.earnWorth, { amount: formatMinor(moneyValue, currency ?? "USD", locale) })
+                : "",
+          })
+        : fill(copy.earnLineGuest, { points })}
     </p>
   );
 }
@@ -321,6 +330,7 @@ export function LoyaltyEarnLine({ locale = "en", data }: SlotProps) {
 // ------------------------------------------------------------ cart / checkout burn
 
 function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "cart" | "checkout" }) {
+  const copy = useCopy().loyaltyPoints;
   const balance = useLoyaltyBalance();
   const [settings, setSettings] = useState<LoyaltyPublicSettings | null>(null);
   const [cartId, setCartId] = useState<string | null>(null);
@@ -362,8 +372,8 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
 
   if (balance.status === "signed-out") {
     return (
-      <section aria-label="Loyalty points burn" data-testid="loyalty-burn">
-        <h2>Use your points</h2>
+      <section aria-label={copy.burnAria} data-testid="loyalty-burn">
+        <h2>{copy.useYourPoints}</h2>
         <SignInPrompt />
       </section>
     );
@@ -371,12 +381,12 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
 
   if (balance.status === "loading" || balance.status === "error") {
     return (
-      <section aria-label="Loyalty points burn" data-testid="loyalty-burn">
-        <h2>Use your points</h2>
+      <section aria-label={copy.burnAria} data-testid="loyalty-burn">
+        <h2>{copy.useYourPoints}</h2>
         {balance.status === "loading" ? (
-          <p>Loading your points…</p>
+          <p>{copy.loadingPoints}</p>
         ) : (
-          <p role="status">We couldn’t load your points. Please try again.</p>
+          <p role="status">{copy.loadError}</p>
         )}
       </section>
     );
@@ -412,7 +422,7 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
       setIssued(record);
       setStale(false);
     } catch {
-      setError("We couldn’t issue your points coupon. Please try again.");
+      setError(copy.errIssue);
     } finally {
       setBusy(false);
     }
@@ -441,7 +451,7 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
       setCopied(true);
     } catch {
       setCopied(false);
-      setError("Copy didn’t work — long-press the code to copy it.");
+      setError(copy.errCopy);
     }
   }
 
@@ -449,39 +459,39 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
     settings !== null ? balance.balance * settings.points_value_minor : null;
 
   return (
-    <section aria-label="Loyalty points burn" data-testid="loyalty-burn">
-      <h2>Use your points</h2>
+    <section aria-label={copy.burnAria} data-testid="loyalty-burn">
+      <h2>{copy.useYourPoints}</h2>
       <p data-testid="loyalty-burn-balance">
-        You have <strong>{balance.balance} points</strong>
+        {copy.youHave} <strong>{fill(copy.pointsCount, { points: balance.balance })}</strong>
         {moneyValue !== null && moneyValue > 0
-          ? ` (worth about ${formatMinor(moneyValue, "VND", locale)})`
+          ? fill(copy.burnWorth, { amount: formatMinor(moneyValue, "VND", locale) })
           : ""}
       </p>
 
       {issued !== null ? (
         <div role="status" data-testid="loyalty-burn-issued">
           <p>
-            Your points coupon:{" "}
+            {copy.couponPrefix}{" "}
             <code tabIndex={0} data-testid="loyalty-burn-code">
               {issued.coupon_code}
             </code>{" "}
-            — {issued.points} points, worth{" "}
-            {formatMinor(issued.value_minor, issued.currency, locale)}.
+            {fill(copy.couponSuffix, {
+              points: issued.points,
+              amount: formatMinor(issued.value_minor, issued.currency, locale),
+            })}
           </p>
           {stale ? (
             <p>
-              Your cart changed since this code was issued — it is now worth more
-              than your cart. Re-issue it at the correct value before placing your
-              order.
+              {copy.staleNote}
             </p>
           ) : variant === "checkout" ? (
-            <p>Paste the code into the coupon field above to apply it to this order.</p>
+            <p>{copy.pasteCodeNote}</p>
           ) : (
-            <p>Apply it at checkout to use your points on this order.</p>
+            <p>{copy.applyAtCheckout}</p>
           )}
           <p>
             <button className="button" type="button" onClick={() => void copyCode()} data-testid="loyalty-burn-copy">
-              {copied ? "Copied" : "Copy code"}
+              {copied ? copy.copied : copy.copyCode}
             </button>{" "}
             {stale ? (
               <button
@@ -491,7 +501,7 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
                 onClick={() => void (async () => { await voidIssued(); await issueBurn(issued.points); })()}
                 data-testid="loyalty-burn-reissue"
               >
-                Re-issue at the correct value
+                {copy.reissue}
               </button>
             ) : (
               <button
@@ -501,7 +511,7 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
                 onClick={() => void voidIssued()}
                 data-testid="loyalty-burn-void"
               >
-                Void this code
+                {copy.voidCode}
               </button>
             )}
           </p>
@@ -513,22 +523,24 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
             event.preventDefault();
             const points = Number(pointsInput);
             if (!Number.isSafeInteger(points) || points < minBurn) {
-              setError(`Use at least ${minBurn} points.`);
+              setError(fill(copy.errMinPoints, { min: minBurn }));
               return;
             }
             if (points > balance.balance) {
-              setError("That’s more points than you have.");
+              setError(copy.errTooManyPoints);
               return;
             }
             void issueBurn(points);
           }}
         >
           <label htmlFor={`loyalty-burn-points-${variant}`}>
-            Points to use (min {minBurn}
-            {settings !== null && settings.max_burn_points_per_order > 0
-              ? `, max ${settings.max_burn_points_per_order}`
-              : ""}
-            )
+            {fill(copy.pointsToUse, {
+              min: minBurn,
+              max:
+                settings !== null && settings.max_burn_points_per_order > 0
+                  ? fill(copy.pointsToUseMax, { max: settings.max_burn_points_per_order })
+                  : "",
+            })}
             <input
               id={`loyalty-burn-points-${variant}`}
               data-testid="loyalty-burn-input"
@@ -548,9 +560,9 @@ function LoyaltyBurnForm({ locale = "en", variant }: SlotProps & { variant: "car
             disabled={busy || !burnEnabled}
             data-testid="loyalty-burn-submit"
           >
-            {busy ? "Issuing…" : "Use points"}
+            {busy ? copy.issuing : copy.usePoints}
           </button>
-          {!burnEnabled && <p role="status">Points burn is turned off for this store right now.</p>}
+          {!burnEnabled && <p role="status">{copy.burnOff}</p>}
           {error !== "" && <p role="status">{error}</p>}
         </form>
       )}
@@ -570,7 +582,8 @@ export function LoyaltyCheckoutBurn(props: SlotProps) {
 // ------------------------------------------------------------ order-status
 
 export function LoyaltyOrderStatus() {
-  const [message, setMessage] = useState<string | null>(null);
+  const copy = useCopy().loyaltyPoints;
+  const [message, setMessage] = useState<"cod" | "settle" | null>(null);
   const [earned, setEarned] = useState<number | null>(null);
   const sessionVersion = useSessionVersion();
 
@@ -607,11 +620,7 @@ export function LoyaltyOrderStatus() {
         const isCod =
           order.payment_method === "cash_on_delivery" ||
           order.payment_method === "cod";
-        setMessage(
-          isCod
-            ? "Points are added once payment is captured."
-            : "Points will be added once your payment settles.",
-        );
+        setMessage(isCod ? "cod" : "settle");
       } catch {
         // The order-result page must never break on a loyalty read failure.
       }
@@ -622,7 +631,7 @@ export function LoyaltyOrderStatus() {
   if (earned !== null) {
     return (
       <p role="status" data-testid="loyalty-order-status">
-        You earned {earned} points on this order.
+        {fill(copy.earnedOnOrder, { points: earned })}
       </p>
     );
   }
@@ -630,7 +639,7 @@ export function LoyaltyOrderStatus() {
   if (message !== null) {
     return (
       <p role="status" data-testid="loyalty-order-status">
-        {message}
+        {message === "cod" ? copy.pointsAfterCapture : copy.pointsAfterSettle}
       </p>
     );
   }

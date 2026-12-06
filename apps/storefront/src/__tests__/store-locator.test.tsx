@@ -100,7 +100,7 @@ describe("StoreLocatorFooter", () => {
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers as HeadersInit);
     expect(headers.get("X-Store-Id")).toBe("store-1");
     expect(headers.get("X-Locale")).toBe("vi");
-    expect(headers.get("X-Currency")).toBe("VND");
+    expect(headers.get("X-Currency")).toBe("USD");
   });
 
   it("lists stores with phone, hours and a map link, and opens the dialog", async () => {

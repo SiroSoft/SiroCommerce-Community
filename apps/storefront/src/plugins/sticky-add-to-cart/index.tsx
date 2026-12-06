@@ -1,8 +1,10 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { useEffect, useRef, useState } from "react";
 import type { SlotProps } from "@/slots";
 import { StickyBar } from "@/components/ui-primitives";
+import { useCopy } from "@/lib/i18n-client";
 import { formatMinor } from "@/lib/money";
 
 /**
@@ -47,23 +49,23 @@ function apiBase(): string {
 function scopeHeaders(locale?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": locale?.trim() || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE || "en",
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": locale?.trim() || storefrontLocaleId(),
+    "X-Currency": storefrontCurrencyId(),
   };
   const feToken = process.env.NEXT_PUBLIC_FE_TOKEN;
   if (feToken) headers["X-Siro-FE"] = feToken;
   return headers;
 }
 
-function readSettings(payload: unknown): StickySettings | null {
+function readSettings(payload: unknown, defaultButtonLabel: string): StickySettings | null {
   if (!isRecord(payload) || payload.success !== true || !isRecord(payload.data)) return null;
   const data = payload.data;
   if (data.active !== true) return { active: false, button_label: "", show_price: false };
   return {
     active: true,
-    button_label: typeof data.button_label === "string" && data.button_label.trim() !== "" ? data.button_label : "Add to Cart",
+    button_label: typeof data.button_label === "string" && data.button_label.trim() !== "" ? data.button_label : defaultButtonLabel,
     show_price: data.show_price === true,
   };
 }
@@ -88,6 +90,7 @@ function isPurchasable(product: ProductPayload): boolean {
 }
 
 export function StickyAddToCart({ locale, data }: SlotProps) {
+  const copy = useCopy().stickyAddToCart;
   const productId = readString(data, "productId");
   const productSlug = readString(data, "productSlug");
   const anchorRef = useRef<HTMLDivElement | null>(null);
@@ -124,7 +127,7 @@ export function StickyAddToCart({ locale, data }: SlotProps) {
           }),
         ]);
         if (!controller.signal.aborted) {
-          if (settingsResponse.ok) setSettings(readSettings(await settingsResponse.json()));
+          if (settingsResponse.ok) setSettings(readSettings(await settingsResponse.json(), copy.defaultButton));
           if (productResponse.ok) setProduct(readProduct(await productResponse.json()));
         }
       } catch {
@@ -137,7 +140,7 @@ export function StickyAddToCart({ locale, data }: SlotProps) {
       }
     })();
     return () => controller.abort();
-  }, [locale, productId, productSlug]);
+  }, [locale, productId, productSlug, copy.defaultButton]);
 
   useEffect(() => {
     const anchor = anchorRef.current;
@@ -187,7 +190,7 @@ export function StickyAddToCart({ locale, data }: SlotProps) {
               actionLabel={settings.button_label}
               onAction={() => formRef.current?.requestSubmit()}
               visible
-              ariaLabel="Sticky add to cart"
+              ariaLabel={copy.aria}
             />
           </form>
         </div>

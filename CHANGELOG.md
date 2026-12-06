@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-06] v0.3.10.19 Four-team real-use audit
+
+### Added
+- Admin Help Center, API try-it-out reference and guided tours; multilingual
+  marketing refresh and Vietnamese CMS content.
+
+### Fixed
+- Admin scope/session/order/product flows, storefront typography and localized
+  plugin copy, raster product media, channel defaults, and deployment proxy
+  buffers.
+
 ## [2026-12-05] v0.3.10.18 Real-use audit follow-up
 
 ### Added

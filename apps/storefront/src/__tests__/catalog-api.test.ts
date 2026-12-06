@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CatalogRequestError, catalog, createApiCatalog, products } from "@/services/catalog";
+import { resetScopeEnvWarnings } from "@/lib/scope-env";
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -270,16 +271,21 @@ describe("generated catalog adapter", () => {
     await expect(catalog.listProducts()).rejects.toMatchObject({ status: 503, message: "The catalog service is unavailable." });
   });
 
-  it("falls back to the seeded default store/channel in VND when scope env is absent", async () => {
+  it("falls back to the seeded default store/web channel in USD when scope env is absent", async () => {
+    for (const key of ["NEXT_PUBLIC_STOREFRONT_STORE_ID", "STOREFRONT_STORE_ID", "NEXT_PUBLIC_STOREFRONT_CHANNEL_ID", "STOREFRONT_CHANNEL_ID", "NEXT_PUBLIC_STOREFRONT_CURRENCY", "STOREFRONT_CURRENCY"]) vi.stubEnv(key, "");
+    resetScopeEnvWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const transport = vi.fn(async (_input: URL | RequestInfo, init?: RequestInit) => {
       const headers = new Headers(init?.headers);
       expect(headers.get("X-Store-Id")).toBe("default");
-      expect(headers.get("X-Channel-Id")).toBe("default");
-      expect(headers.get("X-Currency")).toBe("VND");
+      expect(headers.get("X-Channel-Id")).toBe("web");
+      expect(headers.get("X-Currency")).toBe("USD");
       return response({ success: true, message: "ok", data: [], meta: {} });
     });
     await createApiCatalog({ baseUrl: "https://api.example.test", fetch: transport }).listProducts();
     expect(transport).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('falling back to channel "web"'));
+    warn.mockRestore();
   });
 
   it("uses the supported bounded first-page result limit", async () => {

@@ -1,3 +1,4 @@
+import { envCommerceScope } from "@/lib/scope-env";
 import { ApiClientError, RequestCoordinator } from "@sirocommerce/api-client";
 import type { CommerceScope } from "@sirocommerce/scope";
 
@@ -90,16 +91,12 @@ export const fixtureCustomer: CustomerAdapter = {
   async renewSubscription(id) { if (!fixtureSubscriptions.some((value) => value.id === id)) throw new CustomerRequestError(404, "Subscription not found"); return { subscription_id: id, state: "pending" }; },
 };
 
-function apiScope(): CommerceScope | undefined {
-  const scope = { store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID ?? "default", channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID ?? "default", locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE ?? "en", currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "VND" };
-  return scope as CommerceScope;
-}
 
 function idempotencyKey() { return `storefront-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 
 export function createApiCustomer(options: { baseUrl: string; fetch?: typeof fetch; scope?: CommerceScope; accessToken?: string; credentials?: RequestCredentials }): CustomerAdapter {
   const client = new RequestCoordinator({ baseUrl: options.baseUrl, fetch: options.fetch, getAccessToken: () => options.accessToken ?? activeCustomerAccessToken, credentials: options.credentials });
-  const scope = options.scope ?? apiScope();
+  const scope = options.scope ?? envCommerceScope();
   async function request<T>(path: string, method: "GET" | "POST" | "PUT" | "DELETE" = "GET", body?: unknown, idempotent = false): Promise<T> {
     try {
       const result = await client.request<T>(path, { method, body, scope, ...(idempotent ? { idempotencyKey: idempotencyKey() } : {}) });

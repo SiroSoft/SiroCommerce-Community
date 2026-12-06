@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCopy } from "@/lib/i18n-client";
 import { getCustomerAccessToken } from "@/services/customer";
 import { extensionBase, readQueueRows, scopeHeaders, type PreorderQueueRow } from "./api";
 import { PreorderQueueList, useSessionVersion } from "./PreorderMyAccount";
@@ -16,6 +17,7 @@ import { PreorderQueueList, useSessionVersion } from "./PreorderMyAccount";
  * order-result step already shows the order itself).
  */
 export function PreorderOrderStatus({ locale }: { locale?: string }) {
+  const copy = useCopy().preorder;
   const [rows, setRows] = useState<PreorderQueueRow[] | null>(null);
   // Same B-03 race as PreorderMyAccount: re-read the customer token when
   // the session changes, so signed-in customers landing on order-status
@@ -53,8 +55,8 @@ export function PreorderOrderStatus({ locale }: { locale?: string }) {
   if (rows === null || rows.length === 0) return null;
 
   return (
-    <section className="preorder-order-status" aria-label="Pre-orders on this order" data-testid="preorder-order-status">
-      <h2>Pre-orders on this order</h2>
+    <section className="preorder-order-status" aria-label={copy.orderTitle} data-testid="preorder-order-status">
+      <h2>{copy.orderTitle}</h2>
       <PreorderQueueList rows={rows} />
     </section>
   );

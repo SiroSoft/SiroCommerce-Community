@@ -1,3 +1,4 @@
+import { envCommerceScope } from "@/lib/scope-env";
 import type { CommerceScope } from "@sirocommerce/scope";
 import { defaultTheme } from "@/theme/defaults";
 import { resolveTheme } from "@/theme/resolve-theme";
@@ -42,9 +43,10 @@ function policyHref(value: unknown): string | undefined {
   const slug = href.slice(1);
   return CMS_POLICY_SLUGS.has(slug) ? `/pages/${slug}` : href;
 }
-function configuredScope(): CommerceScope | undefined {
-  const value = { store_id: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID, channel_id: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID, locale: process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE, currency: process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY };
-  return isScope(value) ? value : undefined;
+function configuredScope(): CommerceScope {
+  // Missing scope env must not silently skip the config fetch (theme and
+  // enabled extensions would vanish); fall back to the seeded scope.
+  return envCommerceScope();
 }
 export function sanitizeStorefrontConfig(value: unknown, scope?: CommerceScope): StorefrontConfig {
   const fallback = getDefaultStorefrontConfig();
@@ -97,7 +99,7 @@ export async function getPublicThemePresets(options: { fetch?: typeof fetch; bas
     const scope = configuredScope();
     const response = await request(`${baseUrl.replace(/\/$/, "")}/api/storefront/theme-presets`, {
       cache: "no-store",
-      headers: scope ? { "X-Store-Id": scope.store_id, "X-Channel-Id": scope.channel_id, "X-Locale": scope.locale, "X-Currency": scope.currency } : undefined,
+      headers: { "X-Store-Id": scope.store_id, "X-Channel-Id": scope.channel_id, "X-Locale": scope.locale, "X-Currency": scope.currency },
     });
     if (!response.ok) return [];
     const body = await response.json() as { data?: unknown };
@@ -117,7 +119,7 @@ export async function getPublicThemePresets(options: { fetch?: typeof fetch; bas
 export async function getConfiguredStorefrontConfig(options: { fetch?: typeof fetch; baseUrl?: string; previewTheme?: string } = {}): Promise<StorefrontConfig> {
   const baseUrl = options.baseUrl ?? process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? process.env.STOREFRONT_API_BASE_URL;
   const scope = configuredScope();
-  const config = baseUrl && scope ? await getStorefrontConfig(scope, { ...options, baseUrl }) : getDefaultStorefrontConfig();
+  const config = baseUrl ? await getStorefrontConfig(scope, { ...options, baseUrl }) : getDefaultStorefrontConfig();
   if (!baseUrl || !options.previewTheme) return config;
   const preset = (await getPublicThemePresets({ fetch: options.fetch, baseUrl })).find((item) => item.key === options.previewTheme);
   if (!preset) return config;

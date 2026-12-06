@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { getCustomerAccessToken } from "@/services/customer";
 import { formatMinor } from "@/lib/money";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { useSessionVersion } from "@/plugins/preorder-sales/PreorderMyAccount";
 import { extensionBase, readOrderGiftCards, scopeHeaders, type GiftCardOrderStatus } from "./api";
 
@@ -18,6 +20,7 @@ import { extensionBase, readOrderGiftCards, scopeHeaders, type GiftCardOrderStat
  * card on the order.
  */
 export function GiftCardOrderStatus({ locale }: { locale?: string }) {
+  const copy = useCopy().giftCards;
   const [status, setStatus] = useState<GiftCardOrderStatus | null>(null);
   // Same B-03 race as PreorderMyAccount: re-read the customer token when
   // the session changes, so signed-in customers landing on order-status
@@ -55,18 +58,21 @@ export function GiftCardOrderStatus({ locale }: { locale?: string }) {
   if (status === null || status.cards.length === 0) return null;
 
   return (
-    <section className="gift-cards-order-status" aria-label="Gift cards on this order" data-testid="gift-cards-order-status">
-      <h2>Gift cards on this order</h2>
+    <section className="gift-cards-order-status" aria-label={copy.orderTitle} data-testid="gift-cards-order-status">
+      <h2>{copy.orderTitle}</h2>
       <ul className="gift-cards-order-status__list">
         {status.cards.map((card) => (
           <li key={card.id} data-testid="gift-cards-order-status-item">
             <span>
-              {formatMinor(card.amount_minor, card.currency, locale)} for {card.recipient_email_masked}
+              {fill(copy.amountForRecipient, {
+                amount: formatMinor(card.amount_minor, card.currency, locale),
+                recipient: card.recipient_email_masked,
+              })}
             </span>
             <span className="muted">
               {card.status}
-              {card.delivery_status ? ` · delivery ${card.delivery_status}` : ""}
-              {card.deliver_at ? ` · delivers ${card.deliver_at}` : ""}
+              {card.delivery_status ? fill(copy.deliveryStatus, { status: card.delivery_status }) : ""}
+              {card.deliver_at ? fill(copy.delivers, { date: card.deliver_at }) : ""}
             </span>
           </li>
         ))}

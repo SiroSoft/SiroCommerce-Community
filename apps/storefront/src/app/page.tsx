@@ -1,3 +1,4 @@
+import { storefrontCurrencyId } from "@/lib/scope-env";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CatalogRequestError, catalog } from "@/services/catalog";
@@ -24,7 +25,7 @@ import { resolveFeaturedRecommendations } from "@/services/recommendations";
 import { jsonLd } from "@/lib/structured-data";
 import { ExperimentSlot } from "@/components/ExperimentSlot";
 
-export async function generateMetadata(): Promise<Metadata> { const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() }); const locale = await requestLocale(); const copy = (await import("@/lib/i18n")).getCopy(locale); return { title: copy.home.title, description: copy.home.description, alternates: { canonical: "/" }, openGraph: { title: copy.home.title, description: copy.home.description, url: siteUrl(), locale, type: "website" }, other: { "content-language": locale, "x-commerce-currency": config.scope?.currency ?? process.env.STOREFRONT_CURRENCY ?? "USD" } }; }
+export async function generateMetadata(): Promise<Metadata> { const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() }); const locale = await requestLocale(); const copy = (await import("@/lib/i18n")).getCopy(locale); return { title: copy.home.title, description: copy.home.description, alternates: { canonical: "/" }, openGraph: { title: copy.home.title, description: copy.home.description, url: siteUrl(), locale, type: "website" }, other: { "content-language": locale, "x-commerce-currency": config.scope?.currency ?? storefrontCurrencyId() } }; }
 
 export default async function Home() {
   const config = await getConfiguredStorefrontConfig({ previewTheme: await getPreviewTheme() });

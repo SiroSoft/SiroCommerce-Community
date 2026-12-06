@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SiroCommerce API",
-        "version": "0.3.10.18",
+        "version": "0.3.10.19",
         "description": "Version-safe SiroCommerce API contract generated from routes/api.php and app/Extensions/Siro/*/routes.php (Pro extensions excluded). REST envelopes use contract version 1; /api/v2 routes are marked explicitly.",
         "x-be2-contract": {
             "scope": {
@@ -46154,6 +46154,71 @@
                 "x-request-body": "not_applicable"
             }
         },
+        "/api/openapi.json": {
+            "get": {
+                "operationId": "get_api_openapi_json",
+                "summary": "Get /api/openapi.json",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                },
+                "x-route-evidence": "routes/api.php",
+                "x-api-version": "v1",
+                "x-client-contract": 1,
+                "deprecated": false,
+                "x-deprecation": {
+                    "status": "not_deprecated",
+                    "replacement": null
+                },
+                "x-request-schema": "Request_get_api_openapi_json",
+                "x-response-envelope": "#/components/schemas/SuccessEnvelope",
+                "x-stable-error-codes": [
+                    "SCOPE_ERROR",
+                    "VALIDATION_ERROR",
+                    "INVALID_ARGUMENT",
+                    "INVALID_REQUEST",
+                    "REQUEST_ERROR",
+                    "UNAUTHORIZED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "CONFLICT",
+                    "RATE_LIMITED",
+                    "INTERNAL_ERROR"
+                ],
+                "x-authentication": "public",
+                "x-capability-gates": [],
+                "x-idempotency": {
+                    "required": false,
+                    "replay": "safe read"
+                },
+                "x-request-body": "not_applicable"
+            }
+        },
         "/api/orders": {
             "get": {
                 "operationId": "get_api_orders",
@@ -66117,6 +66182,13 @@
                 "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
             },
             "Request_get_api_version": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": [],
+                "properties": [],
+                "description": "Request fields are validated by the route controller; this generator does not introspect that validator."
+            },
+            "Request_get_api_openapi_json": {
                 "type": "object",
                 "additionalProperties": true,
                 "required": [],

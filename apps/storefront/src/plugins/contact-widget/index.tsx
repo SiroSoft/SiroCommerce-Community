@@ -1,7 +1,10 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import type { SlotProps } from "@/slots";
 
 export const CONTACT_WIDGET_ID = "siro/contact-widget";
@@ -31,14 +34,14 @@ function readText(value: unknown): string | null {
   return text.length > 0 ? text : null;
 }
 
-function parsePayload(raw: unknown): ContactWidgetData | null {
+function parsePayload(raw: unknown, defaultLabel: string): ContactWidgetData | null {
   const source = asRecord(raw);
   if (!source) return null;
   const payload = asRecord(source.data) ?? source;
   const links = asRecord(payload.links) ?? {};
   return {
     enabled: payload.enabled === true,
-    label: readText(payload.label) ?? "Contact us",
+    label: readText(payload.label) ?? defaultLabel,
     links: {
       zalo: readText(links.zalo),
       whatsapp: readText(links.whatsapp),
@@ -83,15 +86,16 @@ function linkStyle(background: string): CSSProperties {
  * the active store/channel and hides itself when disabled, empty or on error.
  */
 export function ContactWidget({ scope, locale }: SlotProps) {
+  const copy = useCopy().contactWidget;
   const [data, setData] = useState<ContactWidgetData | null>(null);
 
   useEffect(() => {
     const base = (process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "").trim();
 
     const controller = new AbortController();
-    const storeId = (scope ?? "").trim() || (process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default");
-    const channelId = process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web";
-    const requestLocale = (locale ?? "").trim() || (process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? "en");
+    const storeId = (scope ?? "").trim() || (storefrontStoreId());
+    const channelId = storefrontChannelId();
+    const requestLocale = (locale ?? "").trim() || (storefrontLocaleId());
 
     fetch(`${base.replace(/\/$/, "")}/api/ext/siro/contact-widget/public`, {
       headers: {
@@ -101,21 +105,21 @@ export function ContactWidget({ scope, locale }: SlotProps) {
         "X-Locale": requestLocale,
         // The extension API requires X-Currency: without it the request
         // 400s on every page (console noise on all routes).
-        "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+        "X-Currency": storefrontCurrencyId(),
       },
       cache: "no-store",
       signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((json: unknown) => {
-        if (!controller.signal.aborted) setData(parsePayload(json));
+        if (!controller.signal.aborted) setData(parsePayload(json, copy.defaultLabel));
       })
       .catch(() => {
         if (!controller.signal.aborted) setData(null);
       });
 
     return () => controller.abort();
-  }, [scope, locale]);
+  }, [scope, locale, copy.defaultLabel]);
 
   if (!data || !data.enabled || !hasLinks(data.links)) return null;
 
@@ -133,7 +137,7 @@ export function ContactWidget({ scope, locale }: SlotProps) {
           href={links.zalo}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${label}: Zalo`}
+          aria-label={fill(copy.accessibleLabel, { label, channel: "Zalo" })}
           data-channel="zalo"
           style={linkStyle("#0068ff")}
         >
@@ -145,7 +149,7 @@ export function ContactWidget({ scope, locale }: SlotProps) {
           href={links.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${label}: WhatsApp`}
+          aria-label={fill(copy.accessibleLabel, { label, channel: "WhatsApp" })}
           data-channel="whatsapp"
           style={linkStyle("#25d366")}
         >
@@ -157,11 +161,11 @@ export function ContactWidget({ scope, locale }: SlotProps) {
           href={`mailto:${links.email}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${label}: Email`}
+          aria-label={fill(copy.accessibleLabel, { label, channel: copy.email })}
           data-channel="email"
           style={linkStyle("#111827")}
         >
-          Email
+          {copy.email}
         </a>
       ) : null}
     </nav>

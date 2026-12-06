@@ -158,7 +158,7 @@ describe("SizeGuideSlot", () => {
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers as HeadersInit);
     expect(headers.get("X-Siro-FE")).toBe("fe-secret");
     expect(headers.get("X-Locale")).toBe("vi");
-    expect(headers.get("X-Currency")).toBe("VND");
+    expect(headers.get("X-Currency")).toBe("USD");
   });
 
   it("opens the dialog via the attribute fallback when showModal is unavailable", async () => {

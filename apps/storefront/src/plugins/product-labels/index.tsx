@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCopy } from "@/lib/i18n-client";
 import type { SlotProps } from "@/slots";
 import { Badge, type BadgeKind } from "@/components/ui-primitives";
 import {
@@ -69,12 +70,13 @@ function LabelBadge({ label }: { label: ProductLabel }) {
  * layout never shifts.
  */
 export function ProductCardLabels({ data }: SlotProps) {
+  const copy = useCopy().productLabels;
   const labels = useProductLabels(slotProductSlug(data));
   if (labels === null || labels.length === 0) return null;
   return (
     <span
       data-testid="product-labels-card"
-      aria-label="Product labels"
+      aria-label={copy.aria}
       style={{
         alignItems: "flex-end",
         display: "flex",
@@ -98,12 +100,13 @@ export function ProductCardLabels({ data }: SlotProps) {
  * Same fetch, same labels, row layout instead of the card badge stack.
  */
 export function PdpTitleLabels({ data }: SlotProps) {
+  const copy = useCopy().productLabels;
   const labels = useProductLabels(slotProductSlug(data));
   if (labels === null || labels.length === 0) return null;
   return (
     <span
       data-testid="product-labels-pdp"
-      aria-label="Product labels"
+      aria-label={copy.aria}
       style={{
         display: "flex",
         flexWrap: "wrap",

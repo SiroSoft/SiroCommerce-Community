@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY, storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 import { NextResponse, type NextRequest } from "next/server";
 import { normalizeLocale } from "@/lib/locale";
 import { CURRENCY_COOKIE, LOCALE_COOKIE, SUPPORTED_CURRENCIES } from "@/lib/scope-cookie";
@@ -99,12 +100,12 @@ export async function resolveRedirectPath(pathname: string, options: RedirectLoo
 }
 
 function requestScope(request: NextRequest): { store: string; channel: string; locale: string; currency: string } {
-  const rawCurrency = (request.cookies.get(CURRENCY_COOKIE)?.value ?? process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? process.env.STOREFRONT_CURRENCY ?? "USD").toUpperCase();
+  const rawCurrency = (request.cookies.get(CURRENCY_COOKIE)?.value ?? storefrontCurrencyId()).toUpperCase();
   return {
-    store: process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? process.env.STOREFRONT_STORE_ID ?? "default",
-    channel: process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? process.env.STOREFRONT_CHANNEL_ID ?? "web",
-    locale: normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value) ?? normalizeLocale(process.env.NEXT_PUBLIC_STOREFRONT_LOCALE ?? process.env.STOREFRONT_LOCALE) ?? "en",
-    currency: (SUPPORTED_CURRENCIES as readonly string[]).includes(rawCurrency) ? rawCurrency : "USD",
+    store: storefrontStoreId(),
+    channel: storefrontChannelId(),
+    locale: normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value) ?? normalizeLocale(storefrontLocaleId()) ?? "en",
+    currency: (SUPPORTED_CURRENCIES as readonly string[]).includes(rawCurrency) ? rawCurrency : DEFAULT_CURRENCY,
   };
 }
 

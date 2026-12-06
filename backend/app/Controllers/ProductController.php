@@ -71,7 +71,7 @@ final class ProductController extends Controller
         Lang::setLocale(LocaleResolver::resolve($request));
         $page = max($request->queryInt('page', 1), 1);
         $perPage = min(max($request->queryInt('per_page', 20), 1), 100);
-        try { $scope = CommerceScope::fromRequest($request); } catch (CommerceScopeException) { $scope = new CommerceScope('default', 'default', 'en', 'USD'); }
+        try { $scope = CommerceScope::fromRequest($request); } catch (CommerceScopeException) { $scope = CommerceScope::seededDefault(); }
         $sort = $request->queryString('sort', 'featured');
         if (!in_array($sort, ['featured', 'price-asc', 'price-desc', 'name-asc', 'name-desc'], true)) {
             return $this->error('Unsupported catalog sort', 422, ['sort' => ['Use featured, price-asc, price-desc, name-asc, or name-desc']]);
@@ -134,7 +134,7 @@ final class ProductController extends Controller
         $param = (string) Arr::requiredParam($request, 'slug');
         if (ctype_digit($param) && Skeleton::isAdminConsole(Skeleton::optionalUser($request))) return $this->console->show($request);
         Lang::setLocale(LocaleResolver::resolve($request));
-        try { $scope = CommerceScope::fromRequest($request); } catch (CommerceScopeException) { $scope = new CommerceScope('default', 'default', 'en', 'USD'); }
+        try { $scope = CommerceScope::fromRequest($request); } catch (CommerceScopeException) { $scope = CommerceScope::seededDefault(); }
         $row = $this->service->show(Arr::requiredParam($request, 'slug'), $scope);
         if ($row === null) {
             return $this->error(Lang::get('commerce.product.not_found'), 404);

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { getCustomerAccessToken } from "@/services/customer";
 import { formatMinor } from "@/lib/money";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import { useSessionVersion } from "@/plugins/preorder-sales/PreorderMyAccount";
 import {
   extensionBase,
@@ -25,6 +27,7 @@ import {
  * changes (B-03, preorder pattern).
  */
 export function GiftCardMyAccount({ locale }: { locale?: string }) {
+  const copy = useCopy().giftCards;
   const [cards, setCards] = useState<GiftCardMyCard[] | null>(null);
   const [balances, setBalances] = useState<Record<string, GiftCardBalance>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -93,24 +96,24 @@ export function GiftCardMyAccount({ locale }: { locale?: string }) {
         body: JSON.stringify({}),
       });
       if (response.status === 429) {
-        setError("You can resend a gift card once per hour. Please try again later.");
+        setError(copy.errResendRate);
         return;
       }
       if (!response.ok) {
-        setError("Could not resend the gift card. Please try again.");
+        setError(copy.errResend);
         return;
       }
       setResent(card.id);
     } catch {
-      setError("Could not resend the gift card. Please try again.");
+      setError(copy.errResend);
     }
   };
 
   return (
-    <section className="gift-cards-account" aria-label="My gift cards" data-testid="gift-cards-my-account">
-      <h2>My gift cards</h2>
+    <section className="gift-cards-account" aria-label={copy.myTitle} data-testid="gift-cards-my-account">
+      <h2>{copy.myTitle}</h2>
       {cards.length === 0 ? (
-        <p className="muted">You haven&rsquo;t bought any gift cards yet.</p>
+        <p className="muted">{copy.empty}</p>
       ) : (
         <ul className="gift-cards-account__list">
           {cards.map((card) => {
@@ -118,34 +121,39 @@ export function GiftCardMyAccount({ locale }: { locale?: string }) {
             return (
               <li key={card.id} className="gift-cards-account__item" data-testid="gift-cards-account-item">
                 <span>
-                  {formatMinor(card.amount_minor, card.currency, locale)} for {card.recipient_name ?? card.recipient_email_masked} ·{" "}
-                  {card.code_masked}
+                  {fill(copy.amountFor, {
+                    amount: formatMinor(card.amount_minor, card.currency, locale),
+                    recipient: card.recipient_name ?? card.recipient_email_masked,
+                    code: card.code_masked,
+                  })}
                 </span>
                 <span className="muted">
                   {card.status}
-                  {card.delivery_status ? ` · delivery ${card.delivery_status}` : ""}
-                  {card.expires_at ? ` · expires ${card.expires_at}` : " · does not expire"}
+                  {card.delivery_status ? fill(copy.deliveryStatus, { status: card.delivery_status }) : ""}
+                  {card.expires_at ? fill(copy.expires, { date: card.expires_at }) : copy.doesNotExpire}
                 </span>
                 <button type="button" onClick={() => void expand(card)} aria-expanded={expanded === card.id}>
-                  {expanded === card.id ? "Hide balance" : "Show balance"}
+                  {expanded === card.id ? copy.hideBalance : copy.showBalance}
                 </button>
                 {expanded === card.id && balance ? (
                   <span className="muted">
-                    Balance:{" "}
-                    {balance.balance_minor === null
-                      ? "unavailable"
-                      : formatMinor(balance.balance_minor, balance.currency, locale)}{" "}
-                    ({balance.state})
+                    {fill(copy.balance, {
+                      balance:
+                        balance.balance_minor === null
+                          ? copy.balanceUnavailable
+                          : formatMinor(balance.balance_minor, balance.currency, locale),
+                      state: balance.state,
+                    })}
                   </span>
                 ) : null}
                 {card.delivery_status === "sent" || card.delivery_status === "failed" ? (
                   <button type="button" onClick={() => void resend(card)}>
-                    Resend to recipient
+                    {copy.resend}
                   </button>
                 ) : null}
                 {resent === card.id ? (
                   <span role="status" className="muted">
-                    Resent.
+                    {copy.resent}
                   </span>
                 ) : null}
               </li>

@@ -1,11 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { defaultLocale, getContent, hreflangByLocale, isLocale, locales } from "@/content";
 import { contactEmail, siteDescription, siteName, siteUrl } from "@/lib/site";
+import { Inter, Playfair_Display } from "next/font/google";
 import "../globals.css";
 
+const display = Playfair_Display({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+const body = Inter({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-body",
+  display: "swap",
+});
+
 export const dynamicParams = false;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f6f2e9",
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -48,6 +67,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       images: [ogImage],
     },
     icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }], shortcut: "/favicon.svg" },
+    category: "technology",
     other: { "content-language": content.meta.htmlLang },
   };
 }
@@ -77,6 +97,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         publisher: { "@id": `${siteUrl}/#organization` },
       },
       {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: siteName, item: `${siteUrl}/${raw}/` },
+        ],
+      },
+      {
         "@type": "SoftwareApplication",
         name: siteName,
         applicationCategory: "BusinessApplication",
@@ -94,9 +120,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   };
 
   return (
-    <html lang={content.meta.htmlLang}>
+    <html lang={content.meta.htmlLang} className={`${display.variable} ${body.variable}`}>
       <head>
         <link rel="alternate" type="text/plain" href={raw === "en" ? "/llms.txt" : `/${raw}/llms.txt`} title="LLMs.txt" />
+        <link rel="alternate" type="text/plain" href={raw === "en" ? "/llms-full.txt" : `/${raw}/llms-full.txt`} title="LLMs-full.txt" />
       </head>
       <body>
         <a className="skip-link" href="#main">{content.ui.skip}</a>

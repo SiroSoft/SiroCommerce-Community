@@ -1,3 +1,4 @@
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 /**
  * Public-settings read for `siro/cart-estimator`.
  *
@@ -28,10 +29,10 @@ export function cartEstimatorPublicEndpoint(): string {
 function scopeHeaders(locale?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": locale?.trim() || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE || "en",
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": locale?.trim() || storefrontLocaleId(),
+    "X-Currency": storefrontCurrencyId(),
   };
   const feToken = process.env.NEXT_PUBLIC_FE_TOKEN;
   if (feToken) headers["X-Siro-FE"] = feToken;

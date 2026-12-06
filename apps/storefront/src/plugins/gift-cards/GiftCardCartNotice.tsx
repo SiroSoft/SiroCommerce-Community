@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { formatMinor } from "@/lib/money";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import {
   deliverAtLabel,
   extensionBase,
@@ -23,6 +25,7 @@ import {
  * recipient before placing (PUT intents).
  */
 export function GiftCardCartNotice({ locale }: { locale?: string }) {
+  const copy = useCopy().giftCards;
   const [payload, setPayload] = useState<GiftCardCart | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
@@ -58,7 +61,7 @@ export function GiftCardCartNotice({ locale }: { locale?: string }) {
   const saveRecipient = async (variantId: string) => {
     if (saving) return;
     if (editEmail.trim() === "" || !editEmail.includes("@")) {
-      setError("Enter the recipient's email address.");
+      setError(copy.errRecipientEmail);
       return;
     }
     setError("");
@@ -83,7 +86,7 @@ export function GiftCardCartNotice({ locale }: { locale?: string }) {
         }),
       });
       if (!response.ok) {
-        setError("Could not update the recipient. Please try again.");
+        setError(copy.errUpdateRecipient);
         return;
       }
       setPayload({
@@ -101,37 +104,40 @@ export function GiftCardCartNotice({ locale }: { locale?: string }) {
       });
       setEditing(null);
     } catch {
-      setError("Could not update the recipient. Please try again.");
+      setError(copy.errUpdateRecipient);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <section className="gift-cards-cart" aria-label="Gift cards in your bag" data-testid="gift-cards-cart">
+    <section className="gift-cards-cart" aria-label={copy.cartAria} data-testid="gift-cards-cart">
       <ul className="gift-cards-cart__lines">
         {payload.lines.map((line) => (
           <li key={line.cart_line_id} className="gift-cards-cart__line">
             <span>
-              Gift card for {line.recipient_name ?? line.recipient_email} — {formatMinor(line.unit_price_minor, "VND", locale)} ×{" "}
-              {line.qty}
+              {fill(copy.cartLine, {
+                recipient: line.recipient_name ?? line.recipient_email,
+                amount: formatMinor(line.unit_price_minor, "VND", locale),
+                qty: line.qty,
+              })}
             </span>
             <span className="muted">
-              Delivered {deliverAtLabel(line.deliver_at)}
+              {fill(copy.delivered, { when: deliverAtLabel(line.deliver_at, copy.rightAfterPayment) })}
               {line.message ? ` · “${line.message}”` : ""}
             </span>
             {editing === line.variant_id ? (
               <span className="gift-cards-cart__edit">
                 <label>
-                  Recipient&rsquo;s name
+                  {copy.recipientName}
                   <input type="text" value={editName} onChange={(event) => setEditName(event.target.value)} />
                 </label>
                 <label>
-                  Recipient&rsquo;s email
+                  {copy.recipientEmail}
                   <input type="email" value={editEmail} onChange={(event) => setEditEmail(event.target.value)} required />
                 </label>
                 <label>
-                  Message
+                  {copy.message}
                   <input type="text" value={editMessage} onChange={(event) => setEditMessage(event.target.value)} maxLength={500} />
                 </label>
                 {error !== "" ? (
@@ -140,10 +146,10 @@ export function GiftCardCartNotice({ locale }: { locale?: string }) {
                   </span>
                 ) : null}
                 <button type="button" onClick={() => void saveRecipient(line.variant_id)} disabled={saving} aria-busy={saving}>
-                  {saving ? "Saving…" : "Save recipient"}
+                  {saving ? copy.saving : copy.saveRecipient}
                 </button>
                 <button type="button" onClick={() => setEditing(null)}>
-                  Cancel
+                  {copy.cancel}
                 </button>
               </span>
             ) : (
@@ -157,7 +163,7 @@ export function GiftCardCartNotice({ locale }: { locale?: string }) {
                   setError("");
                 }}
               >
-                Edit recipient
+                {copy.editRecipient}
               </button>
             )}
           </li>

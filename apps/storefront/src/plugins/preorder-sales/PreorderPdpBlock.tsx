@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { SlotProps } from "@/slots";
+import { fill } from "@/lib/i18n";
+import { useCopy } from "@/lib/i18n-client";
 import {
   apiBase,
   expectedDateLabel,
@@ -36,6 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * than a broken block.
  */
 export function PreorderPdpBlock({ locale, data }: SlotProps) {
+  const copy = useCopy().preorder;
   const productId = readString(data, "productId");
   const productSlug = readString(data, "productSlug");
   const [payload, setPayload] = useState<PreorderWindowsPayload | null>(null);
@@ -94,7 +97,7 @@ export function PreorderPdpBlock({ locale, data }: SlotProps) {
         className="preorder-pdp preorder-pdp--loading"
         style={{ minHeight: 96 }}
         aria-busy="true"
-        aria-label="Loading pre-order options"
+        aria-label={copy.loadingOptions}
         data-testid="preorder-pdp-skeleton"
       />
     );
@@ -130,7 +133,7 @@ export function PreorderPdpBlock({ locale, data }: SlotProps) {
         const message =
           isRecord(body) && typeof body.message === "string" && body.message !== ""
             ? body.message
-            : "Could not add this pre-order to the cart.";
+            : copy.errAdd;
         throw new Error(message);
       }
       const data = isRecord(body) && isRecord(body.data) ? body.data : null;
@@ -139,15 +142,15 @@ export function PreorderPdpBlock({ locale, data }: SlotProps) {
       if (cartId !== "") setCartCookies(cartId, accessToken);
       window.location.assign("/cart");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not add this pre-order to the cart.");
+      setError(caught instanceof Error ? caught.message : copy.errAdd);
       setAddingVariant(null);
     }
   };
 
   return (
-    <section className="preorder-pdp" aria-label="Pre-order options" data-testid="preorder-pdp">
-      <p className="preorder-pdp__eyebrow">Pre-order</p>
-      <p className="muted">Pay in full today — we ship it when the stock arrives.</p>
+    <section className="preorder-pdp" aria-label={copy.optionsAria} data-testid="preorder-pdp">
+      <p className="preorder-pdp__eyebrow">{copy.badge}</p>
+      <p className="muted">{copy.payNote}</p>
       {error !== "" ? (
         <p role="alert" className="preorder-pdp__error">
           {error}
@@ -156,14 +159,18 @@ export function PreorderPdpBlock({ locale, data }: SlotProps) {
       <ul className="preorder-pdp__windows">
         {openWindows.map((window) => {
           const label = window.variant_sku !== "" ? window.variant_sku : window.variant_id;
-          const expected = expectedDateLabel(window.expected_date);
+          const expected = expectedDateLabel(window.expected_date, copy.toBeConfirmed);
           const name = productName !== "" ? productName : label;
-          const accessibleName = `Pre-order ${name}${window.variant_sku !== "" ? ` (${window.variant_sku})` : ""} — expected ${expected}`;
+          const accessibleName = fill(copy.accessibleName, {
+            name,
+            sku: window.variant_sku !== "" ? fill(copy.accessibleSku, { sku: window.variant_sku }) : "",
+            date: expected,
+          });
           const adding = addingVariant === window.variant_id;
           return (
             <li key={window.id} className="preorder-pdp__window">
               <span className="preorder-pdp__variant">{label}</span>
-              <span className="muted">Expected {expected}</span>
+              <span className="muted">{fill(copy.expected, { date: expected })}</span>
               {window.expected_note !== null && window.expected_note !== "" ? (
                 <span className="muted">{window.expected_note}</span>
               ) : null}
@@ -179,7 +186,7 @@ export function PreorderPdpBlock({ locale, data }: SlotProps) {
                   void addToCart(window.variant_id);
                 }}
               >
-                {adding ? "Adding…" : `Pre-order — expected ${expected}`}
+                {adding ? copy.adding : fill(copy.cta, { date: expected })}
               </button>
               {!window.purchasable && window.reason !== "" ? <span className="muted">{window.reason}</span> : null}
             </li>

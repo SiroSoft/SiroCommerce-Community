@@ -1,7 +1,9 @@
 "use client";
+import { storefrontChannelId, storefrontCurrencyId, storefrontLocaleId, storefrontStoreId } from "@/lib/scope-env";
 
 import { usePathname } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { useCopy } from "@/lib/i18n-client";
 import { getCustomerAccessToken } from "@/services/customer";
 import type { SlotProps } from "@/slots";
 
@@ -20,11 +22,7 @@ interface AssistantReply {
 /* Suggested questions shown under the form so the panel never opens empty.
    Clicking one fills the input (it does not submit — the shopper can edit
    first). Kept short so each chip fits on one line at 390px. */
-const SUGGESTIONS = [
-  "What size should I choose?",
-  "How long does shipping take?",
-  "Is this product in stock?",
-];
+const SUGGESTION_KEYS = ["suggestionSize", "suggestionShipping", "suggestionStock"] as const;
 
 function apiBase(): string {
   return (process.env.NEXT_PUBLIC_STOREFRONT_API_BASE_URL ?? "").replace(/\/+$/, "");
@@ -34,10 +32,10 @@ function headers(locale?: string): Record<string, string> {
   const result: Record<string, string> = {
     Accept: "application/json",
     "Content-Type": "application/json",
-    "X-Store-Id": process.env.NEXT_PUBLIC_STOREFRONT_STORE_ID ?? "default",
-    "X-Channel-Id": process.env.NEXT_PUBLIC_STOREFRONT_CHANNEL_ID ?? "web",
-    "X-Locale": locale?.trim() || process.env.NEXT_PUBLIC_STOREFRONT_LOCALE || "en",
-    "X-Currency": process.env.NEXT_PUBLIC_STOREFRONT_CURRENCY ?? "VND",
+    "X-Store-Id": storefrontStoreId(),
+    "X-Channel-Id": storefrontChannelId(),
+    "X-Locale": locale?.trim() || storefrontLocaleId(),
+    "X-Currency": storefrontCurrencyId(),
   };
   const feToken = process.env.NEXT_PUBLIC_FE_TOKEN;
   if (feToken) result["X-Siro-FE"] = feToken;
@@ -75,6 +73,7 @@ function readReply(payload: unknown): AssistantReply | null {
 }
 
 export function ShopperAssistant({ locale }: SlotProps) {
+  const copy = useCopy().shopperAssistant;
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState("");
@@ -116,21 +115,21 @@ export function ShopperAssistant({ locale }: SlotProps) {
         body: JSON.stringify(body),
       });
       if (response.status === 429) {
-        setError("Too many questions. Please wait a moment and try again.");
+        setError(copy.errTooMany);
         return;
       }
       if (!response.ok) {
-        setError("The assistant is unavailable right now.");
+        setError(copy.errUnavailable);
         return;
       }
       const parsed = readReply(await response.json());
       if (parsed === null) {
-        setError("The assistant returned an invalid response.");
+        setError(copy.errInvalid);
         return;
       }
       setReply(parsed);
     } catch {
-      setError("The assistant is unavailable right now.");
+      setError(copy.errUnavailable);
     } finally {
       setBusy(false);
     }
@@ -141,17 +140,17 @@ export function ShopperAssistant({ locale }: SlotProps) {
       {open ? (
         <section
           role="dialog"
-          aria-label="Shopping assistant"
+          aria-label={copy.title}
           className="sf-assistant-panel"
         >
           <div className="sf-assistant-head">
             <div className="sf-assistant-brand">
               <span className="sf-assistant-avatar" aria-hidden="true">S</span>
-              <h2 className="sf-assistant-title">Shopping assistant</h2>
+              <h2 className="sf-assistant-title">{copy.title}</h2>
             </div>
             <button
               type="button"
-              aria-label="Close shopping assistant"
+              aria-label={copy.closeAria}
               className="sf-assistant-close"
               onClick={() => setOpen(false)}
             >
@@ -161,24 +160,26 @@ export function ShopperAssistant({ locale }: SlotProps) {
             </button>
           </div>
           <p className="sf-assistant-greeting">
-            Hi! Ask me about a product&rsquo;s size, shipping, stock, or anything else in the catalog.
+            {copy.greeting}
           </p>
           <form className="sf-assistant-form" onSubmit={ask}>
             <input
-              aria-label="Your question"
+              aria-label={copy.questionAria}
               className="sf-assistant-input"
               maxLength={1000}
-              placeholder="Ask about a product…"
+              placeholder={copy.questionPlaceholder}
               ref={questionInputRef}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
             />
             <button type="submit" className="button sf-assistant-ask" disabled={busy || question.trim().length < 3}>
-              {busy ? "..." : "Ask"}
+              {busy ? "..." : copy.ask}
             </button>
           </form>
-          <div className="sf-assistant-suggestions" aria-label="Suggested questions">
-            {SUGGESTIONS.map((suggestion) => (
+          <div className="sf-assistant-suggestions" aria-label={copy.suggestionsAria}>
+            {SUGGESTION_KEYS.map((key) => {
+              const suggestion = copy[key];
+              return (
               <button
                 key={suggestion}
                 type="button"
@@ -187,7 +188,8 @@ export function ShopperAssistant({ locale }: SlotProps) {
               >
                 {suggestion}
               </button>
-            ))}
+              );
+            })}
           </div>
           <button
             type="button"
@@ -196,37 +198,37 @@ export function ShopperAssistant({ locale }: SlotProps) {
             className="sf-assistant-order-toggle"
             onClick={() => setShowOrderAccess((value) => !value)}
           >
-            {showOrderAccess ? "Hide order details" : "Have an order? Add order details"}
+            {showOrderAccess ? copy.hideOrder : copy.showOrder}
           </button>
           {showOrderAccess && (
             <div id="shopper-order-access" className="sf-assistant-order">
               <label className="sf-assistant-order-label" htmlFor="shopper-order-id">
-                Order ID
+                {copy.orderId}
                 <input
                   id="shopper-order-id"
                   className="sf-assistant-input"
                   autoComplete="off"
                   maxLength={64}
-                  placeholder="From your order confirmation"
+                  placeholder={copy.orderIdPlaceholder}
                   value={orderId}
                   onChange={(event) => setOrderId(event.target.value)}
                 />
               </label>
               <label className="sf-assistant-order-label" htmlFor="shopper-order-token">
-                Order access token
+                {copy.orderToken}
                 <input
                   id="shopper-order-token"
                   type="password"
                   className="sf-assistant-input"
                   autoComplete="off"
                   maxLength={256}
-                  placeholder="Only for a guest order"
+                  placeholder={copy.orderTokenPlaceholder}
                   value={orderToken}
                   onChange={(event) => setOrderToken(event.target.value)}
                 />
               </label>
               <p className="sf-assistant-note">
-                Only add details for your own order. Signed-in customers do not need a token.
+                {copy.orderNote}
               </p>
             </div>
           )}
@@ -234,7 +236,7 @@ export function ShopperAssistant({ locale }: SlotProps) {
           {reply && (
             <div className="sf-assistant-reply">
               {reply.answer && <p>{reply.answer}</p>}
-              {!reply.answer && <p role="status" className="sf-assistant-muted">The assistant could not answer that yet.</p>}
+              {!reply.answer && <p role="status" className="sf-assistant-muted">{copy.noAnswer}</p>}
               {reply.sources.length > 0 && (
                 <ul className="sf-assistant-sources">
                   {reply.sources.map((source) => (
@@ -244,18 +246,18 @@ export function ShopperAssistant({ locale }: SlotProps) {
               )}
             </div>
           )}
-          <p className="sf-assistant-note">Answers are read-only and may be limited to the current product and catalog.</p>
+          <p className="sf-assistant-note">{copy.disclaimer}</p>
         </section>
       ) : null}
       {open ? null : (
         <button
           type="button"
-          aria-label="Open shopping assistant"
+          aria-label={copy.openAria}
           aria-expanded={open}
           className="button sf-assistant-toggle"
           onClick={() => setOpen((value) => !value)}
         >
-          Ask
+          {copy.ask}
         </button>
       )}
     </div>

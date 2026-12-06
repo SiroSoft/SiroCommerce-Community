@@ -53,6 +53,7 @@ use App\Controllers\AdminCustomerGroupController;
 use App\Controllers\B2BController;
 use App\Controllers\HealthController;
 use App\Controllers\MetricsController;
+use App\Controllers\OpenApiController;
 use App\Controllers\FinanceController;
 use App\Controllers\CustomerFinancialController;
 use App\Controllers\AdminFinancialController;
@@ -273,6 +274,9 @@ $app->router->post('/api/admin/channels/{id}/default', [AdminStoreChannelControl
 $app->router->get('/api/version', function (): array {
     return ['success' => true, 'message' => 'OK', 'data' => ApiContract::metadata()];
 })->middleware($system);
+// The contract document over the API surface: production nginx sends only
+// /api/* to the backend, so the static /openapi.json never reaches it.
+$app->router->get('/api/openapi.json', [OpenApiController::class, 'document'])->middleware($system);
 
 // Auth (Phase 2; throttle-sensitive, Turnstile enforced when configured)
 $app->router->post('/api/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware($authThrottle);

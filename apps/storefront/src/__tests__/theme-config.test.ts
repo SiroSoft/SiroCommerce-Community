@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { resetScopeEnvWarnings } from "@/lib/scope-env";
 import { defaultSections } from "@/homepage/resolve-homepage";
 import { defaultTheme } from "@/theme/defaults";
 import { themePresets } from "@/theme/presets";
@@ -76,10 +77,29 @@ describe("storefront theme/config foundation", () => {
     const config = await getStorefrontConfig({ store_id: "s", channel_id: "c", locale: "en", currency: "USD" }, { baseUrl: "" });
     expect(config).toEqual(getDefaultStorefrontConfig());
   });
-  it("does not fetch unless both base URL and complete scope are configured", async () => {
-    const request = async () => { throw new Error("must not fetch"); };
-    const config = await getConfiguredStorefrontConfig({ baseUrl: "https://api.example.test", fetch: request });
-    expect(config).toEqual(getDefaultStorefrontConfig());
+  it("fetches with the seeded default scope when scope env is missing", async () => {
+    const keys = ["NEXT_PUBLIC_STOREFRONT_STORE_ID", "STOREFRONT_STORE_ID", "NEXT_PUBLIC_STOREFRONT_CHANNEL_ID", "STOREFRONT_CHANNEL_ID", "NEXT_PUBLIC_STOREFRONT_LOCALE", "STOREFRONT_LOCALE", "NEXT_PUBLIC_STOREFRONT_CURRENCY", "STOREFRONT_CURRENCY"] as const;
+    const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    for (const key of keys) delete process.env[key];
+    resetScopeEnvWarnings();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      let seenHeaders: Record<string, string> | undefined;
+      const request = async (_input: string | URL | Request, init?: RequestInit) => {
+        seenHeaders = init?.headers as Record<string, string>;
+        return { ok: true, json: async () => ({ data: { brand: { name: "Seeded Scope Store" } } }) };
+      };
+      const config = await getConfiguredStorefrontConfig({ baseUrl: "https://api.example.test", fetch: request as typeof fetch });
+      expect(seenHeaders).toEqual({ "X-Store-Id": "default", "X-Channel-Id": "web", "X-Locale": "en", "X-Currency": "USD" });
+      expect(config.brand.name).toBe("Seeded Scope Store");
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('falling back to channel "web"'));
+    } finally {
+      warn.mockRestore();
+      for (const key of keys) {
+        if (previous[key] === undefined) delete process.env[key];
+        else process.env[key] = previous[key];
+      }
+    }
   });
   it("applies an allowlisted preview theme without publishing", async () => {
     const keys = ["NEXT_PUBLIC_STOREFRONT_STORE_ID", "NEXT_PUBLIC_STOREFRONT_CHANNEL_ID", "NEXT_PUBLIC_STOREFRONT_LOCALE", "NEXT_PUBLIC_STOREFRONT_CURRENCY"] as const;

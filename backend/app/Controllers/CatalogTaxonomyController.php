@@ -30,7 +30,7 @@ final class CatalogTaxonomyController extends Controller
     private function scope(Request $request): CommerceScope
     {
         if ($request->header('X-Store-Id', '') === '' && $request->queryString('store_id', '') === '') {
-            return new CommerceScope('default', 'default', 'en', 'USD');
+            return CommerceScope::seededDefault();
         }
         return CommerceScope::fromRequest($request);
     }

@@ -26,6 +26,20 @@ export function formatNumber(num: number): string {
   return new Intl.NumberFormat("en-US").format(num);
 }
 
+/**
+ * Currency an order displays in: the order's own currency first, then the
+ * operator's persisted scope currency for legacy rows that carry none.
+ * Never a hardcoded USD — that mislabeled VND-scope order lists with $.
+ */
+export function orderCurrency(order: { currency?: string | null }): string {
+  if (order.currency) return order.currency;
+  if (typeof window !== "undefined") {
+    const scoped = window.localStorage.getItem("siro_currency");
+    if (scoped) return scoped;
+  }
+  return "VND";
+}
+
 export function formatCurrency(num: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

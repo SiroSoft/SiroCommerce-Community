@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [2026-12-06] v0.3.10.20 Extension platform expansion
+
+### Added
+- Expand the extension catalog and add storefront/admin surfaces for payments,
+  shipping, POS, feeds, imports, blog/forms, delivery slots, auctions, and
+  digital commerce.
+- Refresh theme preview imagery and checkout tender registration.
+
 ## [2026-12-06] v0.3.10.19 Four-team real-use audit
 
 ### Added

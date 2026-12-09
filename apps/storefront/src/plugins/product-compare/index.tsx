@@ -122,7 +122,7 @@ function CompareToggleButton({ slug, respectShowOnCards }: { slug: string; respe
         onClick={() => void toggle()}
         disabled={busy}
       >
-        {inList ? copy.compare.added : copy.compare.add}
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4v16M16 4v16M4 8h4M4 16h4M16 8h4M16 16h4" /></svg>{inList ? copy.compare.added : copy.compare.add}
       </button>
       {message !== "" && (
         <span className="muted sf-compare-status" role="status">

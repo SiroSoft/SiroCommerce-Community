@@ -84,7 +84,7 @@ final class StorefrontConfigValidator
         $value['footer'] = $footer;
         $presentation = $value['presentation'] ?? [];
         if (!is_array($presentation)) return null;
-        foreach (['product_card_variant' => ['editorial', 'minimal', 'spotlight'], 'product_detail_variant' => ['editorial', 'focused', 'page-gallery-left', 'split-buybox'], 'product_list_variant' => ['list-editorial', 'list-grid-wide'], 'purchase_variant' => ['standard', 'compact']] as $field => $allowed) {
+        foreach (['product_card_variant' => ['editorial', 'minimal', 'spotlight', 'card-dispensary'], 'product_detail_variant' => ['editorial', 'focused', 'page-gallery-left', 'split-buybox', 'detail-consult'], 'product_list_variant' => ['list-editorial', 'list-grid-wide', 'list-shelf'], 'purchase_variant' => ['standard', 'compact', 'purchase-guided']] as $field => $allowed) {
             $variant = $presentation[$field] ?? null;
             if ($variant !== null && (!is_string($variant) || !in_array($variant, $allowed, true))) return null;
         }

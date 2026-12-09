@@ -1,0 +1,77 @@
+{
+    "admin": {
+        "label": "Adyen Payments",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "adyen:manage",
+                "title": "Adyen settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/sessions",
+                "key": "sessions",
+                "permission": "adyen:manage",
+                "title": "Adyen sessions",
+                "type": "table"
+            }
+        ],
+        "section": "Commerce"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "payment.provider",
+        "adyen:read",
+        "adyen:manage"
+    ],
+    "config": {
+        "default_mode": "sandbox",
+        "gateway": "adyen"
+    },
+    "description": "Adyen hosted-checkout payments (cards and local payment methods) with per store/channel settings, checkout sessions with redirect, HMAC-signed standard webhooks, capture, refunds and void. Sandbox mode runs a deterministic fake transport; live mode needs merchant credentials and is not live-verified.",
+    "id": "siro/adyen-payments",
+    "license": {
+        "features": [
+            "payments",
+            "adyen"
+        ],
+        "required": false,
+        "sku": "siro-adyen-payments"
+    },
+    "migrations": [
+        "migrations/20261208150001_create_ext_adyen_payments.php",
+        "migrations/20261208170001_create_ext_adyen_modifications.php"
+    ],
+    "name": "Adyen Payments",
+    "permissions": [
+        "adyen:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\AdyenPayments\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Adyen Payments",
+            "section": "Commerce"
+        },
+        "storefront": [
+            "checkout"
+        ]
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

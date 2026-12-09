@@ -21,8 +21,14 @@ const slugKey = (href: string) => {
  * owns what a shopper reads, so labels are translated per locale when a
  * translation exists and the merchant label is kept otherwise.
  */
-export function localizeNavigation(items: readonly NavigationItem[], text: StorefrontCopy["navigation"]): NavigationItem[] {
+export function localizeNavigation(items: readonly NavigationItem[], text: StorefrontCopy["navigation"], themeCopy?: Record<string, string>): NavigationItem[] {
   return items.map((item) => {
+    // Theme-authored label translation wins over the category-slug name:
+    // "Clothing" -> /category/apparel should read "Quần áo", not the
+    // category name "Thời trang" (and "Coffee" must not become
+    // "Food & Beverage").
+    const byLabel = themeCopy?.[item.label];
+    if (byLabel) return { ...item, label: byLabel };
     const translated = text[slugKey(item.href)] as string | undefined;
     return translated ? { ...item, label: translated } : item;
   });
@@ -55,7 +61,7 @@ export function localizeCategoryName(slug: string, fallback: string | undefined,
   return fallback ?? slug;
 }
 
-export function resolveNavigation(configured: readonly NavigationItem[] | undefined, text: StorefrontCopy["navigation"]): NavigationItem[] {
+export function resolveNavigation(configured: readonly NavigationItem[] | undefined, text: StorefrontCopy["navigation"], themeCopy?: Record<string, string>): NavigationItem[] {
   const items = configured && configured.length > 0 ? configured : CATEGORY_NAVIGATION;
-  return localizeNavigation(items, text);
+  return localizeNavigation(items, text, themeCopy);
 }

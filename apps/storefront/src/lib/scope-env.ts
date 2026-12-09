@@ -86,6 +86,41 @@ export function storefrontCurrencyId(): string {
     : DEFAULT_CURRENCY;
 }
 
+const LOCALE_COUNTRIES: Record<string, string> = {
+  vi: "VN",
+  de: "DE",
+  ja: "JP",
+  zh: "CN",
+};
+
+const CURRENCY_COUNTRIES: Record<string, string> = {
+  VND: "VN",
+  USD: "US",
+  EUR: "DE",
+  JPY: "JP",
+  CNY: "CN",
+};
+
+/**
+ * Default destination country for shipping pickers: the store's
+ * configured country (NEXT_PUBLIC_STOREFRONT_COUNTRY) wins, then the
+ * shopper's locale, then the store currency — never a hard-coded
+ * country that ignores how the store is configured.
+ */
+export function storefrontCountryId(
+  locale: string = storefrontLocaleId(),
+  currency: string = storefrontCurrencyId(),
+): string {
+  const configured = (
+    clean(process.env.NEXT_PUBLIC_STOREFRONT_COUNTRY) ??
+    clean(process.env.STOREFRONT_COUNTRY) ??
+    ""
+  ).toUpperCase();
+  if (/^[A-Z]{2}$/.test(configured)) return configured;
+  const baseLocale = locale.trim().toLowerCase().replace("_", "-").split("-")[0] ?? "";
+  return LOCALE_COUNTRIES[baseLocale] ?? CURRENCY_COUNTRIES[currency.toUpperCase()] ?? "US";
+}
+
 /** Full commerce scope from build/runtime env, with seeded defaults. */
 export function envCommerceScope(): CommerceScope {
   return {

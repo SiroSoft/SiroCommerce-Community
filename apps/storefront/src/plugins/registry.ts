@@ -1,5 +1,6 @@
 import type { SlotName } from "@/slots";
 import { registerGiftCards } from "./gift-cards/register";
+import { registerHostedSearch } from "./hosted-search/register";
 // Pro import via the `@/` alias, NOT a relative path: in the Community
 // mirror `gift-cards-pro/` is excluded from the export and this resolves
 // to the Community-safe fallback (`gift-cards-pro-fallback/register`),
@@ -13,24 +14,42 @@ import {
   GIFT_CARDS_PRO_AVAILABLE,
   registerGiftCardsPro,
 } from "@/plugins/gift-cards-pro/register";
+import { registerAnalyticsPixels } from "./analytics-pixels/register";
+import { registerAdyenPayments } from "./adyen-payments/register";
+import { registerBnpl } from "./bnpl/register";
+import { registerRazorpayPayments } from "./razorpay-payments/register";
+import { registerSquarePayments } from "./square-payments/register";
+import { registerBlog } from "./blog/register";
 import { registerCartEstimator } from "./cart-estimator/register";
+import { registerDigitalDownloads } from "./digital-downloads/register";
+import { registerIntlCarriers } from "./intl-carriers/register";
 import { registerContactWidget } from "./contact-widget/register";
 import { registerEmailCapturePopup } from "./email-capture-popup/register";
 import { registerFreeShippingBannerSlot } from "./free-shipping-banner/register";
+import { registerFormBuilder } from "./form-builder/register";
 import { registerFrequentlyBoughtTogether } from "./frequently-bought-together/register";
 import { registerGdprRequests } from "./gdpr-requests/register";
 import { registerLoyaltyPoints } from "./loyalty-points/register";
+import { registerDeliverySlots } from "./delivery-slots/register";
+import { registerCustomerWallet } from "./customer-wallet/register";
+import { registerTableRateShipping } from "./table-rate-shipping/register";
+import { registerSmsNotifications } from "./sms-notifications/register";
+import { registerShippoShipping } from "./shippo-shipping/register";
+import { registerMarketPricing } from "./market-pricing/register";
 import { registerPreorderSales } from "./preorder-sales/register";
 import { registerProductLabels } from "./product-labels/register";
 import { registerProductPhotoReviews } from "./product-photo-reviews/register";
 import { registerProductQa } from "./product-qa/register";
+import { registerProductAuctions } from "./product-auctions/register";
 import { registerProductCompare } from "./product-compare/register";
 import { registerRecentlyViewed } from "./recently-viewed/register";
+import { registerReturnsRma } from "./returns-rma/register";
 import { registerSizeGuide } from "./size-guide/register";
 import { registerSocialShare } from "./social-share/register";
 import { registerShopperAssistant } from "./shopper-assistant/register";
 import { registerStickyAddToCart } from "./sticky-add-to-cart/register";
 import { registerStoreLocator } from "./store-locator/register";
+import { registerWalletCheckout } from "./wallet-checkout/register";
 import { registerWishlistSharing } from "./wishlist-sharing/register";
 
 /**
@@ -201,6 +220,16 @@ export const PLUGIN_SLOT_REGISTRY: readonly PluginSlotEntry[] = [
     register: registerGdprRequests,
   },
   {
+    // Returns & RMA renders on TWO slots (my-account, footer) but the
+    // registry holds one entry per extension id: the entry below is
+    // the my-account half, and registerReturnsRma() also registers the
+    // footer slot with the same id (see register.ts).
+    extensionId: "siro/returns-rma",
+    slot: "my-account",
+    priority: 110,
+    register: registerReturnsRma,
+  },
+  {
     extensionId: "siro/recently-viewed",
     slot: "footer",
     priority: 100,
@@ -228,9 +257,162 @@ export const PLUGIN_SLOT_REGISTRY: readonly PluginSlotEntry[] = [
     register: registerWishlistSharing,
   },
   {
+    // Analytics Pixels is an invisible consent-gated loader; it mounts on
+    // the footer slot so it runs on every page without blocking render.
+    extensionId: "siro/analytics-pixels",
+    slot: "footer",
+    priority: 70,
+    register: registerAnalyticsPixels,
+  },
+  {
+    // Hosted Search renders the header search box (Algolia/Typesense with
+    // native fallback) before the shopper-assistant header entry.
+    extensionId: "siro/hosted-search",
+    slot: "header",
+    priority: 90,
+    register: registerHostedSearch,
+  },
+  {
     extensionId: "siro/shopper-assistant",
     slot: "header",
     priority: 200,
     register: registerShopperAssistant,
+  },
+  {
+    // Digital Downloads: order-number + email lookup panel on
+    // my-account, after the priority-100 account panels.
+    extensionId: "siro/digital-downloads",
+    slot: "my-account",
+    priority: 110,
+    register: registerDigitalDownloads,
+  },
+  {
+    // Wallet Checkout (Apple Pay / Google Pay via Stripe) renders the
+    // express-checkout surface on checkout, ahead of BNPL messaging.
+    extensionId: "siro/wallet-checkout",
+    slot: "checkout",
+    priority: 105,
+    register: registerWalletCheckout,
+  },
+  {
+    // BNPL renders on TWO slots (checkout + pdp.below-atc messaging); the
+    // registry holds one entry per extension id: the entry below is the
+    // checkout half, and registerBnpl() also registers pdp.below-atc at
+    // priority 140 with the same id (see register.ts).
+    extensionId: "siro/bnpl",
+    slot: "checkout",
+    priority: 110,
+    register: registerBnpl,
+  },
+  {
+    // Razorpay Payments renders the Razorpay checkout messaging on
+    // checkout, after BNPL and before SMS notifications.
+    extensionId: "siro/razorpay-payments",
+    slot: "checkout",
+    priority: 112,
+    register: registerRazorpayPayments,
+  },
+  {
+    // Square Payments renders the card payment form on checkout, after
+    // wallet express checkout (105) and before BNPL messaging (110).
+    extensionId: "siro/square-payments",
+    slot: "checkout",
+    priority: 108,
+    register: registerSquarePayments,
+  },
+  {
+    // Adyen Payments renders the Adyen hosted-checkout messaging on
+    // checkout, after BNPL and before SMS notifications.
+    extensionId: "siro/adyen-payments",
+    slot: "checkout",
+    priority: 114,
+    register: registerAdyenPayments,
+  },
+  {
+    // International Carriers: destination + weight quote panel on cart,
+    // after the cart estimator / free-shipping banner.
+    extensionId: "siro/intl-carriers",
+    slot: "cart",
+    priority: 120,
+    register: registerIntlCarriers,
+  },
+  {
+    // Form Builder links published forms from the footer embed to
+    // their /forms/<slug> pages, after Returns & RMA.
+    extensionId: "siro/form-builder",
+    slot: "footer",
+    priority: 120,
+    register: registerFormBuilder,
+  },
+  {
+    // Blog renders a footer link to /blog, only while the backend
+    // public contract confirms the blog is enabled.
+    extensionId: "siro/blog",
+    slot: "footer",
+    priority: 120,
+    register: registerBlog,
+  },
+  {
+    // Market Pricing renders the resolved per-market price with a market
+    // selector on pdp.below-atc, after BNPL messaging.
+    extensionId: "siro/market-pricing",
+    slot: "pdp.below-atc",
+    priority: 150,
+    register: registerMarketPricing,
+  },
+  {
+    // Delivery Slots renders the date + window picker on checkout,
+    // ahead of the payment widgets (window chosen before paying).
+    extensionId: "siro/delivery-slots",
+    slot: "checkout",
+    priority: 90,
+    register: registerDeliverySlots,
+  },
+  {
+    // Customer Wallet renders on TWO slots (my-account, checkout) but
+    // the registry holds one entry per extension id: the entry below
+    // is the my-account half, and registerCustomerWallet() also
+    // registers the checkout slot with the same id (see register.ts).
+    extensionId: "siro/customer-wallet",
+    slot: "my-account",
+    priority: 110,
+    register: registerCustomerWallet,
+  },
+  {
+    // Table Rate Shipping renders the destination + rate picker on
+    // checkout (ahead of delivery slots) and on cart.
+    extensionId: "siro/table-rate-shipping",
+    slot: "checkout",
+    priority: 85,
+    register: registerTableRateShipping,
+  },
+  {
+    // Product Auctions renders the open auction (current bid,
+    // countdown, bid form) on the PDP, after Product Q&A.
+    extensionId: "siro/product-auctions",
+    slot: "pdp",
+    priority: 130,
+    register: registerProductAuctions,
+  },
+  {
+    // SMS Notifications renders on TWO slots (checkout, my-account) but
+    // the registry holds one entry per extension id: the entry below is
+    // the checkout half, and registerSmsNotifications() also registers
+    // the my-account slot with the same id (see register.ts). Checkout
+    // priority 120 sits after delivery slots (90) and payment widgets.
+    extensionId: "siro/sms-notifications",
+    slot: "checkout",
+    priority: 120,
+    register: registerSmsNotifications,
+  },
+  {
+    // Shippo Shipping renders on TWO slots (cart, checkout) but the
+    // registry holds one entry per extension id: the entry below is the
+    // cart half, and registerShippoShipping() also registers checkout at
+    // priority 88 with the same id (see register.ts).
+    extensionId: "siro/shippo-shipping",
+    slot: "cart",
+    priority: 125,
+    register: registerShippoShipping,
   },
 ];

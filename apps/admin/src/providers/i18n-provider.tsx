@@ -86,3 +86,8 @@ export function useI18n() {
   if (!ctx) throw new Error("useI18n must be used within an I18nProvider");
   return ctx;
 }
+
+/** For chrome that also renders outside the provider (tests, embeds). */
+export function useI18nOptional() {
+  return useContext(I18nContext);
+}

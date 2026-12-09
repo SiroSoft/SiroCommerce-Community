@@ -278,12 +278,16 @@ const ALLOWED_TAGS = new Set([
   "p", "br", "strong", "b", "em", "i", "u", "s", "del", "ins", "small", "sup", "sub",
   "ul", "ol", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "hr",
   "a", "code", "pre", "span", "div", "details", "summary", "dl", "dt", "dd",
-  "figure", "figcaption",
+  "figure", "figcaption", "img",
+  "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td",
 ]);
-const VOID_TAGS = new Set(["br", "hr"]);
+const VOID_TAGS = new Set(["br", "hr", "img"]);
 const TAG_ATTRIBUTES: Record<string, Set<string>> = {
   a: new Set(["href", "title", "target"]),
   details: new Set(["open"]),
+  img: new Set(["src", "alt", "title", "width", "height"]),
+  th: new Set(["colspan", "rowspan"]),
+  td: new Set(["colspan", "rowspan"]),
 };
 const DEFAULT_ATTRIBUTES = new Set(["class", "title"]);
 const MAX_HTML_LENGTH = 200_000;
@@ -324,8 +328,16 @@ function readAttributes(source: string): Array<[string, string]> {
   return attributes;
 }
 
+function safeLinkHref(rawValue: string): string | undefined {
+  // Decode entities before validating so `?a=1&amp;b=2` survives intact
+  // and entity-smuggled schemes are judged on their decoded form.
+  const value = decodeBasicEntities(rawValue).trim();
+  if (/^#[A-Za-z0-9\-_:.]*$/.test(value)) return value;
+  if (/^mailto:[^@\s<>"']+@[^@\s<>"']+$/i.test(value)) return value;
+  return safeHttpUrl(value);
+}
+
 function renderAttributes(tag: string, source: string): string {
-  const allowed = TAG_ATTRIBUTES[tag] ?? DEFAULT_ATTRIBUTES;
   const output: Array<[string, string]> = [];
   for (const [name, rawValue] of readAttributes(source)) {
     if (name.startsWith("on")) continue;
@@ -334,10 +346,15 @@ function renderAttributes(tag: string, source: string): string {
       if (value) output.push(["class", value]);
       continue;
     }
-    if (!(TAG_ATTRIBUTES[tag]?.has(name) ?? DEFAULT_ATTRIBUTES.has(name))) continue;
+    if (!DEFAULT_ATTRIBUTES.has(name) && !(TAG_ATTRIBUTES[tag]?.has(name) ?? false)) continue;
     if (name === "href") {
-      const href = safeHttpUrl(rawValue);
+      const href = safeLinkHref(rawValue);
       if (href) output.push(["href", href]);
+      continue;
+    }
+    if (name === "src") {
+      const src = safeHttpUrl(decodeBasicEntities(rawValue));
+      if (src) output.push(["src", src]);
       continue;
     }
     if (name === "target") {
@@ -348,8 +365,13 @@ function renderAttributes(tag: string, source: string): string {
       output.push(["open", ""]);
       continue;
     }
-    if (name === "title") {
-      output.push(["title", rawValue.slice(0, 320)]);
+    if (name === "width" || name === "height" || name === "colspan" || name === "rowspan") {
+      const value = rawValue.trim();
+      if (/^\d{1,5}$/.test(value)) output.push([name, value]);
+      continue;
+    }
+    if (name === "title" || name === "alt") {
+      output.push([name, decodeBasicEntities(rawValue).slice(0, 320)]);
     }
   }
   if (output.some(([name, value]) => name === "target" && value === "_blank")) {
@@ -396,6 +418,9 @@ export function sanitizeCmsHtml(input: unknown): string {
     }
     if (VOID_TAGS.has(tag) || /\/\s*>$/.test(token)) {
       const attributes = renderAttributes(tag, token.replace(/^<\s*[A-Za-z][A-Za-z0-9:-]*/, "").replace(/\/\s*>$/, ""));
+      // An image whose src did not survive validation is dropped whole,
+      // never rendered as a broken/empty img.
+      if (tag === "img" && !attributes.includes(' src="')) continue;
       output += `<${tag}${attributes} />`;
       continue;
     }

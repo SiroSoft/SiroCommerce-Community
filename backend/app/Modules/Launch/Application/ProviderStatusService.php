@@ -122,6 +122,12 @@ final class ProviderStatusService
         if ($provider === 'flat') {
             return isset(ExtensionRegistry::shippings()['flat']);
         }
+        // Table rate likewise needs no credentials — prices come from the
+        // merchant's zone/rate table — but only counts as configured when
+        // the extension is enabled and registered.
+        if ($provider === 'table') {
+            return isset(ExtensionRegistry::shippings()['table']);
+        }
         if ($provider === 'ghn') {
             return trim((string) Env::get('GHN_TOKEN', '')) !== ''
                 && trim((string) Env::get('GHN_SHOP_ID', '')) !== '';

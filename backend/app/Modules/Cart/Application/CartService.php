@@ -414,6 +414,9 @@ final class CartService
         if (Arr::str($normalized, 'channel_id') === '') $normalized['channel_id'] = Arr::str($cart, 'channel_id', 'web');
         if (Arr::str($normalized, 'locale') === '') $normalized['locale'] = 'en';
         if (Arr::str($normalized, 'currency') === '') $normalized['currency'] = $currency;
+        // Fee adjusters may price per cart (e.g. a held delivery slot);
+        // existing adjusters ignore the extra key.
+        if (Arr::str($normalized, 'cart_id') === '') $normalized['cart_id'] = Arr::str($cart, 'id');
         return $normalized;
     }
 

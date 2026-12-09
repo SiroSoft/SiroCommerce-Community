@@ -1497,3 +1497,7 @@ a.channel:hover strong { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .chat-panel, .chat-toggle { transition: none; animation: none; }
 }
+
+.why-evidence { margin-top: auto; font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.why-fit { margin-top: 20px; }
+.why-fit .card { min-height: 0; }

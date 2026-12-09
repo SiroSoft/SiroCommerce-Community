@@ -1954,6 +1954,257 @@ export interface Request_post_api_ext_siro_abandoned_cart_coupons {
   cart_id?: string;
   rules?: string;
 }
+export interface Request_get_api_ext_siro_accounting_sync_admin_settings {
+}
+export interface Request_put_api_ext_siro_accounting_sync_admin_settings {
+  enabled?: string;
+  provider?: string;
+  mode?: string;
+  qb_realm_id?: string;
+  qb_client_id?: string;
+  qb_client_secret?: string;
+  qb_access_token?: string;
+  qb_refresh_token?: string;
+  xero_tenant_id?: string;
+  xero_client_id?: string;
+  xero_client_secret?: string;
+  xero_access_token?: string;
+  xero_refresh_token?: string;
+  income_account_ref?: string;
+  sync_customers?: string;
+  sync_orders?: string;
+  sync_refunds?: string;
+}
+export interface Request_get_api_ext_siro_accounting_sync_admin_status {
+}
+export interface Request_get_api_ext_siro_accounting_sync_admin_records {
+}
+export interface Request_get_api_ext_siro_accounting_sync_admin_log {
+}
+export interface Request_post_api_ext_siro_accounting_sync_admin_sync {
+  limit?: string;
+}
+export interface Request_post_api_ext_siro_accounting_sync_admin_sync_order {
+  order_id: string;
+  force?: string;
+}
+export interface Request_post_api_ext_siro_accounting_sync_admin_sync_customer {
+  customer_id: string;
+  force?: string;
+}
+export interface Request_post_api_ext_siro_accounting_sync_admin_sync_credit_note {
+  credit_memo_id: string;
+  force?: string;
+}
+export interface Request_post_api_ext_siro_accounting_sync_admin_retry {
+  limit?: string;
+}
+export interface Request_post_api_ext_siro_accounting_sync_admin_refresh_token {
+}
+export interface Request_get_api_ext_siro_adyen_payments_admin_settings {
+}
+export interface Request_put_api_ext_siro_adyen_payments_admin_settings {
+  enabled?: string;
+  mode?: string;
+  api_key?: string;
+  merchant_account?: string;
+  hmac_key?: string;
+  client_key?: string;
+  live_prefix?: string;
+  return_url?: string;
+  currencies?: Array<string>;
+  countries?: Array<string>;
+  min_amount_minor?: string;
+  max_amount_minor?: string;
+  auto_capture?: string;
+  show_on_checkout?: string;
+}
+export interface Request_get_api_ext_siro_adyen_payments_admin_sessions {
+}
+export interface Request_get_api_ext_siro_adyen_payments_public {
+}
+export interface Request_post_api_ext_siro_adyen_payments_public_eligibility {
+  amount_minor: string;
+  currency: string;
+  country?: string;
+}
+export interface Request_post_api_ext_siro_adyen_payments_public_sessions {
+  order_number: string;
+  email: string;
+  country?: string;
+}
+export interface Request_post_api_ext_siro_adyen_payments_public_status {
+  order_number: string;
+  email: string;
+}
+export interface Request_post_api_ext_siro_adyen_payments_webhook {
+}
+export interface Request_get_api_ext_siro_analytics_pixels_admin_settings {
+}
+export interface Request_put_api_ext_siro_analytics_pixels_admin_settings {
+  enabled?: string;
+  ga4_measurement_id?: string;
+  meta_pixel_id?: string;
+  tiktok_pixel_id?: string;
+  pinterest_tag_id?: string;
+  consent_required?: string;
+}
+export interface Request_get_api_ext_siro_analytics_pixels_public {
+}
+export interface Request_get_api_ext_siro_blog_admin_settings {
+}
+export interface Request_put_api_ext_siro_blog_admin_settings {
+  enabled?: string;
+  title?: string;
+  description?: string;
+  posts_per_page?: string;
+}
+export interface Request_get_api_ext_siro_blog_admin_status {
+}
+export interface Request_get_api_ext_siro_blog_admin_posts {
+}
+export interface Request_post_api_ext_siro_blog_admin_posts {
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  body?: string;
+  cover_image_url?: string;
+  category_id?: string;
+  category_slug?: string;
+  tags?: Array<string>;
+  status?: string;
+  published_at?: string;
+  author_name?: string;
+  seo_title?: string;
+  seo_description?: string;
+  seo_keywords?: string;
+  og_image_url?: string;
+  canonical_url?: string;
+  featured?: string;
+}
+export interface Request_get_api_ext_siro_blog_admin_posts_id {
+}
+export interface Request_put_api_ext_siro_blog_admin_posts_id {
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  body?: string;
+  cover_image_url?: string;
+  category_id?: string;
+  category_slug?: string;
+  tags?: Array<string>;
+  status?: string;
+  published_at?: string;
+  author_name?: string;
+  seo_title?: string;
+  seo_description?: string;
+  seo_keywords?: string;
+  og_image_url?: string;
+  canonical_url?: string;
+  featured?: string;
+}
+export interface Request_post_api_ext_siro_blog_admin_posts_id_delete {
+}
+export interface Request_get_api_ext_siro_blog_admin_categories {
+}
+export interface Request_put_api_ext_siro_blog_admin_categories {
+  id?: string;
+  slug?: string;
+  name?: string;
+  description?: string;
+  sort?: string;
+}
+export interface Request_post_api_ext_siro_blog_admin_categories_delete {
+  slug?: string;
+  id?: string;
+}
+export interface Request_get_api_ext_siro_blog_admin_tags {
+}
+export interface Request_post_api_ext_siro_blog_admin_tags_delete {
+  slug: string;
+}
+export interface Request_get_api_ext_siro_blog_public_posts {
+}
+export interface Request_get_api_ext_siro_blog_public_posts_slug {
+}
+export interface Request_get_api_ext_siro_blog_public_categories {
+}
+export interface Request_get_api_ext_siro_blog_public_rss {
+}
+export interface Request_get_api_ext_siro_bnpl_admin_settings {
+}
+export interface Request_put_api_ext_siro_bnpl_admin_settings {
+  provider: string;
+  enabled?: string;
+  mode?: string;
+  merchant_id?: string;
+  api_key?: string;
+  webhook_secret?: string;
+  min_amount_minor?: string;
+  max_amount_minor?: string;
+  installments?: string;
+  countries?: Array<string>;
+  currencies?: Array<string>;
+  show_on_pdp?: string;
+  show_on_checkout?: string;
+}
+export interface Request_get_api_ext_siro_bnpl_admin_sessions {
+}
+export interface Request_get_api_ext_siro_bnpl_public {
+}
+export interface Request_post_api_ext_siro_bnpl_public_eligibility {
+  amount_minor: string;
+  currency: string;
+  country?: string;
+  provider?: string;
+}
+export interface Request_post_api_ext_siro_bnpl_public_sessions {
+  provider: string;
+  order_number: string;
+  email: string;
+  country?: string;
+}
+export interface Request_post_api_ext_siro_bnpl_webhook_provider {
+  event_id?: string;
+  eventId?: string;
+  type?: string;
+  status?: string;
+  event?: string;
+  provider_ref?: string;
+  session_id?: string;
+  reference?: string;
+  id?: string;
+}
+export interface Request_get_api_ext_siro_bulk_product_import_admin_status {
+}
+export interface Request_get_api_ext_siro_bulk_product_import_admin_template {
+}
+export interface Request_post_api_ext_siro_bulk_product_import_admin_preview {
+  file: string;
+}
+export interface Request_post_api_ext_siro_bulk_product_import_admin_validate {
+  file: string;
+  mapping?: string;
+  settings?: string;
+}
+export interface Request_post_api_ext_siro_bulk_product_import_admin_jobs {
+  file: string;
+  mapping?: string;
+  settings?: string;
+}
+export interface Request_get_api_ext_siro_bulk_product_import_admin_jobs {
+}
+export interface Request_get_api_ext_siro_bulk_product_import_admin_jobs_id {
+}
+export interface Request_post_api_ext_siro_bulk_product_import_admin_jobs_id_process {
+  batch_size?: string;
+}
+export interface Request_post_api_ext_siro_bulk_product_import_admin_jobs_id_cancel {
+}
+export interface Request_post_api_ext_siro_bulk_product_import_admin_jobs_id_delete {
+}
+export interface Request_get_api_ext_siro_bulk_product_import_admin_jobs_id_errors {
+}
 export interface Request_get_api_ext_siro_cart_estimator_admin_settings {
 }
 export interface Request_put_api_ext_siro_cart_estimator_admin_settings {
@@ -1963,6 +2214,37 @@ export interface Request_put_api_ext_siro_cart_estimator_admin_settings {
   show_tax_line: string;
 }
 export interface Request_get_api_ext_siro_cart_estimator_public {
+}
+export interface Request_get_api_ext_siro_catalog_pdf_admin_settings {
+}
+export interface Request_put_api_ext_siro_catalog_pdf_admin_settings {
+  enabled?: string;
+  title?: string;
+  subtitle?: string;
+  max_products?: string;
+  include_price?: string;
+  include_sku?: string;
+  include_description?: string;
+  include_image?: string;
+  font_regular_path?: string;
+  font_bold_path?: string;
+}
+export interface Request_get_api_ext_siro_catalog_pdf_admin_options {
+}
+export interface Request_get_api_ext_siro_catalog_pdf_admin_status {
+}
+export interface Request_get_api_ext_siro_catalog_pdf_admin_generations {
+}
+export interface Request_post_api_ext_siro_catalog_pdf_admin_generate {
+  category_id?: string;
+  locale?: string;
+  currency?: string;
+  title?: string;
+  include_price?: string;
+  include_sku?: string;
+  include_description?: string;
+  include_image?: string;
+  max_products?: string;
 }
 export interface Request_get_api_ext_siro_contact_widget_admin_settings {
 }
@@ -1974,6 +2256,140 @@ export interface Request_put_api_ext_siro_contact_widget_admin_settings {
   label?: string;
 }
 export interface Request_get_api_ext_siro_contact_widget_public {
+}
+export interface Request_get_api_ext_siro_customer_wallet_wallet {
+}
+export interface Request_get_api_ext_siro_customer_wallet_settings_public {
+}
+export interface Request_get_api_ext_siro_customer_wallet_selection {
+}
+export interface Request_post_api_ext_siro_customer_wallet_select {
+  cart_id: string;
+  amount_minor: number;
+}
+export interface Request_post_api_ext_siro_customer_wallet_release {
+  cart_id: string;
+}
+export interface Request_post_api_ext_siro_customer_wallet_topup {
+}
+export interface Request_get_api_ext_siro_customer_wallet_admin_settings {
+}
+export interface Request_put_api_ext_siro_customer_wallet_admin_settings {
+  enabled?: string;
+  allow_partial?: string;
+}
+export interface Request_get_api_ext_siro_customer_wallet_admin_overview {
+}
+export interface Request_get_api_ext_siro_customer_wallet_admin_wallets {
+}
+export interface Request_get_api_ext_siro_customer_wallet_admin_wallets_id {
+}
+export interface Request_post_api_ext_siro_customer_wallet_admin_credit {
+  customer_id: string;
+  currency: string;
+  amount_minor: number;
+  reason: string;
+}
+export interface Request_post_api_ext_siro_customer_wallet_admin_adjust {
+  customer_id: string;
+  currency: string;
+  amount_minor: number;
+  reason: string;
+}
+export interface Request_get_api_ext_siro_delivery_slots_admin_settings {
+}
+export interface Request_put_api_ext_siro_delivery_slots_admin_settings {
+  enabled?: string;
+  timezone?: string;
+  cutoff_hours?: string;
+  booking_window_days?: string;
+  hold_minutes?: string;
+  require_slot?: string;
+}
+export interface Request_get_api_ext_siro_delivery_slots_admin_status {
+}
+export interface Request_get_api_ext_siro_delivery_slots_admin_windows {
+}
+export interface Request_put_api_ext_siro_delivery_slots_admin_windows {
+  id?: string;
+  weekday?: string;
+  start_time?: string;
+  end_time?: string;
+  capacity?: string;
+  fee_minor?: string;
+  currency?: string;
+  label?: string;
+  enabled?: string;
+  sort?: string;
+}
+export interface Request_post_api_ext_siro_delivery_slots_admin_windows_delete {
+  id: string;
+}
+export interface Request_get_api_ext_siro_delivery_slots_admin_blackouts {
+}
+export interface Request_put_api_ext_siro_delivery_slots_admin_blackouts {
+  blackout_date: string;
+  reason?: string;
+}
+export interface Request_post_api_ext_siro_delivery_slots_admin_blackouts_delete {
+  blackout_date: string;
+}
+export interface Request_get_api_ext_siro_delivery_slots_admin_bookings {
+}
+export interface Request_get_api_ext_siro_delivery_slots_public_availability {
+}
+export interface Request_post_api_ext_siro_delivery_slots_public_select {
+  cart_id: string;
+  cart_token?: string;
+  date: string;
+  window_id: string;
+}
+export interface Request_post_api_ext_siro_delivery_slots_public_release {
+  cart_id: string;
+  cart_token?: string;
+}
+export interface Request_get_api_ext_siro_delivery_slots_public_selection {
+}
+export interface Request_get_api_ext_siro_digital_downloads_download_token {
+}
+export interface Request_post_api_ext_siro_digital_downloads_lookup {
+  order_number?: string;
+  email?: string;
+}
+export interface Request_get_api_ext_siro_digital_downloads_admin_overview {
+}
+export interface Request_get_api_ext_siro_digital_downloads_admin_assets {
+}
+export interface Request_post_api_ext_siro_digital_downloads_admin_assets {
+  name?: string;
+  file_url?: string;
+  storage_path?: string;
+  product_sku?: string;
+  product_slug?: string;
+  download_limit?: number;
+  expiry_days?: number;
+  enabled?: boolean;
+}
+export interface Request_put_api_ext_siro_digital_downloads_admin_assets_id {
+  name?: string;
+  file_url?: string;
+  storage_path?: string;
+  product_sku?: string;
+  product_slug?: string;
+  download_limit?: number;
+  expiry_days?: number;
+  enabled?: boolean;
+}
+export interface Request_delete_api_ext_siro_digital_downloads_admin_assets_id {
+}
+export interface Request_get_api_ext_siro_digital_downloads_admin_entitlements {
+}
+export interface Request_post_api_ext_siro_digital_downloads_admin_entitlements {
+  asset_id?: string;
+  order_number?: string;
+  email?: string;
+}
+export interface Request_post_api_ext_siro_digital_downloads_admin_entitlements_id_revoke {
 }
 export interface Request_get_api_ext_siro_email_capture_popup_public {
 }
@@ -1992,6 +2408,44 @@ export interface Request_post_api_ext_siro_email_capture_popup_coupons {
   code: string;
   rules?: string;
 }
+export interface Request_get_api_ext_siro_email_marketing_sync_admin_settings {
+}
+export interface Request_put_api_ext_siro_email_marketing_sync_admin_settings {
+  enabled?: string;
+  provider?: string;
+  klaviyo_api_key?: string;
+  klaviyo_list_id?: string;
+  mailchimp_api_key?: string;
+  mailchimp_audience_id?: string;
+  mailchimp_server_prefix?: string;
+  double_opt_in?: string;
+  webhook_secret?: string;
+}
+export interface Request_get_api_ext_siro_email_marketing_sync_admin_status {
+}
+export interface Request_post_api_ext_siro_email_marketing_sync_admin_sync_subscribers {
+  limit?: string;
+}
+export interface Request_post_api_ext_siro_email_marketing_sync_admin_events {
+  email: string;
+  event_type: string;
+  properties?: string;
+  value_minor?: string;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_email_marketing_sync_admin_unsubscribe {
+  email: string;
+}
+export interface Request_post_api_ext_siro_email_marketing_sync_subscribe {
+  email: string;
+  source?: string;
+  marketing_consent?: string;
+  customer_id?: string;
+  session_id?: string;
+}
+export interface Request_post_api_ext_siro_email_marketing_sync_webhook_unsubscribe {
+  email: string;
+}
 export interface Request_get_api_ext_siro_flat_rate_shipping_admin_settings {
 }
 export interface Request_put_api_ext_siro_flat_rate_shipping_admin_settings {
@@ -1999,6 +2453,43 @@ export interface Request_put_api_ext_siro_flat_rate_shipping_admin_settings {
   free_over_minor: number;
 }
 export interface Request_get_api_ext_siro_flat_rate_shipping_public {
+}
+export interface Request_get_api_ext_siro_form_builder_admin_forms {
+}
+export interface Request_post_api_ext_siro_form_builder_admin_forms {
+  slug: string;
+  title?: string;
+  description?: string;
+  fields?: Array<string>;
+  published?: string;
+  create_only?: string;
+  notify_email?: string;
+  success_message?: string;
+  rate_limit_per_hour?: string;
+}
+export interface Request_post_api_ext_siro_form_builder_admin_forms_publish {
+  slug: string;
+  published: string;
+}
+export interface Request_post_api_ext_siro_form_builder_admin_forms_delete {
+  slug: string;
+}
+export interface Request_get_api_ext_siro_form_builder_admin_submissions {
+}
+export interface Request_post_api_ext_siro_form_builder_admin_submissions_status {
+  id: string;
+  status: string;
+}
+export interface Request_get_api_ext_siro_form_builder_admin_submissions_export {
+}
+export interface Request_get_api_ext_siro_form_builder_admin_status {
+}
+export interface Request_get_api_ext_siro_form_builder_public_forms {
+}
+export interface Request_get_api_ext_siro_form_builder_public_forms_slug {
+}
+export interface Request_post_api_ext_siro_form_builder_public_forms_slug_submit {
+  values: Array<string>;
 }
 export interface Request_get_api_ext_siro_free_shipping_banner_admin_settings {
 }
@@ -2139,6 +2630,125 @@ export interface Request_post_api_ext_siro_gift_cards_admin_cards_id_reissue {
 }
 export interface Request_post_api_ext_siro_gift_cards_admin_deliveries_id_resend {
 }
+export interface Request_get_api_ext_siro_google_merchant_feed_admin_settings {
+}
+export interface Request_put_api_ext_siro_google_merchant_feed_admin_settings {
+  enabled?: boolean;
+  storefront_base_url?: string;
+  external_account_id?: string;
+  target_country?: string;
+  additional_targets?: Array<Record<string, unknown>>;
+  default_brand?: string;
+  default_channel_category?: string;
+  condition?: string;
+  include_out_of_stock?: boolean;
+  include_variants?: boolean;
+  max_items?: number;
+  shipping_price_minor?: number;
+  shipping_country?: string;
+}
+export interface Request_get_api_ext_siro_google_merchant_feed_admin_diagnostics {
+}
+export interface Request_get_api_ext_siro_google_merchant_feed_admin_mappings {
+}
+export interface Request_put_api_ext_siro_google_merchant_feed_admin_mappings {
+  category_mappings?: Array<Record<string, unknown>>;
+  identifiers?: Array<Record<string, unknown>>;
+}
+export interface Request_get_api_ext_siro_google_merchant_feed_feed {
+}
+export interface Request_get_api_ext_siro_google_merchant_feed_feed_xml {
+}
+export interface Request_get_api_ext_siro_hosted_search_admin_settings {
+}
+export interface Request_put_api_ext_siro_hosted_search_admin_settings {
+  enabled?: string;
+  provider?: string;
+  algolia_app_id?: string;
+  algolia_admin_api_key?: string;
+  algolia_search_api_key?: string;
+  algolia_index_name?: string;
+  typesense_host?: string;
+  typesense_api_key?: string;
+  typesense_collection_name?: string;
+}
+export interface Request_get_api_ext_siro_hosted_search_admin_status {
+}
+export interface Request_post_api_ext_siro_hosted_search_admin_reindex {
+}
+export interface Request_post_api_ext_siro_hosted_search_admin_sync_product {
+  product_id: string;
+}
+export interface Request_post_api_ext_siro_hosted_search_admin_delete_product {
+  product_id: string;
+}
+export interface Request_get_api_ext_siro_hosted_search_search {
+}
+export interface Request_get_api_ext_siro_intl_carriers_public {
+}
+export interface Request_post_api_ext_siro_intl_carriers_public_quote {
+  carrier?: string;
+  origin_country?: string;
+  destination_country: string;
+  destination_postal_code?: string;
+  weight_g?: number;
+  weight_kg?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  currency?: string;
+}
+export interface Request_get_api_ext_siro_intl_carriers_admin_settings {
+}
+export interface Request_put_api_ext_siro_intl_carriers_admin_settings {
+  carriers?: Array<Record<string, unknown>>;
+  carrier?: string;
+  enabled?: boolean;
+  mode?: string;
+  account_id?: string;
+  origin_country?: string;
+  services?: Array<string>;
+  clear_credentials?: boolean;
+  api_key?: string;
+  api_secret?: string;
+}
+export interface Request_post_api_ext_siro_intl_carriers_admin_test_quote {
+  carrier?: string;
+  include_disabled?: boolean;
+  origin_country?: string;
+  destination_country: string;
+  destination_postal_code?: string;
+  weight_g?: number;
+  weight_kg?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_intl_carriers_admin_track {
+  carrier: string;
+  tracking_number: string;
+}
+export interface Request_post_api_ext_siro_intl_carriers_admin_label {
+  carrier: string;
+  service: string;
+  order_ref?: string;
+  origin_country?: string;
+  destination_country: string;
+  destination_postal_code?: string;
+  weight_g?: number;
+  weight_kg?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_intl_carriers_admin_label_cancel {
+  carrier: string;
+  tracking_number: string;
+}
+export interface Request_get_api_ext_siro_intl_carriers_admin_shipments {
+}
 export interface Request_get_api_ext_siro_license_portal_download_token {
 }
 export interface Request_get_api_ext_siro_license_portal_admin_deliveries {
@@ -2190,6 +2800,114 @@ export interface Request_put_api_ext_siro_loyalty_points_admin_settings {
   auto_accrual_enabled?: number;
   burn_enabled?: number;
   active?: number;
+}
+export interface Request_get_api_ext_siro_market_pricing_admin_settings {
+}
+export interface Request_put_api_ext_siro_market_pricing_admin_settings {
+  enabled?: string;
+  base_currency?: string;
+  default_rounding?: string;
+  fallback_to_base?: string;
+}
+export interface Request_get_api_ext_siro_market_pricing_admin_status {
+}
+export interface Request_get_api_ext_siro_market_pricing_admin_markets {
+}
+export interface Request_put_api_ext_siro_market_pricing_admin_markets {
+  market_code: string;
+  name?: string;
+  currency?: string;
+  exchange_rate?: string;
+  exchange_rate_micro?: string;
+  price_adjustment_bps?: string;
+  rounding_mode?: string;
+  enabled?: string;
+  sort?: string;
+}
+export interface Request_post_api_ext_siro_market_pricing_admin_markets_delete {
+  market_code: string;
+}
+export interface Request_get_api_ext_siro_market_pricing_admin_prices {
+}
+export interface Request_put_api_ext_siro_market_pricing_admin_prices {
+  market_code: string;
+  variant_id: string;
+  price_minor?: string;
+  compare_price_minor?: string;
+}
+export interface Request_post_api_ext_siro_market_pricing_admin_prices_delete {
+  market_code: string;
+  variant_id: string;
+}
+export interface Request_get_api_ext_siro_market_pricing_public_markets {
+}
+export interface Request_post_api_ext_siro_market_pricing_public_prices {
+  market_code: string;
+  variant_ids?: Array<string>;
+  product_id?: string;
+}
+export interface Request_get_api_ext_siro_meta_catalog_feed_admin_settings {
+}
+export interface Request_put_api_ext_siro_meta_catalog_feed_admin_settings {
+  enabled?: boolean;
+  storefront_base_url?: string;
+  external_account_id?: string;
+  target_country?: string;
+  additional_targets?: Array<Record<string, unknown>>;
+  default_brand?: string;
+  default_channel_category?: string;
+  condition?: string;
+  include_out_of_stock?: boolean;
+  include_variants?: boolean;
+  max_items?: number;
+  shipping_price_minor?: number;
+  shipping_country?: string;
+}
+export interface Request_get_api_ext_siro_meta_catalog_feed_admin_diagnostics {
+}
+export interface Request_get_api_ext_siro_meta_catalog_feed_admin_mappings {
+}
+export interface Request_put_api_ext_siro_meta_catalog_feed_admin_mappings {
+  category_mappings?: Array<Record<string, unknown>>;
+  identifiers?: Array<Record<string, unknown>>;
+}
+export interface Request_get_api_ext_siro_meta_catalog_feed_feed {
+}
+export interface Request_get_api_ext_siro_meta_catalog_feed_feed_xml {
+}
+export interface Request_get_api_ext_siro_pos_admin_settings {
+}
+export interface Request_put_api_ext_siro_pos_admin_settings {
+  enabled?: string;
+  max_discount_percent?: number;
+  receipt_header?: string;
+  receipt_footer?: string;
+}
+export interface Request_get_api_ext_siro_pos_admin_products {
+}
+export interface Request_get_api_ext_siro_pos_admin_customers {
+}
+export interface Request_post_api_ext_siro_pos_admin_sales {
+  items: Array<Record<string, unknown>>;
+  payment_method: string;
+  discount_percent?: number;
+  customer_id?: string;
+  tendered_minor?: number;
+}
+export interface Request_get_api_ext_siro_pos_admin_transactions {
+}
+export interface Request_get_api_ext_siro_pos_admin_transactions_id {
+}
+export interface Request_get_api_ext_siro_pos_admin_summary {
+}
+export interface Request_get_api_ext_siro_pos_admin_barcodes {
+}
+export interface Request_put_api_ext_siro_pos_admin_barcodes {
+  variant_id: string;
+  barcode: string;
+}
+export interface Request_post_api_ext_siro_pos_admin_barcodes_delete {
+  id: string;
 }
 export interface Request_get_api_ext_siro_preorder_sales_windows {
 }
@@ -2253,6 +2971,65 @@ export interface Request_post_api_ext_siro_preorder_sales_admin_queue_id_cancel 
   reason: string;
 }
 export interface Request_post_api_ext_siro_preorder_sales_admin_run_allocation {
+}
+export interface Request_get_api_ext_siro_product_auctions_admin_auctions {
+}
+export interface Request_post_api_ext_siro_product_auctions_admin_auctions {
+  id?: string;
+  product_id?: string;
+  variant_id?: string;
+  title?: string;
+  start_price_minor?: string;
+  reserve_price_minor?: string;
+  bid_increment_minor?: string;
+  starts_at?: string;
+  ends_at?: string;
+  anti_sniping_minutes?: string;
+  extension_minutes?: string;
+}
+export interface Request_post_api_ext_siro_product_auctions_admin_auctions_id_publish {
+}
+export interface Request_post_api_ext_siro_product_auctions_admin_auctions_id_cancel {
+  reason?: string;
+}
+export interface Request_post_api_ext_siro_product_auctions_admin_auctions_id_close {
+}
+export interface Request_post_api_ext_siro_product_auctions_admin_auctions_id_delete {
+}
+export interface Request_post_api_ext_siro_product_auctions_admin_auctions_id_reject_proof {
+}
+export interface Request_get_api_ext_siro_product_auctions_admin_auctions_id_bids {
+}
+export interface Request_get_api_ext_siro_product_auctions_admin_products {
+}
+export interface Request_get_api_ext_siro_product_auctions_admin_settings {
+}
+export interface Request_put_api_ext_siro_product_auctions_admin_settings {
+  enabled?: string;
+  default_anti_sniping_minutes?: string;
+  default_extension_minutes?: string;
+  payment_window_hours?: string;
+  expiry_action?: string;
+  relist_duration_hours?: string;
+  notify_winner?: string;
+  notify_outbid?: string;
+}
+export interface Request_get_api_ext_siro_product_auctions_admin_status {
+}
+export interface Request_get_api_ext_siro_product_auctions_public_status {
+}
+export interface Request_get_api_ext_siro_product_auctions_public_auctions {
+}
+export interface Request_get_api_ext_siro_product_auctions_public_auctions_id {
+}
+export interface Request_post_api_ext_siro_product_auctions_auctions_id_bid {
+  amount_minor: string;
+}
+export interface Request_post_api_ext_siro_product_auctions_auctions_id_accept_offer {
+}
+export interface Request_get_api_ext_siro_product_auctions_mine {
+}
+export interface Request_post_api_ext_siro_product_auctions_mine_notifications_read {
 }
 export interface Request_get_api_ext_siro_product_compare_admin_settings {
 }
@@ -2318,6 +3095,45 @@ export interface Request_put_api_ext_siro_product_qa_admin_id {
   action?: string;
   answer?: string;
 }
+export interface Request_get_api_ext_siro_razorpay_payments_admin_settings {
+}
+export interface Request_put_api_ext_siro_razorpay_payments_admin_settings {
+  enabled?: string;
+  mode?: string;
+  key_id?: string;
+  key_secret?: string;
+  webhook_secret?: string;
+  currencies?: Array<string>;
+  min_amount_minor?: string;
+  max_amount_minor?: string;
+  auto_capture?: string;
+  show_on_checkout?: string;
+}
+export interface Request_get_api_ext_siro_razorpay_payments_admin_orders {
+}
+export interface Request_get_api_ext_siro_razorpay_payments_public {
+}
+export interface Request_post_api_ext_siro_razorpay_payments_public_eligibility {
+  amount_minor: string;
+  currency: string;
+}
+export interface Request_post_api_ext_siro_razorpay_payments_public_orders {
+  order_number: string;
+  email: string;
+}
+export interface Request_post_api_ext_siro_razorpay_payments_public_verify {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+export interface Request_post_api_ext_siro_razorpay_payments_webhook {
+  entity?: string;
+  account_id?: string;
+  event: string;
+  contains?: Array<string>;
+  payload?: Record<string, unknown>;
+  created_at?: number;
+}
 export interface Request_get_api_ext_siro_recently_viewed_admin_settings {
 }
 export interface Request_get_api_ext_siro_recently_viewed_admin_stats {
@@ -2328,6 +3144,35 @@ export interface Request_put_api_ext_siro_recently_viewed_admin_settings {
   placement_scope: string;
 }
 export interface Request_get_api_ext_siro_recently_viewed_public {
+}
+export interface Request_get_api_ext_siro_returns_rma_public {
+}
+export interface Request_post_api_ext_siro_returns_rma_public_requests {
+  order_number: string;
+  email: string;
+  reason: string;
+  note?: string;
+}
+export interface Request_post_api_ext_siro_returns_rma_public_status {
+  rma_code: string;
+  email: string;
+}
+export interface Request_get_api_ext_siro_returns_rma_admin_overview {
+}
+export interface Request_get_api_ext_siro_returns_rma_admin_requests {
+}
+export interface Request_get_api_ext_siro_returns_rma_admin_requests_id {
+}
+export interface Request_post_api_ext_siro_returns_rma_admin_requests_id_transition {
+  action: string;
+  note?: string;
+}
+export interface Request_get_api_ext_siro_returns_rma_admin_settings {
+}
+export interface Request_put_api_ext_siro_returns_rma_admin_settings {
+  enabled?: string;
+  return_window_days?: number;
+  instructions?: string;
 }
 export interface Request_get_api_ext_siro_review_requests_admin_overview {
 }
@@ -2365,6 +3210,168 @@ export interface Request_delete_api_ext_siro_shipping_fee_rules_rules_id {
 }
 export interface Request_get_api_ext_siro_shipping_fee_rules_admin_overview {
 }
+export interface Request_get_api_ext_siro_shippo_shipping_public {
+}
+export interface Request_post_api_ext_siro_shippo_shipping_public_quote {
+  origin_country?: string;
+  destination_country?: string;
+  weight_g?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_shippo_shipping_webhook_store_id_channel_id {
+  event?: string;
+  data?: Record<string, unknown>;
+  test?: boolean;
+}
+export interface Request_get_api_ext_siro_shippo_shipping_admin_settings {
+}
+export interface Request_put_api_ext_siro_shippo_shipping_admin_settings {
+  enabled?: boolean;
+  mode?: string;
+  api_token?: string;
+  label_file_type?: string;
+  webhook_secret?: string;
+  origin_country?: string;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_shippo_shipping_admin_test_quote {
+  origin_country?: string;
+  destination_country?: string;
+  weight_g?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_shippo_shipping_admin_label {
+  rate_id?: string;
+  shipment_id?: string;
+  order_ref?: string;
+  carrier?: string;
+  service?: string;
+  origin_country?: string;
+  destination_country?: string;
+  weight_g?: number;
+  length_cm?: number;
+  width_cm?: number;
+  height_cm?: number;
+  currency?: string;
+}
+export interface Request_post_api_ext_siro_shippo_shipping_admin_label_refund {
+  transaction_id?: string;
+  shipment_id?: string;
+  id?: string;
+}
+export interface Request_post_api_ext_siro_shippo_shipping_admin_label_cancel {
+  transaction_id?: string;
+  shipment_id?: string;
+  id?: string;
+}
+export interface Request_post_api_ext_siro_shippo_shipping_admin_track {
+  tracking_number?: string;
+  carrier?: string;
+  shipment_id?: string;
+}
+export interface Request_get_api_ext_siro_shippo_shipping_admin_shipments {
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts {
+  name?: string;
+  provider?: string;
+  shop_domain?: string;
+  access_token?: string;
+  webhook_secret?: string;
+  api_version?: string;
+  currency?: string;
+  locale?: string;
+  remote_location_id?: string;
+  inventory_buffer?: number;
+  rate_budget_per_min?: number;
+  enabled?: boolean;
+  sync_products?: boolean;
+  sync_inventory?: boolean;
+  sync_orders?: boolean;
+  publish_products?: boolean;
+}
+export interface Request_put_api_ext_siro_shopify_connector_admin_accounts_id {
+  name?: string;
+  provider?: string;
+  shop_domain?: string;
+  access_token?: string;
+  webhook_secret?: string;
+  api_version?: string;
+  currency?: string;
+  locale?: string;
+  remote_location_id?: string;
+  inventory_buffer?: number;
+  rate_budget_per_min?: number;
+  enabled?: boolean;
+  sync_products?: boolean;
+  sync_inventory?: boolean;
+  sync_orders?: boolean;
+  publish_products?: boolean;
+}
+export interface Request_delete_api_ext_siro_shopify_connector_admin_accounts_id {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts_id_test_connection {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts_id_register_webhooks {
+  callback_url: string;
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts_id_health {
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts_id_log {
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts_id_jobs {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts_id_jobs_retry {
+  job_id: string;
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts_id_mappings {
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts_id_category_mappings {
+}
+export interface Request_put_api_ext_siro_shopify_connector_admin_accounts_id_category_mappings {
+  category_id: string;
+  shopify_product_type?: string;
+}
+export interface Request_get_api_ext_siro_shopify_connector_admin_accounts_id_order_imports {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts_id_sync {
+  type: string;
+  entity_id?: string;
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_process_queue {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts_id_simulate_order {
+}
+export interface Request_post_api_ext_siro_shopify_connector_admin_accounts_id_fulfillment {
+  local_order_id: string;
+  tracking_number?: string;
+  carrier?: string;
+  tracking_url?: string;
+}
+export interface Request_post_api_ext_siro_shopify_connector_webhook {
+  id?: number;
+  order_id?: number;
+  name?: string;
+  email?: string;
+  currency?: string;
+  financial_status?: string;
+  cancelled_at?: string;
+  total_price?: string;
+  subtotal_price?: string;
+  total_discounts?: string;
+  total_tax?: string;
+  line_items?: Array<Record<string, unknown>>;
+  inventory_item_id?: number;
+  location_id?: number;
+  available?: number;
+}
 export interface Request_post_api_ext_siro_shopper_assistant_public_ask {
   question: string;
   product_id?: string;
@@ -2383,6 +3390,72 @@ export interface Request_put_api_ext_siro_size_guide_admin_charts_category {
 }
 export interface Request_get_api_ext_siro_size_guide_public {
 }
+export interface Request_get_api_ext_siro_sms_notifications_admin_settings {
+}
+export interface Request_put_api_ext_siro_sms_notifications_admin_settings {
+  enabled?: string;
+  provider?: string;
+  sender_id?: string;
+  store_name?: string;
+  default_country_code?: string;
+  twilio_account_sid?: string;
+  twilio_auth_token?: string;
+  vonage_api_key?: string;
+  vonage_api_secret?: string;
+  webhook_secret?: string;
+  events?: string;
+  templates?: string;
+  otp_enabled?: string;
+  rate_limit_per_hour?: string;
+  daily_cap?: string;
+}
+export interface Request_get_api_ext_siro_sms_notifications_admin_status {
+}
+export interface Request_get_api_ext_siro_sms_notifications_admin_messages {
+}
+export interface Request_get_api_ext_siro_sms_notifications_admin_consents {
+}
+export interface Request_post_api_ext_siro_sms_notifications_admin_test_send {
+  phone: string;
+  locale?: string;
+}
+export interface Request_post_api_ext_siro_sms_notifications_admin_messages_id_retry {
+}
+export interface Request_post_api_ext_siro_sms_notifications_admin_process_retries {
+  limit?: string;
+}
+export interface Request_post_api_ext_siro_sms_notifications_admin_opt_out {
+  phone: string;
+}
+export interface Request_get_api_ext_siro_sms_notifications_public_config {
+}
+export interface Request_post_api_ext_siro_sms_notifications_consent {
+  phone: string;
+  locale?: string;
+  consent?: string;
+  source?: string;
+  cart_id?: string;
+}
+export interface Request_post_api_ext_siro_sms_notifications_opt_out {
+  phone: string;
+}
+export interface Request_get_api_ext_siro_sms_notifications_my_consent {
+}
+export interface Request_post_api_ext_siro_sms_notifications_otp_send {
+  phone: string;
+  locale?: string;
+}
+export interface Request_post_api_ext_siro_sms_notifications_otp_verify {
+  phone: string;
+  code: string;
+}
+export interface Request_post_api_ext_siro_sms_notifications_webhook_status {
+  type?: string;
+  from?: string;
+  text?: string;
+  provider_message_id?: string;
+  status?: string;
+}
 export interface Request_get_api_ext_siro_social_share_admin_settings {
 }
 export interface Request_put_api_ext_siro_social_share_admin_settings {
@@ -2391,6 +3464,54 @@ export interface Request_put_api_ext_siro_social_share_admin_settings {
   label?: string;
 }
 export interface Request_get_api_ext_siro_social_share_public {
+}
+export interface Request_get_api_ext_siro_square_payments_admin_settings {
+}
+export interface Request_put_api_ext_siro_square_payments_admin_settings {
+  enabled?: string;
+  mode?: string;
+  capture_mode?: string;
+  access_token?: string;
+  application_id?: string;
+  location_id?: string;
+  webhook_signature_key?: string;
+  webhook_notification_url?: string;
+  min_amount_minor?: string;
+  max_amount_minor?: string;
+  countries?: Array<string>;
+  currencies?: Array<string>;
+  show_on_checkout?: string;
+}
+export interface Request_get_api_ext_siro_square_payments_admin_payments {
+}
+export interface Request_post_api_ext_siro_square_payments_admin_payments_id_capture {
+  amount_minor?: string;
+}
+export interface Request_post_api_ext_siro_square_payments_admin_payments_id_refund {
+  amount_minor?: string;
+}
+export interface Request_post_api_ext_siro_square_payments_admin_payments_id_void {
+  amount_minor?: string;
+}
+export interface Request_get_api_ext_siro_square_payments_public {
+}
+export interface Request_post_api_ext_siro_square_payments_public_eligibility {
+  amount_minor: string;
+  currency: string;
+  country?: string;
+}
+export interface Request_post_api_ext_siro_square_payments_public_payments {
+  order_number: string;
+  email: string;
+  source_id: string;
+  country?: string;
+}
+export interface Request_post_api_ext_siro_square_payments_webhook {
+  merchant_id?: string;
+  type?: string;
+  event_id?: string;
+  created_at?: string;
+  data?: Record<string, unknown>;
 }
 export interface Request_get_api_ext_siro_staff_assistant_admin_status {
 }
@@ -2439,6 +3560,159 @@ export interface Request_get_api_ext_siro_store_locator_public {
 }
 export interface Request_post_api_ext_siro_stripe_checkout_confirm {
   session_id: string;
+}
+export interface Request_get_api_ext_siro_table_rate_shipping_admin_status {
+}
+export interface Request_get_api_ext_siro_table_rate_shipping_admin_zones {
+}
+export interface Request_put_api_ext_siro_table_rate_shipping_admin_zones {
+  id?: string;
+  name: string;
+  countries?: string;
+  regions?: string;
+  priority?: string;
+  enabled?: string;
+}
+export interface Request_post_api_ext_siro_table_rate_shipping_admin_zones_delete {
+  id: string;
+}
+export interface Request_get_api_ext_siro_table_rate_shipping_admin_rates {
+}
+export interface Request_put_api_ext_siro_table_rate_shipping_admin_rates {
+  id?: string;
+  zone_id: string;
+  label: string;
+  condition_type?: string;
+  min_value?: string;
+  max_value?: string;
+  price_minor?: string;
+  per_unit_minor?: string;
+  per_unit_step?: string;
+  free_over_minor?: string;
+  currency?: string;
+  priority?: string;
+  enabled?: string;
+}
+export interface Request_post_api_ext_siro_table_rate_shipping_admin_rates_delete {
+  id: string;
+}
+export interface Request_post_api_ext_siro_table_rate_shipping_admin_preview {
+  country?: string;
+  region?: string;
+  subtotal_minor?: string;
+  weight_g?: string;
+  item_count?: string;
+  currency?: string;
+}
+export interface Request_get_api_ext_siro_table_rate_shipping_admin_export {
+}
+export interface Request_post_api_ext_siro_table_rate_shipping_admin_import {
+  csv: string;
+}
+export interface Request_get_api_ext_siro_table_rate_shipping_public_rates {
+}
+export interface Request_post_api_ext_siro_table_rate_shipping_public_select {
+  cart_id: string;
+  cart_token?: string;
+  rate_id: string;
+  country?: string;
+  region?: string;
+}
+export interface Request_post_api_ext_siro_tax_automation_public_calculate {
+  origin_country?: string;
+  destination_country: string;
+  amount_minor: number;
+  customer_type?: string;
+  vat_id?: string;
+  prices_include_tax?: boolean;
+  tax_class?: string;
+  currency?: string;
+}
+export interface Request_get_api_ext_siro_tax_automation_admin_settings {
+}
+export interface Request_put_api_ext_siro_tax_automation_admin_settings {
+  enabled?: boolean;
+  provider?: string;
+  mode?: string;
+  account_id?: string;
+  api_key?: string;
+  api_secret?: string;
+  clear_credentials?: boolean;
+  origin_country?: string;
+  oss_enabled?: boolean;
+  oss_threshold_minor?: number;
+  oss_currency?: string;
+  prices_include_tax?: boolean;
+}
+export interface Request_get_api_ext_siro_tax_automation_admin_rates {
+}
+export interface Request_post_api_ext_siro_tax_automation_admin_rates {
+  country: string;
+  tax_class?: string;
+  rate_basis_points: number;
+  label?: string;
+  source_note?: string;
+}
+export interface Request_delete_api_ext_siro_tax_automation_admin_rates_id {
+}
+export interface Request_post_api_ext_siro_tax_automation_admin_calculate {
+  origin_country?: string;
+  destination_country: string;
+  amount_minor: number;
+  customer_type?: string;
+  vat_id?: string;
+  prices_include_tax?: boolean;
+  tax_class?: string;
+  currency?: string;
+}
+export interface Request_get_api_ext_siro_tax_automation_admin_oss {
+}
+export interface Request_get_api_ext_siro_wallet_checkout_admin_settings {
+}
+export interface Request_put_api_ext_siro_wallet_checkout_admin_settings {
+  enabled?: string;
+  apple_pay_enabled?: string;
+  google_pay_enabled?: string;
+  mode?: string;
+  publishable_key?: string;
+  secret_key?: string;
+  webhook_secret?: string;
+  merchant_name?: string;
+  merchant_country?: string;
+  min_amount_minor?: string;
+  max_amount_minor?: string;
+  countries?: Array<string>;
+  currencies?: Array<string>;
+  apple_pay_domain?: string;
+  domain_association_content?: string;
+  show_on_checkout?: string;
+}
+export interface Request_get_api_ext_siro_wallet_checkout_admin_sessions {
+}
+export interface Request_get_api_ext_siro_wallet_checkout_public {
+}
+export interface Request_post_api_ext_siro_wallet_checkout_public_eligibility {
+  amount_minor: string;
+  currency: string;
+  country?: string;
+  wallet?: string;
+}
+export interface Request_post_api_ext_siro_wallet_checkout_public_sessions {
+  wallet: string;
+  order_number: string;
+  email: string;
+  country?: string;
+}
+export interface Request_post_api_ext_siro_wallet_checkout_public_confirm {
+  order_number: string;
+  email: string;
+}
+export interface Request_get_api_ext_siro_wallet_checkout_public_domain_association {
+}
+export interface Request_post_api_ext_siro_wallet_checkout_webhook {
+  id?: string;
+  type?: string;
+  data?: Record<string, unknown>;
 }
 export interface Request_get_api_ext_siro_wishlist_sharing_mine {
 }
@@ -2492,11 +3766,14 @@ export class SiroCommerceClient {
   delete_api_admin_vendors_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/admin/vendors/{id}', options); }
   delete_api_carts_id_lines_line(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/carts/{id}/lines/{line}', options); }
   delete_api_categories_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/categories/{id}', options); }
+  delete_api_ext_siro_digital_downloads_admin_assets_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/digital-downloads/admin/assets/{id}', options); }
   delete_api_ext_siro_email_capture_popup_admin_subscribers_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/email-capture-popup/admin/subscribers/{id}', options); }
   delete_api_ext_siro_gift_cards_intents(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/gift-cards/intents', options); }
   delete_api_ext_siro_product_labels_admin_rules_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/product-labels/admin/rules/{id}', options); }
   delete_api_ext_siro_shipping_fee_rules_rules_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/shipping-fee-rules/rules/{id}', options); }
+  delete_api_ext_siro_shopify_connector_admin_accounts_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/shopify-connector/admin/accounts/{id}', options); }
   delete_api_ext_siro_store_locator_admin_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/store-locator/admin/{id}', options); }
+  delete_api_ext_siro_tax_automation_admin_rates_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/ext/siro/tax-automation/admin/rates/{id}', options); }
   delete_api_posts_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/posts/{id}', options); }
   delete_api_products_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/products/{id}', options); }
   delete_api_tags_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('DELETE', '/api/tags/{id}', options); }
@@ -2628,15 +3905,72 @@ export class SiroCommerceClient {
   get_api_ext_siro_abandoned_cart_admin_deliveries(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/abandoned-cart/admin/deliveries', options); }
   get_api_ext_siro_abandoned_cart_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/abandoned-cart/admin/overview', options); }
   get_api_ext_siro_abandoned_cart_admin_snapshots(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/abandoned-cart/admin/snapshots', options); }
+  get_api_ext_siro_accounting_sync_admin_log(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/accounting-sync/admin/log', options); }
+  get_api_ext_siro_accounting_sync_admin_records(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/accounting-sync/admin/records', options); }
+  get_api_ext_siro_accounting_sync_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/accounting-sync/admin/settings', options); }
+  get_api_ext_siro_accounting_sync_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/accounting-sync/admin/status', options); }
+  get_api_ext_siro_adyen_payments_admin_sessions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/adyen-payments/admin/sessions', options); }
+  get_api_ext_siro_adyen_payments_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/adyen-payments/admin/settings', options); }
+  get_api_ext_siro_adyen_payments_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/adyen-payments/public', options); }
+  get_api_ext_siro_analytics_pixels_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/analytics-pixels/admin/settings', options); }
+  get_api_ext_siro_analytics_pixels_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/analytics-pixels/public', options); }
+  get_api_ext_siro_blog_admin_categories(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/admin/categories', options); }
+  get_api_ext_siro_blog_admin_posts(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/admin/posts', options); }
+  get_api_ext_siro_blog_admin_posts_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/admin/posts/{id}', options); }
+  get_api_ext_siro_blog_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/admin/settings', options); }
+  get_api_ext_siro_blog_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/admin/status', options); }
+  get_api_ext_siro_blog_admin_tags(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/admin/tags', options); }
+  get_api_ext_siro_blog_public_categories(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/public/categories', options); }
+  get_api_ext_siro_blog_public_posts(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/public/posts', options); }
+  get_api_ext_siro_blog_public_posts_slug(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/public/posts/{slug}', options); }
+  get_api_ext_siro_blog_public_rss(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/blog/public/rss', options); }
+  get_api_ext_siro_bnpl_admin_sessions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bnpl/admin/sessions', options); }
+  get_api_ext_siro_bnpl_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bnpl/admin/settings', options); }
+  get_api_ext_siro_bnpl_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bnpl/public', options); }
+  get_api_ext_siro_bulk_product_import_admin_jobs(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bulk-product-import/admin/jobs', options); }
+  get_api_ext_siro_bulk_product_import_admin_jobs_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bulk-product-import/admin/jobs/{id}', options); }
+  get_api_ext_siro_bulk_product_import_admin_jobs_id_errors(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bulk-product-import/admin/jobs/{id}/errors', options); }
+  get_api_ext_siro_bulk_product_import_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bulk-product-import/admin/status', options); }
+  get_api_ext_siro_bulk_product_import_admin_template(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/bulk-product-import/admin/template', options); }
   get_api_ext_siro_cart_estimator_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/cart-estimator/admin/settings', options); }
   get_api_ext_siro_cart_estimator_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/cart-estimator/public', options); }
+  get_api_ext_siro_catalog_pdf_admin_generations(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/catalog-pdf/admin/generations', options); }
+  get_api_ext_siro_catalog_pdf_admin_options(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/catalog-pdf/admin/options', options); }
+  get_api_ext_siro_catalog_pdf_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/catalog-pdf/admin/settings', options); }
+  get_api_ext_siro_catalog_pdf_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/catalog-pdf/admin/status', options); }
   get_api_ext_siro_contact_widget_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/contact-widget/admin/settings', options); }
   get_api_ext_siro_contact_widget_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/contact-widget/public', options); }
+  get_api_ext_siro_customer_wallet_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/admin/overview', options); }
+  get_api_ext_siro_customer_wallet_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/admin/settings', options); }
+  get_api_ext_siro_customer_wallet_admin_wallets(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/admin/wallets', options); }
+  get_api_ext_siro_customer_wallet_admin_wallets_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/admin/wallets/{id}', options); }
+  get_api_ext_siro_customer_wallet_selection(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/selection', options); }
+  get_api_ext_siro_customer_wallet_settings_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/settings/public', options); }
+  get_api_ext_siro_customer_wallet_wallet(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/customer-wallet/wallet', options); }
+  get_api_ext_siro_delivery_slots_admin_blackouts(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/admin/blackouts', options); }
+  get_api_ext_siro_delivery_slots_admin_bookings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/admin/bookings', options); }
+  get_api_ext_siro_delivery_slots_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/admin/settings', options); }
+  get_api_ext_siro_delivery_slots_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/admin/status', options); }
+  get_api_ext_siro_delivery_slots_admin_windows(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/admin/windows', options); }
+  get_api_ext_siro_delivery_slots_public_availability(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/public/availability', options); }
+  get_api_ext_siro_delivery_slots_public_selection(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/delivery-slots/public/selection', options); }
+  get_api_ext_siro_digital_downloads_admin_assets(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/digital-downloads/admin/assets', options); }
+  get_api_ext_siro_digital_downloads_admin_entitlements(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/digital-downloads/admin/entitlements', options); }
+  get_api_ext_siro_digital_downloads_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/digital-downloads/admin/overview', options); }
+  get_api_ext_siro_digital_downloads_download_token(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/digital-downloads/download/{token}', options); }
   get_api_ext_siro_email_capture_popup_admin_stats(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/email-capture-popup/admin/stats', options); }
   get_api_ext_siro_email_capture_popup_admin_subscribers(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/email-capture-popup/admin/subscribers', options); }
   get_api_ext_siro_email_capture_popup_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/email-capture-popup/public', options); }
+  get_api_ext_siro_email_marketing_sync_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/email-marketing-sync/admin/settings', options); }
+  get_api_ext_siro_email_marketing_sync_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/email-marketing-sync/admin/status', options); }
   get_api_ext_siro_flat_rate_shipping_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/flat-rate-shipping/admin/settings', options); }
   get_api_ext_siro_flat_rate_shipping_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/flat-rate-shipping/public', options); }
+  get_api_ext_siro_form_builder_admin_forms(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/form-builder/admin/forms', options); }
+  get_api_ext_siro_form_builder_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/form-builder/admin/status', options); }
+  get_api_ext_siro_form_builder_admin_submissions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/form-builder/admin/submissions', options); }
+  get_api_ext_siro_form_builder_admin_submissions_export(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/form-builder/admin/submissions/export', options); }
+  get_api_ext_siro_form_builder_public_forms(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/form-builder/public/forms', options); }
+  get_api_ext_siro_form_builder_public_forms_slug(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/form-builder/public/forms/{slug}', options); }
   get_api_ext_siro_free_shipping_banner_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/free-shipping-banner/admin/settings', options); }
   get_api_ext_siro_free_shipping_banner_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/free-shipping-banner/public', options); }
   get_api_ext_siro_frequently_bought_together_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/frequently-bought-together/admin/settings', options); }
@@ -2661,6 +3995,17 @@ export class SiroCommerceClient {
   get_api_ext_siro_gift_cards_my_gift_cards_id_balance(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/gift-cards/my-gift-cards/{id}/balance', options); }
   get_api_ext_siro_gift_cards_order_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/gift-cards/order-status', options); }
   get_api_ext_siro_gift_cards_product_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/gift-cards/product-status', options); }
+  get_api_ext_siro_google_merchant_feed_admin_diagnostics(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/google-merchant-feed/admin/diagnostics', options); }
+  get_api_ext_siro_google_merchant_feed_admin_mappings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/google-merchant-feed/admin/mappings', options); }
+  get_api_ext_siro_google_merchant_feed_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/google-merchant-feed/admin/settings', options); }
+  get_api_ext_siro_google_merchant_feed_feed(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/google-merchant-feed/feed', options); }
+  get_api_ext_siro_google_merchant_feed_feed_xml(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/google-merchant-feed/feed.xml', options); }
+  get_api_ext_siro_hosted_search_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/hosted-search/admin/settings', options); }
+  get_api_ext_siro_hosted_search_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/hosted-search/admin/status', options); }
+  get_api_ext_siro_hosted_search_search(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/hosted-search/search', options); }
+  get_api_ext_siro_intl_carriers_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/intl-carriers/admin/settings', options); }
+  get_api_ext_siro_intl_carriers_admin_shipments(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/intl-carriers/admin/shipments', options); }
+  get_api_ext_siro_intl_carriers_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/intl-carriers/public', options); }
   get_api_ext_siro_license_portal_admin_deliveries(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/license-portal/admin/deliveries', options); }
   get_api_ext_siro_license_portal_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/license-portal/admin/overview', options); }
   get_api_ext_siro_license_portal_download_token(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/license-portal/download/{token}', options); }
@@ -2669,6 +4014,23 @@ export class SiroCommerceClient {
   get_api_ext_siro_loyalty_points_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/loyalty-points/admin/settings', options); }
   get_api_ext_siro_loyalty_points_history(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/loyalty-points/history', options); }
   get_api_ext_siro_loyalty_points_settings_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/loyalty-points/settings/public', options); }
+  get_api_ext_siro_market_pricing_admin_markets(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/market-pricing/admin/markets', options); }
+  get_api_ext_siro_market_pricing_admin_prices(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/market-pricing/admin/prices', options); }
+  get_api_ext_siro_market_pricing_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/market-pricing/admin/settings', options); }
+  get_api_ext_siro_market_pricing_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/market-pricing/admin/status', options); }
+  get_api_ext_siro_market_pricing_public_markets(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/market-pricing/public/markets', options); }
+  get_api_ext_siro_meta_catalog_feed_admin_diagnostics(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/meta-catalog-feed/admin/diagnostics', options); }
+  get_api_ext_siro_meta_catalog_feed_admin_mappings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/meta-catalog-feed/admin/mappings', options); }
+  get_api_ext_siro_meta_catalog_feed_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/meta-catalog-feed/admin/settings', options); }
+  get_api_ext_siro_meta_catalog_feed_feed(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/meta-catalog-feed/feed', options); }
+  get_api_ext_siro_meta_catalog_feed_feed_xml(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/meta-catalog-feed/feed.xml', options); }
+  get_api_ext_siro_pos_admin_barcodes(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/barcodes', options); }
+  get_api_ext_siro_pos_admin_customers(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/customers', options); }
+  get_api_ext_siro_pos_admin_products(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/products', options); }
+  get_api_ext_siro_pos_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/settings', options); }
+  get_api_ext_siro_pos_admin_summary(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/summary', options); }
+  get_api_ext_siro_pos_admin_transactions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/transactions', options); }
+  get_api_ext_siro_pos_admin_transactions_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/pos/admin/transactions/{id}', options); }
   get_api_ext_siro_preorder_sales_admin_allocation_log(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/preorder-sales/admin/allocation-log', options); }
   get_api_ext_siro_preorder_sales_admin_date_history(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/preorder-sales/admin/date-history', options); }
   get_api_ext_siro_preorder_sales_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/preorder-sales/admin/overview', options); }
@@ -2679,6 +4041,15 @@ export class SiroCommerceClient {
   get_api_ext_siro_preorder_sales_my_preorders(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/preorder-sales/my-preorders', options); }
   get_api_ext_siro_preorder_sales_order_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/preorder-sales/order-status', options); }
   get_api_ext_siro_preorder_sales_windows(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/preorder-sales/windows', options); }
+  get_api_ext_siro_product_auctions_admin_auctions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/admin/auctions', options); }
+  get_api_ext_siro_product_auctions_admin_auctions_id_bids(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/admin/auctions/{id}/bids', options); }
+  get_api_ext_siro_product_auctions_admin_products(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/admin/products', options); }
+  get_api_ext_siro_product_auctions_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/admin/settings', options); }
+  get_api_ext_siro_product_auctions_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/admin/status', options); }
+  get_api_ext_siro_product_auctions_mine(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/mine', options); }
+  get_api_ext_siro_product_auctions_public_auctions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/public/auctions', options); }
+  get_api_ext_siro_product_auctions_public_auctions_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/public/auctions/{id}', options); }
+  get_api_ext_siro_product_auctions_public_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-auctions/public/status', options); }
   get_api_ext_siro_product_compare_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-compare/admin/settings', options); }
   get_api_ext_siro_product_compare_admin_stats(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-compare/admin/stats', options); }
   get_api_ext_siro_product_compare_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-compare/public', options); }
@@ -2691,24 +4062,63 @@ export class SiroCommerceClient {
   get_api_ext_siro_product_photo_reviews_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-photo-reviews/public', options); }
   get_api_ext_siro_product_qa_admin(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-qa/admin', options); }
   get_api_ext_siro_product_qa_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/product-qa/public', options); }
+  get_api_ext_siro_razorpay_payments_admin_orders(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/razorpay-payments/admin/orders', options); }
+  get_api_ext_siro_razorpay_payments_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/razorpay-payments/admin/settings', options); }
+  get_api_ext_siro_razorpay_payments_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/razorpay-payments/public', options); }
   get_api_ext_siro_recently_viewed_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/recently-viewed/admin/settings', options); }
   get_api_ext_siro_recently_viewed_admin_stats(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/recently-viewed/admin/stats', options); }
   get_api_ext_siro_recently_viewed_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/recently-viewed/public', options); }
+  get_api_ext_siro_returns_rma_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/returns-rma/admin/overview', options); }
+  get_api_ext_siro_returns_rma_admin_requests(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/returns-rma/admin/requests', options); }
+  get_api_ext_siro_returns_rma_admin_requests_id(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/returns-rma/admin/requests/{id}', options); }
+  get_api_ext_siro_returns_rma_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/returns-rma/admin/settings', options); }
+  get_api_ext_siro_returns_rma_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/returns-rma/public', options); }
   get_api_ext_siro_review_requests_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/review-requests/admin/overview', options); }
   get_api_ext_siro_review_requests_admin_requests(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/review-requests/admin/requests', options); }
   get_api_ext_siro_review_requests_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/review-requests/admin/settings', options); }
   get_api_ext_siro_shipping_fee_rules_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shipping-fee-rules/admin/overview', options); }
   get_api_ext_siro_shipping_fee_rules_rules(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shipping-fee-rules/rules', options); }
+  get_api_ext_siro_shippo_shipping_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shippo-shipping/admin/settings', options); }
+  get_api_ext_siro_shippo_shipping_admin_shipments(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shippo-shipping/admin/shipments', options); }
+  get_api_ext_siro_shippo_shipping_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shippo-shipping/public', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts_id_category_mappings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts/{id}/category-mappings', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts_id_health(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts/{id}/health', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts_id_jobs(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts/{id}/jobs', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts_id_log(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts/{id}/log', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts_id_mappings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts/{id}/mappings', options); }
+  get_api_ext_siro_shopify_connector_admin_accounts_id_order_imports(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/shopify-connector/admin/accounts/{id}/order-imports', options); }
   get_api_ext_siro_size_guide_admin_charts(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/size-guide/admin/charts', options); }
   get_api_ext_siro_size_guide_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/size-guide/public', options); }
+  get_api_ext_siro_sms_notifications_admin_consents(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sms-notifications/admin/consents', options); }
+  get_api_ext_siro_sms_notifications_admin_messages(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sms-notifications/admin/messages', options); }
+  get_api_ext_siro_sms_notifications_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sms-notifications/admin/settings', options); }
+  get_api_ext_siro_sms_notifications_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sms-notifications/admin/status', options); }
+  get_api_ext_siro_sms_notifications_my_consent(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sms-notifications/my-consent', options); }
+  get_api_ext_siro_sms_notifications_public_config(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sms-notifications/public/config', options); }
   get_api_ext_siro_social_share_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/social-share/admin/settings', options); }
   get_api_ext_siro_social_share_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/social-share/public', options); }
+  get_api_ext_siro_square_payments_admin_payments(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/square-payments/admin/payments', options); }
+  get_api_ext_siro_square_payments_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/square-payments/admin/settings', options); }
+  get_api_ext_siro_square_payments_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/square-payments/public', options); }
   get_api_ext_siro_staff_assistant_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/staff-assistant/admin/status', options); }
   get_api_ext_siro_sticky_add_to_cart_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sticky-add-to-cart/admin/settings', options); }
   get_api_ext_siro_sticky_add_to_cart_admin_stats(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sticky-add-to-cart/admin/stats', options); }
   get_api_ext_siro_sticky_add_to_cart_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/sticky-add-to-cart/public', options); }
   get_api_ext_siro_store_locator_admin(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/store-locator/admin', options); }
   get_api_ext_siro_store_locator_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/store-locator/public', options); }
+  get_api_ext_siro_table_rate_shipping_admin_export(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/table-rate-shipping/admin/export', options); }
+  get_api_ext_siro_table_rate_shipping_admin_rates(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/table-rate-shipping/admin/rates', options); }
+  get_api_ext_siro_table_rate_shipping_admin_status(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/table-rate-shipping/admin/status', options); }
+  get_api_ext_siro_table_rate_shipping_admin_zones(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/table-rate-shipping/admin/zones', options); }
+  get_api_ext_siro_table_rate_shipping_public_rates(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/table-rate-shipping/public/rates', options); }
+  get_api_ext_siro_tax_automation_admin_oss(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/tax-automation/admin/oss', options); }
+  get_api_ext_siro_tax_automation_admin_rates(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/tax-automation/admin/rates', options); }
+  get_api_ext_siro_tax_automation_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/tax-automation/admin/settings', options); }
+  get_api_ext_siro_wallet_checkout_admin_sessions(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wallet-checkout/admin/sessions', options); }
+  get_api_ext_siro_wallet_checkout_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wallet-checkout/admin/settings', options); }
+  get_api_ext_siro_wallet_checkout_public(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wallet-checkout/public', options); }
+  get_api_ext_siro_wallet_checkout_public_domain_association(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wallet-checkout/public/domain-association', options); }
   get_api_ext_siro_wishlist_sharing_admin_overview(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wishlist-sharing/admin/overview', options); }
   get_api_ext_siro_wishlist_sharing_admin_settings(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wishlist-sharing/admin/settings', options); }
   get_api_ext_siro_wishlist_sharing_admin_shares(options: ApiRequestOptions = {}): Promise<ApiEnvelope<unknown>> { return this.request<ApiEnvelope<unknown>>('GET', '/api/ext/siro/wishlist-sharing/admin/shares', options); }
@@ -2950,8 +4360,55 @@ export class SiroCommerceClient {
   post_api_consent(options: ApiRequestOptions<Request_post_api_consent> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/consent', options); }
   post_api_consent_marketing(options: ApiRequestOptions<Request_post_api_consent_marketing> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/consent/marketing', options); }
   post_api_ext_siro_abandoned_cart_coupons(options: ApiRequestOptions<Request_post_api_ext_siro_abandoned_cart_coupons> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/abandoned-cart/coupons', options); }
+  post_api_ext_siro_accounting_sync_admin_refresh_token(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/accounting-sync/admin/refresh-token', options); }
+  post_api_ext_siro_accounting_sync_admin_retry(options: ApiRequestOptions<Request_post_api_ext_siro_accounting_sync_admin_retry> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/accounting-sync/admin/retry', options); }
+  post_api_ext_siro_accounting_sync_admin_sync(options: ApiRequestOptions<Request_post_api_ext_siro_accounting_sync_admin_sync> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/accounting-sync/admin/sync', options); }
+  post_api_ext_siro_accounting_sync_admin_sync_credit_note(options: ApiRequestOptions<Request_post_api_ext_siro_accounting_sync_admin_sync_credit_note> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/accounting-sync/admin/sync-credit-note', options); }
+  post_api_ext_siro_accounting_sync_admin_sync_customer(options: ApiRequestOptions<Request_post_api_ext_siro_accounting_sync_admin_sync_customer> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/accounting-sync/admin/sync-customer', options); }
+  post_api_ext_siro_accounting_sync_admin_sync_order(options: ApiRequestOptions<Request_post_api_ext_siro_accounting_sync_admin_sync_order> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/accounting-sync/admin/sync-order', options); }
+  post_api_ext_siro_adyen_payments_public_eligibility(options: ApiRequestOptions<Request_post_api_ext_siro_adyen_payments_public_eligibility> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/adyen-payments/public/eligibility', options); }
+  post_api_ext_siro_adyen_payments_public_sessions(options: ApiRequestOptions<Request_post_api_ext_siro_adyen_payments_public_sessions> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/adyen-payments/public/sessions', options); }
+  post_api_ext_siro_adyen_payments_public_status(options: ApiRequestOptions<Request_post_api_ext_siro_adyen_payments_public_status> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/adyen-payments/public/status', options); }
+  post_api_ext_siro_adyen_payments_webhook(options: ApiRequestOptions<Request_post_api_ext_siro_adyen_payments_webhook> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/adyen-payments/webhook', options); }
+  post_api_ext_siro_blog_admin_categories_delete(options: ApiRequestOptions<Request_post_api_ext_siro_blog_admin_categories_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/blog/admin/categories/delete', options); }
+  post_api_ext_siro_blog_admin_posts(options: ApiRequestOptions<Request_post_api_ext_siro_blog_admin_posts> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/blog/admin/posts', options); }
+  post_api_ext_siro_blog_admin_posts_id_delete(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/blog/admin/posts/{id}/delete', options); }
+  post_api_ext_siro_blog_admin_tags_delete(options: ApiRequestOptions<Request_post_api_ext_siro_blog_admin_tags_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/blog/admin/tags/delete', options); }
+  post_api_ext_siro_bnpl_public_eligibility(options: ApiRequestOptions<Request_post_api_ext_siro_bnpl_public_eligibility> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bnpl/public/eligibility', options); }
+  post_api_ext_siro_bnpl_public_sessions(options: ApiRequestOptions<Request_post_api_ext_siro_bnpl_public_sessions> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bnpl/public/sessions', options); }
+  post_api_ext_siro_bnpl_webhook_provider(options: ApiRequestOptions<Request_post_api_ext_siro_bnpl_webhook_provider> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bnpl/webhook/{provider}', options); }
+  post_api_ext_siro_bulk_product_import_admin_jobs(options: ApiRequestOptions<Request_post_api_ext_siro_bulk_product_import_admin_jobs> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bulk-product-import/admin/jobs', options); }
+  post_api_ext_siro_bulk_product_import_admin_jobs_id_cancel(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bulk-product-import/admin/jobs/{id}/cancel', options); }
+  post_api_ext_siro_bulk_product_import_admin_jobs_id_delete(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bulk-product-import/admin/jobs/{id}/delete', options); }
+  post_api_ext_siro_bulk_product_import_admin_jobs_id_process(options: ApiRequestOptions<Request_post_api_ext_siro_bulk_product_import_admin_jobs_id_process> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bulk-product-import/admin/jobs/{id}/process', options); }
+  post_api_ext_siro_bulk_product_import_admin_preview(options: ApiRequestOptions<Request_post_api_ext_siro_bulk_product_import_admin_preview> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bulk-product-import/admin/preview', options); }
+  post_api_ext_siro_bulk_product_import_admin_validate(options: ApiRequestOptions<Request_post_api_ext_siro_bulk_product_import_admin_validate> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/bulk-product-import/admin/validate', options); }
+  post_api_ext_siro_catalog_pdf_admin_generate(options: ApiRequestOptions<Request_post_api_ext_siro_catalog_pdf_admin_generate> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/catalog-pdf/admin/generate', options); }
+  post_api_ext_siro_customer_wallet_admin_adjust(options: ApiRequestOptions<Request_post_api_ext_siro_customer_wallet_admin_adjust> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/customer-wallet/admin/adjust', options); }
+  post_api_ext_siro_customer_wallet_admin_credit(options: ApiRequestOptions<Request_post_api_ext_siro_customer_wallet_admin_credit> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/customer-wallet/admin/credit', options); }
+  post_api_ext_siro_customer_wallet_release(options: ApiRequestOptions<Request_post_api_ext_siro_customer_wallet_release> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/customer-wallet/release', options); }
+  post_api_ext_siro_customer_wallet_select(options: ApiRequestOptions<Request_post_api_ext_siro_customer_wallet_select> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/customer-wallet/select', options); }
+  post_api_ext_siro_customer_wallet_topup(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/customer-wallet/topup', options); }
+  post_api_ext_siro_delivery_slots_admin_blackouts_delete(options: ApiRequestOptions<Request_post_api_ext_siro_delivery_slots_admin_blackouts_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/delivery-slots/admin/blackouts/delete', options); }
+  post_api_ext_siro_delivery_slots_admin_windows_delete(options: ApiRequestOptions<Request_post_api_ext_siro_delivery_slots_admin_windows_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/delivery-slots/admin/windows/delete', options); }
+  post_api_ext_siro_delivery_slots_public_release(options: ApiRequestOptions<Request_post_api_ext_siro_delivery_slots_public_release> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/delivery-slots/public/release', options); }
+  post_api_ext_siro_delivery_slots_public_select(options: ApiRequestOptions<Request_post_api_ext_siro_delivery_slots_public_select> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/delivery-slots/public/select', options); }
+  post_api_ext_siro_digital_downloads_admin_assets(options: ApiRequestOptions<Request_post_api_ext_siro_digital_downloads_admin_assets> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/digital-downloads/admin/assets', options); }
+  post_api_ext_siro_digital_downloads_admin_entitlements(options: ApiRequestOptions<Request_post_api_ext_siro_digital_downloads_admin_entitlements> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/digital-downloads/admin/entitlements', options); }
+  post_api_ext_siro_digital_downloads_admin_entitlements_id_revoke(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/digital-downloads/admin/entitlements/{id}/revoke', options); }
+  post_api_ext_siro_digital_downloads_lookup(options: ApiRequestOptions<Request_post_api_ext_siro_digital_downloads_lookup> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/digital-downloads/lookup', options); }
   post_api_ext_siro_email_capture_popup_coupons(options: ApiRequestOptions<Request_post_api_ext_siro_email_capture_popup_coupons> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-capture-popup/coupons', options); }
   post_api_ext_siro_email_capture_popup_subscribe(options: ApiRequestOptions<Request_post_api_ext_siro_email_capture_popup_subscribe> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-capture-popup/subscribe', options); }
+  post_api_ext_siro_email_marketing_sync_admin_events(options: ApiRequestOptions<Request_post_api_ext_siro_email_marketing_sync_admin_events> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-marketing-sync/admin/events', options); }
+  post_api_ext_siro_email_marketing_sync_admin_sync_subscribers(options: ApiRequestOptions<Request_post_api_ext_siro_email_marketing_sync_admin_sync_subscribers> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-marketing-sync/admin/sync-subscribers', options); }
+  post_api_ext_siro_email_marketing_sync_admin_unsubscribe(options: ApiRequestOptions<Request_post_api_ext_siro_email_marketing_sync_admin_unsubscribe> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-marketing-sync/admin/unsubscribe', options); }
+  post_api_ext_siro_email_marketing_sync_subscribe(options: ApiRequestOptions<Request_post_api_ext_siro_email_marketing_sync_subscribe> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-marketing-sync/subscribe', options); }
+  post_api_ext_siro_email_marketing_sync_webhook_unsubscribe(options: ApiRequestOptions<Request_post_api_ext_siro_email_marketing_sync_webhook_unsubscribe> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/email-marketing-sync/webhook/unsubscribe', options); }
+  post_api_ext_siro_form_builder_admin_forms(options: ApiRequestOptions<Request_post_api_ext_siro_form_builder_admin_forms> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/form-builder/admin/forms', options); }
+  post_api_ext_siro_form_builder_admin_forms_delete(options: ApiRequestOptions<Request_post_api_ext_siro_form_builder_admin_forms_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/form-builder/admin/forms/delete', options); }
+  post_api_ext_siro_form_builder_admin_forms_publish(options: ApiRequestOptions<Request_post_api_ext_siro_form_builder_admin_forms_publish> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/form-builder/admin/forms/publish', options); }
+  post_api_ext_siro_form_builder_admin_submissions_status(options: ApiRequestOptions<Request_post_api_ext_siro_form_builder_admin_submissions_status> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/form-builder/admin/submissions/status', options); }
+  post_api_ext_siro_form_builder_public_forms_slug_submit(options: ApiRequestOptions<Request_post_api_ext_siro_form_builder_public_forms_slug_submit> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/form-builder/public/forms/{slug}/submit', options); }
   post_api_ext_siro_gdpr_requests_admin_requests_id_approve(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/gdpr-requests/admin/requests/{id}/approve', options); }
   post_api_ext_siro_gdpr_requests_admin_requests_id_block(options: ApiRequestOptions<Request_post_api_ext_siro_gdpr_requests_admin_requests_id_block> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/gdpr-requests/admin/requests/{id}/block', options); }
   post_api_ext_siro_gdpr_requests_admin_requests_id_close(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/gdpr-requests/admin/requests/{id}/close', options); }
@@ -2968,12 +4425,25 @@ export class SiroCommerceClient {
   post_api_ext_siro_gift_cards_admin_deliveries_id_resend(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/gift-cards/admin/deliveries/{id}/resend', options); }
   post_api_ext_siro_gift_cards_intents(options: ApiRequestOptions<Request_post_api_ext_siro_gift_cards_intents> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/gift-cards/intents', options); }
   post_api_ext_siro_gift_cards_my_gift_cards_id_resend(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/gift-cards/my-gift-cards/{id}/resend', options); }
+  post_api_ext_siro_hosted_search_admin_delete_product(options: ApiRequestOptions<Request_post_api_ext_siro_hosted_search_admin_delete_product> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/hosted-search/admin/delete-product', options); }
+  post_api_ext_siro_hosted_search_admin_reindex(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/hosted-search/admin/reindex', options); }
+  post_api_ext_siro_hosted_search_admin_sync_product(options: ApiRequestOptions<Request_post_api_ext_siro_hosted_search_admin_sync_product> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/hosted-search/admin/sync-product', options); }
+  post_api_ext_siro_intl_carriers_admin_label(options: ApiRequestOptions<Request_post_api_ext_siro_intl_carriers_admin_label> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/intl-carriers/admin/label', options); }
+  post_api_ext_siro_intl_carriers_admin_label_cancel(options: ApiRequestOptions<Request_post_api_ext_siro_intl_carriers_admin_label_cancel> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/intl-carriers/admin/label/cancel', options); }
+  post_api_ext_siro_intl_carriers_admin_test_quote(options: ApiRequestOptions<Request_post_api_ext_siro_intl_carriers_admin_test_quote> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/intl-carriers/admin/test-quote', options); }
+  post_api_ext_siro_intl_carriers_admin_track(options: ApiRequestOptions<Request_post_api_ext_siro_intl_carriers_admin_track> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/intl-carriers/admin/track', options); }
+  post_api_ext_siro_intl_carriers_public_quote(options: ApiRequestOptions<Request_post_api_ext_siro_intl_carriers_public_quote> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/intl-carriers/public/quote', options); }
   post_api_ext_siro_license_portal_admin_deliveries(options: ApiRequestOptions<Request_post_api_ext_siro_license_portal_admin_deliveries> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/license-portal/admin/deliveries', options); }
   post_api_ext_siro_license_portal_admin_deliveries_id_revoke(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/license-portal/admin/deliveries/{id}/revoke', options); }
   post_api_ext_siro_license_portal_admin_deliveries_id_rotate(options: ApiRequestOptions<Request_post_api_ext_siro_license_portal_admin_deliveries_id_rotate> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/license-portal/admin/deliveries/{id}/rotate', options); }
   post_api_ext_siro_loyalty_points_burn(options: ApiRequestOptions<Request_post_api_ext_siro_loyalty_points_burn> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/loyalty-points/burn', options); }
   post_api_ext_siro_loyalty_points_burn_void(options: ApiRequestOptions<Request_post_api_ext_siro_loyalty_points_burn_void> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/loyalty-points/burn/void', options); }
   post_api_ext_siro_loyalty_points_consume(options: ApiRequestOptions<Request_post_api_ext_siro_loyalty_points_consume> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/loyalty-points/consume', options); }
+  post_api_ext_siro_market_pricing_admin_markets_delete(options: ApiRequestOptions<Request_post_api_ext_siro_market_pricing_admin_markets_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/market-pricing/admin/markets/delete', options); }
+  post_api_ext_siro_market_pricing_admin_prices_delete(options: ApiRequestOptions<Request_post_api_ext_siro_market_pricing_admin_prices_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/market-pricing/admin/prices/delete', options); }
+  post_api_ext_siro_market_pricing_public_prices(options: ApiRequestOptions<Request_post_api_ext_siro_market_pricing_public_prices> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/market-pricing/public/prices', options); }
+  post_api_ext_siro_pos_admin_barcodes_delete(options: ApiRequestOptions<Request_post_api_ext_siro_pos_admin_barcodes_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/pos/admin/barcodes/delete', options); }
+  post_api_ext_siro_pos_admin_sales(options: ApiRequestOptions<Request_post_api_ext_siro_pos_admin_sales> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/pos/admin/sales', options); }
   post_api_ext_siro_preorder_sales_admin_queue_id_allocate(options: ApiRequestOptions<Request_post_api_ext_siro_preorder_sales_admin_queue_id_allocate> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/preorder-sales/admin/queue/{id}/allocate', options); }
   post_api_ext_siro_preorder_sales_admin_queue_id_cancel(options: ApiRequestOptions<Request_post_api_ext_siro_preorder_sales_admin_queue_id_cancel> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/preorder-sales/admin/queue/{id}/cancel', options); }
   post_api_ext_siro_preorder_sales_admin_run_allocation(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/preorder-sales/admin/run-allocation', options); }
@@ -2983,14 +4453,73 @@ export class SiroCommerceClient {
   post_api_ext_siro_preorder_sales_admin_windows_id_close(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/preorder-sales/admin/windows/{id}/close', options); }
   post_api_ext_siro_preorder_sales_admin_windows_id_reopen(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/preorder-sales/admin/windows/{id}/reopen', options); }
   post_api_ext_siro_preorder_sales_cart(options: ApiRequestOptions<Request_post_api_ext_siro_preorder_sales_cart> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/preorder-sales/cart', options); }
+  post_api_ext_siro_product_auctions_admin_auctions(options: ApiRequestOptions<Request_post_api_ext_siro_product_auctions_admin_auctions> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/admin/auctions', options); }
+  post_api_ext_siro_product_auctions_admin_auctions_id_cancel(options: ApiRequestOptions<Request_post_api_ext_siro_product_auctions_admin_auctions_id_cancel> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/admin/auctions/{id}/cancel', options); }
+  post_api_ext_siro_product_auctions_admin_auctions_id_close(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/admin/auctions/{id}/close', options); }
+  post_api_ext_siro_product_auctions_admin_auctions_id_delete(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/admin/auctions/{id}/delete', options); }
+  post_api_ext_siro_product_auctions_admin_auctions_id_publish(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/admin/auctions/{id}/publish', options); }
+  post_api_ext_siro_product_auctions_admin_auctions_id_reject_proof(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/admin/auctions/{id}/reject-proof', options); }
+  post_api_ext_siro_product_auctions_auctions_id_accept_offer(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/auctions/{id}/accept-offer', options); }
+  post_api_ext_siro_product_auctions_auctions_id_bid(options: ApiRequestOptions<Request_post_api_ext_siro_product_auctions_auctions_id_bid> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/auctions/{id}/bid', options); }
+  post_api_ext_siro_product_auctions_mine_notifications_read(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-auctions/mine/notifications/read', options); }
   post_api_ext_siro_product_labels_admin_rules(options: ApiRequestOptions<Request_post_api_ext_siro_product_labels_admin_rules> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-labels/admin/rules', options); }
   post_api_ext_siro_product_qa_public(options: ApiRequestOptions<Request_post_api_ext_siro_product_qa_public> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/product-qa/public', options); }
+  post_api_ext_siro_razorpay_payments_public_eligibility(options: ApiRequestOptions<Request_post_api_ext_siro_razorpay_payments_public_eligibility> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/razorpay-payments/public/eligibility', options); }
+  post_api_ext_siro_razorpay_payments_public_orders(options: ApiRequestOptions<Request_post_api_ext_siro_razorpay_payments_public_orders> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/razorpay-payments/public/orders', options); }
+  post_api_ext_siro_razorpay_payments_public_verify(options: ApiRequestOptions<Request_post_api_ext_siro_razorpay_payments_public_verify> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/razorpay-payments/public/verify', options); }
+  post_api_ext_siro_razorpay_payments_webhook(options: ApiRequestOptions<Request_post_api_ext_siro_razorpay_payments_webhook> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/razorpay-payments/webhook', options); }
+  post_api_ext_siro_returns_rma_admin_requests_id_transition(options: ApiRequestOptions<Request_post_api_ext_siro_returns_rma_admin_requests_id_transition> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/returns-rma/admin/requests/{id}/transition', options); }
+  post_api_ext_siro_returns_rma_public_requests(options: ApiRequestOptions<Request_post_api_ext_siro_returns_rma_public_requests> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/returns-rma/public/requests', options); }
+  post_api_ext_siro_returns_rma_public_status(options: ApiRequestOptions<Request_post_api_ext_siro_returns_rma_public_status> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/returns-rma/public/status', options); }
   post_api_ext_siro_review_requests_admin_requests_id_resend(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/review-requests/admin/requests/{id}/resend', options); }
   post_api_ext_siro_shipping_fee_rules_rules(options: ApiRequestOptions<Request_post_api_ext_siro_shipping_fee_rules_rules> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shipping-fee-rules/rules', options); }
+  post_api_ext_siro_shippo_shipping_admin_label(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_admin_label> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/admin/label', options); }
+  post_api_ext_siro_shippo_shipping_admin_label_cancel(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_admin_label_cancel> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/admin/label/cancel', options); }
+  post_api_ext_siro_shippo_shipping_admin_label_refund(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_admin_label_refund> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/admin/label/refund', options); }
+  post_api_ext_siro_shippo_shipping_admin_test_quote(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_admin_test_quote> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/admin/test-quote', options); }
+  post_api_ext_siro_shippo_shipping_admin_track(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_admin_track> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/admin/track', options); }
+  post_api_ext_siro_shippo_shipping_public_quote(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_public_quote> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/public/quote', options); }
+  post_api_ext_siro_shippo_shipping_webhook_store_id_channel_id(options: ApiRequestOptions<Request_post_api_ext_siro_shippo_shipping_webhook_store_id_channel_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shippo-shipping/webhook/{store_id}/{channel_id}', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts(options: ApiRequestOptions<Request_post_api_ext_siro_shopify_connector_admin_accounts> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts_id_fulfillment(options: ApiRequestOptions<Request_post_api_ext_siro_shopify_connector_admin_accounts_id_fulfillment> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts/{id}/fulfillment', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts_id_jobs_retry(options: ApiRequestOptions<Request_post_api_ext_siro_shopify_connector_admin_accounts_id_jobs_retry> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts/{id}/jobs/retry', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts_id_register_webhooks(options: ApiRequestOptions<Request_post_api_ext_siro_shopify_connector_admin_accounts_id_register_webhooks> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts/{id}/register-webhooks', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts_id_simulate_order(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts/{id}/simulate-order', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts_id_sync(options: ApiRequestOptions<Request_post_api_ext_siro_shopify_connector_admin_accounts_id_sync> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts/{id}/sync', options); }
+  post_api_ext_siro_shopify_connector_admin_accounts_id_test_connection(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/accounts/{id}/test-connection', options); }
+  post_api_ext_siro_shopify_connector_admin_process_queue(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/admin/process-queue', options); }
+  post_api_ext_siro_shopify_connector_webhook(options: ApiRequestOptions<Request_post_api_ext_siro_shopify_connector_webhook> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopify-connector/webhook', options); }
   post_api_ext_siro_shopper_assistant_public_ask(options: ApiRequestOptions<Request_post_api_ext_siro_shopper_assistant_public_ask> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/shopper-assistant/public/ask', options); }
+  post_api_ext_siro_sms_notifications_admin_messages_id_retry(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/admin/messages/{id}/retry', options); }
+  post_api_ext_siro_sms_notifications_admin_opt_out(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_admin_opt_out> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/admin/opt-out', options); }
+  post_api_ext_siro_sms_notifications_admin_process_retries(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_admin_process_retries> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/admin/process-retries', options); }
+  post_api_ext_siro_sms_notifications_admin_test_send(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_admin_test_send> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/admin/test-send', options); }
+  post_api_ext_siro_sms_notifications_consent(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_consent> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/consent', options); }
+  post_api_ext_siro_sms_notifications_opt_out(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_opt_out> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/opt-out', options); }
+  post_api_ext_siro_sms_notifications_otp_send(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_otp_send> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/otp/send', options); }
+  post_api_ext_siro_sms_notifications_otp_verify(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_otp_verify> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/otp/verify', options); }
+  post_api_ext_siro_sms_notifications_webhook_status(options: ApiRequestOptions<Request_post_api_ext_siro_sms_notifications_webhook_status> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/sms-notifications/webhook/status', options); }
+  post_api_ext_siro_square_payments_admin_payments_id_capture(options: ApiRequestOptions<Request_post_api_ext_siro_square_payments_admin_payments_id_capture> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/square-payments/admin/payments/{id}/capture', options); }
+  post_api_ext_siro_square_payments_admin_payments_id_refund(options: ApiRequestOptions<Request_post_api_ext_siro_square_payments_admin_payments_id_refund> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/square-payments/admin/payments/{id}/refund', options); }
+  post_api_ext_siro_square_payments_admin_payments_id_void(options: ApiRequestOptions<Request_post_api_ext_siro_square_payments_admin_payments_id_void> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/square-payments/admin/payments/{id}/void', options); }
+  post_api_ext_siro_square_payments_public_eligibility(options: ApiRequestOptions<Request_post_api_ext_siro_square_payments_public_eligibility> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/square-payments/public/eligibility', options); }
+  post_api_ext_siro_square_payments_public_payments(options: ApiRequestOptions<Request_post_api_ext_siro_square_payments_public_payments> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/square-payments/public/payments', options); }
+  post_api_ext_siro_square_payments_webhook(options: ApiRequestOptions<Request_post_api_ext_siro_square_payments_webhook> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/square-payments/webhook', options); }
   post_api_ext_siro_staff_assistant_admin_ask(options: ApiRequestOptions<Request_post_api_ext_siro_staff_assistant_admin_ask> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/staff-assistant/admin/ask', options); }
   post_api_ext_siro_store_locator_admin(options: ApiRequestOptions<Request_post_api_ext_siro_store_locator_admin> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/store-locator/admin', options); }
   post_api_ext_siro_stripe_checkout_confirm(options: ApiRequestOptions<Request_post_api_ext_siro_stripe_checkout_confirm> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/stripe-checkout/confirm', options); }
+  post_api_ext_siro_table_rate_shipping_admin_import(options: ApiRequestOptions<Request_post_api_ext_siro_table_rate_shipping_admin_import> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/table-rate-shipping/admin/import', options); }
+  post_api_ext_siro_table_rate_shipping_admin_preview(options: ApiRequestOptions<Request_post_api_ext_siro_table_rate_shipping_admin_preview> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/table-rate-shipping/admin/preview', options); }
+  post_api_ext_siro_table_rate_shipping_admin_rates_delete(options: ApiRequestOptions<Request_post_api_ext_siro_table_rate_shipping_admin_rates_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/table-rate-shipping/admin/rates/delete', options); }
+  post_api_ext_siro_table_rate_shipping_admin_zones_delete(options: ApiRequestOptions<Request_post_api_ext_siro_table_rate_shipping_admin_zones_delete> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/table-rate-shipping/admin/zones/delete', options); }
+  post_api_ext_siro_table_rate_shipping_public_select(options: ApiRequestOptions<Request_post_api_ext_siro_table_rate_shipping_public_select> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/table-rate-shipping/public/select', options); }
+  post_api_ext_siro_tax_automation_admin_calculate(options: ApiRequestOptions<Request_post_api_ext_siro_tax_automation_admin_calculate> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/tax-automation/admin/calculate', options); }
+  post_api_ext_siro_tax_automation_admin_rates(options: ApiRequestOptions<Request_post_api_ext_siro_tax_automation_admin_rates> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/tax-automation/admin/rates', options); }
+  post_api_ext_siro_tax_automation_public_calculate(options: ApiRequestOptions<Request_post_api_ext_siro_tax_automation_public_calculate> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/tax-automation/public/calculate', options); }
+  post_api_ext_siro_wallet_checkout_public_confirm(options: ApiRequestOptions<Request_post_api_ext_siro_wallet_checkout_public_confirm> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wallet-checkout/public/confirm', options); }
+  post_api_ext_siro_wallet_checkout_public_eligibility(options: ApiRequestOptions<Request_post_api_ext_siro_wallet_checkout_public_eligibility> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wallet-checkout/public/eligibility', options); }
+  post_api_ext_siro_wallet_checkout_public_sessions(options: ApiRequestOptions<Request_post_api_ext_siro_wallet_checkout_public_sessions> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wallet-checkout/public/sessions', options); }
+  post_api_ext_siro_wallet_checkout_webhook(options: ApiRequestOptions<Request_post_api_ext_siro_wallet_checkout_webhook> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wallet-checkout/webhook', options); }
   post_api_ext_siro_wishlist_sharing_admin_shares_id_revoke(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wishlist-sharing/admin/shares/{id}/revoke', options); }
   post_api_ext_siro_wishlist_sharing_mine_regenerate(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wishlist-sharing/mine/regenerate', options); }
   post_api_ext_siro_wishlist_sharing_mine_revoke(options: ApiRequestOptions = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('POST', '/api/ext/siro/wishlist-sharing/mine/revoke', options); }
@@ -3101,29 +4630,66 @@ export class SiroCommerceClient {
   put_api_admin_vendors_id(options: ApiRequestOptions<Request_put_api_admin_vendors_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/admin/vendors/{id}', options); }
   put_api_auth_me(options: ApiRequestOptions<Request_put_api_auth_me> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/auth/me', options); }
   put_api_categories_id(options: ApiRequestOptions<Request_put_api_categories_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/categories/{id}', options); }
+  put_api_ext_siro_accounting_sync_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_accounting_sync_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/accounting-sync/admin/settings', options); }
+  put_api_ext_siro_adyen_payments_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_adyen_payments_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/adyen-payments/admin/settings', options); }
+  put_api_ext_siro_analytics_pixels_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_analytics_pixels_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/analytics-pixels/admin/settings', options); }
+  put_api_ext_siro_blog_admin_categories(options: ApiRequestOptions<Request_put_api_ext_siro_blog_admin_categories> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/blog/admin/categories', options); }
+  put_api_ext_siro_blog_admin_posts_id(options: ApiRequestOptions<Request_put_api_ext_siro_blog_admin_posts_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/blog/admin/posts/{id}', options); }
+  put_api_ext_siro_blog_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_blog_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/blog/admin/settings', options); }
+  put_api_ext_siro_bnpl_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_bnpl_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/bnpl/admin/settings', options); }
   put_api_ext_siro_cart_estimator_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_cart_estimator_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/cart-estimator/admin/settings', options); }
+  put_api_ext_siro_catalog_pdf_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_catalog_pdf_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/catalog-pdf/admin/settings', options); }
   put_api_ext_siro_contact_widget_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_contact_widget_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/contact-widget/admin/settings', options); }
+  put_api_ext_siro_customer_wallet_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_customer_wallet_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/customer-wallet/admin/settings', options); }
+  put_api_ext_siro_delivery_slots_admin_blackouts(options: ApiRequestOptions<Request_put_api_ext_siro_delivery_slots_admin_blackouts> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/delivery-slots/admin/blackouts', options); }
+  put_api_ext_siro_delivery_slots_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_delivery_slots_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/delivery-slots/admin/settings', options); }
+  put_api_ext_siro_delivery_slots_admin_windows(options: ApiRequestOptions<Request_put_api_ext_siro_delivery_slots_admin_windows> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/delivery-slots/admin/windows', options); }
+  put_api_ext_siro_digital_downloads_admin_assets_id(options: ApiRequestOptions<Request_put_api_ext_siro_digital_downloads_admin_assets_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/digital-downloads/admin/assets/{id}', options); }
+  put_api_ext_siro_email_marketing_sync_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_email_marketing_sync_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/email-marketing-sync/admin/settings', options); }
   put_api_ext_siro_flat_rate_shipping_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_flat_rate_shipping_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/flat-rate-shipping/admin/settings', options); }
   put_api_ext_siro_free_shipping_banner_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_free_shipping_banner_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/free-shipping-banner/admin/settings', options); }
   put_api_ext_siro_frequently_bought_together_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_frequently_bought_together_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/frequently-bought-together/admin/settings', options); }
   put_api_ext_siro_gdpr_requests_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_gdpr_requests_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/gdpr-requests/admin/settings', options); }
   put_api_ext_siro_gift_cards_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_gift_cards_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/gift-cards/admin/settings', options); }
   put_api_ext_siro_gift_cards_intents(options: ApiRequestOptions<Request_put_api_ext_siro_gift_cards_intents> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/gift-cards/intents', options); }
+  put_api_ext_siro_google_merchant_feed_admin_mappings(options: ApiRequestOptions<Request_put_api_ext_siro_google_merchant_feed_admin_mappings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/google-merchant-feed/admin/mappings', options); }
+  put_api_ext_siro_google_merchant_feed_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_google_merchant_feed_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/google-merchant-feed/admin/settings', options); }
+  put_api_ext_siro_hosted_search_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_hosted_search_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/hosted-search/admin/settings', options); }
+  put_api_ext_siro_intl_carriers_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_intl_carriers_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/intl-carriers/admin/settings', options); }
   put_api_ext_siro_loyalty_points_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_loyalty_points_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/loyalty-points/admin/settings', options); }
+  put_api_ext_siro_market_pricing_admin_markets(options: ApiRequestOptions<Request_put_api_ext_siro_market_pricing_admin_markets> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/market-pricing/admin/markets', options); }
+  put_api_ext_siro_market_pricing_admin_prices(options: ApiRequestOptions<Request_put_api_ext_siro_market_pricing_admin_prices> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/market-pricing/admin/prices', options); }
+  put_api_ext_siro_market_pricing_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_market_pricing_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/market-pricing/admin/settings', options); }
+  put_api_ext_siro_meta_catalog_feed_admin_mappings(options: ApiRequestOptions<Request_put_api_ext_siro_meta_catalog_feed_admin_mappings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/meta-catalog-feed/admin/mappings', options); }
+  put_api_ext_siro_meta_catalog_feed_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_meta_catalog_feed_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/meta-catalog-feed/admin/settings', options); }
+  put_api_ext_siro_pos_admin_barcodes(options: ApiRequestOptions<Request_put_api_ext_siro_pos_admin_barcodes> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/pos/admin/barcodes', options); }
+  put_api_ext_siro_pos_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_pos_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/pos/admin/settings', options); }
   put_api_ext_siro_preorder_sales_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_preorder_sales_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/preorder-sales/admin/settings', options); }
   put_api_ext_siro_preorder_sales_admin_windows_id(options: ApiRequestOptions<Request_put_api_ext_siro_preorder_sales_admin_windows_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/preorder-sales/admin/windows/{id}', options); }
+  put_api_ext_siro_product_auctions_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_product_auctions_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/product-auctions/admin/settings', options); }
   put_api_ext_siro_product_compare_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_product_compare_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/product-compare/admin/settings', options); }
   put_api_ext_siro_product_labels_admin_rules_id(options: ApiRequestOptions<Request_put_api_ext_siro_product_labels_admin_rules_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/product-labels/admin/rules/{id}', options); }
   put_api_ext_siro_product_photo_reviews_admin_media_id(options: ApiRequestOptions<Request_put_api_ext_siro_product_photo_reviews_admin_media_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/product-photo-reviews/admin/media/{id}', options); }
   put_api_ext_siro_product_photo_reviews_admin_reviews_id(options: ApiRequestOptions<Request_put_api_ext_siro_product_photo_reviews_admin_reviews_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/product-photo-reviews/admin/reviews/{id}', options); }
   put_api_ext_siro_product_qa_admin_id(options: ApiRequestOptions<Request_put_api_ext_siro_product_qa_admin_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/product-qa/admin/{id}', options); }
+  put_api_ext_siro_razorpay_payments_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_razorpay_payments_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/razorpay-payments/admin/settings', options); }
   put_api_ext_siro_recently_viewed_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_recently_viewed_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/recently-viewed/admin/settings', options); }
+  put_api_ext_siro_returns_rma_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_returns_rma_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/returns-rma/admin/settings', options); }
   put_api_ext_siro_review_requests_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_review_requests_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/review-requests/admin/settings', options); }
   put_api_ext_siro_shipping_fee_rules_rules_id(options: ApiRequestOptions<Request_put_api_ext_siro_shipping_fee_rules_rules_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/shipping-fee-rules/rules/{id}', options); }
+  put_api_ext_siro_shippo_shipping_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_shippo_shipping_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/shippo-shipping/admin/settings', options); }
+  put_api_ext_siro_shopify_connector_admin_accounts_id(options: ApiRequestOptions<Request_put_api_ext_siro_shopify_connector_admin_accounts_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/shopify-connector/admin/accounts/{id}', options); }
+  put_api_ext_siro_shopify_connector_admin_accounts_id_category_mappings(options: ApiRequestOptions<Request_put_api_ext_siro_shopify_connector_admin_accounts_id_category_mappings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/shopify-connector/admin/accounts/{id}/category-mappings', options); }
   put_api_ext_siro_size_guide_admin_charts_category(options: ApiRequestOptions<Request_put_api_ext_siro_size_guide_admin_charts_category> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/size-guide/admin/charts/{category}', options); }
+  put_api_ext_siro_sms_notifications_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_sms_notifications_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/sms-notifications/admin/settings', options); }
   put_api_ext_siro_social_share_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_social_share_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/social-share/admin/settings', options); }
+  put_api_ext_siro_square_payments_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_square_payments_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/square-payments/admin/settings', options); }
   put_api_ext_siro_sticky_add_to_cart_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_sticky_add_to_cart_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/sticky-add-to-cart/admin/settings', options); }
   put_api_ext_siro_store_locator_admin_id(options: ApiRequestOptions<Request_put_api_ext_siro_store_locator_admin_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/store-locator/admin/{id}', options); }
+  put_api_ext_siro_table_rate_shipping_admin_rates(options: ApiRequestOptions<Request_put_api_ext_siro_table_rate_shipping_admin_rates> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/table-rate-shipping/admin/rates', options); }
+  put_api_ext_siro_table_rate_shipping_admin_zones(options: ApiRequestOptions<Request_put_api_ext_siro_table_rate_shipping_admin_zones> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/table-rate-shipping/admin/zones', options); }
+  put_api_ext_siro_tax_automation_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_tax_automation_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/tax-automation/admin/settings', options); }
+  put_api_ext_siro_wallet_checkout_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_wallet_checkout_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/wallet-checkout/admin/settings', options); }
   put_api_ext_siro_wishlist_sharing_admin_settings(options: ApiRequestOptions<Request_put_api_ext_siro_wishlist_sharing_admin_settings> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/wishlist-sharing/admin/settings', options); }
   put_api_ext_siro_wishlist_sharing_mine(options: ApiRequestOptions<Request_put_api_ext_siro_wishlist_sharing_mine> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/ext/siro/wishlist-sharing/mine', options); }
   put_api_posts_id(options: ApiRequestOptions<Request_put_api_posts_id> = {}): Promise<ApiEnvelope<WriteResult>> { return this.request<ApiEnvelope<WriteResult>>('PUT', '/api/posts/{id}', options); }

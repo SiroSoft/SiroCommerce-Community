@@ -669,7 +669,10 @@ $app->router->post('/api/orders/recover', [OrderController::class, 'recover'])->
 $app->router->post('/api/v2/payments/{id}/authorize', [PaymentController::class, 'authorize'])->middleware(array_merge($fe, ['auth:admin,owner,finance']));
 $app->router->get('/api/v2/payments/{id}', [PaymentController::class, 'status'])->middleware(array_merge($fe, ['auth:admin,owner,finance']));
 $app->router->get('/api/v2/payments/{id}/status', [PaymentController::class, 'status'])->middleware(array_merge($fe, ['auth:admin,owner,finance']));
-$app->router->post('/api/v2/payments/{id}/proof', [PaymentController::class, 'proof'])->middleware($writeThrottle);
+// OptionalAuth: a signed-in customer submitting bank-transfer proof for
+// their own order must be attached, or the ownership check sees a guest
+// and rejects every registered-order proof (auction winners included).
+$app->router->post('/api/v2/payments/{id}/proof', [PaymentController::class, 'proof'])->middleware(array_merge($writeThrottle, [OptionalAuthMiddleware::class]));
 $app->router->post('/api/admin/payments/reconcile', [PaymentController::class, 'reconcile'])->middleware(array_merge($fe, ['auth:admin,owner,finance', DemoGuardMiddleware::class]));
 // ERP Lite webhooks (inbound) — signed, idempotent
 $app->router->post('/api/webhooks/erp/loyalty', [ErpWebhookController::class, 'loyalty'])->middleware([CorrelationIdMiddleware::class, 'throttle:20,1']);

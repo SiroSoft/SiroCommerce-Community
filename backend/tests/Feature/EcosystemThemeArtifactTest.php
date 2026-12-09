@@ -108,8 +108,8 @@ final class EcosystemThemeArtifactTest extends TestCase
         self::assertIsArray($metadata['artifacts'] ?? null);
 
         $expected = [
-            'siro/atelier-noir' => ['key' => 'atelier-noir', 'filename' => 'siro-atelier-noir-1.0.0.zip'],
-            'siro/apothecary-calm' => ['key' => 'apothecary-calm', 'filename' => 'siro-apothecary-calm-1.0.0.zip'],
+            'siro/atelier-noir' => ['key' => 'atelier-noir', 'filename' => 'siro-atelier-noir-1.1.0.zip'],
+            'siro/apothecary-calm' => ['key' => 'apothecary-calm', 'filename' => 'siro-apothecary-calm-1.1.0.zip'],
         ];
 
         $artifacts = [];
@@ -126,7 +126,7 @@ final class EcosystemThemeArtifactTest extends TestCase
         foreach ($expected as $id => $info) {
             $artifact = $artifacts[$id];
             self::assertSame($info['key'], $artifact['key']);
-            self::assertSame('1.0.0', $artifact['version']);
+            self::assertSame('1.1.0', $artifact['version']);
             self::assertSame($info['filename'], $artifact['filename']);
             self::assertTrue($artifact['signed']);
             self::assertMatchesRegularExpression('/^[a-f0-9]{64}$/', (string) $artifact['sha256']);
@@ -148,7 +148,7 @@ final class EcosystemThemeArtifactTest extends TestCase
             // The generic private-feed service must recognize the signed theme.
             $meta = $artifactService->metadata([
                 'id' => $id,
-                'latest_version' => '1.0.0',
+                'latest_version' => '1.1.0',
                 'sha256' => $artifact['sha256'],
             ]);
             self::assertTrue($meta['available']);

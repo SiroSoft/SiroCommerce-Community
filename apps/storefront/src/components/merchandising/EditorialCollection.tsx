@@ -5,7 +5,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { Reveal } from "@/components/Reveal";
 import type { Locale } from "@/lib/i18n";
 
-export function EditorialCollection({ eyebrow, title, description, href, linkLabel, products, locale, emptyTitle, emptyCopy, cardVariant = "editorial", listVariant = "list-editorial" }: { eyebrow: string; title: string; description: string; href: string; linkLabel: string; products: Product[]; locale?: Locale; emptyTitle?: string; emptyCopy?: string; cardVariant?: ProductCardVariant; listVariant?: "list-editorial" | "list-grid-wide" }) {
+export function EditorialCollection({ eyebrow, title, description, href, linkLabel, products, locale, emptyTitle, emptyCopy, cardVariant = "editorial", listVariant = "list-editorial" }: { eyebrow: string; title: string; description: string; href: string; linkLabel: string; products: Product[]; locale?: Locale; emptyTitle?: string; emptyCopy?: string; cardVariant?: ProductCardVariant; listVariant?: "list-editorial" | "list-grid-wide" | "list-shelf" }) {
   return <section className="section editorial-collection" aria-labelledby={`${title.toLowerCase().replaceAll(" ", "-")}-title`}><Reveal>
     <div className="section-heading">
       <div><p className="eyebrow">{eyebrow}</p><h2 id={`${title.toLowerCase().replaceAll(" ", "-")}-title`}>{title}</h2><p>{description}</p></div>

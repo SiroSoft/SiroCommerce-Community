@@ -4,8 +4,8 @@
  * next/font downloads these from Google Fonts at BUILD time and serves
  * the woff2 files from /_next/static/media — no runtime request to
  * Google Fonts ever leaves the visitor's browser. Each loader exposes a
- * CSS variable; the root layout applies all four variable classes to
- * <html>, and ./webfont-stacks.ts rewrites each theme's font stack so
+ * CSS variable; the root layout applies the active theme's variable
+ * classes to <html>, and ./webfont-stacks.ts rewrites each theme's font stack so
  * the variable resolves first.
  *
  * Per-theme mapping (see the theme audit, M4):
@@ -28,101 +28,34 @@
  * SERVER ONLY: next/font loaders must live outside client components —
  * import this module from the root layout (a server component) only.
  */
-import {
-  Barlow,
-  Bodoni_Moda,
-  Cormorant_Garamond,
-  IBM_Plex_Sans,
-  Inter,
-  Nunito,
-  Playfair_Display,
-  Quicksand,
-  Source_Sans_3,
-  Source_Serif_4,
-} from "next/font/google";
-
-export const bodoniModa = Bodoni_Moda({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-bodoni-moda",
-  display: "swap",
-});
-
-export const sourceSans3 = Source_Sans_3({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-source-sans-3",
-  display: "swap",
-});
-
-export const nunito = Nunito({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-nunito",
-  display: "swap",
-});
-
-export const inter = Inter({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-inter",
-  display: "swap",
-});
+import { webfontVariablesForStacks } from "./webfont-stacks";
 
 /**
- * Default editorial display serif. The shipped default theme used to name
- * a system serif stack ("Iowan Old Style", Palatino, Georgia) that is not
- * installed consistently across visitor machines and has no guaranteed
- * Vietnamese coverage, so headlines rendered in a different serif per OS
- * and Vietnamese diacritics fell back mid-word. Playfair Display is
- * self-hosted with the vietnamese subset and is what legacy
- * Iowan/Palatino-first stacks now resolve to (see webfont-stacks.ts).
+ * One module per family, loaded on demand: next/font emits preload
+ * links for every loader in an imported module, so a single module
+ * with all ten families preloaded 16 files / ~388KB on every page
+ * even when only two variable classes were applied (measured in the
+ * theme-bar round 2 rig). Dynamic-importing only the active theme's
+ * family modules keeps preloads to that theme's families.
  */
-export const playfairDisplay = Playfair_Display({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-playfair-display",
-  display: "swap",
-});
+const FONT_MODULE_BY_VARIABLE: Record<string, () => Promise<{ font: { variable: string } }>> = {
+  "--font-bodoni-moda": () => import("./font-families/bodoni-moda"),
+  "--font-source-sans-3": () => import("./font-families/source-sans-3"),
+  "--font-nunito": () => import("./font-families/nunito"),
+  "--font-inter": () => import("./font-families/inter"),
+  "--font-playfair-display": () => import("./font-families/playfair-display"),
+  "--font-cormorant-garamond": () => import("./font-families/cormorant-garamond"),
+  "--font-source-serif-4": () => import("./font-families/source-serif-4"),
+  "--font-barlow": () => import("./font-families/barlow"),
+  "--font-quicksand": () => import("./font-families/quicksand"),
+  "--font-ibm-plex-sans": () => import("./font-families/ibm-plex-sans"),
+};
 
-/** Preset display families named by the vertical preset catalog. */
-export const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-cormorant-garamond",
-  display: "swap",
-});
-
-export const sourceSerif4 = Source_Serif_4({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-source-serif-4",
-  display: "swap",
-});
-
-export const barlow = Barlow({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-barlow",
-  display: "swap",
-});
-
-export const quicksand = Quicksand({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-quicksand",
-  display: "swap",
-});
-
-export const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-ibm-plex-sans",
-  display: "swap",
-});
-
-/** All variable classes, applied to <html> by the root layout. */
-export const storefrontFontVariables = [
-  bodoniModa.variable,
-  sourceSans3.variable,
-  nunito.variable,
-  inter.variable,
-  playfairDisplay.variable,
-  cormorantGaramond.variable,
-  sourceSerif4.variable,
-  barlow.variable,
-  quicksand.variable,
-  ibmPlexSans.variable,
-].join(" ");
+export async function fontVariablesForTheme(theme: { tokens: { typography: { display_stack?: string; body_stack?: string } } }, locale?: string): Promise<string> {
+  const typography = theme.tokens.typography;
+  const variables = webfontVariablesForStacks(typography.display_stack, typography.body_stack, locale);
+  const modules = await Promise.all(
+    variables.map((variable) => FONT_MODULE_BY_VARIABLE[variable]?.()).filter(Boolean),
+  );
+  return modules.map((mod) => mod!.font.variable).join(" ");
+}

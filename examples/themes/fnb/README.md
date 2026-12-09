@@ -5,7 +5,7 @@ banners, freshness proof and delivery FAQ.
 
 - **Tier:** Free
 - **Vertical:** `fnb`
-- **Version:** 1.0.0 (`siro.theme/1`)
+- **Version:** 1.1.0 (`siro.theme/1`)
 
 ## What it is for
 

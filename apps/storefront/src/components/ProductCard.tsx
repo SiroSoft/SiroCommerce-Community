@@ -43,7 +43,7 @@ function defaultVariantId(product: Product): string | undefined {
   return undefined;
 }
 
-export function ProductCard({ product, priority = false, recommendationId, recommendationSource, recommendationPosition, variant = "editorial" }: { product: Product; priority?: boolean; recommendationId?: string; recommendationSource?: string; recommendationPosition?: number; variant?: "editorial" | "minimal" | "spotlight" }) {
+export function ProductCard({ product, priority = false, recommendationId, recommendationSource, recommendationPosition, variant = "editorial" }: { product: Product; priority?: boolean; recommendationId?: string; recommendationSource?: string; recommendationPosition?: number; variant?: "editorial" | "minimal" | "spotlight" | "card-dispensary" }) {
   const [adding, setAdding] = useState(false);
   const locale = useLocale();
   const copy = useCopy();
@@ -61,7 +61,11 @@ export function ProductCard({ product, priority = false, recommendationId, recom
   const secondary = product.images?.[1];
   const secondaryImage = secondary && secondary.url !== product.image && secondary.type !== "video" && secondary.type !== "youtube" ? secondary : undefined;
   const primaryFrame = product.images?.find((frame) => frame.url === product.image) ?? product.images?.[0];
-  const themeImage = useThemeProductImage(product.slug, "");
+  // Audit P1-5: theme demo imagery must never override a real product
+  // photo (Pharmacy cards all showed one bottle, F&B shirts showed bread).
+  // It is a fallback for products with no image of their own only.
+  const demoImage = useThemeProductImage(product.slug, "");
+  const themeImage = product.image ? "" : demoImage;
   const primarySrc = themeImage ? undefined : srcSetFor(product.image || "/placeholder-product.svg", CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES, primaryFrame?.variants);
   const secondarySrc = !themeImage && secondaryImage ? srcSetFor(secondaryImage.url, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES, secondaryImage.variants) : undefined;
   const primaryImage = <img className="sf-media-card-image sf-media-card-image-primary" src={preferRasterRendition(themeImage || product.image || "/placeholder-product.svg")} srcSet={primarySrc && primarySrc.sources.length === 0 ? primarySrc.srcSet : undefined} sizes={primarySrc?.sizes} style={themeImage ? undefined : placeholderStyle(primaryFrame?.placeholder)} alt={product.imageAlt || product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" width="800" height="1000" />;
@@ -84,7 +88,7 @@ export function ProductCard({ product, priority = false, recommendationId, recom
     }
     setAdding(false);
   }
-  return <article className={variant === "minimal" ? "product-card card-minimal" : variant === "spotlight" ? "product-card sf-card-spotlight" : "product-card"} data-card-variant={variant}>
+  return <article className={variant === "minimal" ? "product-card card-minimal" : variant === "spotlight" ? "product-card sf-card-spotlight" : variant === "card-dispensary" ? "product-card sf-card-dispensary" : "product-card"} data-card-variant={variant}>
     <Link className="product-link" href={`/product/${product.slug}`} prefetch={false} onClick={track}>
       <div className="product-image sf-media-card-frame">
         {primarySrc ? pictureMarkup(primarySrc, primaryImage) : primaryImage}
@@ -110,8 +114,10 @@ export function ProductCard({ product, priority = false, recommendationId, recom
       </div>
     </Link>
     <div className="product-actions">
-      <WishlistButton product={product} />
-      <Slot name="product-card.actions" data={{ productId: product.id, productSlug: product.slug }} />
+      <div className="product-actions-secondary">
+        <WishlistButton product={product} />
+        <Slot name="product-card.actions" data={{ productId: product.id, productSlug: product.slug }} />
+      </div>
       {eligible && quickVariant && <form method="post" action="/cart/add" onSubmit={quickAdd}><input type="hidden" name="product_id" value={quickVariant} /><input type="hidden" name="quantity" value="1" /><button className={adding ? "button product-add sf-quick-add is-loading" : "button product-add sf-quick-add"} type="submit" aria-busy={adding} disabled={adding} aria-label={fill(copy.product.quickAddLabel, { name: product.name })}>{adding ? copy.product.addingToBag : copy.product.quickAdd}</button></form>}
       {eligible && !quickVariant && <form method="post" action="/cart/add" onSubmit={() => setAdding(true)}><input type="hidden" name="product_id" value={product.id} /><button className={adding ? "button product-add is-loading" : "button product-add"} type="submit" aria-busy={adding} disabled={adding} aria-label={copy.product.addToCartLabel}>{adding ? copy.product.addingToBag : copy.product.addToCart}</button></form>}
     </div>

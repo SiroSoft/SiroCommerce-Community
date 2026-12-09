@@ -57,7 +57,7 @@ final class AdminTest extends TestCase
         $auth->register(['name' => $role, 'email' => $email, 'password' => 'secret123', 'role' => $role]);
         $tokens = $auth->login($email, 'secret123');
         $access = $tokens->access;
-        return ['Authorization' => 'Bearer ' . $access, 'X-Store-Id' => 'default', 'X-Channel-Id' => 'default', 'X-Locale' => 'en', 'X-Currency' => 'USD'];
+        return ['Authorization' => 'Bearer ' . $access, 'X-Store-Id' => 'default', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'USD'];
     }
 
     public function testRbacGates(): void
@@ -125,9 +125,9 @@ final class AdminTest extends TestCase
         $cartId = $cart['json']['data']['id'];
         $cartHeaders = ['X-Cart-Token' => $cart['json']['data']['access_token']];
         $this->call('POST', "/api/carts/{$cartId}/lines", ['variant_id' => $variantId, 'qty' => 1], $cartHeaders);
-        $placed = $this->call('POST', '/api/checkout/place', ['cart_id' => $cartId], ['Idempotency-Key' => 'adm-key-1', 'X-Store-Id' => 'default', 'X-Channel-Id' => 'default', 'X-Locale' => 'en', 'X-Currency' => 'USD'] + $cartHeaders);
+        $placed = $this->call('POST', '/api/checkout/place', ['cart_id' => $cartId], ['Idempotency-Key' => 'adm-key-1', 'X-Store-Id' => 'default', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'USD'] + $cartHeaders);
         $orderId = $placed['json']['data']['id'];
-        Order::find($orderId)?->update(['store_id' => 'default', 'channel_id' => 'default']);
+        Order::find($orderId)?->update(['store_id' => 'default', 'channel_id' => 'web']);
 
         $bad = $this->call('POST', "/api/admin/orders/{$orderId}/transition", ['to' => 'delivered'], $admin);
         $this->assertSame(422, $bad['status']);
@@ -153,9 +153,9 @@ final class AdminTest extends TestCase
         $cartId2 = $cart2['json']['data']['id'];
         $cartHeaders2 = ['X-Cart-Token' => $cart2['json']['data']['access_token']];
         $this->call('POST', "/api/carts/{$cartId2}/lines", ['variant_id' => $variantId, 'qty' => 1], $cartHeaders2);
-        $placed2 = $this->call('POST', '/api/checkout/place', ['cart_id' => $cartId2], ['Idempotency-Key' => 'adm-key-2', 'X-Store-Id' => 'default', 'X-Channel-Id' => 'default', 'X-Locale' => 'en', 'X-Currency' => 'USD'] + $cartHeaders2);
+        $placed2 = $this->call('POST', '/api/checkout/place', ['cart_id' => $cartId2], ['Idempotency-Key' => 'adm-key-2', 'X-Store-Id' => 'default', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'USD'] + $cartHeaders2);
         $orderId2 = $placed2['json']['data']['id'];
-        Order::find($orderId2)?->update(['store_id' => 'default', 'channel_id' => 'default']);
+        Order::find($orderId2)?->update(['store_id' => 'default', 'channel_id' => 'web']);
         $this->call('POST', "/api/admin/orders/{$orderId2}/transition", ['to' => 'paid'], $admin);
         $refund2 = $this->call('POST', "/api/admin/orders/{$orderId2}/refund", ['amount_minor' => 20000], $admin);
         $this->assertSame(200, $refund2['status']);

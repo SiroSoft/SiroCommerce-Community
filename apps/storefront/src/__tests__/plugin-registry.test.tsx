@@ -125,6 +125,9 @@ describe("plugin slot registry (PLAN §2.2)", () => {
       { id: "siro/loyalty-points", priority: 100 },
       { id: "siro/preorder-sales", priority: 100 },
       { id: "siro/frequently-bought-together", priority: 110 },
+      { id: "siro/table-rate-shipping", priority: 115 },
+      { id: "siro/intl-carriers", priority: 120 },
+      { id: "siro/shippo-shipping", priority: 125 },
     ]);
     expect(bySlot("pdp.below-atc")).toEqual(
       withoutProRows([
@@ -135,11 +138,23 @@ describe("plugin slot registry (PLAN §2.2)", () => {
         { id: "siro/sticky-add-to-cart", priority: 100 },
         { id: "siro/loyalty-points", priority: 120 },
         { id: "siro/size-guide", priority: 130 },
+        { id: "siro/bnpl", priority: 140 },
+        { id: "siro/market-pricing", priority: 150 },
       ]),
     );
     expect(bySlot("checkout")).toEqual([
+      { id: "siro/table-rate-shipping", priority: 85 },
+      { id: "siro/shippo-shipping", priority: 88 },
+      { id: "siro/delivery-slots", priority: 90 },
+      { id: "siro/customer-wallet", priority: 95 },
       { id: "siro/gift-cards", priority: 100 },
       { id: "siro/loyalty-points", priority: 100 },
+      { id: "siro/wallet-checkout", priority: 105 },
+      { id: "siro/square-payments", priority: 108 },
+      { id: "siro/bnpl", priority: 110 },
+      { id: "siro/razorpay-payments", priority: 112 },
+      { id: "siro/adyen-payments", priority: 114 },
+      { id: "siro/sms-notifications", priority: 120 },
     ]);
     expect(bySlot("my-account")).toEqual(
       withoutProRows([
@@ -149,6 +164,11 @@ describe("plugin slot registry (PLAN §2.2)", () => {
         { id: "siro/loyalty-points", priority: 100 },
         { id: "siro/preorder-sales", priority: 100 },
         { id: "siro/wishlist-sharing", priority: 100 },
+        { id: "siro/customer-wallet", priority: 110 },
+        { id: "siro/digital-downloads", priority: 110 },
+        { id: "siro/returns-rma", priority: 110 },
+        { id: "siro/product-auctions", priority: 120 },
+        { id: "siro/sms-notifications", priority: 120 },
       ]),
     );
     expect(bySlot("order-status")).toEqual([
@@ -156,11 +176,17 @@ describe("plugin slot registry (PLAN §2.2)", () => {
       { id: "siro/loyalty-points", priority: 100 },
       { id: "siro/preorder-sales", priority: 100 },
     ]);
+    expect(bySlot("header")).toEqual([
+      { id: "siro/hosted-search", priority: 90 },
+      { id: "siro/shopper-assistant", priority: 200 },
+    ]);
     expect(bySlot("pdp")).toEqual([
       { id: "siro/social-share", priority: 110 },
       { id: "siro/product-qa", priority: 120 },
+      { id: "siro/product-auctions", priority: 130 },
     ]);
     expect(bySlot("footer")).toEqual([
+      { id: "siro/analytics-pixels", priority: 70 },
       { id: "siro/store-locator", priority: 80 },
       { id: "siro/contact-widget", priority: 90 },
       { id: "siro/email-capture-popup", priority: 95 },
@@ -168,6 +194,10 @@ describe("plugin slot registry (PLAN §2.2)", () => {
       { id: "siro/wishlist-sharing", priority: 100 },
       { id: "siro/gdpr-requests", priority: 105 },
       { id: "siro/product-compare", priority: 110 },
+      { id: "siro/returns-rma", priority: 115 },
+      { id: "siro/product-auctions", priority: 118 },
+      { id: "siro/blog", priority: 120 },
+      { id: "siro/form-builder", priority: 120 },
     ]);
   });
 

@@ -6,6 +6,7 @@ namespace Tests\Unit;
 use App\Controllers\StorefrontConfigController;
 use App\Modules\StorefrontConfig\Application\StorefrontConfigService;
 use App\Modules\StorefrontConfig\Contracts\StorefrontConfigStore;
+use App\Modules\StorefrontConfig\Domain\StorefrontConfigDefaults;
 use App\Modules\StorefrontConfig\Domain\StorefrontVerticalPresetCatalog;
 use App\Modules\StorefrontConfig\Validation\StorefrontConfigValidator;
 use App\Support\CommerceScope;
@@ -38,6 +39,35 @@ final class StorefrontConfigTest extends TestCase
         self::assertSame('store-a:web:en:USD', $response->headers()['X-Commerce-Scope']);
         self::assertSame('7', $response->headers()['X-Storefront-Config-Version']);
         self::assertStringStartsWith('"', (string) $response->headers()['ETag']);
+    }
+
+    public function testDefaultHomepageCopyIsLocalizedPerLocale(): void
+    {
+        foreach (['vi' => 'Giao hàng nhanh', 'ja' => 'スピード配送', 'de' => 'Schnelle Lieferung', 'zh' => '快速配送'] as $locale => $uspTitle) {
+            $config = StorefrontConfigDefaults::config('default', 'web', $locale, 'USD');
+            $json = (string) json_encode($config, JSON_UNESCAPED_UNICODE);
+            self::assertStringContainsString($uspTitle, $json, $locale);
+            self::assertStringNotContainsString('Fast delivery', $json, $locale);
+            self::assertStringNotContainsString('How long does delivery take?', $json, $locale);
+        }
+        $en = (string) json_encode(StorefrontConfigDefaults::config('default', 'web', 'en', 'USD'));
+        self::assertStringContainsString('Fast delivery', $en);
+    }
+
+    public function testPublishedEnglishDefaultsHealToShopperLocale(): void
+    {
+        $published = StorefrontConfigDefaults::config('default', 'web', 'en', 'USD');
+        // A merchant-edited string must survive the heal untouched.
+        $published['homepage']['sections'][2]['props']['items'][0]['title'] = 'Merchant promise';
+        $healed = StorefrontConfigDefaults::localizeDefaultCopy($published, 'vi');
+        $json = (string) json_encode($healed, JSON_UNESCAPED_UNICODE);
+        self::assertStringContainsString('Merchant promise', $json);
+        self::assertStringContainsString('Thanh toán an toàn', $json);
+        self::assertStringContainsString('Bộ sưu tập mùa mới', $json);
+        self::assertStringContainsString('Giao hàng mất bao lâu?', $json);
+        self::assertStringContainsString('Thời trang', $json);
+        self::assertStringNotContainsString('Secure checkout', $json);
+        self::assertSame($published, StorefrontConfigDefaults::localizeDefaultCopy($published, 'en'));
     }
 
     public function testInvalidSectionsAreRejected(): void

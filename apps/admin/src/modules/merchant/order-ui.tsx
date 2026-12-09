@@ -25,7 +25,7 @@ import { OrderFormDialog } from "@/modules/orders/components/order-form-dialog";
 import { OrderActionDrawer } from "@/modules/orders/components/order-action-drawer";
 import { OrderQuickView } from "@/modules/orders/components/order-quick-view";
 import { OrderEditDialog } from "@/modules/merchant/order-edit-dialog";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, orderCurrency } from "@/lib/utils";
 import { ApiState, PermissionState } from "./api-state";
 import { canOperateMerchant, canUseRoute } from "./permissions";
 import type { components } from "@/types/api";
@@ -39,7 +39,6 @@ const ORDER_STATUSES = ["pending", "awaiting_payment", "paid", "processing", "re
 /** Console rows carry a numeric crc id plus the real order_id; actions and links must use the real id. */
 const realOrderId = (order: Order): string => String((order as { order_id?: string }).order_id ?? order.id ?? "");
 const orderLabel = (order: Order): string => (order as { order_number?: string }).order_number || `#${order.id}`;
-const orderCurrency = (order: Order): string => (order as { currency?: string }).currency || "USD";
 
 /** Row-level next-step action: the first legal transition for the row's status (never Cancel — destructive, stays on the detail page). */
 function RowQuickAction({ order, canOperate }: { order: Order; canOperate: boolean }) {

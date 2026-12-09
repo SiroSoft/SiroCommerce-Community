@@ -611,7 +611,10 @@ foreach ($matches as $match) {
 // accepts an optional bearer token; 'public' or no auth token at all means
 // the frontend shared secret only (the $fe base stack applies to every
 // extension route). The loader appends ExtensionIdempotencyMiddleware to
-// every mutation, so all extension writes require an Idempotency-Key.
+// every mutation except provider webhooks (POST webhook[/…] + 'public',
+// declared with the 'webhook' token): providers cannot send an
+// Idempotency-Key, so those ops carry x-idempotency required=false and
+// rely on signature verification + provider-event dedupe instead.
 // Mutation request bodies follow the PR #8 convention: a required JSON body
 // referencing the generic open Request_ schema (the generator does not
 // introspect extension controllers); per-op field mappings can be added to
@@ -637,32 +640,54 @@ function extensionRequestDefinition(string $routesFile, string $className, strin
         return null;
     }
     $tokens = token_get_all((string) file_get_contents($controllerFile));
-    $body = null;
-    $inside = false;
-    $depth = 0;
-    foreach ($tokens as $index => $token) {
-        if (!$inside) {
-            if (is_array($token) && $token[0] === T_FUNCTION) {
-                $next = $index + 1;
-                while (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][0] === T_WHITESPACE) {
-                    $next++;
+    $methodBody = static function (string $name) use ($tokens): ?string {
+        $body = null;
+        $inside = false;
+        $depth = 0;
+        foreach ($tokens as $index => $token) {
+            if (!$inside) {
+                if (is_array($token) && $token[0] === T_FUNCTION) {
+                    $next = $index + 1;
+                    while (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][0] === T_WHITESPACE) {
+                        $next++;
+                    }
+                    if (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][1] === $name) {
+                        $inside = true;
+                        $body = '';
+                    }
                 }
-                if (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][1] === $action) {
-                    $inside = true;
-                    $body = '';
+                continue;
+            }
+            $text = is_array($token) ? $token[1] : $token;
+            $body .= $text;
+            if ($token === '{') $depth++;
+            if ($token === '}') {
+                $depth--;
+                if ($depth === 0) break;
+            }
+        }
+        return $body;
+    };
+    $body = $methodBody($action);
+    if (is_string($body) && preg_match('~\$request->validate\(\s*\[(.*?)\]\s*\)~s', $body, $match) !== 1) {
+        // Actions often delegate input parsing to a private helper
+        // ($this->postInput($request)); follow one level so those bodies
+        // stay typed instead of falling back to an empty schema.
+        $match = null;
+        if (preg_match_all('~\$this->([a-zA-Z_][a-zA-Z0-9_]*)\s*\(~', $body, $helpers)) {
+            foreach (array_unique($helpers[1]) as $helper) {
+                $helperBody = $methodBody($helper);
+                if (is_string($helperBody) && preg_match('~\$request->validate\(\s*\[(.*?)\]\s*\)~s', $helperBody, $helperMatch) === 1) {
+                    $match = $helperMatch;
+                    break;
                 }
             }
-            continue;
         }
-        $text = is_array($token) ? $token[1] : $token;
-        $body .= $text;
-        if ($token === '{') $depth++;
-        if ($token === '}') {
-            $depth--;
-            if ($depth === 0) break;
+        if ($match === null) {
+            return null;
         }
     }
-    if (!is_string($body) || preg_match('~\$request->validate\(\s*\[(.*?)\]\s*\)~s', $body, $match) !== 1) {
+    if (!is_string($body) || !isset($match)) {
         return null;
     }
     $required = [];
@@ -707,6 +732,415 @@ $extensionRequestOverrides = [
         'required' => [],
         'properties' => ['token_ttl_hours' => ['type' => 'integer', 'nullable' => true]],
     ],
+    // International plugin batch (PR #40-#47): these controllers read the raw
+    // body in the service layer instead of a literal $request->validate([...])
+    // in the action, so the introspector cannot see the fields. Schemas below
+    // mirror the service-layer input reads; keep them in sync when those change.
+    'post /api/ext/siro/bnpl/webhook/{provider}' => [
+        'required' => [],
+        'properties' => [
+            'event_id' => ['type' => 'string', 'nullable' => true],
+            'eventId' => ['type' => 'string', 'nullable' => true],
+            'type' => ['type' => 'string', 'nullable' => true],
+            'status' => ['type' => 'string', 'nullable' => true],
+            'event' => ['type' => 'string', 'nullable' => true],
+            'provider_ref' => ['type' => 'string', 'nullable' => true],
+            'session_id' => ['type' => 'string', 'nullable' => true],
+            'reference' => ['type' => 'string', 'nullable' => true],
+            'id' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    // Shopify webhook payloads are provider-shaped (REST order/refund/
+    // inventory objects); the handler HMAC-verifies the raw body instead
+    // of validating fields, so the schema is declared here.
+    'post /api/ext/siro/shopify-connector/webhook' => [
+        'required' => [],
+        'properties' => [
+            'id' => ['type' => 'integer', 'nullable' => true],
+            'order_id' => ['type' => 'integer', 'nullable' => true],
+            'name' => ['type' => 'string', 'nullable' => true],
+            'email' => ['type' => 'string', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+            'financial_status' => ['type' => 'string', 'nullable' => true],
+            'cancelled_at' => ['type' => 'string', 'nullable' => true],
+            'total_price' => ['type' => 'string', 'nullable' => true],
+            'subtotal_price' => ['type' => 'string', 'nullable' => true],
+            'total_discounts' => ['type' => 'string', 'nullable' => true],
+            'total_tax' => ['type' => 'string', 'nullable' => true],
+            'line_items' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => true], 'nullable' => true],
+            'inventory_item_id' => ['type' => 'integer', 'nullable' => true],
+            'location_id' => ['type' => 'integer', 'nullable' => true],
+            'available' => ['type' => 'integer', 'nullable' => true],
+        ],
+    ],
+    // Razorpay webhook payloads are provider-shaped; the handler
+    // HMAC-verifies the raw body instead of validating fields.
+    'post /api/ext/siro/razorpay-payments/webhook' => [
+        'required' => ['event'],
+        'properties' => [
+            'entity' => ['type' => 'string', 'nullable' => true],
+            'account_id' => ['type' => 'string', 'nullable' => true],
+            'event' => ['type' => 'string'],
+            'contains' => ['type' => 'array', 'items' => ['type' => 'string'], 'nullable' => true],
+            'payload' => ['type' => 'object', 'additionalProperties' => true, 'nullable' => true],
+            'created_at' => ['type' => 'integer', 'nullable' => true],
+        ],
+    ],
+    // Shippo/Square controllers read the raw body in the service layer;
+    // schemas mirror those input reads (merged without typed bodies,
+    // which broke the contract gate on main).
+    'post /api/ext/siro/shippo-shipping/admin/label' => [
+        'required' => [],
+        'properties' => [
+            'rate_id' => ['type' => 'string', 'nullable' => true],
+            'shipment_id' => ['type' => 'string', 'nullable' => true],
+            'order_ref' => ['type' => 'string', 'nullable' => true],
+            'carrier' => ['type' => 'string', 'nullable' => true],
+            'service' => ['type' => 'string', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string', 'nullable' => true],
+            'weight_g' => ['type' => 'integer', 'nullable' => true],
+            'length_cm' => ['type' => 'integer', 'nullable' => true],
+            'width_cm' => ['type' => 'integer', 'nullable' => true],
+            'height_cm' => ['type' => 'integer', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/shippo-shipping/admin/label/cancel' => [
+        'required' => [],
+        'properties' => [
+            'transaction_id' => ['type' => 'string', 'nullable' => true],
+            'shipment_id' => ['type' => 'string', 'nullable' => true],
+            'id' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/shippo-shipping/admin/label/refund' => [
+        'required' => [],
+        'properties' => [
+            'transaction_id' => ['type' => 'string', 'nullable' => true],
+            'shipment_id' => ['type' => 'string', 'nullable' => true],
+            'id' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/shippo-shipping/admin/settings' => [
+        'required' => [],
+        'properties' => [
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+            'mode' => ['type' => 'string', 'nullable' => true],
+            'api_token' => ['type' => 'string', 'nullable' => true],
+            'label_file_type' => ['type' => 'string', 'nullable' => true],
+            'webhook_secret' => ['type' => 'string', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/shippo-shipping/admin/test-quote' => [
+        'required' => [],
+        'properties' => [
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string', 'nullable' => true],
+            'weight_g' => ['type' => 'integer', 'nullable' => true],
+            'length_cm' => ['type' => 'integer', 'nullable' => true],
+            'width_cm' => ['type' => 'integer', 'nullable' => true],
+            'height_cm' => ['type' => 'integer', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/shippo-shipping/public/quote' => [
+        'required' => [],
+        'properties' => [
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string', 'nullable' => true],
+            'weight_g' => ['type' => 'integer', 'nullable' => true],
+            'length_cm' => ['type' => 'integer', 'nullable' => true],
+            'width_cm' => ['type' => 'integer', 'nullable' => true],
+            'height_cm' => ['type' => 'integer', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/shippo-shipping/admin/track' => [
+        'required' => [],
+        'properties' => [
+            'tracking_number' => ['type' => 'string', 'nullable' => true],
+            'carrier' => ['type' => 'string', 'nullable' => true],
+            'shipment_id' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/shippo-shipping/webhook/{store_id}/{channel_id}' => [
+        'required' => [],
+        'properties' => [
+            'event' => ['type' => 'string', 'nullable' => true],
+            'data' => ['type' => 'object', 'additionalProperties' => true, 'nullable' => true],
+            'test' => ['type' => 'boolean', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/square-payments/webhook' => [
+        'required' => [],
+        'properties' => [
+            'merchant_id' => ['type' => 'string', 'nullable' => true],
+            'type' => ['type' => 'string', 'nullable' => true],
+            'event_id' => ['type' => 'string', 'nullable' => true],
+            'created_at' => ['type' => 'string', 'nullable' => true],
+            'data' => ['type' => 'object', 'additionalProperties' => true, 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/wallet-checkout/webhook' => [
+        'required' => [],
+        'properties' => [
+            'id' => ['type' => 'string', 'nullable' => true],
+            'type' => ['type' => 'string', 'nullable' => true],
+            'data' => ['type' => 'object', 'additionalProperties' => true, 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/digital-downloads/admin/assets' => [
+        'required' => [],
+        'properties' => [
+            'name' => ['type' => 'string', 'nullable' => true],
+            'file_url' => ['type' => 'string', 'nullable' => true],
+            'storage_path' => ['type' => 'string', 'nullable' => true],
+            'product_sku' => ['type' => 'string', 'nullable' => true],
+            'product_slug' => ['type' => 'string', 'nullable' => true],
+            'download_limit' => ['type' => 'integer', 'nullable' => true],
+            'expiry_days' => ['type' => 'integer', 'nullable' => true],
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/digital-downloads/admin/assets/{id}' => [
+        'required' => [],
+        'properties' => [
+            'name' => ['type' => 'string', 'nullable' => true],
+            'file_url' => ['type' => 'string', 'nullable' => true],
+            'storage_path' => ['type' => 'string', 'nullable' => true],
+            'product_sku' => ['type' => 'string', 'nullable' => true],
+            'product_slug' => ['type' => 'string', 'nullable' => true],
+            'download_limit' => ['type' => 'integer', 'nullable' => true],
+            'expiry_days' => ['type' => 'integer', 'nullable' => true],
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/intl-carriers/admin/settings' => [
+        'required' => [],
+        'properties' => [
+            'carriers' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => true], 'nullable' => true],
+            'carrier' => ['type' => 'string', 'nullable' => true],
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+            'mode' => ['type' => 'string', 'nullable' => true],
+            'account_id' => ['type' => 'string', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'services' => ['type' => 'array', 'items' => ['type' => 'string'], 'nullable' => true],
+            'clear_credentials' => ['type' => 'boolean', 'nullable' => true],
+            'api_key' => ['type' => 'string', 'nullable' => true],
+            'api_secret' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/intl-carriers/admin/test-quote' => [
+        'required' => ['destination_country'],
+        'properties' => [
+            'carrier' => ['type' => 'string', 'nullable' => true],
+            'include_disabled' => ['type' => 'boolean', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string'],
+            'destination_postal_code' => ['type' => 'string', 'nullable' => true],
+            'weight_g' => ['type' => 'integer', 'nullable' => true],
+            'weight_kg' => ['type' => 'number', 'nullable' => true],
+            'length_cm' => ['type' => 'number', 'nullable' => true],
+            'width_cm' => ['type' => 'number', 'nullable' => true],
+            'height_cm' => ['type' => 'number', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/intl-carriers/public/quote' => [
+        'required' => ['destination_country'],
+        'properties' => [
+            'carrier' => ['type' => 'string', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string'],
+            'destination_postal_code' => ['type' => 'string', 'nullable' => true],
+            'weight_g' => ['type' => 'integer', 'nullable' => true],
+            'weight_kg' => ['type' => 'number', 'nullable' => true],
+            'length_cm' => ['type' => 'number', 'nullable' => true],
+            'width_cm' => ['type' => 'number', 'nullable' => true],
+            'height_cm' => ['type' => 'number', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/intl-carriers/admin/track' => [
+        'required' => ['carrier', 'tracking_number'],
+        'properties' => [
+            'carrier' => ['type' => 'string'],
+            'tracking_number' => ['type' => 'string'],
+        ],
+    ],
+    'post /api/ext/siro/intl-carriers/admin/label/cancel' => [
+        'required' => ['carrier', 'tracking_number'],
+        'properties' => [
+            'carrier' => ['type' => 'string'],
+            'tracking_number' => ['type' => 'string'],
+        ],
+    ],
+    'post /api/ext/siro/intl-carriers/admin/label' => [
+        'required' => ['carrier', 'service', 'destination_country'],
+        'properties' => [
+            'carrier' => ['type' => 'string'],
+            'service' => ['type' => 'string'],
+            'order_ref' => ['type' => 'string', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string'],
+            'destination_postal_code' => ['type' => 'string', 'nullable' => true],
+            'weight_g' => ['type' => 'integer', 'nullable' => true],
+            'weight_kg' => ['type' => 'number', 'nullable' => true],
+            'length_cm' => ['type' => 'number', 'nullable' => true],
+            'width_cm' => ['type' => 'number', 'nullable' => true],
+            'height_cm' => ['type' => 'number', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/tax-automation/admin/settings' => [
+        'required' => [],
+        'properties' => [
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+            'provider' => ['type' => 'string', 'nullable' => true],
+            'mode' => ['type' => 'string', 'nullable' => true],
+            'account_id' => ['type' => 'string', 'nullable' => true],
+            'api_key' => ['type' => 'string', 'nullable' => true],
+            'api_secret' => ['type' => 'string', 'nullable' => true],
+            'clear_credentials' => ['type' => 'boolean', 'nullable' => true],
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'oss_enabled' => ['type' => 'boolean', 'nullable' => true],
+            'oss_threshold_minor' => ['type' => 'integer', 'nullable' => true],
+            'oss_currency' => ['type' => 'string', 'nullable' => true],
+            'prices_include_tax' => ['type' => 'boolean', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/tax-automation/admin/rates' => [
+        'required' => ['country', 'rate_basis_points'],
+        'properties' => [
+            'country' => ['type' => 'string'],
+            'tax_class' => ['type' => 'string', 'nullable' => true],
+            'rate_basis_points' => ['type' => 'integer'],
+            'label' => ['type' => 'string', 'nullable' => true],
+            'source_note' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/tax-automation/admin/calculate' => [
+        'required' => ['destination_country', 'amount_minor'],
+        'properties' => [
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string'],
+            'amount_minor' => ['type' => 'integer'],
+            'customer_type' => ['type' => 'string', 'nullable' => true],
+            'vat_id' => ['type' => 'string', 'nullable' => true],
+            'prices_include_tax' => ['type' => 'boolean', 'nullable' => true],
+            'tax_class' => ['type' => 'string', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/tax-automation/public/calculate' => [
+        'required' => ['destination_country', 'amount_minor'],
+        'properties' => [
+            'origin_country' => ['type' => 'string', 'nullable' => true],
+            'destination_country' => ['type' => 'string'],
+            'amount_minor' => ['type' => 'integer'],
+            'customer_type' => ['type' => 'string', 'nullable' => true],
+            'vat_id' => ['type' => 'string', 'nullable' => true],
+            'prices_include_tax' => ['type' => 'boolean', 'nullable' => true],
+            'tax_class' => ['type' => 'string', 'nullable' => true],
+            'currency' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/bulk-product-import/admin/preview' => [
+        'required' => ['file'],
+        'properties' => ['file' => ['type' => 'string', 'format' => 'binary']],
+    ],
+    'post /api/ext/siro/bulk-product-import/admin/validate' => [
+        'required' => ['file'],
+        'properties' => [
+            'file' => ['type' => 'string', 'format' => 'binary'],
+            'mapping' => ['type' => 'string', 'nullable' => true],
+            'settings' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/bulk-product-import/admin/jobs' => [
+        'required' => ['file'],
+        'properties' => [
+            'file' => ['type' => 'string', 'format' => 'binary'],
+            'mapping' => ['type' => 'string', 'nullable' => true],
+            'settings' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/pos/admin/sales' => [
+        'required' => ['items', 'payment_method'],
+        'properties' => [
+            'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+            'payment_method' => ['type' => 'string'],
+            'discount_percent' => ['type' => 'integer', 'nullable' => true],
+            'customer_id' => ['type' => 'string', 'nullable' => true],
+            'tendered_minor' => ['type' => 'integer', 'nullable' => true],
+        ],
+    ],
+    'post /api/ext/siro/sms-notifications/webhook/status' => [
+        'required' => [],
+        'properties' => [
+            'type' => ['type' => 'string', 'nullable' => true],
+            'from' => ['type' => 'string', 'nullable' => true],
+            'text' => ['type' => 'string', 'nullable' => true],
+            'provider_message_id' => ['type' => 'string', 'nullable' => true],
+            'status' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    // Product feed plugins: validate() lives in the shared abstract
+    // controller (Catalog module), outside the extension src/ dir the
+    // introspector scans, so both channel bodies are declared here.
+    'put /api/ext/siro/google-merchant-feed/admin/settings' => [
+        'required' => [],
+        'properties' => [
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+            'storefront_base_url' => ['type' => 'string', 'nullable' => true],
+            'external_account_id' => ['type' => 'string', 'nullable' => true],
+            'target_country' => ['type' => 'string', 'nullable' => true],
+            'additional_targets' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['country' => ['type' => 'string'], 'locale' => ['type' => 'string'], 'currency' => ['type' => 'string']]], 'nullable' => true],
+            'default_brand' => ['type' => 'string', 'nullable' => true],
+            'default_channel_category' => ['type' => 'string', 'nullable' => true],
+            'condition' => ['type' => 'string', 'nullable' => true],
+            'include_out_of_stock' => ['type' => 'boolean', 'nullable' => true],
+            'include_variants' => ['type' => 'boolean', 'nullable' => true],
+            'max_items' => ['type' => 'integer', 'nullable' => true],
+            'shipping_price_minor' => ['type' => 'integer', 'nullable' => true],
+            'shipping_country' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/google-merchant-feed/admin/mappings' => [
+        'required' => [],
+        'properties' => [
+            'category_mappings' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['category_id' => ['type' => 'string'], 'channel_category' => ['type' => 'string', 'nullable' => true]]], 'nullable' => true],
+            'identifiers' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['variant_id' => ['type' => 'string'], 'gtin' => ['type' => 'string', 'nullable' => true], 'mpn' => ['type' => 'string', 'nullable' => true], 'condition' => ['type' => 'string', 'nullable' => true]]], 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/meta-catalog-feed/admin/settings' => [
+        'required' => [],
+        'properties' => [
+            'enabled' => ['type' => 'boolean', 'nullable' => true],
+            'storefront_base_url' => ['type' => 'string', 'nullable' => true],
+            'external_account_id' => ['type' => 'string', 'nullable' => true],
+            'target_country' => ['type' => 'string', 'nullable' => true],
+            'additional_targets' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['country' => ['type' => 'string'], 'locale' => ['type' => 'string'], 'currency' => ['type' => 'string']]], 'nullable' => true],
+            'default_brand' => ['type' => 'string', 'nullable' => true],
+            'default_channel_category' => ['type' => 'string', 'nullable' => true],
+            'condition' => ['type' => 'string', 'nullable' => true],
+            'include_out_of_stock' => ['type' => 'boolean', 'nullable' => true],
+            'include_variants' => ['type' => 'boolean', 'nullable' => true],
+            'max_items' => ['type' => 'integer', 'nullable' => true],
+            'shipping_price_minor' => ['type' => 'integer', 'nullable' => true],
+            'shipping_country' => ['type' => 'string', 'nullable' => true],
+        ],
+    ],
+    'put /api/ext/siro/meta-catalog-feed/admin/mappings' => [
+        'required' => [],
+        'properties' => [
+            'category_mappings' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['category_id' => ['type' => 'string'], 'channel_category' => ['type' => 'string', 'nullable' => true]]], 'nullable' => true],
+            'identifiers' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['variant_id' => ['type' => 'string'], 'gtin' => ['type' => 'string', 'nullable' => true], 'mpn' => ['type' => 'string', 'nullable' => true], 'condition' => ['type' => 'string', 'nullable' => true]]], 'nullable' => true],
+        ],
+    ],
 ];
 $extensionBodylessPaths = [
     '/api/ext/siro/gdpr-requests/admin/requests/{id}/approve',
@@ -725,6 +1159,23 @@ $extensionBodylessPaths = [
     '/api/ext/siro/wishlist-sharing/admin/shares/{id}/revoke',
     '/api/ext/siro/wishlist-sharing/mine/regenerate',
     '/api/ext/siro/wishlist-sharing/mine/revoke',
+    '/api/ext/siro/accounting-sync/admin/refresh-token',
+    '/api/ext/siro/digital-downloads/admin/entitlements/{id}/revoke',
+    '/api/ext/siro/hosted-search/admin/reindex',
+    '/api/ext/siro/blog/admin/posts/{id}/delete',
+    '/api/ext/siro/bulk-product-import/admin/jobs/{id}/cancel',
+    '/api/ext/siro/bulk-product-import/admin/jobs/{id}/delete',
+    '/api/ext/siro/customer-wallet/topup',
+    '/api/ext/siro/product-auctions/admin/auctions/{id}/close',
+    '/api/ext/siro/product-auctions/admin/auctions/{id}/delete',
+    '/api/ext/siro/product-auctions/admin/auctions/{id}/publish',
+    '/api/ext/siro/product-auctions/admin/auctions/{id}/reject-proof',
+    '/api/ext/siro/product-auctions/auctions/{id}/accept-offer',
+    '/api/ext/siro/product-auctions/mine/notifications/read',
+    '/api/ext/siro/sms-notifications/admin/messages/{id}/retry',
+    '/api/ext/siro/shopify-connector/admin/accounts/{id}/test-connection',
+    '/api/ext/siro/shopify-connector/admin/accounts/{id}/simulate-order',
+    '/api/ext/siro/shopify-connector/admin/process-queue',
 ];
 $extensionRoutesFiles = glob($base . '/app/Extensions/Siro/*/routes.php') ?: [];
 sort($extensionRoutesFiles);
@@ -852,15 +1303,18 @@ foreach ($extensionRoutesFiles as $extensionRoutesFile) {
             $operation['x-authentication'] = 'fe_shared_secret';
         }
         $operation['x-capability-gates'] = $capabilityGates;
-        $operation['x-idempotency'] = $isWrite
-            ? ['header' => 'Idempotency-Key', 'required' => true, 'replay' => 'same key and equivalent request returns the original result']
-            : ['required' => false, 'replay' => 'safe read'];
+        $isProviderWebhook = in_array('webhook', $middlewareTokens, true);
+        $operation['x-idempotency'] = $isProviderWebhook
+            ? ['required' => false, 'replay' => 'provider webhook: HMAC signature verified, replays deduped by provider event id']
+            : ($isWrite
+                ? ['header' => 'Idempotency-Key', 'required' => true, 'replay' => 'same key and equivalent request returns the original result']
+                : ['required' => false, 'replay' => 'safe read']);
         // Parameters are collected locally and assigned once so the key lands
         // where the hand-added batch-3 ops have it: before x-rate-limit when
         // the Idempotency-Key parameter exists (writes), after x-rate-limit
         // for path-only parameters (reads) — the core loop's append order.
         $parameters = [];
-        if ($isWrite) $parameters[] = ['name' => 'Idempotency-Key', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 128]];
+        if ($isWrite && !$isProviderWebhook) $parameters[] = ['name' => 'Idempotency-Key', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 128]];
         /** @var array<int, list<string>> $pathParameters */
         preg_match_all('~\\{([A-Za-z_][A-Za-z0-9_]*)\\}~', $path, $pathParameters);
         foreach (array_unique($pathParameters[1]) as $parameter) {

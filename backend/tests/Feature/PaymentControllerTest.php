@@ -121,6 +121,51 @@ final class PaymentControllerTest extends TestCase
         self::assertSame('Proof already submitted', $replay->payload()['message'] ?? '');
     }
 
+    /**
+     * Regression (auctions audit round 2, P1): a guest order
+     * (customer_id empty) accepted proof from ANY signed-in user —
+     * hasAuth alone passed, so a random customer could overwrite a
+     * guest order's proof_reference without the guest token. Guest
+     * orders now require the valid X-Order-Token (staff excepted).
+     */
+    public function testProofGuestOrderRejectsRandomSignedInUser(): void
+    {
+        $this->seedOrder('ord-g-2', null);
+        $this->seedPayment('pay-g-2', 'bank_transfer', 100000, 'pending', 'ord-g-2');
+        Database::execute(
+            "INSERT INTO guest_order_access (id, order_id, token_hash, expires_at, revoked_at) VALUES (?,?,?,?,?)",
+            ['goa-2', 'ord-g-2', hash('sha256', 'guest-token-2'), date('Y-m-d H:i:s', time() + 3600), null],
+        );
+
+        // Guest with the right token submits the real proof.
+        $guest = $this->controller->proof($this->request(
+            'POST', ['reference' => 'REAL-PROOF'], ['id' => 'pay-g-2'],
+            ['Idempotency-Key' => 'k-g2-1', 'X-Order-Token' => 'guest-token-2']
+        ));
+        self::assertSame(200, $guest->statusCode());
+
+        // Random signed-in customer, no guest token: 403, and the
+        // stored proof_reference is NOT overwritten.
+        $random = $this->request('POST', ['reference' => 'EVIL-PROOF'], ['id' => 'pay-g-2'], ['Idempotency-Key' => 'k-g2-2']);
+        $random->setUser(['id' => 'cust-99', 'email' => 'random@example.test', 'role' => 'customer']);
+        self::assertSame(403, $this->controller->proof($random)->statusCode());
+        $rows = Database::select("SELECT proof_reference FROM payments WHERE id = 'pay-g-2'");
+        self::assertSame('REAL-PROOF', $rows[0]['proof_reference']);
+
+        // Signed-in customer WITH the guest token is fine (same person).
+        $withToken = $this->request(
+            'POST', ['reference' => 'REAL-PROOF-2'], ['id' => 'pay-g-2'],
+            ['Idempotency-Key' => 'k-g2-3', 'X-Order-Token' => 'guest-token-2']
+        );
+        $withToken->setUser(['id' => 'cust-99', 'email' => 'random@example.test', 'role' => 'customer']);
+        self::assertSame(200, $this->controller->proof($withToken)->statusCode());
+
+        // Staff may submit on a guest's behalf without the token.
+        $staff = $this->request('POST', ['reference' => 'STAFF-PROOF'], ['id' => 'pay-g-2'], ['Idempotency-Key' => 'k-g2-4']);
+        $staff->setUser(['id' => 'staff-1', 'email' => 'staff@example.test', 'role' => 'finance']);
+        self::assertSame(200, $this->controller->proof($staff)->statusCode());
+    }
+
     public function testProofRegisteredOrderOwnership(): void
     {
         $this->seedOrder('ord-r-1', 'cust-1');

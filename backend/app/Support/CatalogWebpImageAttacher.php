@@ -12,6 +12,10 @@ use RuntimeException;
  * rendition. Only rows whose URL is a safe `/catalog/b2c/<slug>.svg` path are
  * touched; alt text, sort, type, and role are preserved.
  *
+ * A bare `<slug>.svg` is the flat illustration and the bare `<slug>.webp`
+ * an earlier heal produced from it does not ship, so both repoint at the
+ * real `<slug>-front.webp` photo. Angle renditions keep their angle.
+ *
  * Idempotent: rows already on a raster rendition are reported and skipped, so a
  * second run performs no writes.
  */
@@ -82,22 +86,29 @@ final class CatalogWebpImageAttacher
                 }
 
                 $lower = strtolower($path);
-                if ($this->hasSuffix($lower, self::RASTER_SUFFIXES)) {
-                    $summary['already_raster'] += 1;
-                    continue;
-                }
-                if (!str_ends_with($lower, self::SVG_SUFFIX)) {
-                    $summary['skipped'] += 1;
+                $isSvg = str_ends_with($lower, self::SVG_SUFFIX);
+                $isWebp = str_ends_with($lower, self::WEBP_SUFFIX);
+                if (!$isSvg && !$isWebp) {
+                    if ($this->hasSuffix($lower, self::RASTER_SUFFIXES)) {
+                        $summary['already_raster'] += 1;
+                    } else {
+                        $summary['skipped'] += 1;
+                    }
                     continue;
                 }
 
-                $base = substr($path, 0, -strlen(self::SVG_SUFFIX));
+                $base = substr($path, 0, -strlen($isSvg ? self::SVG_SUFFIX : self::WEBP_SUFFIX));
                 if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $base) !== 1) {
                     $summary['unsafe_url'] += 1;
                     continue;
                 }
 
-                $webpName = $base . self::WEBP_SUFFIX;
+                $hasAngle = preg_match('/-(?:front|alt|angle|detail|lifestyle)$/', $base) === 1;
+                if ($isWebp && $hasAngle) {
+                    $summary['already_raster'] += 1;
+                    continue;
+                }
+                $webpName = ($hasAngle ? $base : $base . '-front') . self::WEBP_SUFFIX;
                 if ($root !== null && $this->webpFilePath($root, $webpName) === null) {
                     $summary['missing_file'] += 1;
                     continue;

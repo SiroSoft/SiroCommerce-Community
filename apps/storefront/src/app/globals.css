@@ -23,6 +23,7 @@
   --theme-radius-sm: 3px;
   --theme-radius-md: 8px;
   --theme-radius-lg: 16px;
+  --theme-radius-button: 999px;
 
   /* Semantic surfaces that are not theme-driven yet. Exact fallbacks keep the
      current palette while allowing a theme to override each value later. */
@@ -75,6 +76,7 @@
   --radius-sm: var(--theme-radius-sm, 3px);
   --radius-md: var(--theme-radius-md, 8px);
   --radius-lg: var(--theme-radius-lg, 16px);
+  --radius-button: var(--theme-radius-button, 999px);
 
   /* Typography: 1.25 modular scale, with a 12px floor for labels and badges. */
   --text-xs: .75rem;
@@ -165,6 +167,14 @@ div[data-density] {
   --radius-sm: var(--theme-radius-sm, 3px);
   --radius-md: var(--theme-radius-md, 8px);
   --radius-lg: var(--theme-radius-lg, 16px);
+  --radius-button: var(--theme-radius-button, 999px);
+  /* Body cascade: descendants inherit font-family from body, whose own
+     value resolved --sans at :root (Inter for every theme). Re-declaring
+     it here, where --theme-font-body lives, makes the whole subtree render
+     the theme body face; paper/ink likewise. */
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
   /* Theme base size: the div is display: contents, so its font-size still
      inherits down to every descendant (rem units stay root-relative). */
   font-size: var(--theme-font-size, 100%);
@@ -264,7 +274,7 @@ p { text-wrap: pretty; }
    now) and alone (consent banner, account privacy, delivery retry) — it
    used to be a colour-only modifier, so the alone usages rendered as
    unstyled native buttons (0px radius, 44px tall, weight 400). */
-.button, .secondary-button { align-items: center; border: 1px solid var(--accent); border-radius: 999px; display: inline-flex; font-size: var(--text-sm); font-weight: 600; gap: .5rem; justify-content: center; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.5rem; text-transform: uppercase; }
+.button, .secondary-button { align-items: center; border: 1px solid var(--accent); border-radius: var(--radius-button); display: inline-flex; font-size: var(--text-sm); font-weight: 600; gap: .5rem; justify-content: center; letter-spacing: var(--track-mid); min-height: var(--control-h); padding: 0 1.5rem; text-transform: uppercase; }
 .button { background: var(--accent); color: var(--on-accent); }
 .button, button, select, input { touch-action: manipulation; }
 .button:hover, .button:focus-visible { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); transform: translateY(-1px); }
@@ -298,9 +308,43 @@ p { text-wrap: pretty; }
 .product-meta strong { font-size: .95rem; font-weight: 600; white-space: nowrap; }
 .product-availability { color: var(--success) !important; font-size: var(--text-xs) !important; letter-spacing: .02em; }
 .compare-price { color: var(--muted); font-weight: 400; margin-left: var(--space-2); }
-.product-actions { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-top: auto; padding: .8rem 1.15rem 1rem; }
-.product-actions .wishlist-button { font-size: var(--text-xs); padding: .4rem 0; }
-.product-add { font-size: var(--text-sm); min-height: 2.35rem; padding: .5rem 1.05rem; }
+/* Card actions: one hierarchy on every surface that renders ProductCard.
+   Secondary row (wishlist + compare) = two equal pill buttons, same
+   height/style; quick-add = full-width primary below. Previously three
+   treatments (bare text link, outlined pill, offset brown pill) wrapped
+   at different heights per card/locale. */
+.product-actions { border-top: 1px solid var(--line); container-type: inline-size; display: grid; gap: .6rem; margin-top: auto; padding: .85rem 1.15rem 1.05rem; }
+.product-actions-secondary { display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.product-actions-secondary .wishlist-button,
+.product-actions-secondary .sf-compare-toggle {
+  align-items: center; background: transparent; border: 1px solid var(--line-strong);
+  border-radius: 999px; color: var(--ink); cursor: pointer; display: inline-flex;
+  font-size: var(--text-xs); font-weight: 600; gap: .35rem; justify-content: center;
+  letter-spacing: .02em; line-height: 1.25; min-height: 2.75rem;
+  padding: .45rem .35rem; white-space: nowrap; text-align: center; text-transform: uppercase; width: 100%;
+}
+.product-actions-secondary .wishlist-button svg,
+.product-actions-secondary .sf-compare-toggle svg { fill: none; flex: 0 0 auto; height: 1rem; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 1rem; }
+.product-actions-secondary .wishlist-button:hover,
+.product-actions-secondary .sf-compare-toggle:hover { background: var(--surface-alt, var(--surface)); border-color: var(--accent); color: var(--accent-dark); }
+.product-actions-secondary .wishlist-button:focus-visible,
+.product-actions-secondary .sf-compare-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.product-actions-secondary .wishlist-button[aria-pressed="true"],
+.product-actions-secondary .sf-compare-toggle[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); color: var(--accent-dark); }
+.product-actions-secondary .wishlist-button[aria-pressed="true"] svg { fill: currentColor; }
+.product-actions-secondary .wishlist-button:disabled,
+.product-actions-secondary .sf-compare-toggle:disabled { cursor: wait; opacity: .65; }
+.product-actions-secondary .sf-wish-status,
+.product-actions-secondary .sf-compare-status { font-size: var(--text-xs); grid-column: 1 / -1; text-align: center; }
+.product-actions-secondary:not(:has(.sf-compare-toggle)) .wishlist-button { grid-column: 1 / -1; }
+/* Narrow cards (2-col mobile grids ~170px): side-by-side pills cannot fit
+   their labels, so the secondary pair stacks full-width instead of
+   overflowing the card. */
+@container (max-width: 230px) {
+  .product-actions-secondary { grid-template-columns: minmax(0, 1fr); }
+}
+.product-actions form { margin: 0; }
+.product-add { font-size: var(--text-sm); min-height: 3rem; padding: .65rem 1.05rem; width: 100%; }
 .product-category { letter-spacing: .04em; text-transform: uppercase; }
 .product-rating { color: var(--accent); font-size: var(--text-xs); letter-spacing: .08em; }
 .product-rating .rating-score { color: var(--muted); letter-spacing: 0; margin-left: .35rem; }
@@ -929,7 +973,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
    pretended to provide the gap — the measured stepper→ATC gap was 0px. */
 .detail-add-form { margin: var(--space-2) 0 0; }
 .detail-add-form .button, .product-actions form .button { width: 100%; }
-.product-actions form { flex: 0 1 auto; margin: 0; min-width: 9rem; }
+
 
 /* --- Confirmation and record states --------------------------------------- */
 .purchase-flow[data-step="order-detail"], .purchase-flow[data-step="order-result"] { padding: 2.25rem 0 0; }
@@ -1392,11 +1436,183 @@ html.ui-has-sticky-bar body { padding-bottom: var(--ui-sticky-bar-height); }
 
 @media (max-width: 700px) {
   html, body { max-width: 100%; overflow-x: hidden; }
-  .product-actions { flex-wrap: wrap; }
-  .product-actions form { min-width: 0; }
   /* M6: the old `white-space: normal` override lived here and let QUICK ADD
      wrap into a circle on narrow cards. The base nowrap rule above now
      stands at every width; the <=480px single-column grid below gives the
      pill room instead of squeezing it. */
   .detail-info, .buyer-assistant, .sf-delivery { max-width: 100%; min-width: 0; }
 }
+
+/* --- Free-theme audit 8 Dec 2026: shared-layer fixes -----------------------
+   P0-1: an inline SVG with only a viewBox stretches to fill its button.
+   The PDP wishlist heart rendered 350-570px because only the card-actions
+   context capped it. Cap every icon inside a button/link at the source;
+   components that want a different size declare it with higher
+   specificity (header actions, mega trigger, USP strip). */
+button svg, a svg { flex: 0 0 auto; height: 1.15rem; width: 1.15rem; }
+.wishlist-button { align-items: center; display: inline-flex; gap: .45rem; justify-content: center; }
+.wishlist-button svg { fill: none; height: 1.05rem; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 1.05rem; }
+.wishlist-button[aria-pressed="true"] svg { fill: currentColor; }
+
+/* P0-3: plugin slot chrome. Header/footer slots render outside the header
+   and footer elements, so their widgets (hosted search, GDPR/returns
+   footer links, blog/form links) used to sit raw against the viewport
+   edge. The slot wrapper now carries the theme's content width, gutter
+   and tokens; fixed-position widgets (trays, popups, chat) are unaffected
+   because only in-flow children are styled. */
+.sf-slot-header { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: flex-end; margin: auto; max-width: var(--content-width); padding: .75rem var(--gutter); }
+.sf-slot-header:empty { display: none; }
+.sf-slot-header [data-testid="hosted-search"] { max-width: 26rem; width: 100%; }
+.sf-slot-header [data-testid="hosted-search"] form { width: 100%; }
+.sf-slot-header [data-testid="hosted-search"] input { background: var(--surface) !important; border: 1px solid var(--line-strong) !important; color: var(--ink) !important; flex: 1 1 auto; min-height: var(--control-h); min-width: 0 !important; padding: .55rem 1rem !important; }
+.sf-slot-header [data-testid="hosted-search"] button { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; min-height: var(--control-h); padding: .55rem 1.25rem !important; text-transform: uppercase; letter-spacing: var(--track-mid); font-size: var(--text-sm) !important; }
+.sf-slot-header [data-testid="hosted-search"] button:hover { background: var(--accent-dark) !important; border-color: var(--accent-dark) !important; }
+.sf-slot-footer:has([data-testid="gdpr-footer-link"], [data-testid="returns-rma-footer-link"]) { margin-top: 4rem; }
+.sf-slot-footer:has([data-testid="gdpr-footer-link"], [data-testid="returns-rma-footer-link"]) ~ .site-footer { margin-top: 0; }
+.sf-slot-footer [data-testid="gdpr-footer-link"],
+.sf-slot-footer [data-testid="returns-rma-footer-link"] { background: var(--ink); margin-top: 0; padding: .35rem max(var(--gutter), calc((100vw - var(--content-width)) / 2)); }
+.sf-slot-footer [data-testid="gdpr-footer-link"]:first-child,
+.sf-slot-footer [data-testid="returns-rma-footer-link"]:first-child { padding-top: 1.25rem; }
+.sf-returns-rma-footer-link { background: transparent; border: 0; color: var(--on-dark-link); cursor: pointer; font-size: .85rem; min-height: 2.75rem; padding: 0; text-align: left; }
+.sf-returns-rma-footer-link:hover { color: var(--on-accent); }
+.sf-slot-footer > a, .sf-slot-footer > nav a { color: var(--on-dark-link); }
+
+/* P1-4: the minimal footer collapsed to one left column on desktop with a
+   huge empty band and no brand. Minimal means compact, not broken: brand
+   row on top, link columns in a responsive grid at content width. */
+.site-footer.footer-minimal { padding: clamp(2.5rem, 5vw, 4rem) max(var(--gutter), calc((100vw - var(--content-width)) / 2)); }
+.footer-minimal-brand { align-items: baseline; display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; margin-bottom: 2rem; }
+.site-footer.footer-minimal .footer-minimal-brand h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); margin: 0; max-width: none; }
+.site-footer.footer-minimal .footer-links { gap: 2rem clamp(2rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 0; }
+.site-footer.footer-minimal .footer-bottom { border-top: 1px solid var(--on-dark-line); margin-top: 2.5rem; padding-top: 1.25rem; }
+
+/* P1-6: checkout fieldsets (voucher/payment) rendered as raw browser
+   fieldsets with misaligned radio labels. */
+.purchase-panel fieldset { border: 1px solid var(--line); border-radius: var(--radius-md); display: grid; gap: .35rem; margin: 0; padding: 1rem 1.15rem 1.15rem; }
+.purchase-panel legend { color: var(--accent); font-size: var(--text-xs); font-weight: 650; letter-spacing: var(--track-wide); padding: 0 .45rem; text-transform: uppercase; }
+.purchase-panel fieldset label { align-items: center; display: flex; gap: .6rem; min-height: 2.75rem; }
+.purchase-panel fieldset input[type="radio"], .purchase-panel fieldset input[type="checkbox"] { accent-color: var(--accent); flex: 0 0 auto; height: 1.1rem; width: 1.1rem; }
+.checkout-empty { display: grid; gap: 1rem; justify-items: start; padding: clamp(1.5rem, 4vw, 2.5rem); }
+.checkout-empty p { color: var(--muted); margin: 0; }
+
+/* --- Theme Bar round 2: header compactness, slot search, variants ------- */
+/* Announcement: one slim line; it is part of the sticky header, so every
+   wrapped line eats viewport on mobile (measured 242px sticky header). */
+.announcement { flex-wrap: nowrap; overflow: hidden; padding: .45rem var(--gutter); white-space: nowrap; }
+.announcement span { overflow: hidden; text-overflow: ellipsis; }
+/* Centered header: brand + actions share row 1, nav is row 2 — two rows
+   total instead of the old three stacked rows (Apothecary desktop 215px). */
+@media (min-width: 1181px) {
+  .site-header.header-centered .header-inner { gap: .35rem 1.5rem; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: stretch; min-height: 0; padding-block: .5rem .35rem; text-align: left; }
+  .site-header.header-centered .brand-lockup { grid-column: 2; grid-row: 1; justify-self: center; }
+  .site-header.header-centered .header-actions { grid-column: 3; grid-row: 1; justify-content: flex-end; justify-self: end; }
+  .site-header.header-centered .primary-navigation { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .site-header.header-centered .primary-navigation a { height: 2.4rem; }
+}
+@media (max-width: 1180px) {
+  /* Every layout collapses to brand + actions on one row; nav is the
+     absolute dropdown. Sticky target: announcement + one row <= 120px. */
+  .site-header .header-inner { gap: .6rem; grid-template-columns: minmax(0, 1fr) max-content; min-height: 3.6rem; padding: .45rem var(--gutter); }
+  .site-header.header-centered .brand-lockup, .site-header.header-split .brand-lockup { justify-self: start; }
+  .site-header.header-centered .header-actions { justify-content: flex-end; justify-self: end; }
+  .announcement { font-size: var(--text-xs); justify-content: center; padding: .4rem 1rem; }
+  .announcement span:nth-child(2), .announcement span:nth-child(3) { display: none; }
+  .brand-logo { height: 2rem; }
+  .wordmark { font-size: 1.08rem; }
+  .header-action { padding: 0 .55rem; }
+  .header-action .action-label, .menu-label { display: none; }
+  .region-selector select { max-width: 4.6rem; min-height: 2.4rem; padding: 0 .35rem; }
+}
+/* Hosted-search slot: an integrated, content-aligned search bar directly
+   under the header (same width/gutter as header-inner), not a stray row.
+   It is not sticky, so it never eats viewport while scrolling. */
+.sf-slot-header { background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom: 1px solid var(--line); justify-content: center; max-width: none; padding: .55rem max(var(--gutter), calc((100vw - var(--content-width)) / 2 + var(--gutter))); }
+.sf-slot-header [data-testid="hosted-search"] { max-width: 44rem; }
+.sf-slot-header [data-testid="hosted-search"] input { border-radius: var(--radius-button) !important; }
+.sf-slot-header [data-testid="hosted-search"] button { border-radius: var(--radius-button) !important; }
+/* Checkout polish: total never wraps mid-word; legend sits on the border
+   with a paper backdrop instead of striking through it. */
+.price-breakdown .total dt, .price-breakdown .total dd { white-space: nowrap; }
+.price-breakdown dd { overflow-wrap: normal; }
+.purchase-panel legend { background: var(--surface); margin-left: .35rem; }
+.purchase-panel fieldset { min-width: 0; }
+/* Tap targets: filter-chip remove + drawer close were 20-32px. */
+.sf-filter-chip-remove { height: 1.75rem; min-height: 1.75rem; min-width: 1.75rem; width: 1.75rem; }
+.sf-cart-drawer-close { height: 2.75rem; min-height: 2.75rem; min-width: 2.75rem; width: 2.75rem; }
+.footer-links a, .site-footer nav a { display: inline-flex; min-height: 1.75rem; align-items: center; }
+/* Dead whitespace between sections: cap the spacious density gap. */
+[data-density="spacious"] { --section-gap: clamp(3.5rem, 7vw, 6rem); }
+/* Apothecary Calm commerce variants (card-dispensary / list-shelf /
+   detail-consult / purchase-guided): a dispensary shelf composition —
+   horizontal label cards in a ruled shelf list, consult-style PDP with a
+   narrower gallery and guidance column, guided purchase panel. Distinct
+   composition from Fashion free (editorial/page-gallery-left), not tokens. */
+.product-grid[data-list-layout="list-shelf"] { gap: 0; grid-template-columns: minmax(0, 1fr); }
+.product-grid[data-list-layout="list-shelf"] .product-card { border-top: 1px solid var(--line); }
+.product-card.sf-card-dispensary .product-link { align-items: stretch; display: grid; gap: clamp(1rem, 3vw, 2rem); grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); padding-block: 1.1rem; }
+.product-card.sf-card-dispensary .product-image { aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.product-card.sf-card-dispensary .product-meta { align-content: center; display: grid; gap: .35rem; padding: 0; }
+.product-card.sf-card-dispensary .product-availability { color: var(--accent-dark); font-weight: 650; }
+.product-card.sf-card-dispensary .product-actions { padding-bottom: 1.1rem; }
+@media (max-width: 700px) {
+  .product-card.sf-card-dispensary .product-link { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
+.detail[data-detail-variant="detail-consult"] .detail-main { gap: clamp(2rem, 5vw, 4.5rem); grid-template-columns: minmax(0, .85fr) minmax(320px, 1fr); }
+.detail[data-detail-variant="detail-consult"] .detail-gallery { align-self: start; position: sticky; top: 7rem; }
+.detail[data-detail-variant="detail-consult"] .detail-info { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 2.5rem); }
+.detail[data-detail-variant="detail-consult"] .detail-supporting { gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .detail[data-detail-variant="detail-consult"] .detail-main { grid-template-columns: minmax(0, 1fr); }
+  .detail[data-detail-variant="detail-consult"] .detail-gallery { position: static; }
+  .detail[data-detail-variant="detail-consult"] .detail-supporting { grid-template-columns: minmax(0, 1fr); }
+}
+.purchase-flow[data-purchase-variant="purchase-guided"] .purchase-panel { border-left: 4px solid var(--accent); gap: 1rem; }
+.purchase-flow[data-purchase-variant="purchase-guided"] .order-review { background: var(--accent-wash); border-radius: var(--radius-md); padding: 1rem 1.15rem; }
+
+@media (max-width: 1180px) {
+  .header-actions { flex-wrap: nowrap; }
+  .utility-links { gap: 0; }
+  .brand { min-width: 0; }
+  .brand-lockup { min-width: 0; }
+  .brand-logo { max-width: 4.5rem; }
+  .brand-copy .brand-name { display: none; }
+  .brand-wordmark { font-size: 1rem; white-space: nowrap; }
+  .region-selector { flex-wrap: nowrap; }
+  .region-selector select { max-width: 4.2rem; }
+  .region-selector select:last-of-type { display: none; }
+}
+
+@media (max-width: 1180px) {
+  .site-header .header-inner { grid-template-areas: none; grid-template-columns: minmax(0, 1fr) max-content; }
+  .site-header .brand { grid-row: 1; grid-column: 1; }
+  .site-header .header-actions { grid-row: 1; grid-column: 2; }
+}
+@media (max-width: 1180px) {
+  .site-header[class] .header-inner { display: grid; grid-template-areas: none; grid-template-columns: minmax(0, 1fr) max-content; justify-items: stretch; text-align: left; }
+  .site-header[class] .brand { grid-row: 1; grid-column: 1; justify-self: start; }
+  .site-header[class] .header-actions { grid-row: 1; grid-column: 2; justify-self: end; }
+}
+
+/* Re-audit P1 fixes (theme round 2):
+   1. Apothecary list-shelf card: align-items:stretch + aspect-ratio:1 made
+      the image width derive from the stretched row height, overflowing its
+      grid track and covering the product title on mobile. Pin the image to
+      its track and top-align the row.
+   2. Mobile brand lockup: a long wordmark (apothecary/calm) plus a wide
+      logo overflowed the brand grid column into the header actions. The
+      lockup now shrinks (logo capped square, wordmark ellipsises) instead
+      of painting over the search/bag/account icons.
+   3. Pro themes: the hosted-search slot row duplicated the header SEARCH
+      action on every page (61px). Pro headers keep the search action; the
+      slot row is suppressed for the two Pro themes only. */
+.product-card.sf-card-dispensary .product-link { align-items: start; }
+.product-card.sf-card-dispensary .product-image { max-width: 100%; min-width: 0; width: 100%; }
+.product-card.sf-card-dispensary .product-meta { min-width: 0; }
+@media (max-width: 700px) {
+  .product-card.sf-card-dispensary .product-link { gap: .9rem; grid-template-columns: 5.5rem minmax(0, 1fr); padding-inline: .9rem; }
+  .brand-lockup { max-width: 100%; overflow: hidden; }
+  .brand-logo { flex: 0 0 auto; height: 2rem; max-width: 2rem; object-fit: contain; width: 2rem; }
+  .brand-copy { min-width: 0; overflow: hidden; }
+  .wordmark { display: block; overflow: hidden; text-overflow: ellipsis; }
+}
+[data-theme="atelier-noir"] .sf-slot-header, [data-theme="apothecary-calm"] .sf-slot-header { display: none; }

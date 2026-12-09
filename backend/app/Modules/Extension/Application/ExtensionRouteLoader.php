@@ -72,7 +72,7 @@ final class ExtensionRouteLoader
             }
             $routerRoutes[$key] = true;
             $mounted[$router] = $routerRoutes;
-            $stack = self::middleware($fe, $middleware, $method);
+            $stack = self::middleware($fe, $middleware, $method, $path);
             $router->group($prefix, $stack, static function ($group) use ($method, $path, $handler): void {
                 $routeMethod = strtolower($method);
                 $group->{$routeMethod}('/' . ltrim($path, '/'), $handler);
@@ -104,7 +104,7 @@ final class ExtensionRouteLoader
      * @param list<string> $middleware
      * @return array<int, mixed>
      */
-    private static function middleware(array $fe, array $middleware, string $method): array
+    private static function middleware(array $fe, array $middleware, string $method, string $path = ''): array
     {
         $stack = $fe;
         foreach ($middleware as $item) {
@@ -130,14 +130,59 @@ final class ExtensionRouteLoader
                 // Accepted by ExtensionQualityGate::routeAuth() as the
                 // explicit alternative to auth/cap. Never combine with
                 // 'auth'/'cap:' — auth would win and the marker would lie.
+            } elseif ($item === 'webhook') {
+                // Declarative marker for a provider webhook endpoint
+                // (Shopify/Square/...). The exemption itself is decided
+                // by isProviderWebhook() below, not by this token alone,
+                // so the token cannot open an arbitrary mutation route.
             } elseif (str_starts_with($item, 'throttle:')) {
                 $stack[] = $item;
             }
         }
-        if (in_array(strtoupper($method), ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        if (in_array(strtoupper($method), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+            && !self::isProviderWebhook($method, $path, $middleware)) {
             $stack[] = ExtensionIdempotencyMiddleware::class;
         }
         return $stack;
+    }
+
+    /**
+     * Provider webhook endpoints are exempt from the client
+     * Idempotency-Key requirement: providers (Square, Razorpay, Stripe,
+     * Adyen, Shopify, Shippo, ...) never send that header, so requiring
+     * it 422s every real delivery. The exemption is deliberately narrow
+     * and pattern-based rather than per-plugin, so a new provider plugin
+     * that follows the convention works without a core change:
+     *
+     *  - POST only (every provider delivery is a POST);
+     *  - the extension-relative path is exactly `webhook` or under
+     *    `webhook/…` (e.g. `webhook/{provider}`,
+     *    `webhook/{store_id}/{channel_id}`, `webhook/status`) — a route
+     *    that merely contains the word, e.g. `admin/register-webhooks`,
+     *    does not match;
+     *  - the route is declared `public` and carries no auth/cap:/
+     *    optional-auth token (a provider cannot authenticate as a user;
+     *    an authenticated route is a client route and keeps the key).
+     *
+     * The handler MUST still verify the provider signature and dedupe
+     * replays by provider event id — that is the webhook's idempotency
+     * contract, enforced by each provider service and its tests. Every
+     * other extension mutation keeps ExtensionIdempotencyMiddleware.
+     *
+     * @param list<string> $middleware
+     */
+    private static function isProviderWebhook(string $method, string $path, array $middleware): bool
+    {
+        if (strtoupper($method) !== 'POST') return false;
+        if (preg_match('#^webhook(/|$)#', $path) !== 1) return false;
+        if (!in_array('public', $middleware, true)) return false;
+        foreach ($middleware as $item) {
+            if ($item === 'auth' || $item === 'optional-auth'
+                || str_starts_with($item, 'auth:') || str_starts_with($item, 'cap:')) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** @return class-string<ExtensionInterface>|null */

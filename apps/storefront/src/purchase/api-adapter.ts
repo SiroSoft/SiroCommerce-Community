@@ -286,6 +286,10 @@ export class ApiPurchaseAdapter implements PurchaseOperations {
         params.set("destination_country", country);
         const postal = input.shipping_address.postal_code.trim();
         if (postal) params.set("destination_postal_code", postal.slice(0, 16));
+        // The address form's city field carries the province/region;
+        // zone-based shipping (table rate) matches regions against it.
+        const region = input.shipping_address.city.trim();
+        if (region) params.set("destination_region", region.slice(0, 120));
       }
       const suffix = params.size > 0 ? `?${params.toString()}` : "";
       const response = await this.client.request<ApiRecord>(`/api/carts/${encodeURIComponent(input.cart_id)}/quote${suffix}`, { method: "GET", cartToken: this.cartToken, scope: this.scope });

@@ -19,7 +19,61 @@ export type ExtensionItem = {
 export type AffiliateReferrer = { id: string; code: string; customer_id: string | null; rate: number | null; state: string; created_at: string };
 export type AffiliateLedgerRow = { id: string; order_id: string; code: string; amount_minor: number; currency: string; state: string; created_at: string };
 
-export type ExtensionPanel = { key: string; title: string; type: "stats" | "table" | "assistant"; endpoint: string; permission: string };
+export type ExtensionPanel = { key: string; title: string; type: "stats" | "table" | "assistant" | "catalog-pdf"; endpoint: string; permission: string };
+
+export type CatalogPdfSettings = {
+  enabled: boolean;
+  title: string;
+  subtitle: string;
+  max_products: number;
+  include_price: boolean;
+  include_sku: boolean;
+  include_description: boolean;
+  include_image: boolean;
+  font_regular_path: string;
+  font_bold_path: string;
+};
+
+export type CatalogPdfCategory = {
+  id: string;
+  parent_id: string | null;
+  name: string;
+  slug: string;
+  product_count: number;
+};
+
+export type CatalogPdfOptions = {
+  locale: string;
+  currency: string;
+  locales: string[];
+  currencies: string[];
+  total_products: number;
+  categories: CatalogPdfCategory[];
+  settings: CatalogPdfSettings;
+};
+
+export type CatalogPdfGenerateInput = {
+  category_id?: string;
+  locale: string;
+  currency: string;
+  title?: string;
+  include_price: boolean;
+  include_sku: boolean;
+  include_description: boolean;
+  include_image: boolean;
+};
+
+export type CatalogPdfResult = {
+  blob: Blob;
+  filename: string;
+  products: number;
+  pages: number;
+  imagesEmbedded: number;
+  imagesFailed: number;
+  pricesUnavailable: number;
+  missingGlyphs: number;
+  truncated: boolean;
+};
 export type ExtensionView = { id: string; label: string; section: string; href: string; panels: ExtensionPanel[] };
 
 export type ExtensionPackageReport = {
@@ -315,6 +369,57 @@ export const extensionsService = {
     const json = await response.json().catch(() => ({})) as { data?: { id?: string; version?: string; path?: string }; message?: string };
     if (!response.ok) throw new Error(json.message ?? "Package installation failed");
     return json.data ?? {};
+  },
+  // Catalog PDF options carry the catalog locale/currency as scope
+  // headers (the backend rejects header/query scope mismatches), so
+  // these go through fetchWithAuth with explicit header overrides.
+  async catalogPdfOptions(locale: string, currency: string): Promise<CatalogPdfOptions> {
+    const response = await fetchWithAuth("/api/ext/siro/catalog-pdf/admin/options", {
+      headers: { "X-Locale": locale, "X-Currency": currency },
+    });
+    const json = await response.json().catch(() => ({})) as { data?: CatalogPdfOptions; message?: string };
+    if (!response.ok || !json.data) throw new Error(json.message ?? "Catalog options failed to load");
+    return json.data;
+  },
+  async catalogPdfSaveSettings(settings: Partial<CatalogPdfSettings>): Promise<CatalogPdfSettings> {
+    const response = await fetchWithAuth("/api/ext/siro/catalog-pdf/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey() },
+      body: JSON.stringify(settings),
+    });
+    const json = await response.json().catch(() => ({})) as { data?: CatalogPdfSettings; message?: string };
+    if (!response.ok || !json.data) throw new Error(json.message ?? "Catalog settings failed to save");
+    return json.data;
+  },
+  async catalogPdfGenerate(input: CatalogPdfGenerateInput): Promise<CatalogPdfResult> {
+    const response = await fetchWithAuth("/api/ext/siro/catalog-pdf/admin/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey(),
+        "X-Locale": input.locale,
+        "X-Currency": input.currency,
+      },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) {
+      const json = await response.json().catch(() => ({})) as { message?: string };
+      throw new Error(json.message ?? "Catalog PDF generation failed");
+    }
+    const disposition = response.headers.get("Content-Disposition") ?? "";
+    const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "catalog.pdf";
+    const headerInt = (name: string) => Number.parseInt(response.headers.get(name) ?? "0", 10) || 0;
+    return {
+      blob: await response.blob(),
+      filename,
+      products: headerInt("X-Catalog-Products"),
+      pages: headerInt("X-Catalog-Pages"),
+      imagesEmbedded: headerInt("X-Catalog-Images-Embedded"),
+      imagesFailed: headerInt("X-Catalog-Images-Failed"),
+      pricesUnavailable: headerInt("X-Catalog-Prices-Unavailable"),
+      missingGlyphs: headerInt("X-Catalog-Missing-Glyphs"),
+      truncated: response.headers.get("X-Catalog-Truncated") === "1",
+    };
   },
   async affiliateReferrers() {
     return unwrap(await api.get<Envelope<AffiliateReferrer[]> | AffiliateReferrer[]>("/api/ext/siro/affiliate/referrals"));

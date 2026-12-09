@@ -44,3 +44,19 @@ export async function requestScope(): Promise<CommerceScope> {
     currency,
   };
 }
+
+/**
+ * Server-only: scope for the storefront config read. Unlike the catalog
+ * scope (merchant data language), config copy — homepage sections,
+ * navigation — must follow the shopper's UI locale/currency cookies, or
+ * a Vietnamese shopper gets the English default sections.
+ */
+export async function configScope(): Promise<CommerceScope> {
+  const [locale, currency] = await Promise.all([requestLocale(), requestCurrency()]);
+  return {
+    store_id: storefrontStoreId(),
+    channel_id: storefrontChannelId(),
+    locale,
+    currency,
+  };
+}

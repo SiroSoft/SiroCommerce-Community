@@ -27,7 +27,7 @@ import { fill } from "@/lib/i18n";
 import { useCopy, useLocale } from "@/lib/i18n-client";
 import { readCartCookies } from "@/lib/cart-session";
 import type { QuoteRequest, StorefrontCommerceContext } from "@/purchase/b2b";
-import { CHECKOUT_ADDRESS_FIELDS, checkoutSteps, promoFeedback, quoteBreakdown, validateCheckoutFields, validateQuantity, type ValidationCopy } from "@/purchase/checkout-ux";
+import { CHECKOUT_ADDRESS_FIELDS, checkoutSteps, promoFeedback, quoteBreakdown, validateCheckoutFields, validateQuantity, type SelectedShippingRate, type ValidationCopy } from "@/purchase/checkout-ux";
 import type { QuoteMode } from "@/services/storefront-config";
 import { trackStorefrontEvent } from "@/services/storefront-events";
 import { setCustomerAccessToken } from "@/services/customer";
@@ -157,6 +157,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
   const [isOnline, setIsOnline] = useState(true);
   const actionInFlight = useRef(false);
   const userNavigated = useRef(false);
+  const deepLinkOrderHandled = useRef(false);
   const checkoutQuoteKey = useRef("");
   const authStorage = useRef(browserAuthStorage("siro_storefront_", { validateAccessToken: (token: string) => isValidJwt(token) || (fixtureMode && (/^fixture-/.test(token) || token === "customer-token-fixture")) })).current;
   const flowGeneration = useRef(0);
@@ -309,8 +310,59 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     return () => { flowGeneration.current += 1; window.removeEventListener("popstate", onPopState); window.removeEventListener("storage", onAuthStorage); window.removeEventListener("online", onConnectionChange); window.removeEventListener("offline", onConnectionChange); authStorage.dispose?.(); };
   }, []);
 
+  // Checkout-slot plugins that change the shipping fee (e.g. a held
+  // delivery window) dispatch this event after their mutation so the
+  // displayed total re-quotes immediately instead of only inside
+  // placeOrder, where the shopper would be charged a total they never saw.
+  const [quoteRefresh, setQuoteRefresh] = useState(0);
   useEffect(() => {
-    if ((!onePage && quoteStepEnabled) || step !== "checkout" || !cart || !addressComplete || (isPickup && !pickupPoint)) return;
+    const bump = () => setQuoteRefresh((value) => value + 1);
+    window.addEventListener("siro:checkout-quote-refresh", bump);
+    return () => window.removeEventListener("siro:checkout-quote-refresh", bump);
+  }, []);
+
+  // A shipping-rate picker slot (e.g. table-rate) announces the rate it
+  // bound to the cart, with the backend-priced amount, so the order
+  // summary can name the rate and its shipping fee immediately — even
+  // before the address is complete enough for a server quote, where it
+  // used to keep saying "calculated from delivery" after a pick. The
+  // quote still wins once it lands (see quoteBreakdown).
+  const [selectedShipping, setSelectedShipping] = useState<SelectedShippingRate | undefined>(undefined);
+  useEffect(() => {
+    const onSelected = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      // A null detail means the pick stopped applying (destination or
+      // cart changed, fallback pricing): drop the stale summary rate.
+      if (detail === null) { setSelectedShipping(undefined); return; }
+      if (typeof detail !== "object") return;
+      const { label, amount_minor: amountMinor, currency: rateCurrency } = detail as Record<string, unknown>;
+      if (
+        typeof label !== "string" || label.trim() === "" ||
+        typeof amountMinor !== "number" || !Number.isSafeInteger(amountMinor) || amountMinor < 0 ||
+        typeof rateCurrency !== "string" || !/^[A-Z]{3}$/.test(rateCurrency)
+      ) return;
+      setSelectedShipping({ label: label.trim(), amount_minor: amountMinor, currency: rateCurrency });
+    };
+    window.addEventListener("siro:shipping-rate-selected", onSelected);
+    return () => window.removeEventListener("siro:shipping-rate-selected", onSelected);
+  }, []);
+
+  // The announced pick prices one destination + cart. Editing the
+  // delivery address (including on the quote step, where the picker
+  // slot is not mounted) or changing the cart invalidates it until
+  // the picker re-announces a rate that still applies.
+  const selectedShippingKey = useRef<string | null>(null);
+  useEffect(() => {
+    const key = [address.country, address.city, cart?.id ?? "", cart?.subtotal?.amount_minor ?? "", cart?.lines?.map((line) => `${line.product_id}:${line.quantity}`).join(",") ?? ""].join("|");
+    if (selectedShippingKey.current !== null && selectedShippingKey.current !== key) {
+      setSelectedShipping(undefined);
+    }
+    selectedShippingKey.current = key;
+  }, [address.country, address.city, cart]);
+
+  useEffect(() => {
+    if (quoteRefresh === 0 && ((!onePage && quoteStepEnabled) || step !== "checkout")) return;
+    if (!cart || !addressComplete || (isPickup && !pickupPoint)) return;
     const generation = flowGeneration.current;
     const timer = window.setTimeout(() => {
       if (actionInFlight.current) return;
@@ -325,7 +377,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
     }, 400);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onePage, quoteStepEnabled, step, cart, addressComplete, address.name, address.line1, address.city, address.country, address.postal_code, shippingMethod, isPickup, pickupPoint, voucher?.code, giftKey]);
+  }, [onePage, quoteStepEnabled, step, cart, addressComplete, address.name, address.line1, address.city, address.country, address.postal_code, shippingMethod, isPickup, pickupPoint, voucher?.code, giftKey, quoteRefresh]);
 
   function navigate(next: string) {
     userNavigated.current = true;
@@ -585,6 +637,26 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
       const orders = await service.orderHistory(token);
       if (flowGeneration.current !== generation || authStorage.getAccessToken() !== token) return;
       setHistory(orders);
+      // Deep link /account?order=<id> (e.g. the auction winner pay CTA):
+      // open that exact order detail (with its bank-proof panel) once
+      // the session is loaded. Ownership is enforced by the backend
+      // order read; a foreign/unknown id just leaves the account view.
+      if (!deepLinkOrderHandled.current && typeof window !== "undefined") {
+        const deepLinkOrderId = new URLSearchParams(window.location.search).get("order")?.trim() ?? "";
+        if (deepLinkOrderId) {
+          deepLinkOrderHandled.current = true;
+          try {
+            const detail = await service.order(token, deepLinkOrderId);
+            if (flowGeneration.current === generation && authStorage.getAccessToken() === token) {
+              setOrder(detail);
+              setNotice(copy.account.orderLoaded);
+              setStep("order-detail");
+            }
+          } catch {
+            // Stay on the account/orders view; history is already loaded.
+          }
+        }
+      }
       setSubscriptionsState("loading");
       try { setSubscriptions(await service.subscriptions(token)); setSubscriptionsState("ready"); } catch (value) { if (value instanceof PurchaseError && value.code === "forbidden") setSubscriptionsState("unavailable"); else throw value; }
     } catch (value) {
@@ -804,7 +876,7 @@ export function usePurchaseFlow({ initialStep, initialCart, flash, quoteMode = "
   }
 
   const validationSummary = Object.entries(fieldErrors).flatMap(([field, messages]) => messages.map((message) => `${field}: ${message}`));
-  const breakdown = quoteBreakdown(quote, { subtotal });
+  const breakdown = quoteBreakdown(quote, { subtotal, selectedShipping });
   const isPending = order?.status === "pending_reconciliation" || paymentState === "pending";
   const isUnknown = order?.payment.status === "unknown" || paymentState === "unknown";
   const showRetry = Boolean(error) || paymentState === "failed" || paymentState === "unknown";

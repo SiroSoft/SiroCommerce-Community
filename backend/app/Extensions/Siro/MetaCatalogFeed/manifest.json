@@ -1,0 +1,73 @@
+{
+    "admin": {
+        "label": "Meta Catalog feed",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "meta-catalog-feed:manage",
+                "title": "Meta Catalog feed settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/diagnostics",
+                "key": "diagnostics",
+                "permission": "meta-catalog-feed:manage",
+                "title": "Meta Catalog feed diagnostics",
+                "type": "table"
+            }
+        ],
+        "section": "Growth"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "meta-catalog-feed:read",
+        "meta-catalog-feed:manage"
+    ],
+    "config": {
+        "api_v2": "not-implemented",
+        "default_enabled": false,
+        "feed_format": "rss-xml"
+    },
+    "description": "Scheduled RSS/XML catalog feed for Facebook/Instagram Shops and Advantage+ ads with item_group variants, GTIN/brand/category mapping, sale price, availability and pre-submission diagnostics.",
+    "id": "siro/meta-catalog-feed",
+    "license": {
+        "features": [
+            "meta-catalog-feed"
+        ],
+        "required": false,
+        "sku": "siro-meta-catalog-feed"
+    },
+    "migrations": [
+        "migrations/20261208160002_create_ext_meta_catalog_feed.php"
+    ],
+    "name": "Meta Catalog Feed",
+    "permissions": [
+        "meta-catalog-feed:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\MetaCatalogFeed\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Meta Catalog feed",
+            "section": "Growth"
+        },
+        "storefront": []
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

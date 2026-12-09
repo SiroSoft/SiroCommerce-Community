@@ -3,7 +3,7 @@ import type { Content } from "./types";
 export const zh: Content = {
   meta: {
     title: "SiroCommerce — 面向 D2C、B2B 与多商户市场的自托管电商",
-    description: "开源自托管电商软件：一个核心支持 D2C 零售、B2B 批发与轻量多商户。31 个第一方插件、18 个行业预设、655 个操作的 OpenAPI，以及可立即打开的真实演示。",
+    description: "开源自托管电商软件：一个核心支持 D2C 零售、B2B 批发与轻量多商户。52 个第一方插件、18 个行业预设、879 个操作的 OpenAPI，以及可立即打开的真实演示。",
     keywords: ["自托管电商", "开源电商平台", "B2B 电商", "多商户软件", "无头电商", "越南支付网关", "SiroCommerce"],
     ogLocale: "zh_CN",
     htmlLang: "zh-Hans",
@@ -13,7 +13,7 @@ export const zh: Content = {
     { label: "应用场景", href: "#usecases" },
     { label: "功能", href: "#capabilities" },
     { label: "插件市场", href: "#marketplace" },
-    { label: "行业", href: "#industries" },
+    { label: "为何选择", href: "#why" },
     { label: "版本", href: "#editions" },
     { label: "常见问题", href: "#faq" },
   ],
@@ -28,10 +28,10 @@ export const zh: Content = {
     mobileAlt: "手机上的真实演示店铺",
   },
   proof: [
-    { value: "31", label: "目录中的第一方插件" },
-    { value: "28", label: "已发布的插件" },
+    { value: "52", label: "已合并目录中的第一方插件" },
+    { value: "49", label: "已发布的插件" },
     { value: "18", label: "行业预设，一键应用" },
-    { value: "655", label: "OpenAPI 操作（560 条路径）" },
+    { value: "879", label: "OpenAPI 操作（749 条路径）" },
     { value: "MIT", label: "Community 许可，免费自托管" },
   ],
   proofNote: "数字来自第一方目录与已发布的 OpenAPI 契约——来源见下方证明部分。",
@@ -83,13 +83,13 @@ export const zh: Content = {
       { icon: "repeat", title: "订阅", copy: "订阅计划、周期订单、续订处理与订阅者门户。", tag: "已包含" },
       { icon: "store", title: "轻量多商户", copy: "商户、佣金快照与可导出银行 CSV 的结算账本。", tag: "轻量版" },
       { icon: "chart", title: "运维", copy: "健康检查、Prometheus 指标、备份演练、审计轨迹与同意控制。", tag: "已包含" },
-      { icon: "code", title: "无头 API", copy: "REST 与 OpenAPI（560 条路径、655 个操作）、Webhook、解耦店铺与独立管理后台。", tag: "已包含" },
+      { icon: "code", title: "无头 API", copy: "REST 与 OpenAPI（749 条路径、879 个操作）、Webhook、解耦店铺与独立管理后台。", tag: "已包含" },
     ],
   },
   marketplace: {
     eyebrow: "第一方插件市场",
     title: "每一个插件与主题，附真实状态。",
-    lead: "31 个第一方插件：28 个已发布（27 个免费，Affiliate 采用 Pro 许可），3 个计划中。5 个主题已发布：Fashion、Pharmacy、Food & Beverage 免费；Atelier Noir 与 Apothecary Calm 采用 Pro 许可。“计划中”意味着今天还不能下载——我们明确标注，而不是藏起来。",
+    lead: "已合并目录中有 52 个第一方插件：49 个已发布（48 个免费，Affiliate 采用 Pro 许可），3 个计划中。5 个主题已发布：Fashion、Pharmacy、Food & Beverage 免费；Atelier Noir 与 Apothecary Calm 采用 Pro 许可。“计划中”意味着今天还不能下载——我们明确标注，而不是藏起来。",
     searchLabel: "搜索目录",
     searchPlaceholder: "搜索插件与主题…",
     filters: { all: "全部", plugins: "插件", themes: "主题", free: "免费", pro: "Pro 许可", planned: "计划中" },
@@ -126,14 +126,56 @@ export const zh: Content = {
     title: "可核查的数字，而不是借来的标志。",
     lead: "我们尚在早期，因此公布带来源的数字，而不是借用信誉。以下每个数字都可追溯到目录、API 契约或真实演示。",
     rows: [
-      { value: "31", label: "目录中的第一方插件", source: "生态注册表快照" },
-      { value: "28", label: "已发布插件（27 个免费 + Affiliate Pro 许可）", source: "生态注册表快照" },
+      { value: "52", label: "已合并目录中的第一方插件", source: "生态注册表快照" },
+      { value: "49", label: "已发布插件（48 个免费 + Affiliate Pro 许可）", source: "生态注册表快照" },
       { value: "5", label: "已发布主题（3 个免费、2 个 Pro 许可）", source: "生态注册表快照" },
       { value: "18", label: "后台中的行业预设", source: "主题预设注册表" },
-      { value: "560 / 655", label: "OpenAPI 路径 / 操作", source: "已发布的 OpenAPI 契约" },
+      { value: "749 / 879", label: "OpenAPI 路径 / 操作", source: "已发布的 OpenAPI 契约" },
       { value: "Live", label: "运行此代码库的演示店铺", source: "ecommerce.sirophp.com" },
     ],
     note: "本页没有客户标志、推荐语或增长数字——当有客户同意具名时，他们会出现在这里并附日期。",
+  },
+  why: {
+    "eyebrow": "团队为何选择 SiroCommerce",
+    "title": "选择我们的诚实理由——以及你不该选择的情形。",
+    "lead": "托管 SaaS 赢在零运维与应用生态。WordPress 与企业套件赢在装机量。我们赢在：所有权、一个核心承载多种模式、以及增长不交平台税更重要的时候。",
+    "reasons": [
+      {
+        "title": "增长不交平台税",
+        "copy": "Community 采用 MIT 并自托管：无按单费用、无迫使升级的营收档位、用自己的支付网关也不加收。增长只会增加你的服务器账单，而不是平台发票。",
+        "evidence": "MIT 许可 · 下方版本与 TCO"
+      },
+      {
+        "title": "一个核心，多种商业模式",
+        "copy": "D2C 结账、带价目表与报价审批的 B2B 企业、轻量多商户商家与订阅，共用一个目录与一条订单流水线——而不是每种模式买一个付费插件。",
+        "evidence": "上方应用场景 · 核心内的 B2B、商家与订阅模块"
+      },
+      {
+        "title": "免费的第一方深度",
+        "copy": "49 个已发布插件中 48 个免费且为第一方——弃购挽回、忠诚度、钱包、POS、拍卖、批量导入等——常用功能不必逐个租用应用。",
+        "evidence": "上方插件市场目录，带 Free / Pro / Planned 徽章"
+      },
+      {
+        "title": "本地通道，开放 API",
+        "copy": "VNPay、MoMo、货到付款、银行转账、GHN 与 Viettel Post，与 Stripe、PayPal、DHL 并列，以你的凭证启用。879 个操作的 OpenAPI，正是我们店面与后台使用的同一接口面。",
+        "evidence": "支付/物流代码 · 已发布的 OpenAPI 契约"
+      }
+    ],
+    "fitTitle": "在这些情况下选择 SiroCommerce…",
+    "fit": [
+      "你拥有（或能采购）工程能力，并想拥有代码与数据",
+      "你同时做零售与批发，或计划多商户/订阅收入",
+      "越南或区域支付与物流通道对你的结账很重要",
+      "你拒绝按单平台费与按营收档位定价"
+    ],
+    "notFitTitle": "在这些情况下选别的…",
+    "notFit": [
+      "你想要托管、零运维的电商，永远不想运行服务器",
+      "你今天的销售依赖 Amazon、eBay 或 TikTok Shop 连接器——我们的尚未发布",
+      "你需要千级应用市场里的利基应用；我们的目录只有第一方",
+      "你今天就需要具名 SLA 与 24/7 支持合同；Pro 仍在开发中"
+    ],
+    "note": "我们宁愿在这一页失去一单，也不愿靠无法证明的说法赢单。请查看在线演示与目录状态徽章——计划中就是计划中。"
   },
   editions: {
     eyebrow: "版本，实话实说",
@@ -146,7 +188,7 @@ export const zh: Content = {
       { label: "商务核心：商品、结账、订单", community: "已包含", pro: "已包含" },
       { label: "D2C + B2B + 轻量多商户", community: "已包含", pro: "已包含" },
       { label: "18 个行业预设、3 个免费主题", community: "已包含", pro: "已包含" },
-      { label: "27 个免费第一方插件", community: "已包含", pro: "已包含" },
+      { label: "48 个免费第一方插件", community: "已包含", pro: "已包含" },
       { label: "Pro 许可附加组件（Affiliate、2 个主题）", community: "按组件授权", pro: "打包包含（计划）" },
       { label: "打包的多店铺主题", community: "逐店手动", pro: "计划中" },
       { label: "SSO / SAML、审计导出", community: "—", pro: "计划中" },
@@ -177,11 +219,13 @@ export const zh: Content = {
     title: "团队开始前常问的问题。",
     lead: "简短回答，包括关于钱与限制的问题。",
     items: [
+      { question: "为何选择 SiroCommerce，而不是托管 SaaS 或 WordPress/Bagisto 技术栈？", answer: "因为能拥有而不失深度：MIT 自托管、无按单平台费，D2C + B2B + 轻量多商户 + 订阅在一个免费核心里，48 个免费第一方插件，越南支付/物流通道在代码中，以及 879 个操作的 OpenAPI。托管 SaaS 仍赢在零运维与应用生态；WordPress/Bagisto 仍赢在装机量与第三方扩展。" },
+      { question: "什么时候不该选择 SiroCommerce？", answer: "如果你想要托管零运维电商、今天的销售依赖 Amazon/eBay/TikTok Shop 连接器（尚未发布）、需要千级应用市场里的利基应用，或今天就需要具名 SLA 与 24/7 支持。这些限制都写在页面上，而不是埋藏起来。" },
       { question: "SiroCommerce 免费吗？总成本多少？", answer: "Community 采用 MIT 许可，免费自托管，无按订单平台费。真实成本包括基础设施（服务器、数据库、缓存、存储）、按你自己合同支付的支付/物流服务费，以及部署与升级的工程时间。Pro 附加组件按组件授权；Pro 打包版尚未开售。" },
       { question: "必须运行在 SiroCommerce 云上吗？", answer: "不——没有强制云。你安装在自己控制的基础设施上并保留数据库。本营销站是静态的；ecommerce.sirophp.com 的演示是我们用同一代码的自有部署。" },
       { question: "能从 Shopify、WooCommerce 或 Bagisto 迁移吗？", answer: "商品、客户与订单可通过 API 与后台导入工具导入；重定向与 SEO 映射需要逐店计划。我们宁愿通过邮件诚实评估你的迁移，也不承诺未经你数据验证的一键搬家。" },
       { question: "支持越南支付与物流吗？", answer: "支持。VNPay、MoMo、GHN 与 Viettel Post 已在代码库中，以你的商户凭证启用。国际选项包括 Stripe、PayPal 与 DHL。" },
-      { question: "今天的限制是什么？", answer: "多商户是“轻量版”——商户、佣金与结算，而非完整多商户套件。Pro 打包版（SSO、审计导出、SLA）开发中。目录中 3 个插件为计划中、未发布。这一切都在页面上标注，而不是埋藏起来。" },
+      { question: "今天的限制是什么？", answer: "多商户是“轻量版”——商户、佣金与结算，而非完整多商户套件。Pro 打包版（SSO、审计导出、SLA）开发中。目录中有 3 个插件为计划中、未发布。这一切都在页面上标注，而不是埋藏起来。" },
       { question: "能在一个目录上同时跑 D2C 与 B2B 吗？", answer: "能。企业、价格表、报价与审批就在零售结账旁边。店铺与渠道范围让商品、价格与主题在需要处保持分离。" },
       { question: "这是 SaaS 产品吗？", answer: "不是。这是自托管软件。部署、数据与升级归你的团队。付费附加组件与未来的 Pro 版在同一代码库上增加授权与支持。" },
     ],

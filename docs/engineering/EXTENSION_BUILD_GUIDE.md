@@ -2,6 +2,8 @@
 
 Companion to `docs/contracts/EXTENSION_PACKAGING_SPEC.md` (rules) — this is
 the hands-on path. Reference implementation: `app/Extensions/Siro/Affiliate/`.
+Before merge, every new or majorly changed plugin must pass the independent
+audit/dogfood standard in [`PLUGIN_QA_GATE.md`](PLUGIN_QA_GATE.md).
 
 ## 1. Scaffold (10 minutes)
 
@@ -174,6 +176,8 @@ standard `PageHeader`/`ApiState`/capability-gate primitives. No top-level menu.
 
 ## 7. Publish checklist (spec §10-11)
 
+- [ ] Plugin QA gate passed: independent audit average > 9.0/10, no open
+      P0/P1, ship-gate green — see [`PLUGIN_QA_GATE.md`](PLUGIN_QA_GATE.md)
 - [ ] RULE-E10 rows 1-8 green inside the main suites
 - [ ] `extension:check` clean on a fresh checkout
 - [ ] Enable → smoke the three routes → disable → routes 404, core green

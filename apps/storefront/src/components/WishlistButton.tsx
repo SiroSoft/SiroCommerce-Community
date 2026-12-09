@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import type { Product } from "@/types";
@@ -24,5 +24,5 @@ export function WishlistButton({ product }: { product: Product }) {
       setBusy(false);
     }
   }
-  return <><button className="wishlist-button sf-wish-toggle" type="button" aria-pressed={saved} aria-label={`${saved ? copy.wishlist.saved : copy.wishlist.save}: ${product.name}`} onClick={toggle} disabled={busy}>{saved ? copy.wishlist.saved : copy.wishlist.save}</button>{message && <span className="muted sf-wish-status" role="status">{message}</span>}</>;
+  return <><button className="wishlist-button sf-wish-toggle" type="button" aria-pressed={saved} aria-label={`${saved ? copy.wishlist.saved : copy.wishlist.save}: ${product.name}`} onClick={toggle} disabled={busy}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.6-7 9-7 9z" /></svg>{saved ? copy.wishlist.savedShort : copy.wishlist.saveShort}</button>{message && <span className="muted sf-wish-status" role="status">{message}</span>}</>;
 }

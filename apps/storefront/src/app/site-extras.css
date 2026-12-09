@@ -2059,6 +2059,44 @@
   padding-left: 1.35rem;
 }
 
+.sf-cms-richtext img {
+  border-radius: var(--radius-md);
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+.sf-cms-richtext figure {
+  margin: 1.5rem 0;
+}
+
+.sf-cms-richtext figcaption {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin-top: 0.5rem;
+}
+
+.sf-cms-richtext table {
+  border-collapse: collapse;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sf-cms-richtext th,
+.sf-cms-richtext td {
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sf-cms-richtext pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .sf-cms-richtext blockquote {
   border-left: 2px solid var(--line-strong, var(--line));
   color: var(--muted);
@@ -2812,3 +2850,17 @@
    row. The ~ combinator survives other footer-slot content in between. */
 [data-testid="gdpr-footer-link"] { background: var(--ink); margin-top: 4rem; padding: 1.25rem max(var(--gutter), calc((100vw - var(--content-width)) / 2)); }
 [data-testid="gdpr-footer-link"] ~ .site-footer { margin-top: 0; }
+
+/* shape.card consumer (Pro theme upgrade 1.1.0): the card token was
+   validated/resolved but had no CSS consumer, so flat/bordered/elevated
+   rendered identically. ThemeProvider now exposes it as [data-card] and
+   product cards take their border/shadow treatment from it. */
+[data-card="flat"] .product-card { border-color: transparent; box-shadow: none; }
+[data-card="bordered"] .product-card { border-color: var(--line-strong); box-shadow: none; }
+[data-card="elevated"] .product-card { border-color: transparent; box-shadow: var(--shadow-lg); }
+
+/* Atelier Noir dark hero band: the secondary text-link and trust list
+   inherit light-surface colours (accent-dark/muted) that fail contrast on
+   the ink hero background. Pin them to the on-dark tokens. */
+[data-theme="atelier-noir"] .hero .state-actions .text-link { color: var(--on-dark-link); }
+[data-theme="atelier-noir"] .hero .hero-trust { color: var(--on-dark-muted); }

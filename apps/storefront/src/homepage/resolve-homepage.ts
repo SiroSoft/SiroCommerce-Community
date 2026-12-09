@@ -1,5 +1,7 @@
 import type { HomepageSection, HomepageSectionType } from "./types";
 import { isHomepageSectionType } from "./registry";
+import { healThemeHref } from "@/lib/theme-href";
+import { getCopy, type Locale } from "@/lib/i18n";
 const sectionTypes: HomepageSectionType[] = ["campaign_hero", "collection_directory", "editorial_story", "product_collection", "service_proof", "trust_strip", "category_links", "banner_grid", "usp_strip", "faq"];
 const nestedSectionTypes = new Set<HomepageSectionType>(["banner_grid", "usp_strip", "faq"]);
 export const defaultSections: HomepageSection[] = [
@@ -32,7 +34,10 @@ function sanitizeProps(raw: unknown, type: HomepageSectionType): Record<string, 
   if (!raw || typeof raw !== "object") return {};
   const props: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (!/^[a-z_]+$/.test(key)) continue;
+    // camelCase keys are real props (trust_strip shippingTitle/returnsCopy/
+    // supportTitle); a lowercase-only gate silently stripped them and the
+    // section fell back to generic copy.
+    if (!/^[a-zA-Z_]+$/.test(key)) continue;
     if (typeof value === "string") props[key] = value.slice(0, 2000);
     else if (typeof value === "number" && Number.isFinite(value)) props[key] = value;
     else if (typeof value === "boolean") props[key] = value;
@@ -47,7 +52,7 @@ function sanitizeProps(raw: unknown, type: HomepageSectionType): Record<string, 
   }
   return props;
 }
-export function resolveHomepageSections(value: unknown): HomepageSection[] {
+export function resolveHomepageSections(value: unknown, locale?: Locale): HomepageSection[] {
   if (!Array.isArray(value) || value.length === 0) return defaultSections;
   const resolved = value.flatMap((item, index) => {
     if (!item || typeof item !== "object") return [];
@@ -58,5 +63,38 @@ export function resolveHomepageSections(value: unknown): HomepageSection[] {
     if (!sectionTypes.includes(type as HomepageSectionType) || !isHomepageSectionType(type)) return [];
     return [{ id, type, enabled: raw.enabled !== false, order, props: sanitizeProps(raw.props, type as HomepageSectionType) } as HomepageSection];
   }).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-  return resolved.length > 0 ? resolved : defaultSections;
+  const healed = resolved.map((section) => ({ ...section, props: localizeSectionCopy(healSectionHrefs(section.props), locale) }));
+  return healed.length > 0 ? healed : defaultSections;
+}
+
+/** Banner/CTA hrefs in theme sections get the same route heal as nav. */
+function healSectionHrefs(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object") return {};
+  const out: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (key === "href" && typeof entry === "string") out[key] = healThemeHref(entry);
+    else if (Array.isArray(entry)) out[key] = entry.map((item) => (item && typeof item === "object" ? healSectionHrefs(item) : item));
+    else if (entry && typeof entry === "object") out[key] = healSectionHrefs(entry);
+    else out[key] = entry;
+  }
+  return out;
+}
+
+const LOCALIZABLE_KEYS = new Set(["title", "eyebrow", "description", "subtitle", "label", "question", "answer", "copy"]);
+
+/** Theme section copy ships in English; translate shipped strings via the
+ * themeCopy dictionary for the shopper's locale (merchant strings pass
+ * through). */
+function localizeSectionCopy(value: Record<string, unknown>, locale?: Locale): Record<string, unknown> {
+  if (!locale || locale === "en") return value;
+  const dictionary = getCopy(locale).themeCopy as Record<string, string>;
+  const walk = (entry: unknown, key?: string): unknown => {
+    if (typeof entry === "string") return key && LOCALIZABLE_KEYS.has(key) ? dictionary[entry] ?? entry : entry;
+    if (Array.isArray(entry)) return entry.map((item) => walk(item));
+    if (entry && typeof entry === "object") {
+      return Object.fromEntries(Object.entries(entry as Record<string, unknown>).map(([k, v]) => [k, walk(v, k)]));
+    }
+    return entry;
+  };
+  return walk(value) as Record<string, unknown>;
 }

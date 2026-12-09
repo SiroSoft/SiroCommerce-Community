@@ -60,7 +60,7 @@ final class PlaceOrderService implements CheckoutHandler
         if ($existing !== null) return $existing;
         // Risk/compliance modules may veto the place (reason surfaces as 422)
         // before any reservation, payment, or order row is written.
-        Hooks::fire(HookName::CheckoutBeforePlace, ['cart_id' => $cartId, 'guest_email' => $guestEmail, 'coupon_code' => $couponCode, 'payment_provider' => $chosenProvider, 'member_customer_id' => $memberCustomerId]);
+        Hooks::fire(HookName::CheckoutBeforePlace, ['cart_id' => $cartId, 'guest_email' => $guestEmail, 'coupon_code' => $couponCode, 'payment_provider' => $chosenProvider, 'member_customer_id' => $memberCustomerId, 'scope' => $scope, 'fulfillment_method' => $fulfillmentMethod]);
         try {
             $checkout = DatabaseRetry::transaction(function () use ($cartId, $idempotencyKey, $guestEmail, $couponCode, $scope, &$issuedGuestToken, $chosenProvider, $memberCustomerId, $giftCode, $giftCodes, $fulfillmentMethod, $pickupPoint): array {
             $existing = $this->orders->byIdempotency($idempotencyKey);
@@ -218,6 +218,31 @@ final class PlaceOrderService implements CheckoutHandler
                 $promotionEvidence[] = ['type' => 'promotion_rule', 'rule' => $promotionRule, 'promotion_discount_minor' => $promotionDiscount, 'evidence' => $promotion['evidence']];
             }
             if ($grandTotal < 0) throw new \RuntimeException('Checkout total cannot be negative');
+            // Extension tenders (stored-value money such as a customer
+            // wallet) apply last, against the full amount due including
+            // shipping and tax, inside this same transaction: a tender
+            // debit and the order it pays for commit or roll back
+            // together, so a failed place never strands shopper money.
+            // The order id is minted here so tenders can bind their
+            // ledger movement to the order they pay for.
+            $orderId = Ids::new();
+            $tenders = CheckoutTenderRegistry::applyAll([
+                'cart_id' => $cartId,
+                'order_id' => $orderId,
+                'customer_id' => $memberCustomerId,
+                'cart_customer_id' => Arr::nullableStr($cart, 'customer_id'),
+                'currency' => $currencyForPromotion,
+                'amount_due_minor' => $grandTotal,
+                'scope' => $scope,
+                'idempotency_key' => $idempotencyKey,
+            ]);
+            $tenderDiscount = 0;
+            foreach ($tenders as $tender) {
+                $tenderDiscount += $tender['amount_minor'];
+                $promotionEvidence[] = ['type' => 'checkout_tender', 'provider' => $tender['provider'], 'amount_minor' => $tender['amount_minor'], 'currency' => $tender['currency'], 'reference' => $tender['reference']];
+            }
+            $grandTotal -= $tenderDiscount;
+            if ($grandTotal < 0) throw new \RuntimeException('Checkout total cannot be negative');
             $reservations = []; $bookingReservations = []; $flashRecords = [];
             $flashSales = new \App\Modules\Promotion\Application\FlashSaleService();
             try {
@@ -279,7 +304,8 @@ final class PlaceOrderService implements CheckoutHandler
                         $flashRecords[] = ['variant_id' => $lineVariant, 'sale_id' => (string) $recorded['sale_id'], 'qty' => $lineQty];
                     }
                 }
-                $orderId = Ids::new();
+                // $orderId was minted before the tender block above so
+                // extension tenders bind to this order.
                 $currency = Currency::normalize(Arr::str($cart, 'currency', 'VND'));
                 // The rule usage increment and the order rows share this
                 // transaction. Replays return the existing order above and
@@ -300,6 +326,14 @@ final class PlaceOrderService implements CheckoutHandler
                 if ($promotionRule !== null && !$this->hasPromotionRuleEvidence($orderEvidence)) {
                     $orderEvidence[] = ['type' => 'promotion_rule', 'rule' => $promotionRule, 'promotion_discount_minor' => $promotionDiscount, 'evidence' => $promotion['evidence']];
                 }
+                // Tender evidence is place-time truth (the quote snapshot
+                // predates the tender selection), so it is appended even
+                // when the snapshot supplied the rest of the evidence.
+                if ($snapshotValid) {
+                    foreach ($tenders as $tender) {
+                        $orderEvidence[] = ['type' => 'checkout_tender', 'provider' => $tender['provider'], 'amount_minor' => $tender['amount_minor'], 'currency' => $tender['currency'], 'reference' => $tender['reference']];
+                    }
+                }
                  $this->orders->create(['id' => $orderId, 'number' => Ids::orderNumber(), 'customer_id' => $orderCustomerId, 'guest_email' => $guestEmail, 'guest_access_token' => $issuedGuestToken, 'currency' => $currency, 'store_id' => $scope['store_id'] ?? null, 'channel_id' => $scope['channel_id'] ?? null, 'tenant_id' => $scope['tenant_id'] ?? null, 'seller_id' => $scope['seller_id'] ?? null, 'site_id' => $scope['site_id'] ?? null, 'pickup_point_code' => $pickupCode, 'minor_unit' => Currency::minorUnit($currency), 'tax_inclusive' => $snapshotValid && ($snapshot['tax_inclusive'] ?? false) === true ? 1 : 0, 'tax_evidence_json' => $snapshotValid ? Arr::str($snapshot, 'taxes_json', '{}') : '{}', 'promotion_evidence_json' => json_encode($orderEvidence, JSON_THROW_ON_ERROR), 'promotion_rule_json' => $promotionRule !== null ? json_encode($promotionRule, JSON_THROW_ON_ERROR) : null, 'subtotal_minor' => $subtotal, 'discount_minor' => $discount, 'shipping_minor' => $shipping, 'tax_minor' => $tax, 'grand_total_minor' => $grandTotal, 'state' => 'pending', 'idempotency_key' => $idempotencyKey, 'created_at' => date('Y-m-d H:i:s')]);
                   foreach ($lines as $line) {
                       $orderLine = $line;
@@ -315,7 +349,7 @@ final class PlaceOrderService implements CheckoutHandler
                   }
                 $paymentId = Ids::new();
                   $this->orders->payment(['id' => $paymentId, 'order_id' => $orderId, 'provider' => $chosenProvider, 'amount_minor' => $grandTotal, 'currency' => $currency, 'minor_unit' => Currency::minorUnit($currency), 'state' => 'pending', 'provider_ref' => null, 'idempotency_key' => $idempotencyKey . ':pay']);
-                  return ['order_id' => $orderId, 'payment_id' => $paymentId, 'provider' => $chosenProvider, 'grand_total' => $grandTotal, 'currency' => $currency, 'reservations' => $reservations, 'booking_reservations' => $bookingReservations, 'promotion_reservation' => $promotionReservation, 'promotion_rule' => $promotionRule, 'promotion_discount' => $promotionDiscount, 'gift_discount_minor' => $giftDiscount, 'gift_keys' => $giftKeys, 'flash_records' => $flashRecords];
+                  return ['order_id' => $orderId, 'payment_id' => $paymentId, 'provider' => $chosenProvider, 'grand_total' => $grandTotal, 'currency' => $currency, 'reservations' => $reservations, 'booking_reservations' => $bookingReservations, 'promotion_reservation' => $promotionReservation, 'promotion_rule' => $promotionRule, 'promotion_discount' => $promotionDiscount, 'gift_discount_minor' => $giftDiscount, 'gift_keys' => $giftKeys, 'tender_discount_minor' => $tenderDiscount, 'tenders' => $tenders, 'flash_records' => $flashRecords];
              } catch (\Throwable $e) {
                  foreach ($reservations as $reservation) $this->inventory->release(Arr::requiredStr($reservation, 'id'), 'checkout-failed');
                  foreach ($bookingReservations as $br) { try { $row = \App\Models\BookingReservation::query()->where('id', Arr::str($br, 'id'))->first(); if ($row !== null) { $row->setAttribute('state', 'rolled_back'); $row->save(); } } catch (\Throwable $ex) {} }
@@ -358,6 +392,17 @@ final class PlaceOrderService implements CheckoutHandler
               foreach ($this->rows($checkout['flash_records'] ?? []) as $fr) { try { (new \App\Modules\Promotion\Application\FlashSaleService())->releaseSale(Arr::str($fr, 'variant_id'), Arr::str($fr, 'sale_id'), (int) $fr['qty']); } catch (\Throwable $e) {} }
                if (($promotionReservation = Arr::nullableStr($checkout, 'promotion_reservation')) !== null) $this->promotions->rollbackUsage($promotionReservation);
                foreach (is_array($checkout['gift_keys'] ?? null) ? $checkout['gift_keys'] : [] as $giftKey) { try { (new \App\Modules\Promotion\Application\GiftCreditService())->rollback((string) $giftKey); } catch (\Throwable $e) {} }
+               // Tender money was debited inside the committed order
+               // transaction; authorization failure must return it.
+               CheckoutTenderRegistry::rollbackAll([
+                   'cart_id' => $cartId,
+                   'order_id' => $orderId,
+                   'customer_id' => $memberCustomerId,
+                   'currency' => Arr::str($checkout, 'currency'),
+                   'scope' => $scope,
+                   'idempotency_key' => $idempotencyKey,
+                   'tenders' => is_array($checkout['tenders'] ?? null) ? $checkout['tenders'] : [],
+               ]);
                throw new \RuntimeException($auth->message ?? 'Payment authorization failed');
           }
           $authValue = Arr::row($auth->value);
@@ -379,6 +424,8 @@ final class PlaceOrderService implements CheckoutHandler
             $normalized['payment_redirect_url'] = $authValue['redirect_url'];
         }
         if ($issuedGuestToken !== null) $normalized['guest_access_token'] = $issuedGuestToken;
+        $normalized['tender_discount_minor'] = Arr::int($checkout, 'tender_discount_minor');
+        $normalized['tenders'] = is_array($checkout['tenders'] ?? null) ? $checkout['tenders'] : [];
         return $normalized;
     }
 

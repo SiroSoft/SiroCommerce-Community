@@ -182,7 +182,6 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
 
     <ul className="detail-meta">
       <li><span>{copy.range}</span>{localizeCategoryName(product.category, product.categoryName, full)}</li>
-      <li><span>{copy.sku}</span>{product.id}</li>
       {product.vendor && <li><span>{copy.madeBy}</span>{product.vendor.name}</li>}
     </ul>
 
@@ -280,7 +279,8 @@ export function ProductDecisionPanel({ product, variant = "editorial", subscript
       <div className="quantity-control"><button type="button" aria-label={copy.decreaseQty} onClick={() => setQuantity((value) => Math.max(1, value - 1))} disabled={quantity <= 1}>−</button><input id="product-quantity" aria-label={copy.quantity} type="number" min="1" max={maxQuantity} value={quantity} onChange={(event) => setQuantity(Math.min(maxQuantity, Math.max(1, Number(event.target.value) || 1)))} /><button type="button" aria-label={copy.increaseQty} onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))} disabled={quantity >= maxQuantity}>+</button></div>
       {product.quantityPricing && product.quantityPricing.length > 0 && <ul className="tier-prices" aria-label={copy.tierTitle}>{product.quantityPricing.map((tierPrice) => <li key={tierPrice.minimum} aria-current={tier?.minimum === tierPrice.minimum ? "true" : undefined}>{formatMinor(tierPrice.price, tierPrice.currency, locale)} {fill(copy.perItem, { minimum: tierPrice.minimum })}</li>)}</ul>}
       {quantity > 1 && <p className="line-total">{copy.lineTotal} <strong>{formatMinor(displayPrice * quantity, lineCurrency, locale)}</strong></p>}
-      {resolved && <p className="muted">{copy.sku}: {resolved.sku || resolved.variantId}</p>}
+      {/* Merchant SKU only — never fall back to the internal variant id (audit: "p-1" on PDP). */}
+      {resolved?.sku && !/^[a-z]-\d+$/i.test(resolved.sku) && <p className="muted">{copy.sku}: {resolved.sku}</p>}
       <form method="post" action="/cart/add" className="detail-add-form" onSubmit={() => setAdding(true)}>
         <input type="hidden" name="product_id" value={effectiveVariantId} />
         <input type="hidden" name="quantity" value={quantity} />

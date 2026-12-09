@@ -3,7 +3,7 @@
   "id": "siro/pharmacy",
   "key": "pharmacy",
   "name": "Care Pharmacy Trust",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Trust-first pharmacy starter: pharmacist proof, health-need categories, refill guidance and clear FAQ.",
   "extends": "general",
   "vertical": "pharmacy",
@@ -35,15 +35,27 @@
     "name": "Care Pharmacy",
     "wordmark": "care/pharmacy",
     "logo_url": "assets/logo.png",
-    "favicon_url": null
+    "favicon_url": "assets/logo.png"
   },
   "navigation": {
     "menu_key": "primary",
     "items": [
-      { "label": "Medicines", "href": "/category/medicines" },
-      { "label": "Health", "href": "/category/health" },
-      { "label": "Advice", "href": "/pharmacist-advice" },
-      { "label": "Refills", "href": "/refills" }
+      {
+        "label": "Medicines",
+        "href": "/category/personal-care"
+      },
+      {
+        "label": "Health",
+        "href": "/category/personal-care?need=health"
+      },
+      {
+        "label": "Advice",
+        "href": "/pages/contact"
+      },
+      {
+        "label": "Refills",
+        "href": "/account#subscriptions"
+      }
     ]
   },
   "header": {
@@ -59,17 +71,35 @@
       {
         "title": "Health services",
         "links": [
-          { "label": "Pharmacist advice", "href": "/pharmacist-advice" },
-          { "label": "Refill reminders", "href": "/refills" },
-          { "label": "Health guides", "href": "/health-guides" }
+          {
+            "label": "Pharmacist advice",
+            "href": "/pages/contact"
+          },
+          {
+            "label": "Refill reminders",
+            "href": "/account#subscriptions"
+          },
+          {
+            "label": "Health guides",
+            "href": "/blog"
+          }
         ]
       },
       {
         "title": "Orders",
         "links": [
-          { "label": "Delivery information", "href": "/shipping" },
-          { "label": "Returns", "href": "/returns" },
-          { "label": "Contact", "href": "/contact" }
+          {
+            "label": "Delivery information",
+            "href": "/pages/shipping"
+          },
+          {
+            "label": "Returns",
+            "href": "/pages/returns"
+          },
+          {
+            "label": "Contact",
+            "href": "/pages/contact"
+          }
         ]
       }
     ]
@@ -87,7 +117,11 @@
           "description": "Pharmacist-checked essentials with plain-language guidance on every product.",
           "image": "assets/hero.jpg",
           "image_alt": "Teal pharmacy motif with a plus sign and a heartbeat line.",
-          "cta": { "label": "Shop essentials", "href": "/category/health" }
+          "cta": {
+            "label": "Shop essentials",
+            "href": "/category/personal-care?need=health"
+          },
+          "badge": "Care Pharmacy — pharmacist checked"
         }
       },
       {
@@ -97,11 +131,29 @@
         "order": 20,
         "props": {
           "items": [
-            { "icon": "shield", "title": "Licensed pharmacists", "copy": "Questions answered by registered pharmacy staff." },
-            { "icon": "check", "title": "Genuine products", "copy": "Sourced through authorised supply channels." },
-            { "icon": "truck", "title": "Discreet delivery", "copy": "Plain packaging and tracked delivery on every order." },
-            { "icon": "calendar", "title": "Refill reminders", "copy": "Optional reminders for repeat prescriptions." }
-          ]
+            {
+              "icon": "shield",
+              "title": "Licensed pharmacists",
+              "copy": "Questions answered by registered pharmacy staff."
+            },
+            {
+              "icon": "check",
+              "title": "Genuine products",
+              "copy": "Sourced through authorised supply channels."
+            },
+            {
+              "icon": "truck",
+              "title": "Discreet delivery",
+              "copy": "Plain packaging and tracked delivery on every order."
+            },
+            {
+              "icon": "calendar",
+              "title": "Refill reminders",
+              "copy": "Optional reminders for repeat prescriptions."
+            }
+          ],
+          "title": "Care you can check",
+          "eyebrow": "Why shop with us"
         }
       },
       {
@@ -109,7 +161,10 @@
         "type": "category_links",
         "enabled": true,
         "order": 30,
-        "props": { "title": "Shop by health need" }
+        "props": {
+          "title": "Shop by health need",
+          "eyebrow": "Health needs"
+        }
       },
       {
         "id": "pharmacy-essentials",
@@ -121,7 +176,11 @@
           "title": "Everyday essentials",
           "eyebrow": "Always useful",
           "limit": 8,
-          "cta": { "label": "See all essentials", "href": "/search?sort=best_selling" }
+          "cta": {
+            "label": "See all essentials",
+            "href": "/search?sort=best_selling"
+          },
+          "description": "Pharmacist-checked essentials for everyday health, with guidance on every label."
         }
       },
       {
@@ -131,7 +190,13 @@
         "order": 50,
         "props": {
           "title": "Health notes from our pharmacists",
-          "eyebrow": "Advice"
+          "eyebrow": "Advice",
+          "description": "Our pharmacists write short, plain-language notes on dosage, interactions and when to seek care — so you can decide with confidence.",
+          "note": "Not sure? Ask a pharmacist before you order.",
+          "ctaLabel": "Ask a pharmacist",
+          "ctaHref": "/pages/contact",
+          "image": "assets/banner-1.jpg",
+          "image_alt": "A pharmacist preparing a labelled refill in a bright pharmacy."
         }
       },
       {
@@ -141,11 +206,25 @@
         "order": 60,
         "props": {
           "items": [
-            { "question": "Can I ask a pharmacist a question?", "answer": "Yes. Use the pharmacist advice page and a registered pharmacist will respond during service hours." },
-            { "question": "Are prescription items available online?", "answer": "Prescription items are shown only where local rules allow. Availability is confirmed before dispatch." },
-            { "question": "How are sensitive items packaged?", "answer": "Orders ship in plain packaging with no product names on the outside." },
-            { "question": "What if I need a refill?", "answer": "Enable refill reminders from your account and we will notify you before you run out." }
-          ]
+            {
+              "question": "Can I ask a pharmacist a question?",
+              "answer": "Yes. Use the pharmacist advice page and a registered pharmacist will respond during service hours."
+            },
+            {
+              "question": "Are prescription items available online?",
+              "answer": "Prescription items are shown only where local rules allow. Availability is confirmed before dispatch."
+            },
+            {
+              "question": "How are sensitive items packaged?",
+              "answer": "Orders ship in plain packaging with no product names on the outside."
+            },
+            {
+              "question": "What if I need a refill?",
+              "answer": "Enable refill reminders from your account and we will notify you before you run out."
+            }
+          ],
+          "eyebrow": "Good to know",
+          "title": "Questions, answered"
         }
       },
       {
@@ -153,7 +232,26 @@
         "type": "service_proof",
         "enabled": true,
         "order": 70,
-        "props": {}
+        "props": {
+          "eyebrow": "How ordering works",
+          "title": "Checked before it ships",
+          "exploreLabel": "Browse essentials",
+          "exploreHref": "/category/personal-care",
+          "points": [
+            {
+              "title": "Licensed pharmacists",
+              "copy": "Registered pharmacy staff answer questions and review orders."
+            },
+            {
+              "title": "Genuine products",
+              "copy": "Sourced only through authorised supply channels."
+            },
+            {
+              "title": "Discreet delivery",
+              "copy": "Plain packaging and tracked delivery on every order."
+            }
+          ]
+        }
       },
       {
         "id": "pharmacy-banners",
@@ -165,12 +263,17 @@
             {
               "title": "Set up refill reminders",
               "subtitle": "Never miss a repeat order again.",
-              "href": "/refills",
+              "href": "/account#subscriptions",
               "image": "assets/banner-1.jpg",
               "image_alt": "Weekly pill organizer with amber prescription bottles on a pale teal surface.",
-              "cta": { "label": "Manage refills", "href": "/refills" }
+              "cta": {
+                "label": "Manage refills",
+                "href": "/account#subscriptions"
+              }
             }
-          ]
+          ],
+          "title": "Refill, without the runaround",
+          "eyebrow": "Refill care"
         }
       }
     ]
@@ -185,9 +288,9 @@
     "quote_mode": "auto"
   },
   "policies": {
-    "shipping_url": "/shipping",
-    "returns_url": "/returns",
-    "support_url": "/contact"
+    "shipping_url": "/pages/shipping",
+    "returns_url": "/pages/returns",
+    "support_url": "/pages/contact"
   },
   "experiments": []
 }

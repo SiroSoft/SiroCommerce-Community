@@ -32,7 +32,7 @@ final class StorefrontConfigService
             $valid = $this->validator->publicConfig($found['config']);
             if ($valid !== null) {
                 $valid['scope'] = $scope->metadata();
-                $valid = $this->applyFlagshipFallbacks($valid);
+                $valid = $this->applyFlagshipFallbacks($valid, $scope->locale);
                 // Enabled plugin ids let the storefront register only live
                 // slots instead of probing every plugin endpoint per page.
                 $valid['extensions'] = ExtensionBoot::enabledExtensionIds();
@@ -122,7 +122,7 @@ final class StorefrontConfigService
         if($purchase===[])$purchase=['quote_mode'=>'required'];
         $foundHomepage=$this->keyed($found['homepage_defaults']??null);
         $sections=$foundHomepage['sections']??null;
-        if(!is_array($sections)||$sections===[]){$currentHomepage=$this->keyed($baseConfig['homepage']??null);$sections=is_array($currentHomepage['sections']??null)?$currentHomepage['sections']:StorefrontConfigDefaults::defaultSections();}
+        if(!is_array($sections)||$sections===[]){$currentHomepage=$this->keyed($baseConfig['homepage']??null);$sections=is_array($currentHomepage['sections']??null)?$currentHomepage['sections']:StorefrontConfigDefaults::defaultSections($scope->locale);}
         $homepage=['sections'=>$sections];
         if(is_array($foundHomepage['preferred_sections']??null))$homepage['preferred_sections']=$foundHomepage['preferred_sections'];
         $presetBrand=$this->keyed($themeDefaults['brand']??null);
@@ -150,19 +150,22 @@ final class StorefrontConfigService
      * @param array<string, mixed> $config
      * @return array<string, mixed>
      */
-    private function applyFlagshipFallbacks(array $config): array
+    private function applyFlagshipFallbacks(array $config, string $locale = 'en'): array
     {
         $homepage = is_array($config['homepage'] ?? null) ? $config['homepage'] : [];
         if (!is_array($homepage['sections'] ?? null) || count($homepage['sections']) === 0) {
-            $homepage['sections'] = StorefrontConfigDefaults::defaultSections();
+            $homepage['sections'] = StorefrontConfigDefaults::defaultSections($locale);
             $config['homepage'] = $homepage;
         }
         $navigation = is_array($config['navigation'] ?? null) ? $config['navigation'] : [];
         if (!is_array($navigation['items'] ?? null) || count($navigation['items']) === 0) {
             $navigation['menu_key'] = is_string($navigation['menu_key'] ?? null) && $navigation['menu_key'] !== '' ? $navigation['menu_key'] : 'primary';
-            $navigation['items'] = StorefrontConfigDefaults::defaultNavigation();
+            $navigation['items'] = StorefrontConfigDefaults::defaultNavigation($locale);
             $config['navigation'] = $navigation;
         }
+        // Published configs seeded with the English defaults heal to the
+        // shopper locale; merchant-edited copy is untouched.
+        $config = StorefrontConfigDefaults::localizeDefaultCopy($config, $locale);
         $brand = is_array($config['brand'] ?? null) ? $config['brand'] : [];
         $logoUrl = array_key_exists('logo_url', $brand) ? $brand['logo_url'] : null;
         if (!is_string($logoUrl) || trim($logoUrl) === '') {

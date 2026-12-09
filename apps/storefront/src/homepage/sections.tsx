@@ -3,6 +3,7 @@ import type { Product } from "@/types";
 import { fill, getCopy, type Locale } from "@/lib/i18n";
 import { formatMinor } from "@/lib/money";
 import { categoryHref } from "@/lib/category-href";
+import { verticalCopyFor } from "@/lib/theme-copy";
 
 export type HomeCategoryLink = { slug: string; label: string; href: string; count: number };
 
@@ -16,10 +17,11 @@ function textProp(props: SectionProps | undefined, key: string): string | undefi
   return typeof value === "string" && value.trim() ? value : undefined;
 }
 
-export function CategoryShortcuts({ categories, props, locale }: { categories: HomeCategoryLink[]; props?: SectionProps; locale?: Locale }) {
+export function CategoryShortcuts({ categories, props, locale, themeKey, verticalKey }: { categories: HomeCategoryLink[]; props?: SectionProps; locale?: Locale; themeKey?: string; verticalKey?: string }) {
   if (categories.length === 0) return null;
   const copy = getCopy(locale);
-  const eyebrow = textProp(props, "eyebrow") ?? copy.category.prefix;
+  const vertical = verticalCopyFor(themeKey, verticalKey, copy);
+  const eyebrow = textProp(props, "eyebrow") ?? vertical.categoryPrefix ?? copy.category.prefix;
   const title = textProp(props, "title") ?? copy.home.shopByCategory;
   return (
     <div className="sf-category-strip">
@@ -33,7 +35,7 @@ export function CategoryShortcuts({ categories, props, locale }: { categories: H
             <Link href={category.href} prefetch>
               <span className="sf-category-label">{category.label}</span>
               <span className="sf-category-count">
-                {category.count} {category.count === 1 ? copy.discovery.piece : copy.discovery.pieces}
+                {category.count} {category.count === 1 ? vertical.catalogUnit ?? copy.discovery.piece : vertical.catalogUnits ?? copy.discovery.pieces}
               </span>
               <span className="sf-category-arrow" aria-hidden="true">→</span>
             </Link>

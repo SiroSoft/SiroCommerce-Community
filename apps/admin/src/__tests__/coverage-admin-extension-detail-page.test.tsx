@@ -56,7 +56,7 @@ describe("extension detail page", () => {
     let resolveViews!: (views: unknown[]) => void;
     extensionsMock.views.mockReturnValueOnce(new Promise((resolve) => { resolveViews = resolve; }));
     renderPage("siro%2Fstaff-assistant");
-    expect(screen.getByRole("status")).toHaveTextContent("Loading extension…");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading...");
     resolveViews([view]);
     expect(await screen.findByText("Staff Assistant")).toBeVisible();
   });
@@ -65,7 +65,7 @@ describe("extension detail page", () => {
     renderPage("siro%2Fstaff-assistant");
     expect(await screen.findByText("Staff Assistant")).toBeVisible();
     expect(screen.getByText("siro/staff-assistant · Operations")).toBeVisible();
-    expect(screen.getByText("enabled")).toBeVisible();
+    expect(screen.getByText("Active")).toBeVisible();
     expect(await screen.findByText("Orders")).toBeVisible();
     expect(screen.getByText("12")).toBeVisible();
     expect(screen.getByText("r1")).toBeVisible();
@@ -105,7 +105,7 @@ describe("extension detail page", () => {
   it("shows the no-panels state for a view without panels", async () => {
     extensionsMock.views.mockResolvedValue([{ ...view, panels: [] }]);
     renderPage("siro%2Fstaff-assistant");
-    expect(await screen.findByText("No panels declared.")).toBeVisible();
+    expect(await screen.findByText("No data available")).toBeVisible();
   });
 
   it("shows the missing state for an unknown extension id", async () => {
@@ -141,6 +141,6 @@ describe("extension detail page", () => {
     });
     renderPage("siro%2Fstaff-assistant");
     expect(await screen.findByText("Not found")).toBeVisible();
-    expect(screen.getByText("No rows.")).toBeVisible();
+    expect(screen.getByText("No data available")).toBeVisible();
   });
 });

@@ -60,6 +60,6 @@ export function resolveHeaderLayout(layout: HeaderLayout): (parts: ChromeParts) 
   return headerLayoutRegistry[resolved];
 }
 
-export function HeaderAnnouncement({ show, text }: { show: boolean; text: Parameters<typeof AnnouncementBar>[0]["text"] }) {
-  return show ? <AnnouncementBar text={text} /> : null;
+export function HeaderAnnouncement({ show, text, shipping, sourcing }: { show: boolean; text: Parameters<typeof AnnouncementBar>[0]["text"]; shipping?: string; sourcing?: string }) {
+  return show ? <AnnouncementBar text={text} shipping={shipping} sourcing={sourcing} /> : null;
 }

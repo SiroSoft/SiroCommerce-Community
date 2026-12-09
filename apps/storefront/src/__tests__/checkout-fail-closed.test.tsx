@@ -30,8 +30,10 @@ describe("production checkout fail-closed mode", () => {
     render(createElement(Flow, { initialStep: "checkout" }));
 
     expect(screen.getByTestId("checkout-unavailable")).toHaveTextContent("Checkout is unavailable in this environment");
-    expect(screen.getByRole("button", { name: "Place order" })).toBeDisabled();
-    expect(screen.getByLabelText("Email")).toHaveValue("");
+    // Audit P1-6: empty bag shows the empty state, not a Place Order form.
+    expect(screen.queryByRole("button", { name: "Place order" })).toBeNull();
+    expect(screen.queryByLabelText("Email")).toBeNull();
+    expect(screen.getByText(/bag is empty/i)).toBeInTheDocument();
     expect(screen.queryByDisplayValue("buyer@example.com")).not.toBeInTheDocument();
     expect(screen.queryByDisplayValue("Nguyen Van A")).not.toBeInTheDocument();
     cleanup();

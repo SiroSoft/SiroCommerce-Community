@@ -248,7 +248,37 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           </div>
         </section>
 
-        <section className="section section-alt" id="editions">
+        <section className="section section-alt" id="why">
+          <div className="wrap">
+            <SectionHead eyebrow={content.why.eyebrow} title={content.why.title} lead={content.why.lead} />
+            <div className="cards-4">
+              {content.why.reasons.map((reason) => (
+                <article className="card capability-card" key={reason.title}>
+                  <h3>{reason.title}</h3>
+                  <p>{reason.copy}</p>
+                  <p className="why-evidence">{reason.evidence}</p>
+                </article>
+              ))}
+            </div>
+            <div className="edition-grid why-fit">
+              <article className="card">
+                <h3>{content.why.fitTitle}</h3>
+                <ul className="check-list">
+                  {content.why.fit.map((line) => <li key={line}><Icon name="check" size={16} />{line}</li>)}
+                </ul>
+              </article>
+              <article className="card">
+                <h3>{content.why.notFitTitle}</h3>
+                <ul className="check-list">
+                  {content.why.notFit.map((line) => <li key={line}><Icon name="shield" size={16} />{line}</li>)}
+                </ul>
+              </article>
+            </div>
+            <p className="note-box">{content.why.note}</p>
+          </div>
+        </section>
+
+        <section className="section" id="editions">
           <div className="wrap">
             <SectionHead eyebrow={content.editions.eyebrow} title={content.editions.title} lead={content.editions.lead} />
             <div className="edition-grid">
@@ -305,7 +335,7 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           </div>
         </section>
 
-        <section className="section" id="get-started">
+        <section className="section section-alt" id="get-started">
           <div className="wrap">
             <SectionHead eyebrow={content.getStarted.eyebrow} title={content.getStarted.title} lead={content.getStarted.lead} />
             <ol className="steps">
@@ -329,7 +359,7 @@ export function MarketingPage({ locale, content }: { locale: Locale; content: Co
           </div>
         </section>
 
-        <section className="section section-alt" id="faq">
+        <section className="section" id="faq">
           <div className="wrap narrow">
             <SectionHead eyebrow={content.faq.eyebrow} title={content.faq.title} lead={content.faq.lead} />
             <div className="faq">

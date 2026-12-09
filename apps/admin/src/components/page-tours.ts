@@ -695,7 +695,7 @@ export const PAGE_TOUR_CATALOG: readonly PageTour[] = [
     steps: [
       {
         target: '[data-tour="api-docs-search"]',
-        title: "Search 560 endpoints",
+        title: "Search 637 endpoints",
         body: "Filter by path, method or keyword. Endpoints are grouped by resource so the surface stays browsable.",
       },
       content("Try it out", "Expand an endpoint, fill parameters and execute it against this backend with your admin session token."),

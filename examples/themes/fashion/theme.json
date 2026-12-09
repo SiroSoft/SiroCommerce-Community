@@ -3,7 +3,7 @@
   "id": "siro/fashion",
   "key": "fashion",
   "name": "Atelier Edit Editorial",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Neutral editorial fashion starter: lookbook banners, new-season collections, size and returns FAQ.",
   "extends": "general",
   "vertical": "fashion",
@@ -35,15 +35,27 @@
     "name": "Atelier Edit",
     "wordmark": "atelier/edit",
     "logo_url": "assets/logo.png",
-    "favicon_url": null
+    "favicon_url": "assets/logo.png"
   },
   "navigation": {
     "menu_key": "primary",
     "items": [
-      { "label": "New in", "href": "/search?tag=new" },
-      { "label": "Clothing", "href": "/category/clothing" },
-      { "label": "Accessories", "href": "/category/accessories" },
-      { "label": "Collections", "href": "/collections" }
+      {
+        "label": "New in",
+        "href": "/search?tag=new"
+      },
+      {
+        "label": "Clothing",
+        "href": "/category/apparel"
+      },
+      {
+        "label": "Accessories",
+        "href": "/category/personal-care"
+      },
+      {
+        "label": "Collections",
+        "href": "/search"
+      }
     ]
   },
   "header": {
@@ -59,24 +71,48 @@
       {
         "title": "Shop",
         "links": [
-          { "label": "New in", "href": "/search?tag=new" },
-          { "label": "Clothing", "href": "/category/clothing" },
-          { "label": "Accessories", "href": "/category/accessories" }
+          {
+            "label": "New in",
+            "href": "/search?tag=new"
+          },
+          {
+            "label": "Clothing",
+            "href": "/category/apparel"
+          },
+          {
+            "label": "Accessories",
+            "href": "/category/personal-care"
+          }
         ]
       },
       {
         "title": "Help",
         "links": [
-          { "label": "Size guide", "href": "/size-guide" },
-          { "label": "Shipping", "href": "/shipping" },
-          { "label": "Returns", "href": "/returns" }
+          {
+            "label": "Size guide",
+            "href": "/pages/size-guide"
+          },
+          {
+            "label": "Shipping",
+            "href": "/pages/shipping"
+          },
+          {
+            "label": "Returns",
+            "href": "/pages/returns"
+          }
         ]
       },
       {
         "title": "About",
         "links": [
-          { "label": "Our story", "href": "/about" },
-          { "label": "Contact", "href": "/contact" }
+          {
+            "label": "Our story",
+            "href": "/pages/about"
+          },
+          {
+            "label": "Contact",
+            "href": "/pages/contact"
+          }
         ]
       }
     ]
@@ -94,7 +130,11 @@
           "description": "Clean lines and quiet colour, edited down to the season's most considered pieces.",
           "image": "assets/hero.jpg",
           "image_alt": "Neutral editorial hero with a rust panel and the headline The new season edit.",
-          "cta": { "label": "Shop new in", "href": "/search?tag=new" }
+          "cta": {
+            "label": "Shop new in",
+            "href": "/search?tag=new"
+          },
+          "badge": "Atelier Edit — new season"
         }
       },
       {
@@ -107,20 +147,28 @@
             {
               "title": "Tailored layers",
               "subtitle": "Clean lines and quiet colour for everyday dressing.",
-              "href": "/collection/tailored-layers",
+              "href": "/category/apparel",
               "image": "assets/banner-1.jpg",
               "image_alt": "Minimal garment outline beside a rust colour block.",
-              "cta": { "label": "View edit", "href": "/collection/tailored-layers" }
+              "cta": {
+                "label": "View edit",
+                "href": "/category/apparel"
+              }
             },
             {
               "title": "Weekend denim",
               "subtitle": "Relaxed fits for off-duty days.",
-              "href": "/collection/weekend-denim",
+              "href": "/search?tag=new",
               "image": "assets/banner-2.jpg",
               "image_alt": "Denim panel with stitched lines and simple garment shapes.",
-              "cta": { "label": "Shop denim", "href": "/collection/weekend-denim" }
+              "cta": {
+                "label": "Shop denim",
+                "href": "/search?tag=new"
+              }
             }
-          ]
+          ],
+          "title": "Ways to wear it",
+          "eyebrow": "The lookbook"
         }
       },
       {
@@ -128,7 +176,12 @@
         "type": "collection_directory",
         "enabled": true,
         "order": 30,
-        "props": { "title": "Collections" }
+        "props": {
+          "title": "Collections",
+          "eyebrow": "Collections",
+          "description": "Edits organised by how you dress, from tailored layers to weekend denim.",
+          "browseLabel": "Browse everything"
+        }
       },
       {
         "id": "fashion-new",
@@ -140,7 +193,11 @@
           "title": "Just arrived",
           "eyebrow": "New in",
           "limit": 8,
-          "cta": { "label": "Shop new arrivals", "href": "/search?tag=new" }
+          "cta": {
+            "label": "Shop new arrivals",
+            "href": "/search?tag=new"
+          },
+          "description": "Just landed: clean lines and quiet colour from the new-season edit."
         }
       },
       {
@@ -150,10 +207,24 @@
         "order": 50,
         "props": {
           "items": [
-            { "icon": "ruler", "title": "Detailed size guide", "copy": "Measurements and fit notes on every product page." },
-            { "icon": "truck", "title": "Tracked delivery", "copy": "Orders are tracked from dispatch to doorstep." },
-            { "icon": "refresh", "title": "30-day returns", "copy": "Return eligible unworn items within 30 days." }
-          ]
+            {
+              "icon": "ruler",
+              "title": "Detailed size guide",
+              "copy": "Measurements and fit notes on every product page."
+            },
+            {
+              "icon": "truck",
+              "title": "Tracked delivery",
+              "copy": "Orders are tracked from dispatch to doorstep."
+            },
+            {
+              "icon": "refresh",
+              "title": "30-day returns",
+              "copy": "Return eligible unworn items within 30 days."
+            }
+          ],
+          "title": "Made to be lived in",
+          "eyebrow": "Why shop with us"
         }
       },
       {
@@ -163,10 +234,21 @@
         "order": 60,
         "props": {
           "items": [
-            { "question": "How do I choose a size?", "answer": "Each product page includes a size guide with measurements and fit notes." },
-            { "question": "Can I exchange an item?", "answer": "Eligible unworn items can be exchanged within 30 days of delivery." },
-            { "question": "When is new stock added?", "answer": "New arrivals are added regularly. Check the new in collection for the latest drop." }
-          ]
+            {
+              "question": "How do I choose a size?",
+              "answer": "Each product page includes a size guide with measurements and fit notes."
+            },
+            {
+              "question": "Can I exchange an item?",
+              "answer": "Eligible unworn items can be exchanged within 30 days of delivery."
+            },
+            {
+              "question": "When is new stock added?",
+              "answer": "New arrivals are added regularly. Check the new in collection for the latest drop."
+            }
+          ],
+          "eyebrow": "Good to know",
+          "title": "Questions, answered"
         }
       }
     ]
@@ -181,9 +263,9 @@
     "quote_mode": "auto"
   },
   "policies": {
-    "shipping_url": "/shipping",
-    "returns_url": "/returns",
-    "support_url": "/contact"
+    "shipping_url": "/pages/shipping",
+    "returns_url": "/pages/returns",
+    "support_url": "/pages/contact"
   },
   "experiments": []
 }

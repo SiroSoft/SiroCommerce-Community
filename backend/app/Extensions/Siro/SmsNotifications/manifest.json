@@ -1,0 +1,85 @@
+{
+    "admin": {
+        "label": "SMS notifications",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "sms-notifications:manage",
+                "title": "SMS settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/messages",
+                "key": "messages",
+                "permission": "sms-notifications:manage",
+                "title": "SMS delivery log",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/status",
+                "key": "status",
+                "permission": "sms-notifications:manage",
+                "title": "SMS status",
+                "type": "table"
+            }
+        ],
+        "section": "Commerce"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "sms-notifications:read",
+        "sms-notifications:manage"
+    ],
+    "config": {
+        "default_daily_cap": 1000,
+        "default_enabled": false,
+        "default_otp_enabled": false,
+        "default_provider": "fake",
+        "default_rate_limit_per_hour": 10
+    },
+    "description": "SMS notifications for order placed/paid/shipped/delivered/cancelled/refunded plus OTP, with customer consent/opt-out, per-locale templates, rate limits, idempotent delivery log and Twilio/Vonage/fake-sandbox providers.",
+    "id": "siro/sms-notifications",
+    "license": {
+        "features": [
+            "sms-notifications"
+        ],
+        "required": false,
+        "sku": "siro-sms-notifications"
+    },
+    "migrations": [
+        "migrations/20261207150001_create_ext_sms_notifications.php"
+    ],
+    "name": "SMS Notifications",
+    "permissions": [
+        "sms-notifications:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\SmsNotifications\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "SMS notifications",
+            "section": "Commerce"
+        },
+        "storefront": [
+            "checkout",
+            "my-account"
+        ]
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

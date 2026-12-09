@@ -2,7 +2,7 @@
 
 Composition `Intro` (1280×720, 30fps, 22s) built from real screenshots of the
 live demo storefront in `public/`. Text is English; numbers match the landing
-proof section (31 plugins / 28 published / 18 presets / 655 OpenAPI operations).
+proof section (52 plugins / 49 published / 18 presets / 879 OpenAPI operations).
 
 Render (writes `../public/media/intro.mp4`, `intro.webm`, `intro-poster.webp`):
 

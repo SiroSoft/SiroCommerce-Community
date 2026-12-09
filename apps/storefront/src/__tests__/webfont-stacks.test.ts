@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { themeCss } from "@/theme/theme-css";
-import { resolveWebfontStack, WEBFONT_BY_FAMILY } from "@/theme/webfont-stacks";
+import { resolveWebfontStack, WEBFONT_BY_FAMILY, webfontVariablesForStacks } from "@/theme/webfont-stacks";
 import { resolveTheme } from "@/theme/resolve-theme";
 
 // Theme stacks as shipped in examples/themes/<key>/theme.json (audit M4).
@@ -110,5 +110,27 @@ describe("T2 webfont stacks", () => {
     for (const [stack, variable] of cases) {
       expect(resolveWebfontStack(stack)).toContain(`var(${variable},`);
     }
+  });
+});
+
+describe("active-theme font loading (audit 8 Dec)", () => {
+  it("loads only the families the active theme uses", () => {
+    expect(webfontVariablesForStacks(STACKS.fashionDisplay, STACKS.body)).toEqual([
+      "--font-bodoni-moda", "--font-playfair-display", "--font-inter",
+    ]);
+    expect(webfontVariablesForStacks(STACKS.pharmacyDisplay, STACKS.body)).toEqual([
+      "--font-source-sans-3", "--font-inter",
+    ]);
+    expect(webfontVariablesForStacks(STACKS.fnbDisplay, STACKS.body)).toEqual([
+      "--font-nunito", "--font-inter",
+    ]);
+  });
+
+  it("falls back to Playfair + Inter for the default/unknown stacks", () => {
+    expect(webfontVariablesForStacks("", "")).toEqual(["--font-playfair-display", "--font-inter"]);
+    expect(webfontVariablesForStacks(undefined, undefined)).toEqual(["--font-playfair-display", "--font-inter"]);
+    expect(webfontVariablesForStacks('"Be Vietnam Pro", sans-serif', STACKS.body)).toEqual([
+      "--font-playfair-display", "--font-inter",
+    ]);
   });
 });

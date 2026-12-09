@@ -5,7 +5,7 @@ size and returns FAQ.
 
 - **Tier:** Free
 - **Vertical:** `fashion`
-- **Version:** 1.0.0 (`siro.theme/1`)
+- **Version:** 1.1.0 (`siro.theme/1`)
 
 ## What it is for
 

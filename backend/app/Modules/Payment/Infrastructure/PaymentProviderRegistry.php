@@ -80,7 +80,7 @@ final class PaymentProviderRegistry implements PaymentProviderRegistryContract, 
     /** @return array<int, string> */
     public function providers(): array
     {
-        return ['cod', 'bank_transfer', 'stripe', 'stripe_checkout', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo'];
+        return ['cod', 'bank_transfer', 'stripe', 'stripe_checkout', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo', 'bnpl_klarna', 'bnpl_afterpay', 'bnpl_affirm', 'wallet_stripe', 'razorpay'];
     }
 
     /**
@@ -116,6 +116,11 @@ final class PaymentProviderRegistry implements PaymentProviderRegistryContract, 
             'square' => 'square',
             'vnpay' => 'vnpay',
             'momo' => 'momo',
+            'bnpl_klarna', 'klarna' => 'bnpl_klarna',
+            'bnpl_afterpay', 'afterpay', 'clearpay' => 'bnpl_afterpay',
+            'bnpl_affirm', 'affirm' => 'bnpl_affirm',
+            'wallet_stripe', 'apple_pay', 'google_pay', 'wallet' => 'wallet_stripe',
+            'razorpay' => 'razorpay',
             'cod', 'cash_on_delivery', 'cashondelivery', 'cash' => 'cod',
             'bank_transfer', 'banktransfer' => 'bank_transfer',
             default => throw new \InvalidArgumentException('Unsupported payment provider: ' . $id),

@@ -20,7 +20,10 @@ final class PromotionUsageReconciliationAdapter implements PromotionUsageReconci
     /** @return array<string, mixed> */
     public function reconcile(string $orderId, int $amountMinor, int $orderTotalMinor, string $currency, string $idempotencyKey, string $reason = ''): array
     {
-        if ($amountMinor <= 0 || $orderTotalMinor <= 0 || $amountMinor > $orderTotalMinor || $idempotencyKey === '') throw new \InvalidArgumentException('Promotion reconciliation is invalid');
+        // A zero-total order (fully covered by gift/wallet tender) can
+        // still be cancelled: amount 0 of total 0 is the full-release
+        // case below, not an invalid reconciliation.
+        if ($amountMinor < 0 || $orderTotalMinor < 0 || $amountMinor > $orderTotalMinor || ($amountMinor === 0 && $orderTotalMinor > 0) || $idempotencyKey === '') throw new \InvalidArgumentException('Promotion reconciliation is invalid');
         $currency = Currency::normalize($currency);
         Currency::assertAmount($currency, $amountMinor);
         Currency::assertAmount($currency, $orderTotalMinor);

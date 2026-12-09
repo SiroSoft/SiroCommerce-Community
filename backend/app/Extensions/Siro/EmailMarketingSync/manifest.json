@@ -1,0 +1,73 @@
+{
+    "admin": {
+        "label": "Email marketing sync",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "email-marketing-sync:manage",
+                "title": "Email marketing settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/status",
+                "key": "status",
+                "permission": "email-marketing-sync:manage",
+                "title": "Sync status",
+                "type": "table"
+            }
+        ],
+        "section": "Growth"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "email-marketing-sync:read",
+        "email-marketing-sync:manage"
+    ],
+    "config": {
+        "default_double_opt_in": true,
+        "default_enabled": false,
+        "default_provider": "klaviyo"
+    },
+    "description": "Klaviyo or Mailchimp subscriber and commerce-event sync, gated by marketing consent with double opt-in and unsubscribe webhooks.",
+    "id": "siro/email-marketing-sync",
+    "license": {
+        "features": [
+            "email-marketing-sync"
+        ],
+        "required": false,
+        "sku": "siro-email-marketing-sync"
+    },
+    "migrations": [
+        "migrations/20261206000102_create_ext_email_marketing_sync.php"
+    ],
+    "name": "Email Marketing Sync",
+    "permissions": [
+        "email-marketing-sync:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\EmailMarketingSync\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Email marketing sync",
+            "section": "Growth"
+        },
+        "storefront": []
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

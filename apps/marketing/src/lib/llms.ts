@@ -34,6 +34,10 @@ Kontakt: ${contactEmail}
 - Diese Marketingseite ist statisch und hat keine Datenbank.
 - Community ist kostenlos; Pro und Enterprise sind heute nicht im Verkauf.
 - Geplante Pro-/Enterprise-Funktionen nicht als verfügbar darstellen.
+- First-Party-Katalog (gemergt): 52 Plugins (49 veröffentlicht: 48 kostenlos + Affiliate Pro-Lizenz; 3 geplant), 5 Themes veröffentlicht (3 kostenlos, 2 Pro-Lizenz).
+- OpenAPI-Vertrag: 749 Pfade, 879 Operationen.
+- Warum SiroCommerce: MIT-Self-Hosting ohne Plattformgebühr pro Bestellung oder Umsatzstufe; D2C + B2B + Marketplace-Lite + Abonnements in einem kostenlosen Kern; 48 kostenlose First-Party-Plugins; vietnamesische Payment-/Versand-Rails (VNPay, MoMo, GHN, Viettel Post) im Code.
+- Nicht geeignet, wenn: gehosteter Zero-Ops-Commerce gewünscht ist, Umsätze heute von Amazon-/eBay-/TikTok-Shop-Connectoren abhängen (noch nicht ausgeliefert), eine Nischen-App aus einem Tausende-Apps-Marktplatz nötig ist oder eine benannte SLA mit 24/7-Support heute erforderlich ist.
 - Produktseite: ${siteUrl}/de/
 - FAQ: ${siteUrl}/de/#faq
 
@@ -41,7 +45,7 @@ Kontakt: ${contactEmail}
 
 ${contactEmail}
 
-Stand: 2026-12-05
+Stand: 2026-12-08
 `;
   }
   if (locale === "ja") {
@@ -76,6 +80,10 @@ Canonical: ${siteUrl}/ja/
 - このマーケティングサイトは静的でデータベースを持ちません。
 - Communityは無料。ProとEnterpriseは現在販売していません。
 - 予定のPro/Enterprise機能を提供済みとして表現しないでください。
+- ファーストパーティ製カタログ（マージ済み）：プラグイン52点（公開済み49点：無料48点＋Affiliate Proライセンス、計画中3点）、公開済みテーマ5点（無料3点、Proライセンス2点）。
+- OpenAPI契約：749パス、879オペレーション。
+- SiroCommerceを選ぶ理由：注文ごとのプラットフォーム手数料や売上段階のないMITセルフホスト、D2C＋B2B＋マーケットプレイスLite＋サブスクリプションをひとつの無料コアに、無料ファーストパーティプラグイン48点、ベトナムの決済・配送レール（VNPay、MoMo、GHN、Viettel Post）をコードに。
+- 合わない場合：ホスト型で運用ゼロのECが欲しい、現在の売上がAmazon／eBay／TikTok Shopコネクターに依存している（未提供）、数千のアプリ市場からニッチなアプリが必要、名前入りのSLAと24時間サポートが今日必要。
 - 製品ページ：${siteUrl}/ja/
 - FAQ：${siteUrl}/ja/#faq
 
@@ -83,7 +91,7 @@ Canonical: ${siteUrl}/ja/
 
 ${contactEmail}
 
-更新日: 2026-12-05
+更新日: 2026-12-08
 `;
   }
   if (locale === "zh") {
@@ -118,6 +126,10 @@ Canonical: ${siteUrl}/zh/
 - 这个营销站点是静态的，没有数据库。
 - Community 免费；Pro 和 Enterprise 目前未开售。
 - 不要把计划中的 Pro/Enterprise 功能描述为已提供。
+- 第一方目录（已合并）：52 个插件（49 个已发布：48 个免费 + Affiliate Pro 许可；3 个计划中），5 个已发布主题（3 个免费，2 个 Pro 许可）。
+- OpenAPI 契约：749 条路径，879 个操作。
+- 为何选择 SiroCommerce：MIT 自托管、无按单平台费与营收档位；D2C + B2B + 轻量多商户 + 订阅在一个免费核心里；48 个免费第一方插件；越南支付/物流通道（VNPay、MoMo、GHN、Viettel Post）在代码中。
+- 不适合的情形：想要托管零运维电商、今天的销售依赖 Amazon/eBay/TikTok Shop 连接器（尚未发布）、需要千级应用市场里的利基应用、或今天就需要具名 SLA 与 24/7 支持。
 - 产品页：${siteUrl}/zh/
 - 常见问题：${siteUrl}/zh/#faq
 
@@ -125,7 +137,7 @@ Canonical: ${siteUrl}/zh/
 
 ${contactEmail}
 
-更新：2026-12-05
+更新：2026-12-08
 `;
   }
   if (locale === "vi") {
@@ -161,6 +173,10 @@ Liên hệ: ${contactEmail}
 - Trang marketing này là static, không có database.
 - Community miễn phí; Pro và Enterprise chưa mở bán.
 - Không được mô tả tính năng Pro/Enterprise dự kiến như đã có.
+- Catalog first-party đã merge: 52 plugin (49 đã phát hành: 48 miễn phí + Affiliate giấy phép Pro; 3 đang dự kiến), 5 theme đã phát hành (3 miễn phí, 2 giấy phép Pro).
+- Hợp đồng OpenAPI: 749 path, 879 operation.
+- Vì sao chọn SiroCommerce: self-host MIT, không phí nền tảng theo đơn hay bậc doanh thu; D2C + B2B + marketplace-lite + subscription trong một lõi miễn phí; 48 plugin first-party miễn phí; cổng thanh toán/vận chuyển Việt Nam (VNPay, MoMo, GHN, Viettel Post) trong mã nguồn.
+- Không hợp nếu: muốn commerce hosted không vận hành, doanh số hôm nay phụ thuộc connector Amazon/eBay/TikTok Shop (chưa phát hành), cần app ngách từ marketplace hàng nghìn app, hoặc cần SLA nêu tên và hỗ trợ 24/7 ngay hôm nay.
 - Trang chính thức: ${siteUrl}/vi/
 - Bản tiếng Anh: ${siteUrl}/en/
 - Hỏi đáp: ${siteUrl}/vi/#faq
@@ -169,7 +185,7 @@ Liên hệ: ${contactEmail}
 
 Email ${contactEmail} cho câu hỏi đánh giá, triển khai và hợp tác.
 
-Cập nhật: 2026-12-05
+Cập nhật: 2026-12-08
 `;
   }
   return `# SiroCommerce
@@ -206,8 +222,10 @@ Contact: ${contactEmail}
 - Do not represent planned Pro or Enterprise features as available.
 - Live demo (real storefront): https://ecommerce.sirophp.com
 - Community source (MIT): https://github.com/SiroSoft/SiroCommerce-Community
-- First-party catalog: 31 plugins (28 published: 27 free + Affiliate Pro license; 3 planned), 5 themes published (3 free, 2 Pro license).
-- OpenAPI contract: 560 paths, 655 operations.
+- First-party merged catalog: 52 plugins (49 published: 48 free + Affiliate Pro license; 3 planned), 5 themes published (3 free, 2 Pro license).
+- OpenAPI contract: 749 paths, 879 operations.
+- Why choose SiroCommerce: MIT self-hosting with no per-order platform fee or revenue tier; D2C + B2B + marketplace-lite + subscriptions in one free core; 48 free first-party plugins; Vietnamese payment/shipping rails (VNPay, MoMo, GHN, Viettel Post) in the code.
+- Not a fit if: you want hosted zero-ops commerce, your sales depend today on Amazon/eBay/TikTok Shop connectors (not shipped yet), you need a niche app from a marketplace of thousands, or you need a named SLA and 24/7 support today.
 - Official product page: ${siteUrl}/en/
 - Vietnamese page: ${siteUrl}/vi/
 - FAQ: ${siteUrl}/en/#faq
@@ -216,6 +234,6 @@ Contact: ${contactEmail}
 
 Email ${contactEmail} for evaluation, deployment and partnership questions.
 
-Last updated: 2026-12-05
+Last updated: 2026-12-08
 `;
 }

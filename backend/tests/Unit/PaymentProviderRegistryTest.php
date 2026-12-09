@@ -65,7 +65,12 @@ final class PaymentProviderRegistryTest extends TestCase
         // fails place with 422 "Unsupported payment provider".
         self::assertSame('cod', PaymentProviderRegistry::canonical('cash_on_delivery'));
         self::assertSame('cod', PaymentProviderRegistry::canonical('cash'));
-        self::assertSame(['cod', 'bank_transfer', 'stripe', 'stripe_checkout', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo'], $registry->providers());
+        self::assertSame('bnpl_klarna', PaymentProviderRegistry::canonical('klarna'));
+        self::assertSame('bnpl_afterpay', PaymentProviderRegistry::canonical('afterpay'));
+        self::assertSame('bnpl_affirm', PaymentProviderRegistry::canonical('bnpl-affirm'));
+        self::assertSame('wallet_stripe', PaymentProviderRegistry::canonical('apple_pay'));
+        self::assertSame('wallet_stripe', PaymentProviderRegistry::canonical('google-pay'));
+        self::assertSame(['cod', 'bank_transfer', 'stripe', 'stripe_checkout', 'paypal', 'adyen', 'authorize_net', 'square', 'vnpay', 'momo', 'bnpl_klarna', 'bnpl_afterpay', 'bnpl_affirm', 'wallet_stripe', 'razorpay'], $registry->providers());
     }
 
     public function testConfiguredAdapterUsesTransportAndStableOperationContract(): void

@@ -17,8 +17,10 @@ describe("homepage section registry", () => {
       { id: "faq", type: "faq", order: 3, props: { items: [{ question: "Where?", answer: "Everywhere." }] } },
     ]);
     expect(sections.map((section) => section.type)).toEqual(["banner_grid", "usp_strip", "faq"]);
+    // /category/home is not a real route; theme hrefs heal to the canonical
+    // category slug (free-theme audit: nav/banner links 404ing).
     expect(sections[0]?.props.banners).toHaveLength(1);
-    expect(readBannerItems(sections[0]?.props)).toEqual([{ title: "Linen edit", subtitle: undefined, cta: "Shop linen", ctaHref: "/category/home", href: "/category/home", image: "/banner.svg", imageAlt: undefined }]);
+    expect(readBannerItems(sections[0]?.props)).toEqual([{ title: "Linen edit", subtitle: undefined, cta: "Shop linen", ctaHref: "/category/home-living", href: "/category/home-living", image: "/banner.svg", imageAlt: undefined }]);
     expect(sections[2]?.props.items).toEqual([{ question: "Where?", answer: "Everywhere." }]);
   });
   it("drops unknown props and keeps primitive overrides", () => {

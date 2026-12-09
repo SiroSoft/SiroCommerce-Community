@@ -16,7 +16,17 @@ final class PricingSnapshotStoreAdapter implements PricingSnapshotStore
     public function save(array $data): array
     {
         $existing = PricingSnapshot::query()->where('owner_type', $data['owner_type'] ?? 'cart')->where('owner_id', $data['owner_id'] ?? '')->first();
-        if ($existing !== null) { foreach ($data as $key => $value) $existing->setAttribute($key, $value); $existing->save(); return $this->row($existing) ?? []; }
+        if ($existing !== null) {
+            // Keep the stored row's identity: callers mint a fresh snapshot
+            // id per quote, and writing it onto the existing model makes
+            // save() UPDATE by the new primary key, matching zero rows —
+            // the re-quote then silently never persists and place-order
+            // charges the FIRST quote's shipping/total.
+            unset($data['id']);
+            foreach ($data as $key => $value) $existing->setAttribute($key, $value);
+            $existing->save();
+            return $this->row($existing) ?? [];
+        }
         $result = self::createRow(PricingSnapshot::class, $data);
         return $this->map($result);
     }

@@ -31,6 +31,28 @@ abstract class TestCase extends BaseTestCase
         self::$mysqlTables = [];
     }
 
+
+    /**
+     * Table names matching a LIKE pattern, driver-agnostic (sqlite_master
+     * does not exist on MySQL/Postgres).
+     *
+     * @return list<string>
+     */
+    protected function tableNamesLike(string $pattern): array
+    {
+        $pdo = Database::connection();
+        $driver = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
+        $sql = match ($driver) {
+            'mysql' => 'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE ?',
+            'pgsql' => 'SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename LIKE ?',
+            default => "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE ?",
+        };
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$pattern]);
+        /** @var list<string> */
+        return $stmt->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -15,6 +15,7 @@ const order1 = {
   order_number: "ORD-1",
   customer_email: "ada@example.test",
   status: "paid",
+  currency: "USD",
   total: 5000,
   created_at: "2026-09-23T10:00:00Z",
   items: [{ product_id: 7, quantity: 2, unit_price: 2500 }],

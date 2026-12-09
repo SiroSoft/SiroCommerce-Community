@@ -31,7 +31,28 @@ export function validateQuantity(value: string | number, minimum = 1, copy: Vali
   return { valid: true, value: parsed };
 }
 
-export function quoteBreakdown(quote: Quote | undefined, fallback: { subtotal: number | undefined }) {
+/** A shipping rate the shopper picked in a checkout slot (backend-priced). */
+export type SelectedShippingRate = { label: string; amount_minor: number; currency: string };
+
+export function quoteBreakdown(
+  quote: Quote | undefined,
+  fallback: { subtotal: number | undefined; selectedShipping?: SelectedShippingRate },
+) {
+  const selected = fallback.selectedShipping;
+  // The server quote stays the charged truth. Before it exists (address
+  // incomplete, quote still loading/failed) a rate the shopper already
+  // picked and bound to the cart is shown with its backend amount
+  // instead of a bare "calculated from delivery" — but the total stays
+  // unconfirmed until the quote prices tax as well. Once quoted, the
+  // label is kept only while it still matches the quoted amount.
+  const shipping = quote?.shipping.amount_minor ?? selected?.amount_minor;
+  const shippingCurrency = quote?.shipping.currency ?? selected?.currency;
+  const shippingLabel =
+    selected !== undefined &&
+    shipping === selected.amount_minor &&
+    shippingCurrency === selected.currency
+      ? selected.label
+      : undefined;
   return {
     subtotal: quote?.subtotal.amount_minor ?? fallback.subtotal,
     discount: quote?.discount?.amount_minor ?? 0,
@@ -39,7 +60,9 @@ export function quoteBreakdown(quote: Quote | undefined, fallback: { subtotal: n
     memberDiscount: quote?.member_discount?.amount_minor ?? 0,
     memberDealDiscount: quote?.member_deal?.discount.amount_minor ?? 0,
     memberDealName: quote?.member_deal?.name,
-    shipping: quote?.shipping.amount_minor,
+    shipping,
+    shippingLabel,
+    shippingCurrency,
     tax: quote?.tax.amount_minor,
     total: quote?.total.amount_minor,
   };

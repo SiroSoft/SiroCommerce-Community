@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { I18nProvider } from "@/providers/i18n-provider";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -54,7 +55,7 @@ describe("ExtensionPanelCard", () => {
 
   it("renders stats panels and ignores non-text values", async () => {
     extensionPanelMock.mockResolvedValue({ stats: [{ label: "Orders", value: 12 }, { label: null, value: { nested: true } }] });
-    render(<ExtensionPanelCard extensionId="vendor/one" panel={panel} />);
+    render(<I18nProvider><ExtensionPanelCard extensionId="vendor/one" panel={panel} /></I18nProvider>);
     expect(await screen.findByText("Orders")).toBeTruthy();
     expect(screen.getByText("12")).toBeTruthy();
     expect(extensionPanelMock).toHaveBeenCalledWith("vendor/one", "stats");
@@ -64,25 +65,25 @@ describe("ExtensionPanelCard", () => {
     extensionPanelMock.mockResolvedValue({
       table: { columns: [{ key: "sku", label: "SKU" }], rows: [{ sku: "SKU-1", extra: "ignored" }] },
     });
-    render(<ExtensionPanelCard extensionId="ext" panel={{ ...panel, type: "table", title: "Table panel" }} />);
+    render(<I18nProvider><ExtensionPanelCard extensionId="ext" panel={{ ...panel, type: "table", title: "Table panel" }} /></I18nProvider>);
     expect(await screen.findByText("SKU")).toBeTruthy();
     expect(screen.getByText("SKU-1")).toBeTruthy();
   });
 
   it("derives columns from the first row and shows empty rows", async () => {
     extensionPanelMock.mockResolvedValueOnce({ table: { rows: [{ a: 1, b: "two" }] } });
-    const first = render(<ExtensionPanelCard extensionId="ext" panel={{ ...panel, type: "table" }} />);
+    const first = render(<I18nProvider><ExtensionPanelCard extensionId="ext" panel={{ ...panel, type: "table" }} /></I18nProvider>);
     expect(await screen.findByText("two")).toBeTruthy();
     first.unmount();
 
     extensionPanelMock.mockResolvedValueOnce({ table: { rows: [] } });
-    render(<ExtensionPanelCard extensionId="ext" panel={{ ...panel, type: "table" }} />);
-    expect(await screen.findByText("No rows.")).toBeTruthy();
+    render(<I18nProvider><ExtensionPanelCard extensionId="ext" panel={{ ...panel, type: "table" }} /></I18nProvider>);
+    expect(await screen.findByText("No data available")).toBeTruthy();
   });
 
   it("shows an error state and retries", async () => {
     extensionPanelMock.mockRejectedValueOnce({ status: 403 });
-    render(<ExtensionPanelCard extensionId="ext" panel={panel} />);
+    render(<I18nProvider><ExtensionPanelCard extensionId="ext" panel={panel} /></I18nProvider>);
     expect(await screen.findByText("Access denied")).toBeTruthy();
     extensionPanelMock.mockResolvedValueOnce({ stats: [{ label: "After retry", value: 1 }] });
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));

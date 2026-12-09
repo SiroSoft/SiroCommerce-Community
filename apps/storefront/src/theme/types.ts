@@ -21,7 +21,7 @@ export interface ThemeTokens {
 
 export type HeaderLayout = "standard" | "minimal" | "centered" | "split";
 export type FooterLayout = "standard" | "minimal" | "mega";
-export type ListLayout = "list-editorial" | "list-grid-wide";
+export type ListLayout = "list-editorial" | "list-grid-wide" | "list-shelf";
 
 export interface HeaderConfig {
   announcement: boolean;
@@ -39,9 +39,9 @@ export interface FooterConfig {
   columns: FooterColumn[];
 }
 
-export type ProductCardVariant = "editorial" | "minimal" | "spotlight";
-export type ProductDetailVariant = "editorial" | "focused" | "page-gallery-left" | "split-buybox";
-export type PurchaseVariant = "standard" | "compact";
+export type ProductCardVariant = "editorial" | "minimal" | "spotlight" | "card-dispensary";
+export type ProductDetailVariant = "editorial" | "focused" | "page-gallery-left" | "split-buybox" | "detail-consult";
+export type PurchaseVariant = "standard" | "compact" | "purchase-guided";
 
 export interface StorefrontTheme {
   key: string;
@@ -49,6 +49,6 @@ export interface StorefrontTheme {
   schemaVersion: number;
   /** Child themes name a parent key and override only what they change. */
   extends?: string;
-  brand: { name: string; wordmark?: string; logoUrl?: string };
+  brand: { name: string; wordmark?: string; logoUrl?: string; faviconUrl?: string };
   tokens: ThemeTokens;
 }

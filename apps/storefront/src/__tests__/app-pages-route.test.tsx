@@ -164,6 +164,8 @@ describe("quote and checkout pages", () => {
 
 describe("account pages", () => {
   it("renders the dashboard sidebar and panels", async () => {
+    // Account sections are gated on a stored session (audit P1-6).
+    window.localStorage.setItem("siro_storefront_refresh_token", "test-refresh-token");
     const { default: AccountPage, generateMetadata } = await import("@/app/account/page");
     const meta = await generateMetadata();
     expect(meta.robots).toEqual({ index: false, follow: false });

@@ -86,10 +86,10 @@ describe("footer layout variants", () => {
     expect(screen.getByRole("button", { name: "Cookie settings" })).toBeInTheDocument();
   });
 
-  it("renders the minimal footer with its columns but no intro block", () => {
-    // H2: the minimal footer used to drop every link. It still renders the
-    // theme columns, help and policy links now — minimal only means no intro
-    // block and stacked, single-column links.
+  it("renders the minimal footer with brand row and columns but no intro block", () => {
+    // H2: the minimal footer used to drop every link. Audit P1-4: it then
+    // collapsed to one desktop column with no brand. Minimal now renders a
+    // compact brand row over a column grid — still no intro story block.
     const { container } = render(<Footer config={footerConfig("minimal", { columns: [
       { title: "Client care", links: [{ label: "Size guide", href: "/size-guide" }, { label: "Shipping", href: "/shipping" }, { label: "Returns", href: "/returns" }] },
     ] })} />);
@@ -102,13 +102,13 @@ describe("footer layout variants", () => {
     expect(screen.getByRole("link", { name: "Shipping policy" })).toHaveAttribute("href", "/pages/shipping");
     expect(screen.queryByRole("heading", { name: "Shop" })).toBeNull();
     expect(container.querySelector(".footer-intro")).toBeNull();
+    expect(container.querySelector(".footer-minimal-brand")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Field Notes home" })).toHaveAttribute("href", "/");
     expect(container.querySelector(".footer-bottom")).not.toBeNull();
-    // N2: the h2#footer-heading only exists in the intro block, which the
-    // minimal footer does not render — aria-labelledby must not dangle.
-    // The landmark keeps the same accessible name via aria-label.
+    // The brand row carries h2#footer-heading, so aria-labelledby resolves.
     const footer = container.querySelector("footer");
-    expect(footer).not.toHaveAttribute("aria-labelledby");
-    expect(footer).toHaveAttribute("aria-label", "Useful things for everyday rituals.");
+    expect(footer).toHaveAttribute("aria-labelledby", "footer-heading");
+    expect(container.querySelector("#footer-heading")).toHaveTextContent("Useful things for everyday rituals.");
   });
 
   it("keeps aria-labelledby pointing at the intro heading in standard mode", () => {
@@ -125,6 +125,33 @@ describe("footer layout variants", () => {
     expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/pages/contact");
     expect(screen.queryByRole("heading", { name: "Help" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Policies" })).toBeNull();
+  });
+
+  it("does not duplicate Shop/Help when theme columns already carry them", () => {
+    // Audit P1-4: Fashion mega footer showed SHOP + HELP twice (built-in
+    // columns plus the theme's own Shop/Help columns).
+    render(<Footer config={footerConfig("mega", { columns: [
+      { title: "Shop", links: [{ label: "Clothing", href: "/category/apparel" }] },
+      { title: "Help", links: [{ label: "Size guide", href: "/pages/size-guide" }, { label: "Shipping", href: "/pages/shipping" }] },
+    ] })} />);
+    expect(screen.getAllByRole("heading", { name: "Shop" })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { name: "Help" })).toHaveLength(1);
+    // Policy link already listed in the Help column is not repeated.
+    expect(screen.queryByRole("link", { name: "Shipping policy" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Returns policy" })).toBeInTheDocument();
+  });
+
+  it("drops auto Shop/Help when themed columns repeat their links under other names", () => {
+    // Re-audit P1-4: Noir mega footer showed SHOP beside THE COLLECTION
+    // with the same links, and HELP beside CLIENT CARE / ORDERS.
+    render(<Footer config={footerConfig("mega", { columns: [
+      { title: "The collection", links: [{ label: "New season", href: "/category/apparel" }, { label: "Journal", href: "/pages/journal" }] },
+      { title: "Client care", links: [{ label: "Shipping", href: "/pages/shipping" }, { label: "Returns", href: "/pages/returns" }] },
+    ] })} />);
+    expect(screen.queryByRole("heading", { name: "Shop" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Help" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "The collection" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Client care" })).toBeInTheDocument();
   });
 
   it("falls back to standard for an unknown footer layout", () => {

@@ -78,7 +78,7 @@ final class QuoteService
             ?? 'standard';
         $shippingAdjustment = $fulfillment === 'pickup'
             ? 0
-            : ShippingFeeAdjusterRegistry::fee($this->shippingScope($context['scope'], $currency), $base->subtotal->amountMinor, $method);
+            : ShippingFeeAdjusterRegistry::fee($this->shippingScope($context['scope'], $currency, $cartId), $base->subtotal->amountMinor, $method);
         $shipping = new Money($base->shipping->amountMinor + $shippingAdjustment, $currency);
         $discount = 0; $rules = [];
         if ($coupon !== null && $coupon !== '') {
@@ -112,7 +112,7 @@ final class QuoteService
      * @param array<mixed> $scope
      * @return array<string, mixed>
      */
-    private function shippingScope(array $scope, string $currency): array
+    private function shippingScope(array $scope, string $currency, string $cartId = ''): array
     {
         $normalized = [];
         foreach ($scope as $key => $value) {
@@ -122,6 +122,9 @@ final class QuoteService
         if (Arr::str($normalized, 'channel_id') === '') $normalized['channel_id'] = 'web';
         if (Arr::str($normalized, 'locale') === '') $normalized['locale'] = 'en';
         if (Arr::str($normalized, 'currency') === '') $normalized['currency'] = $currency;
+        // Fee adjusters may price per cart (e.g. a held delivery slot);
+        // existing adjusters ignore the extra key.
+        if (Arr::str($normalized, 'cart_id') === '' && $cartId !== '') $normalized['cart_id'] = $cartId;
         return $normalized;
     }
 }

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ordersService } from "@/services/orders.service";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, orderCurrency } from "@/lib/utils";
 
 type PrintOrder = {
   id?: number | string;
@@ -75,7 +75,7 @@ function Invoice({ order }: { order: PrintOrder }) {
         <div className="print-doc-meta">
           <p>{order.customer_email || order.user_name || "Customer unavailable"}</p>
           <p>Status: {order.status ?? "unknown"}</p>
-          {payment && <p>Paid via {payment.provider ?? "unknown"}: {formatCurrency(payment.amount ?? 0, (order as { currency?: string }).currency || "USD")}</p>}
+          {payment && <p>Paid via {payment.provider ?? "unknown"}: {formatCurrency(payment.amount ?? 0, orderCurrency(order as { currency?: string }))}</p>}
         </div>
       </header>
       <table className="print-table w-full text-sm">
@@ -91,14 +91,14 @@ function Invoice({ order }: { order: PrintOrder }) {
             <tr key={String(item.id ?? `${item.product_id}-${index}`)}>
               <td className="border-b px-2 py-1">{item.product_name || item.name || `Product #${item.product_id}`}</td>
               <td className="border-b px-2 py-1">{item.quantity ?? 0}</td>
-              <td className="border-b px-2 py-1">{formatCurrency(item.subtotal ?? item.unit_price ?? 0, (order as { currency?: string }).currency || "USD")}</td>
+              <td className="border-b px-2 py-1">{formatCurrency(item.subtotal ?? item.unit_price ?? 0, orderCurrency(order as { currency?: string }))}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <td colSpan={2} className="px-2 py-1 font-semibold">Total</td>
-            <td className="px-2 py-1 font-semibold">{formatCurrency(order.total ?? 0, (order as { currency?: string }).currency || "USD")}</td>
+            <td className="px-2 py-1 font-semibold">{formatCurrency(order.total ?? 0, orderCurrency(order as { currency?: string }))}</td>
           </tr>
         </tfoot>
       </table>

@@ -40,7 +40,9 @@ describe("purchase recovery UX", () => {
   it("supports guest lookup and keeps account access explicit", async () => {
     window.history.replaceState({}, "", "/account");
     render(<PurchaseFlow />);
-    expect(screen.getByText(/Sign in to view your order history/i)).toBeInTheDocument();
+    // Signed out: sign-in + guest lookup only, no stacked account sections.
+    expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Order history" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Guest order access token"), { target: { value: "guest-order-token-fixture" } });
     fireEvent.click(screen.getByRole("button", { name: "View guest order" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Order details" })).toBeInTheDocument());
@@ -48,11 +50,18 @@ describe("purchase recovery UX", () => {
     expect(window.location.search).not.toContain("guest_token");
   });
 
-  it("shows buyer dashboard states without inventing unsupported operations", () => {
+  it("shows buyer dashboard states without inventing unsupported operations", async () => {
     window.history.replaceState({}, "", "/account");
     render(<PurchaseFlow />);
-    expect(screen.getByText("Account dashboard")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Wishlist" })).toBeInTheDocument();
+    // Re-audit P1-5: the account page intro owns the heading; the flow no
+    // longer stacks a duplicate "Account dashboard" title above sign-in.
+    expect(screen.queryByText("Account dashboard")).toBeNull();
+    expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
+    // Account tools appear after sign-in, not stacked under the login form.
+    expect(screen.queryByRole("heading", { name: "Wishlist" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "fixture-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("heading", { name: "Wishlist" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Reviews" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Loyalty" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /returns/i })).toBeInTheDocument();

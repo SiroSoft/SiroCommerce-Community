@@ -3,7 +3,7 @@ import type { Content } from "./types";
 export const de: Content = {
   meta: {
     title: "SiroCommerce — Self-hosted E-Commerce für D2C, B2B und Marktplätze",
-    description: "Open-Source-E-Commerce zum Selbsthosten: ein Kern für D2C, B2B-Großhandel und Marktplatz-Lite. 31 First-Party-Plugins, 18 Branchen-Presets, eine OpenAPI mit 655 Operationen und eine Live-Demo zum Sofort-Öffnen.",
+    description: "Open-Source-E-Commerce zum Selbsthosten: ein Kern für D2C, B2B-Großhandel und Marktplatz-Lite. 52 First-Party-Plugins, 18 Branchen-Presets, eine OpenAPI mit 879 Operationen und eine Live-Demo zum Sofort-Öffnen.",
     keywords: ["self-hosted E-Commerce", "Open Source Shopsoftware", "B2B Commerce", "Marktplatz-Software", "Headless Commerce", "Vietnam Zahlungsarten", "SiroCommerce"],
     ogLocale: "de_DE",
     htmlLang: "de",
@@ -13,7 +13,7 @@ export const de: Content = {
     { label: "Anwendungsfälle", href: "#usecases" },
     { label: "Funktionen", href: "#capabilities" },
     { label: "Marketplace", href: "#marketplace" },
-    { label: "Branchen", href: "#industries" },
+    { label: "Warum Siro", href: "#why" },
     { label: "Editionen", href: "#editions" },
     { label: "FAQ", href: "#faq" },
   ],
@@ -28,10 +28,10 @@ export const de: Content = {
     mobileAlt: "Der Live-Demo-Shop auf einem Telefon",
   },
   proof: [
-    { value: "31", label: "First-Party-Plugins im Katalog" },
-    { value: "28", label: "Plugins heute veröffentlicht" },
+    { value: "52", label: "First-Party-Plugins im gemergten Katalog" },
+    { value: "49", label: "Plugins heute veröffentlicht" },
     { value: "18", label: "Branchen-Presets, ein Klick" },
-    { value: "655", label: "OpenAPI-Operationen (560 Pfade)" },
+    { value: "879", label: "OpenAPI-Operationen (749 Pfade)" },
     { value: "MIT", label: "Community-Lizenz, kostenlos selbst hosten" },
   ],
   proofNote: "Zahlen aus dem First-Party-Katalog und dem veröffentlichten OpenAPI-Vertrag — Quellen im Beweis-Abschnitt unten.",
@@ -83,13 +83,13 @@ export const de: Content = {
       { icon: "repeat", title: "Abonnements", copy: "Pläne, wiederkehrende Bestellungen, Verlängerungen und ein Abonnenten-Portal.", tag: "Inklusive" },
       { icon: "store", title: "Marktplatz-Lite", copy: "Händler, Provisions-Snapshots und Auszahlungsbuch mit Bank-CSV-Export.", tag: "Lite" },
       { icon: "chart", title: "Betrieb", copy: "Health-Checks, Prometheus-Metriken, Backup-Übungen, Audit-Trail und Consent-Steuerung.", tag: "Inklusive" },
-      { icon: "code", title: "Headless API", copy: "REST und OpenAPI (560 Pfade, 655 Operationen), Webhooks, entkoppelter Shop und separate Admin-App.", tag: "Inklusive" },
+      { icon: "code", title: "Headless API", copy: "REST und OpenAPI (749 Pfade, 879 Operationen), Webhooks, entkoppelter Shop und separate Admin-App.", tag: "Inklusive" },
     ],
   },
   marketplace: {
     eyebrow: "First-Party-Marketplace",
     title: "Jedes Plugin und Theme, mit echtem Status.",
-    lead: "31 First-Party-Plugins: 28 veröffentlicht (27 kostenlos, Affiliate unter Pro-Lizenz) und 3 geplant. 5 Themes veröffentlicht: Fashion, Pharmacy und Food & Beverage kostenlos; Atelier Noir und Apothecary Calm unter Pro-Lizenz. „Geplant“ heißt heute nicht herunterladbar — wir kennzeichnen es, statt es zu verstecken.",
+    lead: "52 First-Party-Plugins im gemergten Katalog: 49 veröffentlicht (48 kostenlos, Affiliate unter Pro-Lizenz) und 3 geplant. 5 Themes veröffentlicht: Fashion, Pharmacy und Food & Beverage kostenlos; Atelier Noir und Apothecary Calm unter Pro-Lizenz. „Geplant“ heißt heute nicht herunterladbar — wir kennzeichnen es, statt es zu verstecken.",
     searchLabel: "Katalog durchsuchen",
     searchPlaceholder: "Plugins und Themes suchen…",
     filters: { all: "Alle", plugins: "Plugins", themes: "Themes", free: "Kostenlos", pro: "Pro-Lizenz", planned: "Geplant" },
@@ -126,14 +126,56 @@ export const de: Content = {
     title: "Zahlen, die Sie prüfen können — keine Logos, die Sie nicht können.",
     lead: "Wir sind früh dran, also veröffentlichen wir Zahlen mit Quellen, statt Glaubwürdigkeit zu leihen. Jede Zahl unten führt zum Katalog, zum API-Vertrag oder zur Live-Demo.",
     rows: [
-      { value: "31", label: "First-Party-Plugins im Katalog", source: "Snapshot des Ökosystem-Registers" },
-      { value: "28", label: "Plugins veröffentlicht (27 kostenlos + Affiliate Pro-Lizenz)", source: "Snapshot des Ökosystem-Registers" },
+      { value: "52", label: "First-Party-Plugins im gemergten Katalog", source: "Snapshot des Ökosystem-Registers" },
+      { value: "49", label: "Plugins veröffentlicht (48 kostenlos + Affiliate Pro-Lizenz)", source: "Snapshot des Ökosystem-Registers" },
       { value: "5", label: "Themes veröffentlicht (3 kostenlos, 2 Pro-Lizenz)", source: "Snapshot des Ökosystem-Registers" },
       { value: "18", label: "Branchen-Presets im Admin", source: "Theme-Preset-Register" },
-      { value: "560 / 655", label: "OpenAPI-Pfade / Operationen", source: "Veröffentlichter OpenAPI-Vertrag" },
+      { value: "749 / 879", label: "OpenAPI-Pfade / Operationen", source: "Veröffentlichter OpenAPI-Vertrag" },
       { value: "Live", label: "Demo-Shop läuft mit dieser Codebasis", source: "ecommerce.sirophp.com" },
     ],
     note: "Keine Kundenlogos, Testimonials oder Wachstumszahlen auf dieser Seite — wenn Kunden namentlich genannt werden möchten, erscheinen sie hier mit Datum.",
+  },
+  why: {
+    "eyebrow": "Warum Teams SiroCommerce wählen",
+    "title": "Die ehrlichen Gründe für uns — und die Fälle, in denen Sie es nicht tun sollten.",
+    "lead": "Gehostetes SaaS gewinnt bei Zero-Ops und App-Ökosystemen. WordPress und Enterprise-Suiten gewinnen bei installierter Basis. Wir gewinnen, wo Eigentum, ein Kern für mehrere Modelle und keine Plattformsteuer aufs Wachstum mehr zählen.",
+    "reasons": [
+      {
+        "title": "Keine Plattformsteuer aufs Wachstum",
+        "copy": "Community ist MIT und selbst gehostet: keine Gebühr pro Bestellung, keine Umsatzstufe, die ein Upgrade erzwingt, kein Aufschlag für Ihr eigenes Payment-Gateway. Wachstum erhöht Ihre Serverrechnung, nicht eine Plattformrechnung.",
+        "evidence": "MIT-Lizenz · Editionen und TCO unten"
+      },
+      {
+        "title": "Ein Kern, mehrere Geschäftsmodelle",
+        "copy": "D2C-Checkout, B2B-Firmen mit Preislisten und Angebotsfreigaben, Marketplace-Lite-Händler und Abonnements teilen einen Katalog und eine Order-Pipeline — statt eines bezahlten Add-ons pro Modell.",
+        "evidence": "Anwendungsfälle oben · B2B-, Vendor- und Abo-Module im Kern"
+      },
+      {
+        "title": "Kostenlose First-Party-Tiefe",
+        "copy": "48 der 49 veröffentlichten Plugins sind kostenlos und First-Party — Warenkorb-Erinnerung, Loyalty, Wallet, POS, Auktionen, Bulk-Import und mehr — übliche Funktionen werden nicht App für App gemietet.",
+        "evidence": "Marketplace-Katalog oben, mit Free-/Pro-/Planned-Badges"
+      },
+      {
+        "title": "Lokale Rails, offene API",
+        "copy": "VNPay, MoMo, Nachnahme, Überweisung, GHN und Viettel Post stehen neben Stripe, PayPal und DHL, aktiviert mit Ihren Zugangsdaten. Die OpenAPI mit 879 Operationen ist dieselbe Fläche, die unser Storefront und Admin nutzen.",
+        "evidence": "Payment-/Versand-Code · veröffentlichter OpenAPI-Vertrag"
+      }
+    ],
+    "fitTitle": "Wählen Sie SiroCommerce, wenn…",
+    "fit": [
+      "Sie Engineering-Kapazität haben (oder einkaufen) und Code und Daten besitzen wollen",
+      "Sie Einzel- und Großhandel verkaufen oder Marketplace-/Abo-Umsatz planen",
+      "Vietnamesische oder regionale Payment- und Versand-Rails für Ihren Checkout zählen",
+      "Sie Plattformgebühren pro Bestellung und Umsatzstufen-Preise ablehnen"
+    ],
+    "notFitTitle": "Wählen Sie etwas anderes, wenn…",
+    "notFit": [
+      "Sie gehosteten Zero-Ops-Commerce wollen und nie einen Server betreiben möchten",
+      "Ihre Umsätze heute von Amazon-, eBay- oder TikTok-Shop-Connectoren abhängen — unsere sind noch nicht ausgeliefert",
+      "Sie eine Nischen-App aus einem Marktplatz mit tausenden Apps brauchen; unser Katalog ist nur First-Party",
+      "Sie heute eine benannte SLA und einen 24/7-Supportvertrag brauchen; Pro ist noch in Entwicklung"
+    ],
+    "note": "Wir verlieren lieber einen Deal auf dieser Seite, als ihn mit einer Behauptung zu gewinnen, die wir nicht beweisen können. Prüfen Sie die Live-Demo und die Status-Badges — geplant heißt geplant."
   },
   editions: {
     eyebrow: "Editionen, ehrlich",
@@ -146,7 +188,7 @@ export const de: Content = {
       { label: "Commerce-Kern: Katalog, Checkout, Bestellungen", community: "Inklusive", pro: "Inklusive" },
       { label: "D2C + B2B + Marktplatz-Lite", community: "Inklusive", pro: "Inklusive" },
       { label: "18 Branchen-Presets, 3 kostenlose Themes", community: "Inklusive", pro: "Inklusive" },
-      { label: "27 kostenlose First-Party-Plugins", community: "Inklusive", pro: "Inklusive" },
+      { label: "48 kostenlose First-Party-Plugins", community: "Inklusive", pro: "Inklusive" },
       { label: "Pro-Lizenz-Add-ons (Affiliate, 2 Themes)", community: "Einzeln lizenziert", pro: "Gebündelt (geplant)" },
       { label: "Paketiertes Multi-Shop-Theming", community: "Manuell pro Shop", pro: "Geplant" },
       { label: "SSO / SAML, Audit-Export", community: "—", pro: "Geplant" },
@@ -177,6 +219,8 @@ export const de: Content = {
     title: "Was Teams vor dem Start fragen.",
     lead: "Kurze Antworten, auch zu Geld und Grenzen.",
     items: [
+      { question: "Warum SiroCommerce statt gehostetem SaaS oder einem WordPress-/Bagisto-Stack?", answer: "Wegen Eigentum ohne Tiefenverlust: MIT-Self-Hosting ohne Plattformgebühr pro Bestellung, D2C + B2B + Marketplace-Lite + Abonnements in einem kostenlosen Kern, 48 kostenlose First-Party-Plugins, vietnamesische Payment-/Versand-Rails im Code und eine OpenAPI mit 879 Operationen. Gehostetes SaaS gewinnt weiter bei Zero-Ops und App-Ökosystemen; WordPress/Bagisto bei installierter Basis und Drittanbieter-Erweiterungen." },
+      { question: "Wann sollten wir SiroCommerce nicht wählen?", answer: "Wenn Sie gehosteten Zero-Ops-Commerce wollen, wenn Ihre Umsätze heute von Amazon-/eBay-/TikTok-Shop-Connectoren abhängen (noch nicht ausgeliefert), wenn Sie eine Nischen-App aus einem Marktplatz mit tausenden Apps brauchen oder heute eine benannte SLA mit 24/7-Support. Diese Grenzen stehen auf der Seite, statt vergraben zu werden." },
       { question: "Ist SiroCommerce kostenlos? Was kostet es insgesamt?", answer: "Community ist MIT-lizenziert und kostenlos selbst zu hosten, ohne Plattformgebühr pro Bestellung. Ihre echten Kosten sind Infrastruktur (Server, Datenbank, Cache, Storage), Zahlungs-/Versandgebühren unter Ihren eigenen Verträgen und Engineering-Zeit für Deployment und Upgrades. Pro-Add-ons werden einzeln lizenziert; die paketierte Pro Edition ist noch nicht im Verkauf." },
       { question: "Muss ich es auf der SiroCommerce-Cloud betreiben?", answer: "Nein — es gibt keine Pflicht-Cloud. Sie installieren auf Infrastruktur, die Sie kontrollieren, und behalten die Datenbank. Diese Marketingseite ist statisch; die Demo auf ecommerce.sirophp.com ist unser eigenes Deployment desselben Codes." },
       { question: "Kann ich von Shopify, WooCommerce oder Bagisto migrieren?", answer: "Katalog, Kunden und Bestellungen lassen sich über API und Admin-Importer einspielen; Redirects und SEO-Mapping brauchen einen Plan pro Shop. Wir sondieren Ihre Migration lieber ehrlich per E-Mail, als einen Ein-Klick-Umzug zu versprechen, den wir an Ihren Daten nicht getestet haben." },

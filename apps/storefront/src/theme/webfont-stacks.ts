@@ -84,3 +84,42 @@ export function resolveWebfontStack(stack: string): string {
     : "";
   return `${primary}${fallback}, ${stack}`;
 }
+
+/**
+ * CSS variables of the webfonts a theme actually uses, from its display
+ * and body stacks. The root layout applies only these variable classes,
+ * so a page no longer downloads all ten self-hosted families (59 woff2
+ * files) for a theme that renders with two. Empty stacks are the default
+ * theme: Playfair Display display + Inter body (the --serif/--sans
+ * fallbacks in globals.css). An unknown display family keeps the Playfair
+ * fallback; an unknown body family keeps Inter, matching those fallbacks.
+ */
+export function webfontVariablesForStacks(displayStack: string | undefined, bodyStack: string | undefined, locale?: string): string[] {
+  const variables: string[] = [];
+  const add = (variable: string | undefined) => {
+    if (variable && !variables.includes(variable)) variables.push(variable);
+  };
+  const mappingFor = (stack: string | undefined) => {
+    if (!stack || stack.trim() === "") return undefined;
+    const name = (stack.split(",")[0]?.trim() ?? "").replace(/^["']|["']$/g, "").trim().toLowerCase();
+    return WEBFONT_BY_FAMILY[name];
+  };
+  const display = mappingFor(displayStack);
+  if (display) {
+    add(display.variable);
+    // The fallback family (Playfair for Bodoni) only renders Vietnamese
+    // glyphs; loading its variable class on every locale added 2 preload
+    // files to every page. Only vi needs it.
+    if (!locale || locale === "vi") add(display.fallbackVariable);
+  } else {
+    add("--font-playfair-display");
+  }
+  const body = mappingFor(bodyStack);
+  if (body) {
+    add(body.variable);
+    if (!locale || locale === "vi") add(body.fallbackVariable);
+  } else {
+    add("--font-inter");
+  }
+  return variables;
+}

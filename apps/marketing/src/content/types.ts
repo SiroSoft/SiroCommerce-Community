@@ -122,6 +122,17 @@ export type Content = {
     rows: Array<{ value: string; label: string; source: string }>;
     note: string;
   };
+  why: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    reasons: Array<{ title: string; copy: string; evidence: string }>;
+    fitTitle: string;
+    fit: string[];
+    notFitTitle: string;
+    notFit: string[];
+    note: string;
+  };
   editions: {
     eyebrow: string;
     title: string;

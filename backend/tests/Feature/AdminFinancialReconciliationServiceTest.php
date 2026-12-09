@@ -118,7 +118,9 @@ final class AdminFinancialReconciliationServiceTest extends TestCase
         self::assertNotSame($page1['data'][0]['invoice_id'], $page2['data'][0]['invoice_id']);
         $ids = [$page1['data'][0]['invoice_id'], $page2['data'][0]['invoice_id']];
         sort($ids);
-        self::assertSame([$a['invoice_id'], $b['invoice_id']], $ids);
+        $expected = [$a['invoice_id'], $b['invoice_id']];
+        sort($expected);
+        self::assertSame($expected, $ids);
         // Out-of-range pages clamp to 1; per-page clamps to [1,100].
         self::assertSame(1, (new AdminFinancialReconciliationService())->list($this->scope, 0, 10)['meta']['page']);
     }

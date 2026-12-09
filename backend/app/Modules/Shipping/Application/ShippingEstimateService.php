@@ -81,6 +81,30 @@ final class ShippingEstimateService
             }
         }
 
+        // Extension provider (siro/table-rate-shipping):
+        // SHIPPING_PROVIDER=table prices the merchant's zone/condition
+        // table for this destination and package weight. Like flat it
+        // is an estimate, never a live carrier rate, and the checkout
+        // quote honors the same table so both agree. Unlike the live
+        // carriers there is NO native fallback: checkout fails loud
+        // when no table rate applies, so the PDP must not promise a
+        // native amount checkout will refuse to charge.
+        if ($provider === 'table') {
+            try {
+                $methods = $this->tableRateMethods($scope, $currency, $variant, $qty, $destinationAddress, $packageWeight);
+            } catch (\Throwable $exception) {
+                $this->audit($variantId, $destinationAddress['country'], 0, 'table', false, 'provider_unavailable');
+                throw new \RuntimeException('No shipping rate available for the destination', 0, $exception);
+            }
+            if ($methods === []) {
+                $this->audit($variantId, $destinationAddress['country'], 0, 'table', false, 'no_rate');
+                throw new \RuntimeException('No shipping rate available for the destination');
+            }
+            $result = $this->response(true, 'table', $currency, $origin, $packages, null, $methods, 'estimated', null);
+            $this->audit($variantId, $destinationAddress['country'], count($methods), 'table', false, null);
+            return $result;
+        }
+
         $methods = $this->nativeMethods($origin, $destinationAddress, $currency);
         $result = $this->response(true, 'native', $currency, $origin, $packages, $freeThreshold, $methods, 'estimated', $fallbackReason);
         $this->audit($variantId, $destinationAddress['country'], count($methods), 'native', true, $fallbackReason);
@@ -194,6 +218,54 @@ final class ShippingEstimateService
             }
         }
         return ['methods' => $methods, 'free_over_minor' => $freeOver];
+    }
+
+    /**
+     * Table-rate methods from the registered 'table' extension provider.
+     *
+     * @param array<string, mixed> $variant
+     * @param array<string, string> $destination
+     * @return array<int, array<string, mixed>>
+     */
+    private function tableRateMethods(CommerceScope $scope, string $currency, array $variant, int $qty, array $destination, int $packageWeight): array
+    {
+        $provider = ExtensionRegistry::shippings()['table'] ?? null;
+        if ($provider === null) {
+            throw new \RuntimeException('Table-rate provider is not registered');
+        }
+        $subtotal = max(0, Arr::int($variant, 'price_minor')) * $qty;
+        $rates = $provider->getRates(
+            [
+                'subtotal_minor' => $subtotal,
+                'qty' => $qty,
+                'item_count' => $qty,
+                'weight_g' => $packageWeight,
+                'destination' => [
+                    'country' => $destination['country'] ?? '',
+                    'region' => $destination['region'] ?? '',
+                ],
+            ],
+            ['scope' => $scope->metadata(), 'currency' => $currency],
+        );
+        [$etaMin, $etaMax] = $this->etaPair();
+        $methods = [];
+        foreach ($rates as $rate) {
+            $code = trim(is_string($rate['id'] ?? null) ? $rate['id'] : '');
+            $amount = $rate['amount_minor'] ?? null;
+            if ($code === '' || !is_numeric($amount)) {
+                continue;
+            }
+            $label = trim(is_string($rate['label'] ?? null) ? $rate['label'] : '');
+            $methods[] = [
+                'code' => $code,
+                'label' => $label !== '' ? $label : $code,
+                'amount_minor' => (int) $amount,
+                'currency' => $currency,
+                'eta_days_min' => $etaMin,
+                'eta_days_max' => $etaMax,
+            ];
+        }
+        return $methods;
     }
 
     private function shippingService(): ShippingService

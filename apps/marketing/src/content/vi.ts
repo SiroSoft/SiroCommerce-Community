@@ -3,7 +3,7 @@ import type { Content } from "./types";
 export const vi: Content = {
   meta: {
     title: "SiroCommerce — Thương mại điện tử self-host cho D2C, B2B và marketplace",
-    description: "Phần mềm thương mại điện tử mã nguồn mở, self-host: một lõi cho D2C, bán buôn B2B và marketplace lite. 31 plugin first-party, 18 preset ngành, OpenAPI 655 operation và demo thật mở được ngay.",
+    description: "Phần mềm thương mại điện tử mã nguồn mở, self-host: một lõi cho D2C, bán buôn B2B và marketplace lite. 52 plugin first-party, 18 preset ngành, OpenAPI 879 operation và demo thật mở được ngay.",
     keywords: ["thương mại điện tử self-host", "nền tảng ecommerce mã nguồn mở", "B2B commerce", "phần mềm marketplace", "headless commerce", "cổng thanh toán Việt Nam", "SiroCommerce"],
     ogLocale: "vi_VN",
     htmlLang: "vi",
@@ -13,7 +13,7 @@ export const vi: Content = {
     { label: "Mô hình bán", href: "#usecases" },
     { label: "Tính năng", href: "#capabilities" },
     { label: "Marketplace", href: "#marketplace" },
-    { label: "Ngành hàng", href: "#industries" },
+    { label: "Vì sao chọn", href: "#why" },
     { label: "Phiên bản", href: "#editions" },
     { label: "Hỏi đáp", href: "#faq" },
   ],
@@ -28,10 +28,10 @@ export const vi: Content = {
     mobileAlt: "Storefront demo thật trên điện thoại",
   },
   proof: [
-    { value: "31", label: "plugin first-party trong catalog" },
-    { value: "28", label: "plugin đã phát hành" },
+    { value: "52", label: "plugin first-party trong catalog đã merge" },
+    { value: "49", label: "plugin đã phát hành" },
     { value: "18", label: "preset ngành, áp dụng một chạm" },
-    { value: "655", label: "operation OpenAPI (560 path)" },
+    { value: "879", label: "operation OpenAPI (749 path)" },
     { value: "MIT", label: "giấy phép Community, self-host miễn phí" },
   ],
   proofNote: "Số liệu lấy từ catalog first-party và hợp đồng OpenAPI đã công bố — nguồn chi tiết ở mục bằng chứng bên dưới.",
@@ -83,13 +83,13 @@ export const vi: Content = {
       { icon: "repeat", title: "Subscription", copy: "Gói định kỳ, đơn lặp lại, xử lý gia hạn và cổng cho người đăng ký.", tag: "Đã gồm" },
       { icon: "store", title: "Marketplace lite", copy: "Vendor, snapshot hoa hồng và sổ chi trả xuất CSV ngân hàng.", tag: "Lite" },
       { icon: "chart", title: "Vận hành", copy: "Health check, metrics Prometheus, diễn tập backup, audit trail và kiểm soát consent.", tag: "Đã gồm" },
-      { icon: "code", title: "Headless API", copy: "REST và OpenAPI (560 path, 655 operation), webhook, storefront tách rời và admin riêng.", tag: "Đã gồm" },
+      { icon: "code", title: "Headless API", copy: "REST và OpenAPI (749 path, 879 operation), webhook, storefront tách rời và admin riêng.", tag: "Đã gồm" },
     ],
   },
   marketplace: {
     eyebrow: "Marketplace first-party",
     title: "Mọi plugin và theme, kèm trạng thái thật.",
-    lead: "31 plugin first-party: 28 đã phát hành (27 miễn phí, Affiliate theo giấy phép Pro) và 3 đang lên kế hoạch. 5 theme đã phát hành: Fashion, Pharmacy, Food & Beverage miễn phí; Atelier Noir và Apothecary Calm theo giấy phép Pro. “Đang lên kế hoạch” nghĩa là hôm nay chưa tải được — chúng tôi ghi rõ thay vì giấu.",
+    lead: "52 plugin first-party trong catalog đã merge: 49 đã phát hành (48 miễn phí, Affiliate theo giấy phép Pro) và 3 đang lên kế hoạch. 5 theme đã phát hành: Fashion, Pharmacy, Food & Beverage miễn phí; Atelier Noir và Apothecary Calm theo giấy phép Pro. “Đang lên kế hoạch” nghĩa là hôm nay chưa tải được — chúng tôi ghi rõ thay vì giấu.",
     searchLabel: "Tìm trong catalog",
     searchPlaceholder: "Tìm plugin và theme…",
     filters: { all: "Tất cả", plugins: "Plugin", themes: "Theme", free: "Miễn phí", pro: "Giấy phép Pro", planned: "Đang lên kế hoạch" },
@@ -126,14 +126,56 @@ export const vi: Content = {
     title: "Con số kiểm chứng được, không phải logo mượn.",
     lead: "Chúng tôi còn sớm, nên công bố số liệu kèm nguồn thay vì mượn uy tín. Mọi con số dưới đây truy được về catalog, hợp đồng API hoặc demo thật.",
     rows: [
-      { value: "31", label: "plugin first-party trong catalog", source: "Ảnh chụp registry hệ sinh thái" },
-      { value: "28", label: "plugin đã phát hành (27 miễn phí + Affiliate giấy phép Pro)", source: "Ảnh chụp registry hệ sinh thái" },
+      { value: "52", label: "plugin first-party trong catalog đã merge", source: "Ảnh chụp registry hệ sinh thái" },
+      { value: "49", label: "plugin đã phát hành (48 miễn phí + Affiliate giấy phép Pro)", source: "Ảnh chụp registry hệ sinh thái" },
       { value: "5", label: "theme đã phát hành (3 miễn phí, 2 giấy phép Pro)", source: "Ảnh chụp registry hệ sinh thái" },
       { value: "18", label: "preset ngành trong admin", source: "Registry preset theme" },
-      { value: "560 / 655", label: "path / operation OpenAPI", source: "Hợp đồng OpenAPI đã công bố" },
+      { value: "749 / 879", label: "path / operation OpenAPI", source: "Hợp đồng OpenAPI đã công bố" },
       { value: "Live", label: "storefront demo chạy chính mã nguồn này", source: "ecommerce.sirophp.com" },
     ],
     note: "Trang này không có logo khách hàng, testimonial hay số tăng trưởng — khi có khách hàng đồng ý nêu tên, họ sẽ xuất hiện tại đây kèm thời điểm.",
+  },
+  why: {
+    "eyebrow": "Vì sao các đội chọn SiroCommerce",
+    "title": "Lý do thật để chọn chúng tôi — và trường hợp bạn không nên chọn.",
+    "lead": "SaaS hosted thắng ở khoản không phải vận hành và hệ sinh thái app. WordPress và bộ enterprise thắng ở lượng người dùng sẵn có. Chúng tôi thắng khi quyền sở hữu, một lõi cho nhiều mô hình, và không thuế nền tảng trên tăng trưởng quan trọng hơn.",
+    "reasons": [
+      {
+        "title": "Không thuế nền tảng trên tăng trưởng",
+        "copy": "Community theo MIT, tự host: không phí theo đơn, không bậc doanh thu ép nâng gói, không phụ phí khi dùng cổng thanh toán của riêng bạn. Tăng trưởng làm tăng hóa đơn server, không phải hóa đơn nền tảng.",
+        "evidence": "Giấy phép MIT · phiên bản và TCO bên dưới"
+      },
+      {
+        "title": "Một lõi, nhiều mô hình kinh doanh",
+        "copy": "Checkout D2C, công ty B2B với price list và phê duyệt báo giá, vendor marketplace-lite và subscription dùng chung một catalog, một pipeline đơn — thay vì mua add-on cho từng mô hình.",
+        "evidence": "Mô hình bán ở trên · module B2B, vendor, subscription trong lõi"
+      },
+      {
+        "title": "Độ sâu first-party miễn phí",
+        "copy": "48 trong 49 plugin đã phát hành là miễn phí và first-party — abandoned cart, loyalty, wallet, POS, đấu giá, nhập hàng loạt và hơn nữa — tính năng thường dùng không phải thuê app từng cái.",
+        "evidence": "Catalog marketplace ở trên, nhãn Free / Pro / Planned"
+      },
+      {
+        "title": "Cổng địa phương, API mở",
+        "copy": "VNPay, MoMo, COD, chuyển khoản, GHN, Viettel Post nằm cạnh Stripe, PayPal, DHL, kích hoạt bằng credentials của bạn. OpenAPI 879 operation là cùng bề mặt storefront và admin của chúng tôi dùng.",
+        "evidence": "Mã nguồn thanh toán/vận chuyển · hợp đồng OpenAPI đã công bố"
+      }
+    ],
+    "fitTitle": "Chọn SiroCommerce nếu…",
+    "fit": [
+      "Bạn có (hoặc thuê được) năng lực kỹ thuật và muốn sở hữu mã nguồn, dữ liệu",
+      "Bạn bán lẻ lẫn bán buôn, hoặc dự định doanh thu marketplace/subscription",
+      "Cổng thanh toán, vận chuyển Việt Nam/khu vực quan trọng với checkout của bạn",
+      "Bạn từ chối phí nền tảng theo đơn và giá theo bậc doanh thu"
+    ],
+    "notFitTitle": "Hãy chọn nền tảng khác nếu…",
+    "notFit": [
+      "Bạn muốn commerce hosted, không vận hành, không bao giờ chạy server",
+      "Doanh số của bạn hôm nay phụ thuộc connector Amazon, eBay hay TikTok Shop — của chúng tôi chưa phát hành",
+      "Bạn cần app ngách từ marketplace hàng nghìn app; catalog của chúng tôi chỉ first-party",
+      "Bạn cần SLA nêu tên và hợp đồng hỗ trợ 24/7 ngay hôm nay; bản Pro còn đang phát triển"
+    ],
+    "note": "Chúng tôi thà mất một thương vụ trên trang này còn hơn thắng bằng claim không chứng minh được. Hãy kiểm tra demo thật và nhãn trạng thái catalog — dự kiến nghĩa là dự kiến."
   },
   editions: {
     eyebrow: "Phiên bản, nói thẳng",
@@ -146,7 +188,7 @@ export const vi: Content = {
       { label: "Lõi commerce: catalog, checkout, đơn hàng", community: "Đã gồm", pro: "Đã gồm" },
       { label: "D2C + B2B + marketplace lite", community: "Đã gồm", pro: "Đã gồm" },
       { label: "18 preset ngành, 3 theme miễn phí", community: "Đã gồm", pro: "Đã gồm" },
-      { label: "27 plugin first-party miễn phí", community: "Đã gồm", pro: "Đã gồm" },
+      { label: "48 plugin first-party miễn phí", community: "Đã gồm", pro: "Đã gồm" },
       { label: "Add-on giấy phép Pro (Affiliate, 2 theme)", community: "Cấp phép theo add-on", pro: "Đóng gói kèm (dự kiến)" },
       { label: "Theming đa store đóng gói", community: "Thủ công từng store", pro: "Dự kiến" },
       { label: "SSO / SAML, xuất audit", community: "—", pro: "Dự kiến" },
@@ -177,6 +219,8 @@ export const vi: Content = {
     title: "Điều các đội thường hỏi trước khi bắt đầu.",
     lead: "Trả lời ngắn, kể cả câu hỏi về tiền và giới hạn.",
     items: [
+      { question: "Vì sao chọn SiroCommerce thay vì SaaS hosted hay stack WordPress/Bagisto?", answer: "Chọn vì quyền sở hữu mà không mất độ sâu: self-host MIT, không phí nền tảng theo đơn, D2C + B2B + marketplace-lite + subscription trong một lõi miễn phí, 48 plugin first-party miễn phí, cổng thanh toán/vận chuyển Việt Nam trong mã nguồn, và OpenAPI 879 operation. SaaS hosted vẫn thắng ở khoản không vận hành và hệ sinh thái app; WordPress/Bagisto vẫn thắng ở lượng người dùng và extension bên thứ ba." },
+      { question: "Khi nào không nên chọn SiroCommerce?", answer: "Nếu bạn muốn commerce hosted không vận hành, nếu doanh số hôm nay phụ thuộc connector Amazon/eBay/TikTok Shop (chưa phát hành), nếu bạn cần app ngách từ marketplace hàng nghìn app, hoặc cần SLA nêu tên và hỗ trợ 24/7 ngay hôm nay. Chúng tôi ghi các giới hạn này trên trang thay vì chôn giấu." },
       { question: "SiroCommerce có miễn phí không? Tổng chi phí là bao nhiêu?", answer: "Community theo giấy phép MIT, self-host miễn phí, không phí nền tảng theo đơn. Chi phí thật gồm hạ tầng (server, database, cache, storage), phí provider thanh toán/vận chuyển theo hợp đồng của bạn, và thời gian kỹ thuật cho triển khai, nâng cấp. Add-on Pro cấp phép theo từng add-on; bản Pro đóng gói chưa mở bán." },
       { question: "Có bắt buộc chạy trên cloud của SiroCommerce không?", answer: "Không — không có cloud bắt buộc. Bạn cài trên hạ tầng mình kiểm soát và giữ database. Trang marketing này là static; demo tại ecommerce.sirophp.com là bản triển khai của chính chúng tôi từ cùng mã nguồn." },
       { question: "Chuyển từ Shopify, WooCommerce hay Bagisto sang được không?", answer: "Catalog, khách hàng và đơn hàng nhập được qua API và công cụ import trong admin; redirect và ánh xạ SEO cần kế hoạch riêng cho từng store. Chúng tôi thà khảo sát việc chuyển đổi của bạn một cách trung thực qua email còn hơn hứa chuyển một chạm chưa kiểm chứng trên dữ liệu của bạn." },

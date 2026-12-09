@@ -17,7 +17,9 @@ import {
   FileText,
   Image,
   LayoutDashboard,
+  Gavel,
   Megaphone,
+  Rss,
   Package,
   Paintbrush,
   Rocket,
@@ -29,17 +31,20 @@ import {
   Store,
   Tags,
   Truck,
+  Upload,
   Users,
+  Wallet,
   Workflow,
   Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useI18nOptional, type TranslationKey } from "@/providers/i18n-provider";
 import { canOperateMerchant, canUseRoute } from "@/modules/merchant/permissions";
 
 type Capability = Parameters<typeof canOperateMerchant>[1];
 type Icon = typeof LayoutDashboard;
-type NavItem = { href: string; label: string; icon: Icon; capability?: Capability; roles?: readonly string[] };
+type NavItem = { href: string; label: string; labelKey?: TranslationKey; icon: Icon; capability?: Capability; roles?: readonly string[] };
 type NavGroup = NavItem & { id: string; items: NavItem[] };
 
 export const NAV_GROUPS: readonly NavGroup[] = [
@@ -61,8 +66,15 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     icon: ShoppingCart,
     capability: "orders",
     items: [
+      { href: "/pos", label: "Point of sale", icon: Store, roles: ["owner", "admin"] },
       { href: "/fulfillment", label: "Fulfillment", icon: Truck, capability: "inventory" },
       { href: "/pickup-points", label: "Pickup points", icon: Truck, capability: "inventory" },
+      { href: "/table-rate", label: "Table rate shipping", icon: Truck, roles: ["owner", "admin"] },
+      { href: "/shippo-shipping", label: "Shippo shipping", icon: Truck, roles: ["owner", "admin"] },
+      { href: "/sms-notifications", label: "SMS notifications", icon: Megaphone, roles: ["owner", "admin"] },
+      { href: "/shopify-connector", label: "Shopify connector", icon: Store, roles: ["owner", "admin"] },
+      { href: "/square-payments", label: "Square Payments", icon: CreditCard, roles: ["owner", "admin"] },
+      { href: "/adyen-payments", label: "Adyen payments", labelKey: "adyen.title", icon: CreditCard, roles: ["owner", "admin"] },
     ],
   },
   {
@@ -73,6 +85,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     capability: "products",
     items: [
       { href: "/categories", label: "Categories", icon: Tags, capability: "products" },
+      { href: "/bulk-import", label: "Bulk product import", icon: Upload, roles: ["owner", "admin"] },
       { href: "/inventory", label: "Inventory", icon: Boxes, capability: "inventory" },
       { href: "/vendors", label: "Vendors", icon: Store, capability: "products" },
       { href: "/commerce", label: "Commerce management", icon: SlidersHorizontal, capability: "products" },
@@ -86,6 +99,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     capability: "users",
     items: [
       { href: "/users", label: "Staff users", icon: Users, capability: "users" },
+      { href: "/customer-wallet", label: "Customer wallet", icon: Wallet, roles: ["owner", "admin"] },
       { href: "/b2b", label: "B2B operations", icon: Building2, capability: "b2b" },
     ],
   },
@@ -99,6 +113,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/flash-sales", label: "Flash sales", icon: Zap, capability: "products" },
       { href: "/gift-cards", label: "Gift cards & credit", icon: CreditCard, capability: "products" },
       { href: "/ai-copilot", label: "AI copilot queue", icon: Sparkles, capability: "products" },
+      { href: "/product-feeds", label: "Product feeds", labelKey: "productFeeds.title", icon: Rss, roles: ["owner", "admin"] },
     ],
   },
   {
@@ -111,8 +126,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/storefront/themes", label: "Theme catalog", icon: Paintbrush, capability: "cms" },
       { href: "/pages", label: "Pages", icon: FileText, capability: "cms" },
       { href: "/posts", label: "Posts", icon: FileText, capability: "cms" },
+      { href: "/blog", label: "Blog", icon: FileText, roles: ["owner", "admin"] },
       { href: "/media", label: "Media library", icon: Image, capability: "cms" },
       { href: "/search-seo", label: "Search SEO", icon: BarChart3, capability: "seo" },
+      { href: "/form-builder", label: "Form builder", icon: ClipboardList, roles: ["owner", "admin"] },
     ],
   },
   {
@@ -134,6 +151,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     roles: ["owner", "admin"],
     items: [
       { href: "/extensions", label: "Extensions", icon: Blocks, roles: ["owner", "admin"] },
+      { href: "/product-auctions", label: "Product auctions", labelKey: "productAuctions.title", icon: Gavel, roles: ["owner", "admin"] },
       { href: "/configuration", label: "Configuration", icon: SlidersHorizontal, roles: ["owner", "admin"] },
       { href: "/settings", label: "Settings", icon: Settings, roles: ["owner", "admin"] },
       { href: "/operations", label: "Operations", icon: Activity, capability: "operations" },
@@ -157,6 +175,9 @@ function isActive(pathname: string, href: string): boolean {
 export function AdminNav({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname() || "/";
   const { user, isLoading } = useAuth();
+  const i18n = useI18nOptional();
+  const itemLabel = (item: NavItem): string =>
+    item.labelKey && i18n ? i18n.t(item.labelKey) : item.label;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const visible = NAV_GROUPS.filter((group) => allowed(group, user));
 
@@ -245,7 +266,7 @@ export function AdminNav({ collapsed = false, onNavigate }: { collapsed?: boolea
                       )}
                     >
                       <ChildIcon className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">{itemLabel(item)}</span>
                     </Link>
                   );
                 })}

@@ -3,7 +3,7 @@
   "id": "siro/fnb",
   "key": "fnb",
   "name": "Daily Table Food & Beverage",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Appetite-led food and beverage starter: menu shortcuts, subscription banners, freshness proof and delivery FAQ.",
   "extends": "general",
   "vertical": "fnb",
@@ -13,7 +13,7 @@
       "muted": "#6F5A48",
       "paper": "#FFF8EE",
       "surface": "#FFFCF6",
-      "accent": "#C4551F",
+      "accent": "#BC4E1B",
       "accent_dark": "#9C3F14",
       "success": "#3E7D3A",
       "danger": "#B23B2E"
@@ -35,15 +35,27 @@
     "name": "Daily Table",
     "wordmark": "daily/table",
     "logo_url": "assets/logo.png",
-    "favicon_url": null
+    "favicon_url": "assets/logo.png"
   },
   "navigation": {
     "menu_key": "primary",
     "items": [
-      { "label": "Coffee", "href": "/category/coffee" },
-      { "label": "Pantry", "href": "/category/pantry" },
-      { "label": "Gifts", "href": "/category/gifts" },
-      { "label": "Subscriptions", "href": "/collections/coffee-subscription" }
+      {
+        "label": "Coffee",
+        "href": "/category/food-beverage"
+      },
+      {
+        "label": "Pantry",
+        "href": "/category/food-beverage?aisle=pantry"
+      },
+      {
+        "label": "Gifts",
+        "href": "/search?tag=gift"
+      },
+      {
+        "label": "Subscriptions",
+        "href": "/account#subscriptions"
+      }
     ]
   },
   "header": {
@@ -59,17 +71,35 @@
       {
         "title": "Menu",
         "links": [
-          { "label": "Coffee", "href": "/category/coffee" },
-          { "label": "Pantry", "href": "/category/pantry" },
-          { "label": "Gifts", "href": "/category/gifts" }
+          {
+            "label": "Coffee",
+            "href": "/category/food-beverage"
+          },
+          {
+            "label": "Pantry",
+            "href": "/category/food-beverage?aisle=pantry"
+          },
+          {
+            "label": "Gifts",
+            "href": "/search?tag=gift"
+          }
         ]
       },
       {
         "title": "Orders",
         "links": [
-          { "label": "Delivery", "href": "/shipping" },
-          { "label": "Pickup", "href": "/pickup" },
-          { "label": "Contact", "href": "/contact" }
+          {
+            "label": "Delivery",
+            "href": "/pages/shipping"
+          },
+          {
+            "label": "Pickup",
+            "href": "/pages/delivery"
+          },
+          {
+            "label": "Contact",
+            "href": "/pages/contact"
+          }
         ]
       }
     ]
@@ -87,7 +117,11 @@
           "description": "Fresh roast coffee and pantry staples for unhurried mornings.",
           "image": "assets/hero.jpg",
           "image_alt": "Warm coffee cup illustration with a large orange circle.",
-          "cta": { "label": "Shop coffee", "href": "/category/coffee" }
+          "cta": {
+            "label": "Shop coffee",
+            "href": "/category/food-beverage"
+          },
+          "badge": "Daily Table — fresh roast"
         }
       },
       {
@@ -100,20 +134,28 @@
             {
               "title": "Coffee subscription",
               "subtitle": "Freshly roasted beans delivered on your schedule.",
-              "href": "/collections/coffee-subscription",
+              "href": "/account#subscriptions",
               "image": "assets/banner-1.jpg",
               "image_alt": "Two coffee beans on a warm cream background.",
-              "cta": { "label": "Start subscription", "href": "/collections/coffee-subscription" }
+              "cta": {
+                "label": "Start subscription",
+                "href": "/account#subscriptions"
+              }
             },
             {
               "title": "Pantry staples",
               "subtitle": "Small-batch essentials for everyday cooking.",
-              "href": "/category/pantry",
+              "href": "/category/food-beverage?aisle=pantry",
               "image": "assets/banner-2.jpg",
               "image_alt": "Simple pantry jar outlines with green accents.",
-              "cta": { "label": "Stock the pantry", "href": "/category/pantry" }
+              "cta": {
+                "label": "Stock the pantry",
+                "href": "/category/food-beverage?aisle=pantry"
+              }
             }
-          ]
+          ],
+          "title": "From the daily table",
+          "eyebrow": "From the daily table"
         }
       },
       {
@@ -121,7 +163,10 @@
         "type": "category_links",
         "enabled": true,
         "order": 30,
-        "props": { "title": "Browse the menu" }
+        "props": {
+          "title": "Browse the menu",
+          "eyebrow": "Menu"
+        }
       },
       {
         "id": "fnb-featured",
@@ -133,7 +178,11 @@
           "title": "This week on the menu",
           "eyebrow": "Featured",
           "limit": 4,
-          "cta": { "label": "See featured", "href": "/search?featured=1" }
+          "cta": {
+            "label": "See featured",
+            "href": "/search?featured=1"
+          },
+          "description": "This week's small-batch roast and pantry staples, prepared close to dispatch."
         }
       },
       {
@@ -143,10 +192,24 @@
         "order": 50,
         "props": {
           "items": [
-            { "icon": "leaf", "title": "Freshly prepared", "copy": "Small batches prepared close to dispatch." },
-            { "icon": "truck", "title": "Chilled delivery", "copy": "Temperature-aware packaging where required." },
-            { "icon": "store", "title": "Pickup available", "copy": "Collect in store at a time that suits you." }
-          ]
+            {
+              "icon": "leaf",
+              "title": "Freshly prepared",
+              "copy": "Small batches prepared close to dispatch."
+            },
+            {
+              "icon": "truck",
+              "title": "Chilled delivery",
+              "copy": "Temperature-aware packaging where required."
+            },
+            {
+              "icon": "store",
+              "title": "Pickup available",
+              "copy": "Collect in store at a time that suits you."
+            }
+          ],
+          "title": "Fresh, then delivered",
+          "eyebrow": "Why shop with us"
         }
       },
       {
@@ -156,7 +219,13 @@
         "order": 60,
         "props": {
           "title": "From our kitchen",
-          "eyebrow": "Stories"
+          "eyebrow": "Stories",
+          "description": "We roast in small batches and pack pantry staples the same week they ship, so slow mornings taste the way they should.",
+          "note": "Subscriptions pause or skip whenever you need.",
+          "ctaLabel": "Start a subscription",
+          "ctaHref": "/account#subscriptions",
+          "image": "assets/banner-1.jpg",
+          "image_alt": "Freshly roasted coffee beans being packed in a small kitchen."
         }
       },
       {
@@ -166,11 +235,25 @@
         "order": 70,
         "props": {
           "items": [
-            { "question": "How is fresh food delivered?", "answer": "Chilled items ship in insulated packaging with tracking. Delivery windows are shown at checkout." },
-            { "question": "Can I pause a subscription?", "answer": "Yes. Pause, skip or cancel from your account before the next billing date." },
-            { "question": "Do you offer pickup?", "answer": "Select pickup at checkout to collect from the store during opening hours." },
-            { "question": "What is your returns policy?", "answer": "For food safety, perishable items cannot be returned unless faulty or incorrect." }
-          ]
+            {
+              "question": "How is fresh food delivered?",
+              "answer": "Chilled items ship in insulated packaging with tracking. Delivery windows are shown at checkout."
+            },
+            {
+              "question": "Can I pause a subscription?",
+              "answer": "Yes. Pause, skip or cancel from your account before the next billing date."
+            },
+            {
+              "question": "Do you offer pickup?",
+              "answer": "Select pickup at checkout to collect from the store during opening hours."
+            },
+            {
+              "question": "What is your returns policy?",
+              "answer": "For food safety, perishable items cannot be returned unless faulty or incorrect."
+            }
+          ],
+          "eyebrow": "Good to know",
+          "title": "Questions, answered"
         }
       },
       {
@@ -178,7 +261,26 @@
         "type": "service_proof",
         "enabled": true,
         "order": 80,
-        "props": {}
+        "props": {
+          "eyebrow": "How ordering works",
+          "title": "Fresh, then delivered",
+          "exploreLabel": "Browse the menu",
+          "exploreHref": "/category/food-beverage",
+          "points": [
+            {
+              "title": "Small batches",
+              "copy": "Roasted and packed close to dispatch, never warehoused for months."
+            },
+            {
+              "title": "Chilled where needed",
+              "copy": "Temperature-aware packaging for fresh items."
+            },
+            {
+              "title": "Flexible subscriptions",
+              "copy": "Pause, skip or change your delivery whenever you like."
+            }
+          ]
+        }
       }
     ]
   },
@@ -192,9 +294,9 @@
     "quote_mode": "auto"
   },
   "policies": {
-    "shipping_url": "/shipping",
-    "returns_url": "/returns",
-    "support_url": "/contact"
+    "shipping_url": "/pages/shipping",
+    "returns_url": "/pages/returns",
+    "support_url": "/pages/contact"
   },
   "experiments": []
 }

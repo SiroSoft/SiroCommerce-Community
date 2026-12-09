@@ -57,7 +57,8 @@ export function isSvgUrl(url: string): boolean {
   return SVG_PATTERN.test(url.trim());
 }
 
-const B2C_SVG_PATTERN = /^((?:.*\/)?catalog\/b2c\/[A-Za-z0-9._-]+)\.svg([?#].*)?$/i;
+const B2C_ASSET_PATTERN = /^((?:.*\/)?catalog\/b2c\/)([A-Za-z0-9._-]+)\.(?:svg|webp)([?#].*)?$/i;
+const B2C_ANGLE_SUFFIX = /-(?:front|alt|angle|detail|lifestyle)$/i;
 
 /**
  * The seeded B2C catalog ships a real photo rendition next to every flat SVG
@@ -74,8 +75,15 @@ const B2C_SVG_PATTERN = /^((?:.*\/)?catalog\/b2c\/[A-Za-z0-9._-]+)\.svg([?#].*)?
  */
 export function preferRasterRendition(url: string): string {
   const candidate = url.trim();
-  const match = B2C_SVG_PATTERN.exec(candidate);
-  return match ? `${match[1]}.webp${match[2] ?? ""}` : url;
+  const match = B2C_ASSET_PATTERN.exec(candidate);
+  if (!match) return url;
+  const [, prefix, slug = "", suffix] = match;
+  // Angle renditions (`<slug>-front.svg`) heal to the same-angle photo.
+  // A bare `<slug>.svg` — and the bare `<slug>.webp` older heals produced
+  // from it — is the flat illustration (or a 404: no bare file ships), so
+  // it heals to the real front photo instead of staying flat.
+  const healed = B2C_ANGLE_SUFFIX.test(slug) ? slug : `${slug}-front`;
+  return `${prefix}${healed}.webp${suffix ?? ""}`;
 }
 
 /**

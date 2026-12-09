@@ -15,11 +15,13 @@ describe("buyer engagement", () => {
     render(<WishlistButton product={product} />);
     const button = screen.getByRole("button");
     expect(button).toHaveAttribute("aria-pressed", "false");
-    expect(button.textContent).toContain("Save to wishlist");
+    expect(button).toHaveAttribute("aria-label", "Save to wishlist: Linen Overshirt");
+    expect(button.textContent).toContain("Wishlist");
 
     fireEvent.click(button);
     await waitFor(() => expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "true"));
-    expect(screen.getByRole("button").textContent).toContain("Saved to wishlist");
+    expect(screen.getByRole("button")).toHaveAttribute("aria-label", "Saved to wishlist: Linen Overshirt");
+    expect(screen.getByRole("button").textContent).toContain("Saved");
     const stored = JSON.parse(localStorage.getItem("sirocommerce:wishlist") ?? "[]") as { slug: string; added_at: string }[];
     expect(stored).toHaveLength(1);
     expect(stored[0]?.slug).toBe("linen-overshirt");

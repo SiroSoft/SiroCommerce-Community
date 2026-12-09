@@ -3,7 +3,7 @@ import type { Content } from "./types";
 export const ja: Content = {
   meta: {
     title: "SiroCommerce — D2C・B2B・マーケットプレイス向けセルフホスト型EC",
-    description: "オープンソースのセルフホスト型EC。D2C、B2B卸売、マーケットプレイスLiteをひとつのコアで。ファーストパーティ製プラグイン31点、業種プリセット18点、655オペレーションのOpenAPI、そして今すぐ開けるライブデモ。",
+    description: "オープンソースのセルフホスト型EC。D2C、B2B卸売、マーケットプレイスLiteをひとつのコアで。ファーストパーティ製プラグイン52点、業種プリセット18点、879オペレーションのOpenAPI、そして今すぐ開けるライブデモ。",
     keywords: ["セルフホストEC", "オープンソースECプラットフォーム", "B2Bコマース", "マーケットプレイスソフトウェア", "ヘッドレスコマース", "ベトナム決済", "SiroCommerce"],
     ogLocale: "ja_JP",
     htmlLang: "ja",
@@ -13,7 +13,7 @@ export const ja: Content = {
     { label: "ユースケース", href: "#usecases" },
     { label: "機能", href: "#capabilities" },
     { label: "マーケットプレイス", href: "#marketplace" },
-    { label: "業種", href: "#industries" },
+    { label: "選ぶ理由", href: "#why" },
     { label: "エディション", href: "#editions" },
     { label: "FAQ", href: "#faq" },
   ],
@@ -28,10 +28,10 @@ export const ja: Content = {
     mobileAlt: "スマートフォンで見たライブデモ",
   },
   proof: [
-    { value: "31", label: "カタログ内のファーストパーティ製プラグイン" },
-    { value: "28", label: "公開済みプラグイン" },
+    { value: "52", label: "マージ済みカタログ内のファーストパーティ製プラグイン" },
+    { value: "49", label: "公開済みプラグイン" },
     { value: "18", label: "ワンクリック適用の業種プリセット" },
-    { value: "655", label: "OpenAPIオペレーション（560パス）" },
+    { value: "879", label: "OpenAPIオペレーション（749パス）" },
     { value: "MIT", label: "Communityライセンス、無料セルフホスト" },
   ],
   proofNote: "数値はファーストパーティ製カタログと公開済みOpenAPI契約から。下の証明セクションに出典があります。",
@@ -83,13 +83,13 @@ export const ja: Content = {
       { icon: "repeat", title: "サブスクリプション", copy: "プラン、定期注文、更新処理、加入者ポータル。", tag: "含まれる" },
       { icon: "store", title: "マーケットプレイスLite", copy: "ベンダー、コミッション・スナップショット、銀行CSV出力付き支払い台帳。", tag: "Lite" },
       { icon: "chart", title: "運用", copy: "ヘルスチェック、Prometheusメトリクス、バックアップ演習、監査証跡、同意管理。", tag: "含まれる" },
-      { icon: "code", title: "ヘッドレスAPI", copy: "RESTとOpenAPI（560パス、655オペレーション）、Webhook、分離型ストアフロント、独立管理画面。", tag: "含まれる" },
+      { icon: "code", title: "ヘッドレスAPI", copy: "RESTとOpenAPI（749パス、879オペレーション）、Webhook、分離型ストアフロント、独立管理画面。", tag: "含まれる" },
     ],
   },
   marketplace: {
     eyebrow: "ファーストパーティ製マーケットプレイス",
     title: "すべてのプラグインとテーマを、実際の状態とともに。",
-    lead: "ファーストパーティ製プラグイン31点：公開済み28点（無料27点、AffiliateはProライセンス）、計画中3点。公開済みテーマ5点：Fashion、Pharmacy、Food & Beverageは無料、Atelier NoirとApothecary CalmはProライセンス。「計画中」は今日ダウンロードできないという意味です。隠さず表示します。",
+    lead: "マージ済みカタログのファーストパーティ製プラグイン52点：公開済み49点（無料48点、AffiliateはProライセンス）、計画中3点。公開済みテーマ5点：Fashion、Pharmacy、Food & Beverageは無料、Atelier NoirとApothecary CalmはProライセンス。「計画中」は今日ダウンロードできないという意味です。隠さず表示します。",
     searchLabel: "カタログを検索",
     searchPlaceholder: "プラグインとテーマを検索…",
     filters: { all: "すべて", plugins: "プラグイン", themes: "テーマ", free: "無料", pro: "Proライセンス", planned: "計画中" },
@@ -126,14 +126,56 @@ export const ja: Content = {
     title: "確認できる数字を。確認できないロゴではなく。",
     lead: "私たちはまだ初期段階です。だから信頼を借りるのではなく、出典付きで数字を公開します。以下の数値はすべてカタログ、API契約、ライブデモに辿れます。",
     rows: [
-      { value: "31", label: "カタログ内のファーストパーティ製プラグイン", source: "エコシステムレジストリのスナップショット" },
-      { value: "28", label: "公開済みプラグイン（無料27点＋Affiliate Proライセンス）", source: "エコシステムレジストリのスナップショット" },
+      { value: "52", label: "マージ済みカタログ内のファーストパーティ製プラグイン", source: "エコシステムレジストリのスナップショット" },
+      { value: "49", label: "公開済みプラグイン（無料48点＋Affiliate Proライセンス）", source: "エコシステムレジストリのスナップショット" },
       { value: "5", label: "公開済みテーマ（無料3点、Proライセンス2点）", source: "エコシステムレジストリのスナップショット" },
       { value: "18", label: "管理画面の業種プリセット", source: "テーマプリセット・レジストリ" },
-      { value: "560 / 655", label: "OpenAPIパス／オペレーション", source: "公開済みOpenAPI契約" },
+      { value: "749 / 879", label: "OpenAPIパス／オペレーション", source: "公開済みOpenAPI契約" },
       { value: "Live", label: "このコードベースで稼働するデモストア", source: "ecommerce.sirophp.com" },
     ],
     note: "このページに顧客ロゴ、推薦文、成長数値はありません。名前の掲載に同意する顧客が現れたら、日付とともにここに掲載します。",
+  },
+  why: {
+    "eyebrow": "チームがSiroCommerceを選ぶ理由",
+    "title": "私たちを選ぶ正直な理由と、選ばない方がよいケース。",
+    "lead": "ホスト型SaaSは運用ゼロとアプリ生態系で勝ちます。WordPressやエンタープライズスイートは導入実績で勝ちます。私たちが勝つのは、所有権、複数モデルをひとつのコアで、成長へのプラットフォーム税がないことが重要な場合です。",
+    "reasons": [
+      {
+        "title": "成長へのプラットフォーム税なし",
+        "copy": "CommunityはMITでセルフホスト。注文ごとの手数料、アップグレードを強いる売上段階、自社決済ゲートウェイ利用への追加料金はありません。成長で増えるのはサーバー代であり、プラットフォーム請求ではありません。",
+        "evidence": "MITライセンス · 下記のエディションとTCO"
+      },
+      {
+        "title": "ひとつのコア、複数のビジネスモデル",
+        "copy": "D2Cチェックアウト、価格表と見積もり承認を持つB2B企業、マーケットプレイスLiteの出店者、サブスクリプションが、ひとつのカタログと注文パイプラインを共有します。モデルごとの有料アドオンは不要です。",
+        "evidence": "上記ユースケース · コア内のB2B・ベンダー・サブスクモジュール"
+      },
+      {
+        "title": "無料のファーストパーティの深さ",
+        "copy": "公開済みプラグイン49点のうち48点が無料のファーストパーティ製です。カート離脱、ロイヤルティ、ウォレット、POS、オークション、一括インポートなど、一般的な機能をアプリごとに借りる必要がありません。",
+        "evidence": "上記マーケットプレイスカタログ、Free／Pro／Plannedバッジ付き"
+      },
+      {
+        "title": "ローカル決済とオープンAPI",
+        "copy": "VNPay、MoMo、代引き、銀行振込、GHN、Viettel PostがStripe、PayPal、DHLと並び、自社の認証情報で有効化できます。879オペレーションのOpenAPIは、私たちのストアフロントと管理画面が使うのと同じ面です。",
+        "evidence": "決済・配送コード · 公開済みOpenAPI契約"
+      }
+    ],
+    "fitTitle": "SiroCommerceが合うのは…",
+    "fit": [
+      "開発力を持っている（または調達できる）し、コードとデータを所有したい",
+      "小売と卸売の両方を売る、またはマーケットプレイス／サブスク収益を計画している",
+      "ベトナムや地域の決済・配送レールがチェックアウトに重要",
+      "注文ごとのプラットフォーム手数料と売上段階の価格を拒否する"
+    ],
+    "notFitTitle": "他を選んだ方がよいのは…",
+    "notFit": [
+      "ホスト型で運用ゼロのECが欲しく、サーバーを一切運用したくない",
+      "現在の売上がAmazon、eBay、TikTok Shopのコネクターに依存している（当社のものは未提供）",
+      "数千のアプリ市場からニッチなアプリが必要。当社カタログはファーストパーティのみ",
+      "名前入りのSLAと24時間サポート契約が今日必要。Proはまだ開発中"
+    ],
+    "note": "証明できない主張で勝つより、このページで取引を失う方がましです。ライブデモとカタログのステータスバッジを確認してください。「予定」は予定です。"
   },
   editions: {
     eyebrow: "エディション、正直に",
@@ -146,7 +188,7 @@ export const ja: Content = {
       { label: "コマースコア：カタログ、チェックアウト、注文", community: "含まれる", pro: "含まれる" },
       { label: "D2C＋B2B＋マーケットプレイスLite", community: "含まれる", pro: "含まれる" },
       { label: "業種プリセット18点、無料テーマ3点", community: "含まれる", pro: "含まれる" },
-      { label: "無料ファーストパーティ製プラグイン27点", community: "含まれる", pro: "含まれる" },
+      { label: "無料ファーストパーティ製プラグイン48点", community: "含まれる", pro: "含まれる" },
       { label: "Proライセンス・アドオン（Affiliate、テーマ2点）", community: "アドオン単位でライセンス", pro: "同梱（予定）" },
       { label: "パッケージ化された複数店舗テーマ", community: "店舗ごとに手作業", pro: "予定" },
       { label: "SSO / SAML、監査エクスポート", community: "—", pro: "予定" },
@@ -177,6 +219,8 @@ export const ja: Content = {
     title: "始める前にチームが聞くこと。",
     lead: "お金と限界の質問も含め、短く答えます。",
     items: [
+      { question: "ホスト型SaaSやWordPress／Bagisto構成ではなく、なぜSiroCommerceですか？", answer: "深さを失わずに所有できるからです。注文ごとのプラットフォーム手数料なしのMITセルフホスト、D2C＋B2B＋マーケットプレイスLite＋サブスクリプションをひとつの無料コアに、無料ファーストパーティプラグイン48点、ベトナムの決済・配送レールをコードに、879オペレーションのOpenAPI。ホスト型SaaSは運用ゼロとアプリ生態系で、WordPress／Bagistoは導入実績とサードパーティ拡張で依然勝ちます。" },
+      { question: "SiroCommerceを選ばない方がよいのはいつですか？", answer: "ホスト型で運用ゼロのECが欲しい場合、現在の売上がAmazon／eBay／TikTok Shopコネクターに依存している場合（未提供）、数千のアプリ市場からニッチなアプリが必要な場合、名前入りのSLAと24時間サポートが今日必要な場合です。これらの限界は埋もれさせずページに記載しています。" },
       { question: "SiroCommerceは無料ですか？総費用はいくらですか？", answer: "CommunityはMITライセンスで無料セルフホスト、注文ごとのプラットフォーム手数料はありません。実際の費用はインフラ（サーバー、データベース、キャッシュ、ストレージ）、自社契約に基づく決済・配送プロバイダー手数料、デプロイとアップグレードのエンジニアリング時間です。Proアドオンはアドオン単位のライセンスで、パッケージ版Proエディションは未販売です。" },
       { question: "SiroCommerceのクラウドで動かす必要がありますか？", answer: "いいえ。必須のクラウドはありません。自社が管理するインフラにインストールし、データベースを保持します。このマーケティングサイトは静的で、ecommerce.sirophp.com のデモは同じコードの自社デプロイです。" },
       { question: "Shopify、WooCommerce、Bagistoから移行できますか？", answer: "カタログ、顧客、注文はAPIと管理画面のインポーターで取り込めます。リダイレクトとSEOマッピングは店舗ごとの計画が必要です。お客様のデータで検証していないワンクリック移行を約束するより、メールで正直に移行範囲を確認したいと考えています。" },

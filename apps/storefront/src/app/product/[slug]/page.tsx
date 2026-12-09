@@ -64,9 +64,11 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
     }
    const delivery = product.delivery;
    const deliverySummary = delivery?.message ?? (delivery?.mode === "downloadable" ? copy.dlDownload : delivery?.mode === "virtual" ? copy.dlVirtual : delivery?.mode === "scheduled" ? `${copy.dlScheduled}${delivery.scheduled_for ? fill(copy.dlScheduledFor, { when: delivery.scheduled_for }) : copy.dlScheduledSuffix}.` : delivery?.mode === "physical" ? copy.dlPhysical : copy.dlUnknown);
+    // Audit P1-5: theme demo images are a fallback for products without
+    // their own imagery, never a replacement for the real gallery.
     const themeImages = Array.isArray(storefrontConfig.productImages) ? storefrontConfig.productImages : [];
     const themeGalleryFrames = themeImages.map((image) => ({ url: image, alt: product.name }));
-    const galleryFrames = themeGalleryFrames.length > 0 ? themeGalleryFrames : product.images && product.images.length > 0 ? product.images : product.image ? [{ url: product.image, alt: product.imageAlt || product.name }] : [];
+    const galleryFrames = product.images && product.images.length > 0 ? product.images : product.image ? [{ url: product.image, alt: product.imageAlt || product.name }] : themeGalleryFrames;
     const fbtVariantIds = resolveFbtVariantIds(product);
     const recentProduct = { slug: product.slug, name: product.name, image: product.image, imageAlt: product.imageAlt, priceMinor: Math.round(product.price), currency: product.currency };
     return <article className="detail" data-detail-variant={detailVariant}><ProductViewTracker productId={product.id} category={product.category} />

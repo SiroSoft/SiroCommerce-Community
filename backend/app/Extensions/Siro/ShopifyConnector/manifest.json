@@ -1,0 +1,67 @@
+{
+    "admin": {
+        "label": "Shopify connector",
+        "panels": [
+            {
+                "endpoint": "admin/accounts",
+                "key": "accounts",
+                "permission": "shopify-connector:manage",
+                "title": "Shopify accounts",
+                "type": "table"
+            }
+        ],
+        "section": "Commerce"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "shopify-connector:read",
+        "shopify-connector:manage"
+    ],
+    "config": {
+        "default_api_version": "2025-10",
+        "default_inventory_buffer": 0,
+        "default_provider": "fake",
+        "default_rate_budget_per_min": 60
+    },
+    "description": "Multichannel sync with a Shopify store on the reusable channel-sync core: product/price/inventory push with oversell buffer, order import with verbatim totals and duplicate guard, fulfillment push-back, HMAC webhooks plus polling reconcile, idempotent queue with per-account rate budget and circuit breaker, category mapping and sync health admin.",
+    "id": "siro/shopify-connector",
+    "license": {
+        "features": [
+            "shopify-connector"
+        ],
+        "required": false,
+        "sku": "siro-shopify-connector"
+    },
+    "migrations": [
+        "migrations/20261208160001_create_ext_channel_sync.php"
+    ],
+    "name": "Shopify Connector",
+    "permissions": [
+        "shopify-connector:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\ShopifyConnector\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Shopify connector",
+            "section": "Commerce"
+        },
+        "storefront": []
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

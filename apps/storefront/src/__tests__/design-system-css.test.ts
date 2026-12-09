@@ -114,7 +114,8 @@ describe("storefront craft-floor design system", () => {
     // The geometry now lives on the shared `.button, .secondary-button`
     // selector, so alone and combined usages render the same pill.
     expect(css).toContain(".button, .secondary-button { align-items: center;");
-    expect(css).toContain("border-radius: 999px; display: inline-flex;");
+    // CTA radius follows the theme shape token (sharp Noir != pill).
+    expect(css).toContain("border-radius: var(--radius-button); display: inline-flex;");
     expect(css).toContain(".secondary-button { background: transparent; border-color: var(--line-strong); color: var(--ink); }");
   });
 

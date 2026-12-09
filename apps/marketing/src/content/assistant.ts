@@ -241,6 +241,30 @@ export type Intent = {
 /** Keywords are matched after lower-casing and stripping diacritics. */
 export const intents: Intent[] = [
   {
+    id: "why-choose",
+    keywords: ["why choose", "why siro", "compare", "comparison", "versus", " vs ", "alternative", "shopify alternative", "vi sao chon", "so sanh", "khac gi", "warum", "vergleich", "alternative zu", "なぜ選ぶ", "比較", "代替", "为什么选择", "对比", "替代"],
+    answers: {
+      en: "Choose SiroCommerce for ownership without giving up depth: MIT self-hosting, no per-order platform fee or revenue tier, D2C + B2B + marketplace-lite + subscriptions in one free core, 48 free first-party plugins, Vietnamese payment/shipping rails in the code, and an 879-operation OpenAPI. Hosted SaaS still wins on zero-ops and app ecosystems.",
+      vi: "Chọn SiroCommerce vì quyền sở hữu mà không mất độ sâu: self-host MIT, không phí nền tảng theo đơn hay bậc doanh thu, D2C + B2B + marketplace-lite + subscription trong một lõi miễn phí, 48 plugin first-party miễn phí, cổng thanh toán/vận chuyển Việt Nam trong mã nguồn, OpenAPI 879 operation. SaaS hosted vẫn thắng ở khoản không vận hành và hệ sinh thái app.",
+      de: "SiroCommerce wählen Sie für Eigentum ohne Tiefenverlust: MIT-Self-Hosting, keine Plattformgebühr pro Bestellung und keine Umsatzstufe, D2C + B2B + Marketplace-Lite + Abonnements in einem kostenlosen Kern, 48 kostenlose First-Party-Plugins, vietnamesische Payment-/Versand-Rails im Code, OpenAPI mit 879 Operationen. Gehostetes SaaS gewinnt weiter bei Zero-Ops und App-Ökosystemen.",
+      ja: "SiroCommerceは、深さを失わずに所有できる点で選ばれます。MITセルフホスト、注文ごとのプラットフォーム手数料や売上段階なし、D2C＋B2B＋マーケットプレイスLite＋サブスクリプションをひとつの無料コアに、無料ファーストパーティプラグイン48点、ベトナムの決済・配送レールをコードに、879オペレーションのOpenAPI。ホスト型SaaSは運用ゼロとアプリ生態系で依然勝ちます。",
+      zh: "选择 SiroCommerce 是因为能拥有而不失深度：MIT 自托管、无按单平台费与营收档位，D2C + B2B + 轻量多商户 + 订阅在一个免费核心里，48 个免费第一方插件，越南支付/物流通道在代码中，879 个操作的 OpenAPI。托管 SaaS 仍赢在零运维与应用生态。",
+    },
+    links: ["demo", "github"],
+  },
+  {
+    id: "not-fit",
+    keywords: ["not for", "limitations", "when not", "drawback", "downside", "khong nen", "han che", "nhuoc diem", "nachteil", "grenzen", "限界", "欠点", "缺点", "不适合", "限制"],
+    answers: {
+      en: "Honestly, pick something else if you want hosted zero-ops commerce, if your sales depend today on Amazon/eBay/TikTok Shop connectors (not shipped yet), if you need a niche app from a marketplace of thousands, or if you need a named SLA and 24/7 support today — Pro is still in development.",
+      vi: "Nói thẳng: hãy chọn nền tảng khác nếu bạn muốn commerce hosted không vận hành, nếu doanh số hôm nay phụ thuộc connector Amazon/eBay/TikTok Shop (chưa phát hành), nếu cần app ngách từ marketplace hàng nghìn app, hoặc cần SLA nêu tên và hỗ trợ 24/7 ngay hôm nay — bản Pro còn đang phát triển.",
+      de: "Ehrlich: Wählen Sie etwas anderes, wenn Sie gehosteten Zero-Ops-Commerce wollen, wenn Ihre Umsätze heute von Amazon-/eBay-/TikTok-Shop-Connectoren abhängen (noch nicht ausgeliefert), wenn Sie eine Nischen-App aus einem Marktplatz mit tausenden Apps brauchen oder heute eine benannte SLA mit 24/7-Support — Pro ist noch in Entwicklung.",
+      ja: "正直に言うと、ホスト型で運用ゼロのECが欲しい場合、現在の売上がAmazon／eBay／TikTok Shopコネクターに依存している場合（未提供）、数千のアプリ市場からニッチなアプリが必要な場合、名前入りのSLAと24時間サポートが今日必要な場合は、他を選んでください。Proはまだ開発中です。",
+      zh: "坦率说：如果你想要托管零运维电商、今天的销售依赖 Amazon/eBay/TikTok Shop 连接器（尚未发布）、需要千级应用市场里的利基应用，或今天就需要具名 SLA 与 24/7 支持，请选别的——Pro 仍在开发中。",
+    },
+    links: ["contact"],
+  },
+  {
     id: "price",
     keywords: ["free", "price", "cost", "pricing", "mien phi", "gia", "chi phi", "kostenlos", "preis", "kosten", "無料", "価格", "料金", "免费", "价格", "费用", "多少钱"],
     answers: {
@@ -292,11 +316,11 @@ export const intents: Intent[] = [
     id: "plugins",
     keywords: ["plugin", "extension", "addon", "add-on", "marketplace catalog", "tien ich", "mo rong", "プラグイン", "拡張", "插件", "扩展"],
     answers: {
-      en: "The catalog on this page lists 31 plugins and 5 themes with Free / Pro / Planned badges — 28 published, 3 planned. Planned items are labelled as planned, not sold as available. Use the marketplace filter above to search by name.",
-      vi: "Catalog trên trang này liệt kê 31 plugin và 5 theme với nhãn Free / Pro / Planned — 28 đã phát hành, 3 đang dự kiến. Mục dự kiến được ghi rõ là dự kiến, không bán như đã có. Dùng bộ lọc marketplace ở trên để tìm theo tên.",
-      de: "Der Katalog auf dieser Seite listet 31 Plugins und 5 Themes mit Free-/Pro-/Planned-Badges — 28 veröffentlicht, 3 geplant. Geplante Einträge sind als geplant gekennzeichnet. Nutzen Sie den Marketplace-Filter oben zur Namenssuche.",
-      ja: "このページのカタログには、Free／Pro／Plannedバッジ付きで31のプラグインと5つのテーマが載っています。公開済み28、予定3。予定のものは予定と明記しています。上のマーケットプレイスフィルターで名前検索できます。",
-      zh: "本页目录列出 31 个插件和 5 个主题，带 Free / Pro / Planned 徽章——28 个已发布，3 个计划中。计划项明确标注，不冒充已可用。可用上方市场筛选按名称搜索。",
+      en: "The merged catalog lists 52 plugins and 5 themes with Free / Pro / Planned badges — 49 plugins published, 3 planned. Planned items are labelled as planned, not sold as available. Use the marketplace filter above to search by name.",
+      vi: "Catalog đã merge liệt kê 52 plugin và 5 theme với nhãn Free / Pro / Planned — 49 plugin đã phát hành, 3 đang dự kiến. Mục dự kiến được ghi rõ là dự kiến, không bán như đã có. Dùng bộ lọc marketplace ở trên để tìm theo tên.",
+      de: "Der gemergte Katalog listet 52 Plugins und 5 Themes mit Free-/Pro-/Planned-Badges — 49 Plugins veröffentlicht, 3 geplant. Geplante Einträge sind als geplant gekennzeichnet. Nutzen Sie den Marketplace-Filter oben zur Namenssuche.",
+      ja: "マージ済みカタログには、Free／Pro／Plannedバッジ付きで52のプラグインと5つのテーマが載っています。公開済みプラグイン49、予定3。予定のものは予定と明記しています。上のマーケットプレイスフィルターで名前検索できます。",
+      zh: "已合并目录列出 52 个插件和 5 个主题，带 Free / Pro / Planned 徽章——49 个插件已发布，3 个计划中。计划项明确标注，不冒充已可用。可用上方市场筛选按名称搜索。",
     },
   },
   {
@@ -314,11 +338,11 @@ export const intents: Intent[] = [
     id: "api",
     keywords: ["api", "openapi", "headless", "integration", "tich hop", "連携", "集成", "接口"],
     answers: {
-      en: "The backend is API-first: a REST/OpenAPI contract with 655 operations across 560 paths, used by the storefront, the admin app and your own integrations. The admin includes an API reference with try-it-out against your session.",
-      vi: "Backend là API-first: hợp đồng REST/OpenAPI với 655 operation trên 560 path, dùng bởi storefront, admin và tích hợp của bạn. Admin có trang tham chiếu API với try-it-out theo phiên đăng nhập của bạn.",
-      de: "Das Backend ist API-first: ein REST/OpenAPI-Vertrag mit 655 Operationen auf 560 Pfaden, genutzt von Storefront, Admin-App und Ihren Integrationen. Die Admin-App enthält eine API-Referenz mit Try-it-out über Ihre Sitzung.",
-      ja: "バックエンドはAPIファーストです。560パス・655オペレーションのREST/OpenAPI契約を、ストアフロント、管理画面、自社連携が使います。管理画面にはセッションで試せるAPIリファレンスがあります。",
-      zh: "后端是 API 优先：REST/OpenAPI 契约包含 560 条路径、655 个操作，供店面、管理端和您的集成使用。管理端内置可基于会话试调的 API 参考。",
+      en: "The backend is API-first: a REST/OpenAPI contract with 879 operations across 749 paths, used by the storefront, the admin app and your own integrations. The admin includes an API reference with try-it-out against your session.",
+      vi: "Backend là API-first: hợp đồng REST/OpenAPI với 879 operation trên 749 path, dùng bởi storefront, admin và tích hợp của bạn. Admin có trang tham chiếu API với try-it-out theo phiên đăng nhập của bạn.",
+      de: "Das Backend ist API-first: ein REST/OpenAPI-Vertrag mit 879 Operationen auf 749 Pfaden, genutzt von Storefront, Admin-App und Ihren Integrationen. Die Admin-App enthält eine API-Referenz mit Try-it-out über Ihre Sitzung.",
+      ja: "バックエンドはAPIファーストです。749パス・879オペレーションのREST/OpenAPI契約を、ストアフロント、管理画面、自社連携が使います。管理画面にはセッションで試せるAPIリファレンスがあります。",
+      zh: "后端是 API 优先：REST/OpenAPI 契约包含 749 条路径、879 个操作，供店面、管理端和您的集成使用。管理端内置可基于会话试调的 API 参考。",
     },
     links: ["demo"],
   },

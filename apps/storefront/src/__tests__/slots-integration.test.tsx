@@ -243,7 +243,10 @@ describe("storefront slot integration", () => {
     expect(follows(screen.getByTestId("purchase-flow"), screen.getByTestId("slot-cart-early"))).toBe(true);
   });
 
-  it("renders the checkout slot after the lazy purchase flow", async () => {
+  it("does not render the checkout slot after the lazy purchase flow", async () => {
+    // The checkout slot renders inside CheckoutStep, before payment and
+    // the place-order button (see checkout-slot-placement.test.tsx);
+    // the page must not render it a second time below the flow.
     const { default: CheckoutPage } = await import("@/app/checkout/page");
     const registry = createSlotRegistry({
       checkout: [{ id: "checkout", priority: 10, component: marker("checkout") }],
@@ -251,7 +254,8 @@ describe("storefront slot integration", () => {
 
     renderWithRegistry(await CheckoutPage(), registry);
 
-    expect(follows(screen.getByTestId("purchase-flow-lazy"), screen.getByTestId("slot-checkout"))).toBe(true);
+    expect(screen.getByTestId("purchase-flow-lazy")).toBeInTheDocument();
+    expect(screen.queryByTestId("slot-checkout")).toBeNull();
   });
 
   it("renders the pdp slot inside the product article", async () => {
@@ -271,6 +275,7 @@ describe("storefront slot integration", () => {
   });
 
   it("renders the my-account slot inside the account main column", async () => {
+    window.localStorage.setItem("siro_storefront_refresh_token", "test-refresh-token");
     const { default: AccountPage } = await import("@/app/account/page");
     const registry = createSlotRegistry({
       "my-account": [{ id: "account", priority: 10, component: marker("account") }],

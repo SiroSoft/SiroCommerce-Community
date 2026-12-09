@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, formatDate, formatMinor, formatRelativeTime, formatNumber } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, formatMinor, formatRelativeTime, formatNumber, orderCurrency } from "@/lib/utils";
 
 describe("formatMinor", () => {
   it("keeps VND whole", () => {
@@ -70,5 +70,21 @@ describe("formatNumber", () => {
 
   it("formats large numbers", () => {
     expect(formatNumber(1000000)).toBe("1,000,000");
+  });
+});
+
+describe("orderCurrency", () => {
+  it("uses the order's own currency", () => {
+    expect(orderCurrency({ currency: "USD" })).toBe("USD");
+    expect(formatCurrency(15, orderCurrency({ currency: "USD" }))).toContain("$");
+  });
+
+  it("falls back to the operator scope currency, never hardcoded USD", () => {
+    window.localStorage.setItem("siro_currency", "VND");
+    expect(orderCurrency({})).toBe("VND");
+    expect(orderCurrency({ currency: null })).toBe("VND");
+    expect(formatCurrency(15000, orderCurrency({}))).not.toContain("$");
+    window.localStorage.removeItem("siro_currency");
+    expect(orderCurrency({})).toBe("VND");
   });
 });

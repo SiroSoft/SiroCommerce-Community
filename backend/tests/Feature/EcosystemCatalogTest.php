@@ -12,7 +12,6 @@ use App\Modules\Extension\Application\ExtensionDiscovery;
 use App\Modules\Extension\Application\ExtensionLifecycleService;
 use App\Modules\Platform\Infrastructure\UserStoreAdapter;
 use App\Repositories\UserRepository;
-use Siro\Core\Database;
 use Siro\Core\Request;
 use Siro\Core\Router;
 use Siro\Core\ValidationException;
@@ -55,12 +54,19 @@ final class EcosystemCatalogTest extends TestCase
 
         self::assertSame(EcosystemCatalogService::SCHEMA, $catalog['schema']);
         self::assertNotSame('', $catalog['generated_at']);
-        // 36 = previous 35 + free Stripe Checkout plugin (v0.3.10.15).
-        self::assertCount(36, $catalog['items']);
+        // 64 = 52 (incl. Delivery Slots, POS, Blog, Catalog PDF,
+        // Form Builder) + Bulk Product Import + Product Auctions
+        // + SMS Notifications + Table Rate Shipping + Customer Wallet
+        // + Razorpay Payments + Shippo Shipping + Square Payments
+        // + Shopify Connector + Google Merchant Feed
+        // + Meta Catalog Feed + Adyen Payments.
+        self::assertCount(64, $catalog['items']);
 
         $ids = array_column($catalog['items'], 'id');
         foreach ([
             'siro/flat-rate-shipping',
+            'siro/google-merchant-feed',
+            'siro/meta-catalog-feed',
             'siro/affiliate',
             'siro/license-portal',
             'siro/contact-widget',
@@ -74,6 +80,20 @@ final class EcosystemCatalogTest extends TestCase
             'siro/shipping-fee-rules',
             'siro/size-guide',
             'siro/social-share',
+            'siro/analytics-pixels',
+            'siro/hosted-search',
+            'siro/email-marketing-sync',
+            'siro/sms-notifications',
+            'siro/bnpl',
+            'siro/razorpay-payments',
+            'siro/shippo-shipping',
+            'siro/square-payments',
+            'siro/wallet-checkout',
+            'siro/intl-carriers',
+            'siro/tax-automation',
+            'siro/delivery-slots',
+            'siro/catalog-pdf',
+            'siro/pos',
             'siro/sticky-add-to-cart',
             'siro/store-locator',
             'siro/fashion',
@@ -275,7 +295,12 @@ final class EcosystemCatalogTest extends TestCase
     {
         $service = new EcosystemCatalogService($this->base());
 
-        self::assertCount(31, $service->catalog('plugin')['items']);
+        // 59 catalog plugins (47 + Bulk Product Import + Product
+        // Auctions + SMS Notifications + Table Rate Shipping
+        // + Customer Wallet + Razorpay Payments + Shippo Shipping
+        // + Square Payments + Shopify Connector + Google Merchant
+        // Feed + Meta Catalog Feed + Adyen Payments).
+        self::assertCount(59, $service->catalog('plugin')['items']);
         self::assertCount(5, $service->catalog('theme')['items']);
 
         $pro = $service->catalog('all', 'pro');
@@ -285,7 +310,8 @@ final class EcosystemCatalogTest extends TestCase
             self::assertContains($id, $proIds);
         }
 
-        self::assertCount(30, $service->catalog('all', 'free')['items']);
+        // 58 free = 64 total - 6 pro.
+        self::assertCount(58, $service->catalog('all', 'free')['items']);
 
         $search = $service->catalog('all', 'all', '  AFFILIATE  ');
         self::assertCount(1, $search['items']);
@@ -434,7 +460,7 @@ final class EcosystemCatalogTest extends TestCase
         $catalog = $this->call('GET', '/api/admin/ecosystem/catalog', [], $admin);
         self::assertSame(200, $catalog['status']);
         self::assertSame(EcosystemCatalogService::SCHEMA, $catalog['json']['data']['schema']);
-        self::assertCount(36, $catalog['json']['data']['items']);
+        self::assertCount(64, $catalog['json']['data']['items']);
         self::assertStringNotContainsString('resources', (string) json_encode($catalog['json']));
 
         $theme = $this->call('GET', '/api/admin/ecosystem/catalog?type=theme', [], $admin);
@@ -605,9 +631,7 @@ final class EcosystemCatalogTest extends TestCase
         self::assertSame('disabled', $row->state);
         self::assertSame('1.0.0', $row->version);
 
-        $tables = Database::connection()
-            ->query("SELECT name FROM sqlite_master WHERE type='table' AND name='ext_product_qa'")
-            ->fetchAll(\PDO::FETCH_COLUMN);
+        $tables = $this->tableNamesLike('ext_product_qa');
         self::assertSame([], $tables);
     }
 

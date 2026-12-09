@@ -1,0 +1,75 @@
+{
+    "admin": {
+        "label": "Hosted search",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "hosted-search:manage",
+                "title": "Hosted search settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/status",
+                "key": "status",
+                "permission": "hosted-search:manage",
+                "title": "Index sync status",
+                "type": "table"
+            }
+        ],
+        "section": "Growth"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "hosted-search:read",
+        "hosted-search:manage"
+    ],
+    "config": {
+        "default_enabled": false,
+        "default_provider": "algolia",
+        "slot": "header"
+    },
+    "description": "Algolia or Typesense hosted catalog search with per-scope settings, product index sync and native-search fallback.",
+    "id": "siro/hosted-search",
+    "license": {
+        "features": [
+            "hosted-search"
+        ],
+        "required": false,
+        "sku": "siro-hosted-search"
+    },
+    "migrations": [
+        "migrations/20261206000101_create_ext_hosted_search.php"
+    ],
+    "name": "Hosted Search",
+    "permissions": [
+        "hosted-search:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\HostedSearch\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Hosted search",
+            "section": "Growth"
+        },
+        "storefront": [
+            "header"
+        ]
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

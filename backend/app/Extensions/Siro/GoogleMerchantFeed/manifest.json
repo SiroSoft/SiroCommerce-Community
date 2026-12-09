@@ -1,0 +1,73 @@
+{
+    "admin": {
+        "label": "Google Merchant feed",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "google-merchant-feed:manage",
+                "title": "Google Merchant feed settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/diagnostics",
+                "key": "diagnostics",
+                "permission": "google-merchant-feed:manage",
+                "title": "Google Merchant feed diagnostics",
+                "type": "table"
+            }
+        ],
+        "section": "Growth"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "google-merchant-feed:read",
+        "google-merchant-feed:manage"
+    ],
+    "config": {
+        "api_v2": "not-implemented",
+        "default_enabled": false,
+        "feed_format": "rss-xml"
+    },
+    "description": "Scheduled RSS/XML product feed for Google Merchant Center (free listings + Shopping) with GTIN/brand/category mapping, sale price, availability, multi-country/language targets and pre-submission diagnostics.",
+    "id": "siro/google-merchant-feed",
+    "license": {
+        "features": [
+            "google-merchant-feed"
+        ],
+        "required": false,
+        "sku": "siro-google-merchant-feed"
+    },
+    "migrations": [
+        "migrations/20261208160001_create_ext_google_merchant_feed.php"
+    ],
+    "name": "Google Merchant Feed",
+    "permissions": [
+        "google-merchant-feed:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\GoogleMerchantFeed\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Google Merchant feed",
+            "section": "Growth"
+        },
+        "storefront": []
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

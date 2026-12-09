@@ -55,7 +55,7 @@ final class VendorMarketplaceTest extends TestCase
         $auth = new AuthService(new UserStoreAdapter(new UserRepository()));
         $auth->register(['name' => $role, 'email' => $email, 'password' => 'secret123', 'role' => $role]);
         $tokens = $auth->login($email, 'secret123');
-        return ['Authorization' => 'Bearer ' . $tokens->access, 'X-Store-Id' => 'default', 'X-Channel-Id' => 'default', 'X-Locale' => 'en', 'X-Currency' => 'USD'];
+        return ['Authorization' => 'Bearer ' . $tokens->access, 'X-Store-Id' => 'default', 'X-Channel-Id' => 'web', 'X-Locale' => 'en', 'X-Currency' => 'USD'];
     }
 
     /** @return array<string, mixed> */

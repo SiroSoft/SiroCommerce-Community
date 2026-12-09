@@ -93,6 +93,25 @@ final class AttachImageCommandsTest extends TestCase
         self::assertSame('/catalog/b2c/jasmine-oolong-tea-alt.webp', $this->urlFor('img-alt'));
     }
 
+    public function testAttachWebpHealsBareSlugRowsToFrontPhoto(): void
+    {
+        $this->buildRoot(withAltFile: false, withWebp: true);
+        $pdo = new PDO('sqlite:' . $this->dbFile);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        // Legacy bare-slug rows: the .svg is the flat illustration, the
+        // .webp an earlier heal produced does not ship. Both must land on
+        // the real -front photo; angle webp rows stay put.
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('img-bare-svg', 'b2c-prod-22', '/catalog/b2c/jasmine-oolong-tea.svg', 'Bare', 2, 'image', 'image/svg+xml', 'gallery')");
+        $pdo->exec("INSERT INTO product_images (id, product_id, url, alt, sort, type, mime_type, role) VALUES ('img-bare-webp', 'b2c-prod-22', '/catalog/b2c/jasmine-oolong-tea.webp', 'Bare webp', 3, 'image', 'image/webp', 'gallery')");
+        [$code, $output] = $this->runCommand(new AttachWebpProductImagesCommand($this->basePath), []);
+        self::assertSame(0, $code);
+        $decoded = json_decode($output, true);
+        self::assertIsArray($decoded);
+        self::assertSame('/catalog/b2c/jasmine-oolong-tea-front.webp', $this->urlFor('img-bare-svg'));
+        self::assertSame('/catalog/b2c/jasmine-oolong-tea-front.webp', $this->urlFor('img-bare-webp'));
+        self::assertSame('/catalog/b2c/jasmine-oolong-tea-alt.webp', $this->urlFor('img-alt'));
+    }
+
     public function testAttachWebpDryRunReportsWithoutWriting(): void
     {
         $this->buildRoot(withAltFile: false, withWebp: true);

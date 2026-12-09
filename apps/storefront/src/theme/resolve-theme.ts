@@ -80,6 +80,7 @@ function resolveThemeInner(value: unknown, registry: Record<string, StorefrontTh
       name: safeText(brand.name, base.brand.name),
       ...(safeText(brand.wordmark, "", 120) ? { wordmark: safeText(brand.wordmark, "", 120) } : base.brand.wordmark ? { wordmark: base.brand.wordmark } : {}),
       ...(safeUrl(brand.logo_url ?? brand.logoUrl) ?? base.brand.logoUrl ? { logoUrl: (safeUrl(brand.logo_url ?? brand.logoUrl) ?? base.brand.logoUrl)! } : {}),
+      ...(safeUrl(brand.favicon_url ?? brand.faviconUrl) ?? base.brand.faviconUrl ? { faviconUrl: (safeUrl(brand.favicon_url ?? brand.faviconUrl) ?? base.brand.faviconUrl)! } : {}),
     },
     tokens: resolveTokens(raw.tokens, base.tokens),
   };

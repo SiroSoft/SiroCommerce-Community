@@ -28,13 +28,18 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
   const heroDescription = typeof hero?.description === "string" && hero.description.trim() ? hero.description.trim().slice(0, 200) : copy.home.description;
   const propsImage = typeof hero?.image === "string" && (hero.image.startsWith("/") || /^https?:\/\//.test(hero.image)) ? hero.image.slice(0, 500) : undefined;
   const propsImageAlt = typeof hero?.image_alt === "string" && hero.image_alt.trim() ? hero.image_alt.trim().slice(0, 200) : undefined;
-  const themeImage = useThemeProductImage(product.slug, "");
-  const heroImage = preferRasterRendition(propsImage || themeImage || product.image || "/placeholder-product.svg");
+  const demoImage = useThemeProductImage(product.slug, "");
+  // Real product photo wins over theme demo imagery (audit P1-5).
+  const themeImage = product.image ? "" : demoImage;
+  const heroImage = preferRasterRendition(propsImage || product.image || themeImage || "/placeholder-product.svg");
   const heroSrc = propsImage || themeImage ? undefined : srcSetFor(heroImage, HERO_IMAGE_WIDTHS, HERO_IMAGE_SIZES);
   return <section className="hero hero-campaign" aria-labelledby="campaign-title">
     <div className="hero-mesh" aria-hidden="true" />
     <div className="hero-copy">
-      <p className="hero-badge">{localizeCategoryName(product.category, product.categoryName, copy)}</p>
+      {/* Badge is theme copy, not the demo catalog category (APPAREL pill on a pharmacy theme).
+          Rendered only when the theme provides one distinct from the eyebrow —
+          falling back to the eyebrow duplicated the same line twice. */}
+      {typeof hero?.badge === "string" && hero.badge.trim() && hero.badge.trim().slice(0, 80) !== heroEyebrow ? <p className="hero-badge">{hero.badge.trim().slice(0, 80)}</p> : null}
       <p className="eyebrow">{heroEyebrow}</p>
       <h1 id="campaign-title">{heroTitle}</h1>
       <p className="hero-lede">{heroDescription}</p>
@@ -50,7 +55,8 @@ export function CampaignHero({ product, locale, hero }: { product: Product; loca
     </div>
     <div className="hero-media">
       <img className="hero-image" src={heroImage} srcSet={heroSrc?.srcSet} sizes={heroSrc?.sizes} alt={(propsImage ? propsImageAlt : undefined) ?? product.imageAlt ?? product.name} loading="eager" fetchPriority="high" decoding="async" width="1200" height="1500" />
-      <p className="hero-feature" role="note">{copy.home.featuredNow}: <strong>{product.name}</strong>{reviews && <span> · {reviews}</span>}</p>
+      {/* Featured pill only when the hero subject is the product itself; a theme-image hero must not feature a mismatched demo product. */}
+      {!propsImage && <p className="hero-feature" role="note">{copy.home.featuredNow}: <strong>{product.name}</strong>{reviews && <span> · {reviews}</span>}</p>}
     </div>
   </section>;
 }

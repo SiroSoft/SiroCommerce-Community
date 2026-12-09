@@ -9,8 +9,8 @@ import type { StorefrontCurrency } from "@/lib/scope-cookie";
 type Copy = ReturnType<typeof getCopy>;
 export type NavItem = { label: string; href: string };
 
-export function AnnouncementBar({ text }: { text: Copy }) {
-  return <div className="announcement"><span>{text.header.announcementShipping}</span><span aria-hidden="true">•</span><span>{text.header.announcementSourcing}</span></div>;
+export function AnnouncementBar({ text, shipping, sourcing }: { text: Copy; shipping?: string; sourcing?: string }) {
+  return <div className="announcement"><span>{shipping ?? text.header.announcementShipping}</span><span aria-hidden="true">•</span><span>{sourcing ?? text.header.announcementSourcing}</span></div>;
 }
 
 export function BrandLockup({ text, brandName, wordmark, logoUrl }: { text: Copy; brandName: string; wordmark: string; logoUrl: string }) {

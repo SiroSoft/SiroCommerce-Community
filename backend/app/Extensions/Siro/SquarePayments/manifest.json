@@ -1,0 +1,76 @@
+{
+    "admin": {
+        "label": "Square Payments",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "square-payments:manage",
+                "title": "Square settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/payments",
+                "key": "payments",
+                "permission": "square-payments:manage",
+                "title": "Square payments",
+                "type": "table"
+            }
+        ],
+        "section": "Commerce"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "payment.provider",
+        "square-payments:read",
+        "square-payments:manage"
+    ],
+    "config": {
+        "default_mode": "sandbox",
+        "gateway": "square"
+    },
+    "description": "Square card payments per store/channel with encrypted credentials, country/currency eligibility, guest-safe payment creation, capture/void/refund and signed webhooks. Sandbox fake transport included; production needs a Square merchant account and keys.",
+    "id": "siro/square-payments",
+    "license": {
+        "features": [
+            "payments",
+            "square"
+        ],
+        "required": false,
+        "sku": "siro-square-payments"
+    },
+    "migrations": [
+        "migrations/20261208124501_create_ext_square_payments.php"
+    ],
+    "name": "Square Payments",
+    "permissions": [
+        "square-payments:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\SquarePayments\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Square Payments",
+            "section": "Commerce"
+        },
+        "storefront": [
+            "checkout"
+        ]
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

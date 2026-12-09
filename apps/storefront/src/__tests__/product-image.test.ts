@@ -36,14 +36,14 @@ describe("product image srcset contract", () => {
   });
 
   it("falls back to the existing contract when variants are missing or invalid", () => {
-    const result = srcSetFor("/catalog/b2c/frame.webp", [320, 640], "50vw", []);
+    const result = srcSetFor("/catalog/b2c/frame-front.webp", [320, 640], "50vw", []);
     expect(result.sources).toEqual([]);
-    expect(result.src).toBe("/catalog/b2c/frame.webp");
+    expect(result.src).toBe("/catalog/b2c/frame-front.webp");
     expect(result.srcSet).toBe(
-      "/_next/image?url=%2Fcatalog%2Fb2c%2Fframe.webp&w=320&q=75 320w, /_next/image?url=%2Fcatalog%2Fb2c%2Fframe.webp&w=640&q=75 640w",
+      "/_next/image?url=%2Fcatalog%2Fb2c%2Fframe-front.webp&w=320&q=75 320w, /_next/image?url=%2Fcatalog%2Fb2c%2Fframe-front.webp&w=640&q=75 640w",
     );
-    expect(srcSetFor("/catalog/b2c/frame.webp", [320], "50vw", [{ w: 0, url: "" }]).srcSet).toBe(
-      "/_next/image?url=%2Fcatalog%2Fb2c%2Fframe.webp&w=320&q=75 320w",
+    expect(srcSetFor("/catalog/b2c/frame-front.webp", [320], "50vw", [{ w: 0, url: "" }]).srcSet).toBe(
+      "/_next/image?url=%2Fcatalog%2Fb2c%2Fframe-front.webp&w=320&q=75 320w",
     );
   });
 
@@ -92,7 +92,7 @@ describe("product image srcset contract", () => {
     expect(isInternalRasterAsset("/catalog/b2c/frame.jpeg")).toBe(true);
     expect(isInternalRasterAsset("/catalog/b2c/frame.png")).toBe(true);
     expect(isInternalRasterAsset("/catalog/b2c/frame.gif")).toBe(false);
-    expect(isInternalRasterAsset("/catalog/b2c/frame.webp?rev=2")).toBe(false);
+    expect(isInternalRasterAsset("/catalog/b2c/frame-front.webp?rev=2")).toBe(false);
   });
 
   it("builds width candidates for raster CDN URLs that already carry query transforms", () => {
@@ -158,6 +158,28 @@ describe("product image srcset contract", () => {
     expect(preferRasterRendition("/brand/beauty-studio.svg")).toBe(
       "/brand/beauty-studio.svg",
     );
+  });
+
+  it("heals bare b2c slug art to the real front photo", () => {
+    // Category tiles/editorial take the first product image; legacy rows
+    // carry the bare slug, whose .svg is the flat illustration and whose
+    // .webp (produced by the old heal) does not ship — both must land on
+    // the real -front photo.
+    for (const bare of [
+      "/catalog/b2c/gift-wrapping-service.svg",
+      "/catalog/b2c/gift-wrapping-service.webp",
+      "/storage/catalog/b2c/linen-starter-set.webp",
+      "https://cdn.example.test/assets/catalog/b2c/home-brew-guide-ebook.svg?v=2",
+    ]) {
+      expect(preferRasterRendition(bare)).toContain("-front.webp");
+    }
+    expect(preferRasterRendition("/catalog/b2c/gift-wrapping-service.webp")).toBe(
+      "/catalog/b2c/gift-wrapping-service-front.webp",
+    );
+    expect(preferRasterRendition("/catalog/b2c/gift-wrapping-service-angle.webp")).toBe(
+      "/catalog/b2c/gift-wrapping-service-angle.webp",
+    );
+    expect(preferRasterRendition("/media/merchant-photo.webp")).toBe("/media/merchant-photo.webp");
   });
 
   it("allow-lists every emitted optimizer width in the Next image config", () => {

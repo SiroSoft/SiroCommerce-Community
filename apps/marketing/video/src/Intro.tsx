@@ -89,10 +89,10 @@ function Shot({ src, caption, callout, x, y }: { src: string; caption: string; c
 
 function Numbers() {
   const stats: Array<[string, string]> = [
-    ["31", "first-party plugins"],
-    ["28", "published today"],
+    ["52", "first-party plugins"],
+    ["49", "published today"],
     ["18", "industry presets"],
-    ["655", "OpenAPI operations"],
+    ["879", "OpenAPI operations"],
   ];
   return (
     <AbsoluteFill style={{ background: INK, padding: 72, justifyContent: "center" }}>

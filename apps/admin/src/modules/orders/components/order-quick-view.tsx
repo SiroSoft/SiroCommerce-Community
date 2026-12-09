@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { useOrder, useOrderTransition } from "@/hooks/use-orders";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "@/hooks/use-toast";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, orderCurrency } from "@/lib/utils";
 import { orderTransitions, transitionLabels } from "@/modules/merchant/contracts";
 import { ApiState } from "@/modules/merchant/api-state";
 import { canOperateMerchant } from "@/modules/merchant/permissions";
@@ -58,7 +58,7 @@ export function OrderQuickView({ orderId, open, onOpenChange, canOperate }: {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={order.status} />
-              <span className="text-sm font-semibold">{formatCurrency(order.total ?? 0, (order as { currency?: string }).currency || "USD")}</span>
+              <span className="text-sm font-semibold">{formatCurrency(order.total ?? 0, orderCurrency(order as { currency?: string }))}</span>
             </div>
             {order.items?.length ? (
               <div className="divide-y rounded-md border">
@@ -68,7 +68,7 @@ export function OrderQuickView({ orderId, open, onOpenChange, canOperate }: {
                       <span className="block truncate font-medium">{item.product_name || `Product #${item.product_id}`}</span>
                       <span className="text-xs text-muted-foreground">Qty {item.quantity ?? 0}</span>
                     </span>
-                    <span className="shrink-0">{formatCurrency(item.subtotal ?? item.unit_price ?? 0, (order as { currency?: string }).currency || "USD")}</span>
+                    <span className="shrink-0">{formatCurrency(item.subtotal ?? item.unit_price ?? 0, orderCurrency(order as { currency?: string }))}</span>
                   </div>
                 ))}
               </div>

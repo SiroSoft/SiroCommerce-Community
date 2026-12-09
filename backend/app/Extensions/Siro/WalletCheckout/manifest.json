@@ -1,0 +1,76 @@
+{
+    "admin": {
+        "label": "Wallet Checkout (Apple Pay / Google Pay)",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "wallet-checkout:manage",
+                "title": "Wallet checkout settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/sessions",
+                "key": "sessions",
+                "permission": "wallet-checkout:manage",
+                "title": "Wallet sessions",
+                "type": "table"
+            }
+        ],
+        "section": "Commerce"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "payment.provider",
+        "wallet-checkout:read",
+        "wallet-checkout:manage"
+    ],
+    "config": {
+        "default_mode": "sandbox",
+        "provider": "stripe"
+    },
+    "description": "Apple Pay and Google Pay through Stripe PaymentIntents with per store/channel settings, payment-request eligibility, domain-association serving and signed Stripe webhooks. Sandbox fake transport included; live mode needs a Stripe merchant account and domain verification.",
+    "id": "siro/wallet-checkout",
+    "license": {
+        "features": [
+            "payments",
+            "wallets"
+        ],
+        "required": false,
+        "sku": "siro-wallet-checkout"
+    },
+    "migrations": [
+        "migrations/20261206131702_create_ext_wallet_checkout.php"
+    ],
+    "name": "Wallet Checkout (Apple Pay / Google Pay)",
+    "permissions": [
+        "wallet-checkout:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\WalletCheckout\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Wallet Checkout (Apple Pay / Google Pay)",
+            "section": "Commerce"
+        },
+        "storefront": [
+            "checkout"
+        ]
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

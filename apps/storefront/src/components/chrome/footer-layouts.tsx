@@ -11,11 +11,14 @@ export type FooterNavItem = { label: string; href: string };
 
 export type FooterParts = {
   text: Copy;
+  heading: string;
+  story: string;
   brandName: string;
   wordmark: string;
   logoUrl: string;
   shopLinks: FooterNavItem[];
   policyLinks: FooterNavItem[];
+  showShop: boolean;
   showHelp: boolean;
   showPolicies: boolean;
   showQuoteLink: boolean;
@@ -39,11 +42,25 @@ function HelpNav({ text, showQuoteLink }: FooterParts) {
   </nav>;
 }
 
-function CustomColumns({ columns }: FooterParts) {
-  return <>{columns.map((column) => <nav key={column.title} aria-label={column.title}>
-    <h3>{column.title}</h3>
-    {column.links.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-  </nav>)}</>;
+function CustomColumns({ columns, text }: FooterParts) {
+  const localize = (value: string) => (text.themeCopy as Record<string, string>)[value] ?? value;
+  // Dedupe repeated columns/links a theme package may carry: same title
+  // twice or the same href twice in one column renders once.
+  const seenTitles = new Set<string>();
+  const unique = columns.filter((column) => {
+    const key = column.title.trim().toLowerCase();
+    if (seenTitles.has(key)) return false;
+    seenTitles.add(key);
+    return true;
+  });
+  return <>{unique.map((column) => {
+    const seenHrefs = new Set<string>();
+    const links = column.links.filter((item) => (seenHrefs.has(item.href) ? false : (seenHrefs.add(item.href), true)));
+    return <nav key={column.title} aria-label={localize(column.title)}>
+      <h3>{localize(column.title)}</h3>
+      {links.map((item) => <Link key={item.href} href={item.href}>{localize(item.label)}</Link>)}
+    </nav>;
+  })}</>;
 }
 
 function PoliciesNav({ text, policyLinks }: FooterParts) {
@@ -63,21 +80,21 @@ function FooterBottom({ text, brandName }: FooterParts) {
   </div>;
 }
 
-function FooterIntro({ text, brandName, wordmark, logoUrl }: FooterParts) {
+function FooterIntro({ text, heading, story, brandName, wordmark, logoUrl }: FooterParts) {
   return <div className="footer-intro">
     <Link href="/" className="brand-lockup" aria-label={fill(text.header.brandHome, { name: brandName })}><img className="brand-logo" src={logoUrl} alt={fill(text.header.brandLogo, { name: brandName })} width="36" height="36" loading="lazy" decoding="async" /><span className="wordmark">{wordmark}</span></Link>
-    <h2 id="footer-heading">{text.footer.heading}</h2>
-    <p>{text.footer.story}</p>
+    <h2 id="footer-heading">{heading}</h2>
+    <p>{story}</p>
     <p className="muted">{text.footer.checkoutNote}</p>
   </div>;
 }
 
 function StandardFooter(parts: FooterParts) {
-  const { showHelp, showPolicies } = parts;
+  const { showShop, showHelp, showPolicies } = parts;
   return <>
     <FooterIntro {...parts} />
     <div className="footer-links">
-      <ShopNav {...parts} />
+      {showShop && <ShopNav {...parts} />}
       {showHelp && <HelpNav {...parts} />}
       <CustomColumns {...parts} />
       {showPolicies && <PoliciesNav {...parts} />}
@@ -87,32 +104,36 @@ function StandardFooter(parts: FooterParts) {
 }
 
 function MinimalFooter(parts: FooterParts) {
-  const { text, brandName, showHelp, showPolicies } = parts;
+  const { text, heading, brandName, wordmark, logoUrl, showHelp, showPolicies } = parts;
   // H2: minimal used to drop every footer link, so a theme on the minimal
   // footer (e.g. fnb, atelier-noir) silently lost columns including service
-  // links (Size guide / Shipping / Returns). The footer stays minimal — no
-  // intro block, links stacked in a single column (see
-  // .site-footer.footer-minimal .footer-links in globals.css) — but the
-  // columns, help and policy links render.
+  // links (Size guide / Shipping / Returns). Audit P1-4: it then collapsed
+  // to one left column on desktop with no brand. Minimal is now a compact
+  // brand row (logo + heading, which also anchors aria-labelledby) over a
+  // responsive column grid — still no intro story block.
   return <>
+    <div className="footer-minimal-brand">
+      <Link href="/" className="brand-lockup" aria-label={fill(text.header.brandHome, { name: brandName })}><img className="brand-logo" src={logoUrl} alt={fill(text.header.brandLogo, { name: brandName })} width="36" height="36" loading="lazy" decoding="async" /><span className="wordmark">{wordmark}</span></Link>
+      <h2 id="footer-heading">{heading}</h2>
+    </div>
     <div className="footer-links footer-minimal-links">
       <CustomColumns {...parts} />
       {showHelp && <HelpNav {...parts} />}
       {showPolicies && <PoliciesNav {...parts} />}
     </div>
     <div className="footer-bottom">
-      <p className="footer-support"><Link href="/" aria-label={fill(text.header.brandHome, { name: brandName })}>{brandName}</Link>{supportEmail ? <> · <a href={`mailto:${supportEmail}?subject=SiroCommerce%20support`}>{text.footer.emailSupport}</a></> : null}</p>
+      {supportEmail ? <p className="footer-support"><a href={`mailto:${supportEmail}?subject=SiroCommerce%20support`}>{text.footer.emailSupport}</a></p> : null}
       <small>© 2026 {brandName}. {text.footer.copyright}</small>
     </div>
   </>;
 }
 
 function MegaFooter(parts: FooterParts) {
-  const { showHelp, showPolicies } = parts;
+  const { showShop, showHelp, showPolicies } = parts;
   return <>
     <FooterIntro {...parts} />
     <div className="footer-links footer-mega-grid">
-      <ShopNav {...parts} />
+      {showShop && <ShopNav {...parts} />}
       <CustomColumns {...parts} />
       {showHelp && <HelpNav {...parts} />}
       {showPolicies && <PoliciesNav {...parts} />}

@@ -102,15 +102,18 @@ final class PaymentController extends Controller
                     $hasGuest = $legacy !== '' && $orderToken !== '' && hash_equals($legacy, $orderToken);
                 }
             }
+            // Note: user ids are ints — Arr::str would discard them, so cast explicitly.
+            $userId = (is_array($user) && isset($user['id']) && is_scalar($user['id'])) ? (string) $user['id'] : '';
+            $isStaff = is_array($user) && in_array($user['role'] ?? null, ['admin', 'owner', 'finance', 'support'], true);
             if ($customerId !== '') {
                 // Registered-user order: only the owning authenticated user (or staff) may submit.
-                // Note: user ids are ints — Arr::str would discard them, so cast explicitly.
-                $userId = (is_array($user) && isset($user['id']) && is_scalar($user['id'])) ? (string) $user['id'] : '';
-                $isStaff = is_array($user) && in_array($user['role'] ?? null, ['admin', 'owner', 'finance', 'support'], true);
                 if (!$hasAuth) return $this->error('Payment proof not authorized', 403);
                 if (!$isStaff && $userId !== $customerId) return $this->error('Payment proof not authorized', 403);
-            } elseif (!$hasAuth && !$hasGuest) {
-                // P0: guest order requires the order token (or auth). No open submit.
+            } elseif (!$hasGuest && !$isStaff) {
+                // Guest order: the guest order token is mandatory. Being
+                // signed in as some unrelated customer proves nothing
+                // about this order and must not overwrite its proof;
+                // only staff may submit on a guest's behalf.
                 return $this->error('Payment proof not authorized', 403);
             }
         } elseif ($user === null) {

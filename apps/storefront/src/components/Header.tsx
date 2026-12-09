@@ -14,6 +14,8 @@ import { readCartRecovery, recoveryKey } from "@/lib/pwa";
 import { localizeNavigation, resolveNavigation } from "@/lib/navigation";
 import { categoryHref } from "@/lib/category-href";
 import { HeaderAnnouncement, resolveHeaderLayout } from "@/components/chrome/header-layouts";
+import { useTheme } from "@/theme/ThemeProvider";
+import { verticalCopyFor } from "@/lib/theme-copy";
 
 import { readBagCount } from "@/lib/cart-session";
 
@@ -149,11 +151,11 @@ export function Header({ config, locale, currency }: { config?: Pick<StorefrontC
   const [navElement, setNavElement] = useState<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
-  const navigation = resolveNavigation(config?.navigation.items, text.navigation);
+  const navigation = resolveNavigation(config?.navigation.items, text.navigation, text.themeCopy);
   // Remote categories come from the API with merchant (EN) labels; localize
   // them the same way as the nav, or the mega menu shows English names on a
   // translated page even though the nav itself is localized.
-  const categories = remoteCategories.length > 0 ? localizeNavigation(remoteCategories, text.navigation) : navigationCategories(navigation);
+  const categories = remoteCategories.length > 0 ? localizeNavigation(remoteCategories, text.navigation, text.themeCopy) : navigationCategories(navigation);
 
   useEffect(() => {
     const refresh = () => setCartCount(readCartCount());
@@ -226,13 +228,15 @@ export function Header({ config, locale, currency }: { config?: Pick<StorefrontC
   const wordmark = config?.brand.wordmark ?? "SIRO/COMMERCE";
   const logoUrl = config?.brand.logoUrl ?? "/brand/siro-commerce-mark.svg";
   const header = config?.header ?? { announcement: true, layout: "standard", sticky: false };
+  const theme = useTheme();
+  const vertical = verticalCopyFor(theme.key, undefined, text);
   const headerLayout = asHeaderLayout(header.layout);
   const showAnnouncement = header.announcement ?? true;
   const bagLabel = cartCount > 0 ? `${text.header.openBag}, ${cartCount} ${cartCount === 1 ? text.header.item : text.header.items}` : text.header.openBag;
   const closeMenu = () => { setMenuOpen(false); menuButtonRef.current?.focus(); };
   const Layout = resolveHeaderLayout(headerLayout);
   return <header className={headerLayout === "standard" ? "site-header" : `site-header header-${headerLayout}`} data-header-layout={headerLayout} style={header.sticky ? { position: "sticky", top: 0, zIndex: 40 } : undefined}>
-    <HeaderAnnouncement show={showAnnouncement} text={text} />
+    <HeaderAnnouncement show={showAnnouncement} text={text} shipping={vertical.announcementShipping} sourcing={vertical.announcementSourcing} />
     <Layout text={text} locale={locale} activeLocale={activeLocale} currency={currency ?? "USD"} pathname={pathname} navigation={navigation} brandName={brandName} wordmark={wordmark} logoUrl={logoUrl} cartCount={cartCount} bagLabel={bagLabel} menuOpen={menuOpen} menuButtonRef={menuButtonRef} firstMenuLinkRef={firstMenuLinkRef} onNavigate={closeMenu} onToggleMenu={() => setMenuOpen((open) => !open)} />
     {menuOpen && navElement ? createPortal(<CategoryMegaMenu categories={categories} copy={text} mobile />, navElement) : null}
   </header>;

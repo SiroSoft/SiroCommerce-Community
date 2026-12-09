@@ -1,0 +1,76 @@
+{
+    "admin": {
+        "label": "Razorpay Payments",
+        "panels": [
+            {
+                "endpoint": "admin/settings",
+                "key": "settings",
+                "permission": "razorpay:manage",
+                "title": "Razorpay settings",
+                "type": "table"
+            },
+            {
+                "endpoint": "admin/orders",
+                "key": "orders",
+                "permission": "razorpay:manage",
+                "title": "Razorpay orders",
+                "type": "table"
+            }
+        ],
+        "section": "Commerce"
+    },
+    "bagisto": {
+        "compatible": "not-applicable",
+        "kind": "extension",
+        "source": null
+    },
+    "capabilities": [
+        "payment.provider",
+        "razorpay:read",
+        "razorpay:manage"
+    ],
+    "config": {
+        "default_mode": "test",
+        "gateway": "razorpay"
+    },
+    "description": "Razorpay payments (UPI, cards, netbanking, wallets) with per store/channel settings, order creation, Checkout.js contract, HMAC signature verification, signed webhooks, capture and refunds. Test mode runs a deterministic fake transport; live mode needs merchant keys.",
+    "id": "siro/razorpay-payments",
+    "license": {
+        "features": [
+            "payments",
+            "razorpay"
+        ],
+        "required": false,
+        "sku": "siro-razorpay-payments"
+    },
+    "migrations": [
+        "migrations/20261208130001_create_ext_razorpay_payments.php"
+    ],
+    "name": "Razorpay Payments",
+    "permissions": [
+        "razorpay:manage"
+    ],
+    "provider": "App\\Extensions\\Siro\\RazorpayPayments\\Extension",
+    "requires": {
+        "commerce": "^0.3",
+        "core": "^1.0"
+    },
+    "routes": [
+        "routes.php"
+    ],
+    "runtime": {
+        "php": ">=8.2"
+    },
+    "schema": "siro.extension/2",
+    "slots": {
+        "admin": {
+            "label": "Razorpay Payments",
+            "section": "Commerce"
+        },
+        "storefront": [
+            "checkout"
+        ]
+    },
+    "type": "module",
+    "version": "1.0.0"
+}

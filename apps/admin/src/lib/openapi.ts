@@ -1,5 +1,5 @@
 // Pure helpers for the API reference page. The explorer renders the
-// backend's own openapi.json (560 paths / 655 operations at time of
+// backend's own openapi.json (637 paths / 749 operations at time of
 // writing) — nothing here hardcodes endpoints, so the page can never
 // drift from the deployed contract.
 
